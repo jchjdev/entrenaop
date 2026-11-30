@@ -411,6 +411,34 @@ mismo borrado, incluso si la asociación se hizo después de abrir el historial.
 El borrado elimina también las marcas de ese intento mediante la clave foránea.
 Repetir la solicitud devuelve que el test ya no está disponible.
 
+### Objetivos A-D de Aire y Espacio
+
+La calculadora ofrece A, B, C y D como objetivos de simulación del anexo E
+de la IG 60-28, tercera revisión del 09/11/2026, aplicable desde el 01/01/2027.
+Se conserva el baremo común por marca, edad y sexo y se aplican los mismos
+cortes de puntos a hombres y mujeres. Los tramos son inclusivos.
+
+| Nivel | Total con menos de 45 años | Total con más de 45 años | Mínimo por prueba |
+| --- | ---: | ---: | --- |
+| A | 350–400 | 270–300 | 86 |
+| B | 311–349 | 234–269 | 78, salvo 77 en agilidad |
+| C | 206–310 | 156–233 | 52, salvo 50 en agilidad |
+| D | 80–205 | 60–155 | 20 |
+
+Se rellena una combinación de filas exactas que alcanza el menor total
+posible dentro del tramo y cumple todos los mínimos individuales. Cuando
+varias marcas dan los mismos puntos se usa la menos exigente. Los objetivos
+son mutuamente excluyentes con Mínimos y Máximos. Cambiar edad o sexo
+recalcula el objetivo activo y editar una marca lo desactiva. El objetivo
+se desactiva a los 45 años exactos, fuera de ambos tramos de la tabla.
+La letra identifica el objetivo de Aire y Espacio en el simulador. El
+guardado y el historial siguen usando el contrato de puntos del baremo común.
+
+El 30/11/2026 se contrastaron las 306 filas y las 4.152 puntuaciones con
+el anexo II del BOE. Las pruebas de dominio verifican 824 objetivos entre los
+17 y los 120 años, además de la exclusión de los 45 exactos. Para mujeres
+menores de 45, el primer total alcanzable del nivel B es 312 puntos.
+
 ### Puntuación literal del TGCF
 
 La política `literal_rows_v2` usa la puntuación literal para una marca exacta.

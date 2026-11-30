@@ -1,5 +1,10 @@
 # Registro de decisiones vigentes
 
+**Objetivos A–D de Aire y Espacio en TGCF · 30/11/2026.** Javier aprueba
+añadir los cuatro objetivos del anexo E de la IG 60-28 debajo de Mínimos y
+Máximos. El selector rellena marcas según edad y sexo con el baremo común.
+[Regla de cálculo](PHYSICAL_ASSESSMENT_DOMAIN.md#objetivos-a-d-de-aire-y-espacio).
+
 **Calentamientos reutilizables · 26/11/2026.** Javier confirma el selector de
 calentamiento en el editor compartido de sesiones sueltas y de programa, con
 la opción de omitirlo activada al elegirlo. Trainer puede crear sus propios

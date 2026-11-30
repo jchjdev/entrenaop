@@ -476,6 +476,73 @@ void main() {
     expect(repository.saveCalls, 0);
   });
 
+  testWidgets('simula objetivos de Aire con los controles de la calculadora', (
+    tester,
+  ) async {
+    final profile = _BirthDateRepository(null);
+    final repository = _Repository();
+    await _showCalculator(tester, reference, profile, repository);
+
+    final field = find.byKey(
+      const ValueKey('fas-mark-upper_body_push_ups_2_min'),
+    );
+    final age = find.byKey(const ValueKey('fas-calculation-age'));
+    final selector = find.byKey(const ValueKey('fas-air-level-presets'));
+    String mark() => tester.widget<TextFormField>(field).controller!.text;
+    Future<void> select(String label) async {
+      await tester.tap(
+        find.descendant(of: selector, matching: find.text(label)),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tap(find.text('Máximos'));
+    await tester.pumpAndSettle();
+    expect(find.text('400 puntos'), findsOneWidget);
+    await select('B');
+    expect(find.text('311 puntos'), findsOneWidget);
+    final menMark = mark();
+    await tester.tap(find.text('M · mujeres'));
+    await tester.pumpAndSettle();
+    expect(mark(), isNot(menMark));
+    expect(find.text('312 puntos'), findsOneWidget);
+
+    await tester.enterText(age, '46');
+    await tester.pumpAndSettle();
+    expect(find.text('234 puntos'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('fas-mark-agility_speed_circuit')),
+      findsNothing,
+    );
+    await tester.enterText(age, '45');
+    await tester.pumpAndSettle();
+    expect(
+      find.text('El anexo E no asigna un tramo a los 45 años.'),
+      findsOneWidget,
+    );
+    final preserved = mark();
+    await tester.enterText(age, '35');
+    await tester.pumpAndSettle();
+    expect(mark(), preserved);
+
+    await select('A');
+    expect(find.text('350 puntos'), findsOneWidget);
+    await tester.enterText(field, '23');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('H · hombres'));
+    await tester.pumpAndSettle();
+    expect(mark(), '23');
+    await select('D');
+    expect(find.text('80 puntos'), findsOneWidget);
+    await select('D');
+    final unselected = mark();
+    await tester.tap(find.text('M · mujeres'));
+    await tester.pumpAndSettle();
+    expect(mark(), unselected);
+    expect(repository.saveCalls, 0);
+    expect(profile.saveCalls, 0);
+  });
+
   testWidgets(
     'permite desmarcar un objetivo y mover un slider sin sobrescribir',
     (tester) async {

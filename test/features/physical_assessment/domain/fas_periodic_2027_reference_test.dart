@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:entrenaop/features/physical_assessment/domain/catalogs/fas_periodic_2027_reference.dart';
 import 'package:entrenaop/features/physical_assessment/domain/entities/physical_assessment.dart';
+import 'package:entrenaop/features/physical_assessment/domain/services/fas_air_level_targets.dart';
 import 'package:entrenaop/features/physical_assessment/domain/services/fas_periodic_score_calculator.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +13,87 @@ void main() {
   late FasPeriodic2027Reference reference;
   setUpAll(() async {
     reference = await FasPeriodic2027Reference.load();
+  });
+
+  test('los objetivos de Aire cumplen el anexo E en todo el baremo', () {
+    const targets = FasAirLevelTargets();
+    const bounds = {
+      FasAirLevel.a: (before45: 350, after45: 270, individual: 86, agility: 86),
+      FasAirLevel.b: (before45: 311, after45: 234, individual: 78, agility: 77),
+      FasAirLevel.c: (before45: 206, after45: 156, individual: 52, agility: 50),
+      FasAirLevel.d: (before45: 80, after45: 60, individual: 20, agility: 20),
+    };
+    for (var age = 17; age <= 120; age++) {
+      for (final category in AssessmentCategory.values) {
+        final scales = reference.scoreScalesFor(category: category, age: age);
+        for (final entry in bounds.entries) {
+          final marks = targets.marksFor(
+            level: entry.key,
+            age: age,
+            scales: scales,
+          );
+          final context = 'Nivel ${entry.key.name} / ${category.name} / $age';
+          if (age == 45) {
+            expect(marks, isNull, reason: context);
+            continue;
+          }
+          expect(marks, isNotNull, reason: context);
+          expect(marks!.length, age < 45 ? 4 : 3, reason: context);
+          expect(marks.containsKey('agility_speed_circuit'), age < 45);
+          var total = 0;
+          for (final scale in scales) {
+            final mark = marks[scale.testId]!;
+            expect(scale.thresholds.any((row) => row.mark == mark), isTrue);
+            final result = reference.scoreFor(
+              testId: scale.testId,
+              category: category,
+              age: age,
+              mark: mark,
+            )!;
+            final minimum = scale.testId == 'agility_speed_circuit'
+                ? entry.value.agility
+                : entry.value.individual;
+            expect(
+              result.points,
+              greaterThanOrEqualTo(minimum),
+              reason: context,
+            );
+            total += result.points!;
+          }
+          // Las cuatro columnas de mujeres producen puntuaciones pares en B.
+          final expected = age > 45
+              ? entry.value.after45
+              : entry.key == FasAirLevel.b &&
+                    category == AssessmentCategory.women
+              ? 312
+              : entry.value.before45;
+          expect(total, expected, reason: context);
+        }
+      }
+    }
+  });
+
+  test('un objetivo imposible no devuelve marcas parciales', () {
+    final scales = reference
+        .scoreScalesFor(category: AssessmentCategory.men, age: 24)
+        .map(
+          (scale) => FasPeriodicScoreScale(
+            testId: scale.testId,
+            betterDirection: scale.betterDirection,
+            thresholds: scale.thresholds
+                .where((row) => row.points <= 86)
+                .toList(),
+            markResolution: scale.markResolution,
+          ),
+        );
+    expect(
+      const FasAirLevelTargets().marksFor(
+        level: FasAirLevel.a,
+        age: 24,
+        scales: scales,
+      ),
+      isNull,
+    );
   });
 
   test('lee mínimos del anexo II sin reutilizar el baremo de ingreso', () {

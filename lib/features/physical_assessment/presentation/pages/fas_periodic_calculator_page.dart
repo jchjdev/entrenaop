@@ -2,6 +2,7 @@ import 'package:entrenaop/features/physical_assessment/data/repositories/builtin
 import 'package:entrenaop/features/physical_assessment/data/repositories/fas_periodic_assessment_repository.dart';
 import 'package:entrenaop/features/physical_assessment/domain/catalogs/fas_periodic_2027_reference.dart';
 import 'package:entrenaop/features/physical_assessment/domain/entities/physical_assessment.dart';
+import 'package:entrenaop/features/physical_assessment/domain/services/fas_air_level_targets.dart';
 import 'package:entrenaop/features/physical_assessment/presentation/utils/mark_input_parser.dart';
 import 'package:entrenaop/features/physical_assessment/presentation/utils/seconds_input_formatter.dart';
 import 'package:entrenaop/features/profile/data/profile_birth_date_repository.dart';
@@ -49,6 +50,8 @@ class _FasPeriodicCalculatorPageState extends State<FasPeriodicCalculatorPage> {
   bool _ageEdited = false;
   AssessmentCategory _category = AssessmentCategory.men;
   _MarkPreset? _markPreset;
+  FasAirLevel? _airLevel;
+  bool _airTargetUnavailable = false;
   final Map<String, PeriodicScoreResult> _results = {};
   bool _savingAssessment = false;
   bool _writingAssessment = false;
@@ -161,7 +164,21 @@ class _FasPeriodicCalculatorPageState extends State<FasPeriodicCalculatorPage> {
       reference.passMarkFor(testId: testId, category: _category, age: age) !=
       null;
 
+  void _selectObjective({_MarkPreset? preset, FasAirLevel? level}) {
+    _markPreset = preset;
+    _airLevel = level;
+  }
+
   void _recalculate(FasPeriodic2027Reference reference, int age) {
+    if (age == FasAirLevelTargets.undefinedAge) _airLevel = null;
+    final level = _airLevel;
+    final levelMarks = level == null
+        ? null
+        : const FasAirLevelTargets().marksFor(
+            level: level,
+            age: age,
+            scales: reference.scoreScalesFor(category: _category, age: age),
+          );
     final results = <String, PeriodicScoreResult>{};
     for (final test in _calculatorTests) {
       final passMark = reference.passMarkFor(
@@ -178,7 +195,7 @@ class _FasPeriodicCalculatorPageState extends State<FasPeriodicCalculatorPage> {
           category: _category,
           age: age,
         ),
-        null => null,
+        null => levelMarks?[test.id],
       };
       if (presetMark != null) {
         final formatted = _formatMarkForInput(test.id, presetMark);
@@ -194,6 +211,7 @@ class _FasPeriodicCalculatorPageState extends State<FasPeriodicCalculatorPage> {
       )!;
     }
     setState(() {
+      _airTargetUnavailable = level != null && levelMarks == null;
       _results
         ..clear()
         ..addAll(results);
@@ -522,10 +540,43 @@ class _FasPeriodicCalculatorPageState extends State<FasPeriodicCalculatorPage> {
           selected: {?_markPreset},
           onSelectionChanged: (values) {
             _dismissKeyboard();
-            _markPreset = values.singleOrNull;
+            _selectObjective(preset: values.singleOrNull);
             _recalculate(reference, age);
           },
         ),
+        const SizedBox(height: 8),
+        Text(
+          'Objetivo · Aire y Espacio',
+          style: Theme.of(context).textTheme.labelMedium,
+        ),
+        SegmentedButton<FasAirLevel>(
+          key: const ValueKey('fas-air-level-presets'),
+          segments: [
+            for (final level in FasAirLevel.values)
+              ButtonSegment(
+                value: level,
+                label: Text(level.name.toUpperCase()),
+              ),
+          ],
+          emptySelectionAllowed: true,
+          showSelectedIcon: false,
+          selected: {?_airLevel},
+          onSelectionChanged:
+              age == FasAirLevelTargets.undefinedAge || !_validAgeInput
+              ? null
+              : (values) {
+                  _dismissKeyboard();
+                  _selectObjective(level: values.singleOrNull);
+                  _recalculate(reference, age);
+                },
+        ),
+        if (age == FasAirLevelTargets.undefinedAge || _airTargetUnavailable)
+          Text(
+            age == FasAirLevelTargets.undefinedAge
+                ? 'El anexo E no asigna un tramo a los 45 años.'
+                : 'El baremo no ofrece una combinación para este nivel.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
         const SizedBox(height: 10),
         _Results(results: _results, expectedTests: expectedTests),
         const SizedBox(height: 10),
@@ -573,13 +624,13 @@ class _FasPeriodicCalculatorPageState extends State<FasPeriodicCalculatorPage> {
                         ?.threshold,
                     result: _results[test.id],
                     onChanged: () {
-                      _markPreset = null;
+                      _selectObjective();
                       _recalculate(reference, age);
                     },
                     onDismissKeyboard: _dismissKeyboard,
                     onSliderChanged: (mark) {
                       _dismissKeyboard();
-                      _markPreset = null;
+                      _selectObjective();
                       _controllers[test.id]!.text = _formatMarkForInput(
                         test.id,
                         mark,

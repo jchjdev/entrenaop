@@ -158,19 +158,8 @@ class FasPeriodic2027Reference {
     final table = _tableFor(testId, age);
     if (table == null) return null;
     final band = _ageBandFor(age);
-    final column = table.columnFor(band.id, category);
-    final scale = FasPeriodicScoreScale(
-      testId: testId,
-      betterDirection: table.direction,
-      thresholds: [
-        for (final row in table.rows)
-          FasPeriodicScoreThreshold(mark: row.mark, points: row.scores[column]),
-      ],
-      // El anexo I ordena eliminar las centésimas en agilidad.
-      markResolution: testId == 'agility_speed_circuit' ? 100 : 1,
-    );
     final calculation = const FasPeriodicScoreCalculator().calculate(
-      scale: scale,
+      scale: _scoreScale(table, band, category),
       mark: mark,
       policy: policy,
     );
@@ -185,6 +174,36 @@ class FasPeriodic2027Reference {
         final int points => points >= minimumPointsPerTest,
         null => null,
       },
+    );
+  }
+
+  List<FasPeriodicScoreScale> scoreScalesFor({
+    required AssessmentCategory category,
+    required int age,
+  }) {
+    final band = _ageBandFor(age);
+    return [
+      for (final table in _tables.values)
+        if (table.requiredBelowAge == null || age < table.requiredBelowAge!)
+          _scoreScale(table, band, category),
+    ];
+  }
+
+  FasPeriodicScoreScale _scoreScale(
+    _ScoreTable table,
+    _AgeBand band,
+    AssessmentCategory category,
+  ) {
+    final column = table.columnFor(band.id, category);
+    return FasPeriodicScoreScale(
+      testId: table.testId,
+      betterDirection: table.direction,
+      thresholds: [
+        for (final row in table.rows)
+          FasPeriodicScoreThreshold(mark: row.mark, points: row.scores[column]),
+      ],
+      // El anexo I ordena eliminar las centésimas en agilidad.
+      markResolution: table.testId == 'agility_speed_circuit' ? 100 : 1,
     );
   }
 
