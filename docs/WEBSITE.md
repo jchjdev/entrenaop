@@ -1,5 +1,31 @@
 # Web pública de EntrenaOP
 
+## Calculadora TGCF en la web
+
+La maqueta de lanzamiento incorpora `website/next/tgcf.html`. La navegación
+de Deportistas y Entrenadores ofrece acceso directo, y la portada enlaza a la
+calculadora desde su bloque de herramientas gratuitas. La página de Entrenadores
+conserva el acceso al portal Trainer.
+
+El visitante indica edad, columna H/M y marcas, o rellena objetivos de mínimos,
+máximos y niveles A–D de Aire y Espacio. La suma y la nota sobre 10 son
+orientativas. El cálculo usa el baremo local de referencia del anexo II de la
+Orden DEF/15/2026, aplicable desde el 1 de enero de 2027. La web ejecuta el
+mismo código Dart de puntuación que la app con la copia incluida del baremo.
+Las marcas se procesan en memoria en el navegador. La página funciona sin
+cuenta y usa la revisión fijada al compilar. La app conserva la autoría
+versionada de ADMIN. [Contrato TGCF](PHYSICAL_ASSESSMENT_DOMAIN.md#puntuación-literal-del-tgcf).
+
+Para actualizar el motor y el baremo estático con la versión del repositorio,
+ejecutar `dart tools/build_website_tgcf.dart` y después
+`node --test tools/test_website_tgcf.cjs` desde la raíz. La entrega del
+30/11/2026 se conserva en `website/next/` para revisión local.
+
+Se comprobó la navegación en el navegador y la calculadora a 320, 390 y
+1440 px. Pasaron los tres casos del motor web, `flutter analyze` y 1.950
+pruebas raíz, con una omisión existente. El commit web `1413b2d` se conserva
+en la copia completa [website-2026-11-30-tgcf.bundle](audits/website-2026-11-30-tgcf.bundle).
+
 ## Movimiento en Trainer · WEB-012 · 31/10/2026
 
 Javier confirma el lenguaje visual de WEB-011 y pide extenderlo a entrenadores

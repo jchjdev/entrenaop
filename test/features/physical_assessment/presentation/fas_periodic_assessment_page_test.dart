@@ -1,3 +1,4 @@
+import 'package:entrenaop/features/physical_assessment/data/fas_periodic_reference_asset.dart';
 import 'package:entrenaop/features/physical_assessment/data/repositories/fas_periodic_assessment_repository.dart';
 import 'package:entrenaop/features/physical_assessment/domain/catalogs/fas_periodic_2027_reference.dart';
 import 'package:entrenaop/features/physical_assessment/presentation/pages/fas_periodic_assessment_page.dart';
@@ -8,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late FasPeriodic2027Reference reference;
-  setUpAll(() async => reference = await FasPeriodic2027Reference.load());
+  setUpAll(() async => reference = await loadFasPeriodicReferenceAsset());
 
   testWidgets('agilidad se edita en segundos y se guarda en milisegundos', (
     tester,

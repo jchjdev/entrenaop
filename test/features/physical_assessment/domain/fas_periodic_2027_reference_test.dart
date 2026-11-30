@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:entrenaop/features/physical_assessment/data/fas_periodic_reference_asset.dart';
 import 'package:entrenaop/features/physical_assessment/domain/catalogs/fas_periodic_2027_reference.dart';
 import 'package:entrenaop/features/physical_assessment/domain/entities/physical_assessment.dart';
 import 'package:entrenaop/features/physical_assessment/domain/services/fas_air_level_targets.dart';
@@ -12,7 +13,7 @@ void main() {
 
   late FasPeriodic2027Reference reference;
   setUpAll(() async {
-    reference = await FasPeriodic2027Reference.load();
+    reference = await loadFasPeriodicReferenceAsset();
   });
 
   test('los objetivos de Aire cumplen el anexo E en todo el baremo', () {

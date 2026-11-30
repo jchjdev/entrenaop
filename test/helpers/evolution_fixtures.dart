@@ -1,4 +1,5 @@
 // Datos ficticios para comprobar y capturar widgets reales sin cuentas ni red.
+import 'package:entrenaop/features/physical_assessment/data/fas_periodic_reference_asset.dart';
 import 'package:entrenaop/features/physical_assessment/data/repositories/fas_periodic_assessment_repository.dart';
 import 'package:entrenaop/features/physical_assessment/domain/catalogs/fas_periodic_2027_reference.dart';
 import 'package:entrenaop/features/physical_assessment/domain/entities/physical_assessment.dart';
@@ -86,7 +87,7 @@ PreparationMarksData evolutionTroopData() => PreparationMarksData(
 Future<PreparationMarksData> evolutionFasData({String? version}) async =>
     PreparationMarksData(
       goal: evolutionFas,
-      fasReference: await FasPeriodic2027Reference.load(),
+      fasReference: await loadFasPeriodicReferenceAsset(),
       fas: [
         FasPeriodicAssessmentEntry(
           id: 'fas-assessment',

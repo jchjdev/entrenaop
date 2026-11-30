@@ -1,3 +1,4 @@
+import 'package:entrenaop/features/physical_assessment/data/fas_periodic_reference_asset.dart';
 import 'package:entrenaop/features/physical_assessment/domain/catalogs/fas_periodic_2027_reference.dart';
 import 'package:entrenaop/features/physical_assessment/domain/catalogs/troop_assessment_reference.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -168,7 +169,7 @@ Future<Map<String, FasPeriodic2027Reference>> loadFasHistoryReferences({
     versions.toSet().map((version) async {
       if (result.containsKey(version)) return;
       if (version == FasPeriodic2027Reference.version) {
-        result[version] = await FasPeriodic2027Reference.load();
+        result[version] = await loadFasPeriodicReferenceAsset();
       } else if (repository != null) {
         try {
           result[version] = (await repository.load(

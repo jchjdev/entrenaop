@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'athlete_demo.dart';
 import 'frame_recorder.dart';
 
-import 'package:entrenaop/features/physical_assessment/domain/catalogs/fas_periodic_2027_reference.dart';
+import 'package:entrenaop/features/physical_assessment/data/fas_periodic_reference_asset.dart';
 
 void main() {
   testWidgets('graba el recorrido local del deportista sin cuentas ni red', (
@@ -19,7 +19,7 @@ void main() {
     );
     await recorder.mount(AthleteDemo(key: key), const Size(390, 844));
     key.currentState!.fasReference = await tester.runAsync(
-      FasPeriodic2027Reference.load,
+      loadFasPeriodicReferenceAsset,
     );
     recorder.chapter('home');
     await recorder.hold(2);

@@ -1,3 +1,4 @@
+import 'package:entrenaop/features/physical_assessment/data/fas_periodic_reference_asset.dart';
 import 'package:entrenaop/features/physical_assessment/data/repositories/builtin_assessment_reference_repository.dart';
 import 'package:entrenaop/features/physical_assessment/data/repositories/fas_periodic_assessment_repository.dart';
 import 'package:entrenaop/features/physical_assessment/domain/catalogs/fas_periodic_2027_reference.dart';
@@ -55,7 +56,7 @@ class _FasPeriodicAssessmentPageState extends State<FasPeriodicAssessmentPage> {
   Future<FasPeriodic2027Reference> _loadReference() async {
     if (widget.reference != null) return widget.reference!;
     final repository = widget.references;
-    if (repository == null) return FasPeriodic2027Reference.load();
+    if (repository == null) return loadFasPeriodicReferenceAsset();
     return (await repository.load(
       programId: 'fas_periodic_assessment',
       goalId: widget.goalId,

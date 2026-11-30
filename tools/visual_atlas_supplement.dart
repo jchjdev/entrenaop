@@ -2,6 +2,7 @@
 import 'package:entrenaop/core/theme/entrena_theme.dart';
 import 'package:entrenaop/features/dashboard/presentation/widgets/home_tools_section.dart';
 import 'package:entrenaop/features/physical_assessment/data/repositories/fas_periodic_assessment_repository.dart';
+import 'package:entrenaop/features/physical_assessment/data/fas_periodic_reference_asset.dart';
 import 'package:entrenaop/features/physical_assessment/domain/catalogs/fas_periodic_2027_reference.dart';
 import 'package:entrenaop/features/physical_assessment/domain/entities/physical_assessment.dart';
 import 'package:entrenaop/features/physical_assessment/domain/repositories/physical_assessment_repository.dart';
@@ -139,7 +140,7 @@ void main() {
     tester,
   ) async {
     final client = fixtureClient;
-    final reference = await tester.runAsync(FasPeriodic2027Reference.load);
+    final reference = await tester.runAsync(loadFasPeriodicReferenceAsset);
     await mount(
       tester,
       FasPeriodicHistoryPage(

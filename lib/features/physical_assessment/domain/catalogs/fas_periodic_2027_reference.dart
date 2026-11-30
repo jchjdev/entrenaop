@@ -1,8 +1,5 @@
-import 'dart:convert';
-
 import 'package:entrenaop/features/physical_assessment/domain/entities/physical_assessment.dart';
 import 'package:entrenaop/features/physical_assessment/domain/services/fas_periodic_score_calculator.dart';
-import 'package:flutter/services.dart';
 
 /// Catálogo íntegro y versionado del anexo II de la Orden DEF/15/2026.
 ///
@@ -30,11 +27,6 @@ class FasPeriodic2027Reference {
   String get referenceSourceUrl => _data['sourceUrl'] as String;
   String get referenceEffectiveFrom => _data['effectiveFrom'] as String;
   int get minimumPointsPerTest => _data['minimumPointsPerTest'] as int;
-
-  static Future<FasPeriodic2027Reference> load() async {
-    final raw = await rootBundle.loadString(assetPath);
-    return fromJson(jsonDecode(raw) as Map<String, dynamic>);
-  }
 
   static FasPeriodic2027Reference fromJson(Map<String, dynamic> data) =>
       _decode(data, legacy: true);

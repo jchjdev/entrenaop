@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:entrenaop/features/physical_assessment/data/fas_periodic_reference_asset.dart';
 import 'package:entrenaop/features/physical_assessment/data/repositories/builtin_assessment_reference_repository.dart';
 import 'package:entrenaop/features/physical_assessment/data/repositories/fas_periodic_assessment_repository.dart';
 import 'package:entrenaop/features/physical_assessment/domain/catalogs/fas_periodic_2027_reference.dart';
@@ -208,7 +209,7 @@ void main() {
   test(
     'las referencias FAS publicadas reproducen puntos y décimas de semilla',
     () async {
-      final legacy = await FasPeriodic2027Reference.load();
+      final legacy = await loadFasPeriodicReferenceAsset();
       final published = (await fasRevision()).asFas();
       for (final category in AssessmentCategory.values) {
         for (final age in [17, 25, 26, 40, 44, 45, 59, 60]) {
