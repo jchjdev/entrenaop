@@ -383,6 +383,15 @@ orientativa; la orden no define esa suma como resultado oficial. Antes de 2027
 etiqueta el resultado como referencia futura y nunca lo presenta como
 calificación oficial.
 
+### Nota orientativa sobre 10
+
+El resumen de la calculadora muestra la nota junto al total cuando todas las
+pruebas exigibles tienen puntuación determinada. Divide la suma entre 40
+para cuatro pruebas o entre 30 desde los 45 años, cuando deja de exigirse
+agilidad, y presenta dos decimales. Es una forma de leer el resultado del
+simulador. Los mínimos por ejercicio y los objetivos A–D de Aire y Espacio
+se aplican con sus propias reglas.
+
 ### Nombre visible de la calculadora TGCF
 
 La herramienta se muestra como «Calculadora TGCF», con «Baremo 2027» debajo

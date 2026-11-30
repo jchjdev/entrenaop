@@ -126,8 +126,16 @@ void main() {
     final profile = _BirthDateRepository(null);
     final repository = _Repository();
     await _showCalculator(tester, reference, profile, repository);
+    await tester.enterText(
+      find.byKey(const ValueKey('fas-mark-upper_body_push_ups_2_min')),
+      '14',
+    );
+    await tester.pump();
+    expect(find.text('20 puntos'), findsOneWidget);
+    expect(find.textContaining('Nota orientativa'), findsNothing);
     await _enterMarks(tester);
     expect(find.text('80 puntos'), findsOneWidget);
+    expect(find.text('Nota orientativa · 2,00/10'), findsOneWidget);
     expect(profile.saveCalls, 0);
     expect(repository.saveCalls, 0);
     expect(tester.takeException(), isNull);
@@ -501,6 +509,7 @@ void main() {
     expect(find.text('400 puntos'), findsOneWidget);
     await select('B');
     expect(find.text('311 puntos'), findsOneWidget);
+    expect(find.text('Nota orientativa · 7,78/10'), findsOneWidget);
     final menMark = mark();
     await tester.tap(find.text('M · mujeres'));
     await tester.pumpAndSettle();
@@ -510,6 +519,7 @@ void main() {
     await tester.enterText(age, '46');
     await tester.pumpAndSettle();
     expect(find.text('234 puntos'), findsOneWidget);
+    expect(find.text('Nota orientativa · 7,80/10'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('fas-mark-agility_speed_circuit')),
       findsNothing,
@@ -607,12 +617,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('0 pt'), findsOneWidget);
       expect(find.text('Hay pruebas bajo 20 puntos'), findsOneWidget);
+      expect(find.textContaining('Nota orientativa'), findsOneWidget);
       expect(tester.widget<FilledButton>(save).onPressed, isNotNull);
 
       await tester.enterText(run, '1610');
       await tester.pumpAndSettle();
       expect(find.text('— pt'), findsOneWidget);
       expect(find.text('Puntuación indeterminada'), findsOneWidget);
+      expect(find.textContaining('Nota orientativa'), findsNothing);
       expect(tester.widget<FilledButton>(save).onPressed, isNull);
       expect(repository.saveCalls, 0);
 

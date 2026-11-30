@@ -1,5 +1,10 @@
 # Registro de decisiones vigentes
 
+**Nota orientativa sobre 10 en TGCF · 30/11/2026.** Javier aprueba mostrar
+la nota junto al total cuando todas las pruebas exigibles tienen puntuación.
+Se conserva el criterio de aptitud y el selector A–D de Aire y Espacio.
+[Cálculo y presentación](PHYSICAL_ASSESSMENT_DOMAIN.md#nota-orientativa-sobre-10).
+
 **Objetivos A–D de Aire y Espacio en TGCF · 30/11/2026.** Javier aprueba
 añadir los cuatro objetivos del anexo E de la IG 60-28 debajo de Mínimos y
 Máximos. El selector rellena marcas según edad y sexo con el baremo común.

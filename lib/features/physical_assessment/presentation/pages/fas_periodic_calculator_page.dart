@@ -1014,6 +1014,14 @@ class _Results extends StatelessWidget {
                       height: 1.05,
                     ),
                   ),
+                  if (complete && !indeterminate && results.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      'Nota orientativa · ${NumberFormat('0.00', 'es').format(total / (10 * expectedTests))}/10',
+                      style: Theme.of(context).textTheme.labelMedium
+                          ?.copyWith(color: Colors.white70),
+                    ),
+                  ],
                 ],
               ),
             ),
