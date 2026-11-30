@@ -4,7 +4,8 @@
 
 La maqueta de lanzamiento incorpora `website/next/tgcf.html`. La navegación
 de Deportistas y Entrenadores ofrece acceso directo, y la portada enlaza a la
-calculadora desde su bloque de herramientas gratuitas. La página de Entrenadores
+calculadora desde su bloque de herramientas. Javier elige presentar la utilidad
+por su nombre, con un texto centrado en el cálculo. La página de Entrenadores
 conserva el acceso al portal Trainer.
 
 El visitante indica edad, columna H/M y marcas, o rellena objetivos de mínimos,
@@ -23,8 +24,10 @@ ejecutar `dart tools/build_website_tgcf.dart` y después
 
 Se comprobó la navegación en el navegador y la calculadora a 320, 390 y
 1440 px. Pasaron los tres casos del motor web, `flutter analyze` y 1.950
-pruebas raíz, con una omisión existente. El commit web `1413b2d` se conserva
-en la copia completa [website-2026-11-30-tgcf.bundle](audits/website-2026-11-30-tgcf.bundle).
+pruebas raíz, con una omisión existente. El ajuste de textos se comprobó en la
+portada a las mismas anchuras y calculando los mínimos en TGCF. Los commits web
+`1413b2d` y `cd1d864` se conservan en la copia completa
+[website-2026-11-30-tgcf.bundle](audits/website-2026-11-30-tgcf.bundle).
 
 ## Movimiento en Trainer · WEB-012 · 31/10/2026
 

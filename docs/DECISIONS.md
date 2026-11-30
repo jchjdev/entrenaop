@@ -1,10 +1,12 @@
 # Registro de decisiones vigentes
 
-**Calculadora TGCF gratuita en la web · 30/11/2026.** Javier pide una pestaña
+**Calculadora TGCF en la web · 30/11/2026.** Javier pide una pestaña
 para calcular online y retomar la conexión de la portada con entrenadores.
 La maqueta enlaza Deportistas, Entrenadores y Calculadora TGCF. La calculadora
 usa el baremo 2027 de referencia y calcula en el navegador sin cuenta ni
-historial. [Alcance](WEBSITE.md#calculadora-tgcf-en-la-web).
+historial. Javier pide presentarla por su nombre y retirar el reclamo de
+gratuidad de la portada y de la calculadora.
+[Alcance](WEBSITE.md#calculadora-tgcf-en-la-web).
 
 **Nota orientativa sobre 10 en TGCF · 30/11/2026.** Javier aprueba mostrar
 la nota junto al total cuando todas las pruebas exigibles tienen puntuación.
