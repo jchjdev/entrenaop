@@ -1,5 +1,11 @@
 # Registro de decisiones vigentes
 
+**Web de lanzamiento para revisión privada · 01/12/2026.** Javier confirma
+la portada, Calculadora TGCF y Entrenadores para la primera publicación. Pide
+retirar los precios provisionales y la contratación de prueba, conservar el
+registro y el acceso al portal Trainer y revisar la web en privado.
+[Alcance](WEBSITE.md#primera-web-de-lanzamiento).
+
 **Calculadora TGCF en la web · 30/11/2026.** Javier pide una pestaña
 para calcular online y retomar la conexión de la portada con entrenadores.
 La maqueta enlaza Deportistas, Entrenadores y Calculadora TGCF. La calculadora

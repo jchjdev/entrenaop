@@ -1,5 +1,26 @@
 # Web pública de EntrenaOP
 
+## Primera web de lanzamiento
+
+La entrega del 01/12/2026 reúne la portada de Deportistas, la Calculadora TGCF,
+Entrenadores y la política de privacidad. Entrenadores presenta las funciones
+del portal y enlaza su registro y su acceso desde la cabecera de la página y el
+bloque de inicio. Se retiran la comparativa de precios, la contratación de
+prueba y las preguntas ligadas a la oferta provisional. El alta profesional
+se completa en Trainer.
+
+La revisión se publicó en la [vista privada de EntrenaOP](https://entrenaop.javich.chatgpt.site)
+de Sites, con acceso reservado a la cuenta propietaria de ChatGPT. Las
+peticiones sin sesión a la portada, Entrenadores y su vídeo devolvieron 401.
+La publicación en `entrenaop.es` queda pendiente de la revisión de Javier.
+
+El commit web `4839c34` se conserva en la copia completa
+[website-2026-12-01-lanzamiento.bundle](audits/website-2026-12-01-lanzamiento.bundle).
+El ZIP local `build/entrenaop-web-2026-12-01.zip` contiene las cuatro páginas y
+sus recursos. Se comprobaron 82 referencias locales, el cálculo de mínimos del
+TGCF, el recorrido de navegación y los destinos de registro y acceso de Trainer
+en el navegador. Los tres casos del motor web pasaron.
+
 ## Calculadora TGCF en la web
 
 La maqueta de lanzamiento incorpora `website/next/tgcf.html`. La navegación
