@@ -1,5 +1,12 @@
 # Registro de decisiones vigentes
 
+**Velocidad en cinta junto al ritmo · 09/12/2026.** Javier confirma mostrar
+la equivalencia en km/h con un decimal junto al ritmo objetivo de los tramos
+de carrera, también si se prescribe un rango, y debajo del tiempo de los
+2.000 m en la calculadora TGCF.
+[Series](RUNNING_STEPS_V2.md#velocidad-junto-al-ritmo)
+· [Calculadora TGCF](PHYSICAL_ASSESSMENT_DOMAIN.md#ritmo-y-velocidad-de-los-2000-m).
+
 **Web de lanzamiento para revisión privada · 01/12/2026.** Javier confirma
 la portada, Calculadora TGCF y Entrenadores para la primera publicación. Pide
 retirar los precios provisionales y la contratación de prueba, conservar el

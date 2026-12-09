@@ -1,3 +1,4 @@
+import 'package:entrenaop/core/presentation/running_pace_label.dart';
 import 'package:entrenaop/features/workouts/domain/entities/workout_template.dart';
 import 'package:entrenaop/features/workouts/presentation/bloc/workout_preview_cubit.dart';
 import 'package:entrenaop/features/workouts/presentation/bloc/workout_preview_state.dart';
@@ -809,13 +810,12 @@ String _setPrescription(
     parts.add('RIR ${_number(set.targetRir!)}');
   }
   if (set.targetRpe case final rpe?) parts.add('RPE ${_number(rpe)}');
-  if (set.targetPaceMinSecondsPerKm case final fastest?) {
-    final slowest = set.targetPaceMaxSecondsPerKm!;
-    parts.add(
-      fastest == slowest
-          ? '${_pace(fastest)}/km'
-          : '${_pace(fastest)}–${_pace(slowest)}/km',
-    );
+  if (runningPaceAndSpeedLabel(
+        set.targetPaceMinSecondsPerKm,
+        set.targetPaceMaxSecondsPerKm,
+      )
+      case final pace?) {
+    parts.add(pace);
   }
   if (set.recoveryType case final recovery?) {
     final mode = switch (recovery) {
@@ -836,9 +836,6 @@ String _setPrescription(
   }
   return parts.join(' · ');
 }
-
-String _pace(int seconds) =>
-    '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
 
 String _duration(int seconds) {
   if (seconds < 60) return '$seconds s';

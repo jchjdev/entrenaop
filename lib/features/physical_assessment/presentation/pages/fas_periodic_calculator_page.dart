@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:entrenaop/core/presentation/running_pace_label.dart';
 import 'package:entrenaop/features/physical_assessment/data/fas_periodic_reference_asset.dart';
 import 'package:entrenaop/features/physical_assessment/data/repositories/builtin_assessment_reference_repository.dart';
 import 'package:entrenaop/features/physical_assessment/data/repositories/fas_periodic_assessment_repository.dart';
@@ -595,6 +598,8 @@ class _FasPeriodicCalculatorPageState extends State<FasPeriodicCalculatorPage> {
               final cardWidth = useTwoColumns
                   ? (constraints.maxWidth - 10) / 2
                   : constraints.maxWidth;
+              // La equivalencia de los 2.000 m puede ocupar dos líneas.
+              final minimumCardHeight = 200 + 120 * (textScale - 1);
               return GridView.builder(
                 key: const ValueKey('fas-tests-grid'),
                 shrinkWrap: true,
@@ -605,9 +610,12 @@ class _FasPeriodicCalculatorPageState extends State<FasPeriodicCalculatorPage> {
                   crossAxisSpacing: 10,
                   mainAxisSpacing: 10,
                   mainAxisExtent: useTwoColumns
-                      ? (constraints.maxWidth < 500
-                            ? cardWidth / 0.82
-                            : cardWidth / 1.55)
+                      ? math.max(
+                          constraints.maxWidth < 500
+                              ? cardWidth / 0.82
+                              : cardWidth / 1.55,
+                          minimumCardHeight,
+                        )
                       : 220 * textScale,
                 ),
                 itemBuilder: (context, index) {
@@ -736,6 +744,10 @@ class _MarkControl extends StatelessWidget {
   Widget build(BuildContext context) {
     final limits = range;
     final parsed = _parseMark(test.id, controller.text);
+    final isRun = test.id == 'run_2000_m';
+    final pace = isRun && parsed != null
+        ? runningPaceAndSpeedLabel(parsed / 2000)
+        : null;
     final fallback = passMark ?? limits?.minimum ?? 0;
     final sliderValue = limits == null
         ? 0.0
@@ -783,7 +795,27 @@ class _MarkControl extends StatelessWidget {
                 ),
               ],
             ),
-            Expanded(child: Center(child: _buildMarkField(context))),
+            Expanded(
+              child: Center(
+                child: isRun
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _buildMarkField(context),
+                          if (pace != null) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              pace,
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: Colors.white70),
+                            ),
+                          ],
+                        ],
+                      )
+                    : _buildMarkField(context),
+              ),
+            ),
             if (limits != null) ...[
               SliderTheme(
                 data: SliderTheme.of(context).copyWith(

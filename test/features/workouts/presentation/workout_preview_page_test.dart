@@ -372,7 +372,7 @@ void main() {
     expect(find.text('2 tramos ordenados'), findsOneWidget);
     expect(
       find.text(
-        'Tramo 1 · 400 m · 4:00–4:15/km · recuperación trotando · 200 m',
+        'Tramo 1 · 400 m · 4:00–4:15 min/km · 14,1–15,0 km/h · recuperación trotando · 200 m',
       ),
       findsOneWidget,
     );

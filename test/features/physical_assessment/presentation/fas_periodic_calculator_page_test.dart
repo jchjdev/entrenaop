@@ -435,6 +435,39 @@ void main() {
     expect(profile.saveCalls, 0);
   });
 
+  testWidgets('los 2.000 m muestran la velocidad del tiempo exacto', (
+    tester,
+  ) async {
+    await _showCalculator(
+      tester,
+      reference,
+      _BirthDateRepository(null),
+      _Repository(),
+    );
+    final run = find.byKey(const ValueKey('fas-mark-run_2000_m'));
+    await tester.ensureVisible(run);
+    expect(find.textContaining('km/h'), findsNothing);
+
+    await tester.enterText(run, '615');
+    await tester.pumpAndSettle();
+    final pace = find.text('3:08 min/km · 19,2 km/h');
+    expect(pace, findsOneWidget);
+    final editable = find.descendant(
+      of: run,
+      matching: find.byType(EditableText),
+    );
+    expect(tester.widget<EditableText>(editable).focusNode.hasFocus, isTrue);
+    expect(
+      tester.getTopLeft(pace).dy,
+      greaterThan(tester.getBottomLeft(run).dy),
+    );
+
+    await tester.enterText(run, '000');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('km/h'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('rellena objetivos por edad y sexo hasta editar una marca', (
     tester,
   ) async {
@@ -718,6 +751,7 @@ void main() {
     (width: 390.0, scale: 1.3),
     (width: 320.0, scale: 1.0),
     (width: 390.0, scale: 2.0),
+    (width: 560.0, scale: 1.5),
     (width: 800.0, scale: 1.0),
   ]) {
     testWidgets(
@@ -760,6 +794,7 @@ void main() {
           expect(editable.renderEditable.maxScrollExtent, 0);
           expect(tester.takeException(), isNull);
         }
+        expect(find.text('3:13 min/km · 18,7 km/h'), findsOneWidget);
         if (viewport.width >= 370 && viewport.scale < 1.6) {
           final first = find.ancestor(
             of: find.byKey(

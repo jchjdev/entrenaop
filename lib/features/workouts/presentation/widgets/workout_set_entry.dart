@@ -2,6 +2,7 @@ import '../../domain/services/workout_execution_rest_policy.dart';
 
 import 'dart:async';
 
+import 'package:entrenaop/core/presentation/running_pace_label.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -561,12 +562,14 @@ class _WorkoutSetEntryState extends State<WorkoutSetEntry> {
                   ),
               ],
             ),
-            if (set.targetPaceMinSecondsPerKm case final fastest?) ...[
+            if (runningPaceAndSpeedLabel(
+                  set.targetPaceMinSecondsPerKm,
+                  set.targetPaceMaxSecondsPerKm,
+                )
+                case final pace?) ...[
               const SizedBox(height: 7),
               Text(
-                fastest == set.targetPaceMaxSecondsPerKm
-                    ? 'Ritmo objetivo: ${workoutClock(fastest)}/km'
-                    : 'Ritmo objetivo: ${workoutClock(fastest)}–${workoutClock(set.targetPaceMaxSecondsPerKm!)}/km',
+                'Ritmo objetivo: $pace',
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.white70),
               ),

@@ -549,7 +549,10 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('Nota · Última serie diferente'), findsOneWidget);
-        expect(find.textContaining('5:00–5:30/km'), findsOneWidget);
+        expect(
+          find.textContaining('5:00–5:30 min/km · 10,9–12,0 km/h'),
+          findsOneWidget,
+        );
         expect(find.textContaining('recuperación andando'), findsOneWidget);
         expect(repository.startedRevisions, isEmpty);
         final calculator = find.text('Calcular ritmos y parciales');

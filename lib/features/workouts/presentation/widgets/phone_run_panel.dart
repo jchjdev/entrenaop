@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:entrenaop/core/presentation/running_pace_label.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -143,8 +144,12 @@ class PhoneRunPanelState extends State<PhoneRunPanel> {
                 1000,
           );
       final target = widget.set.targetDurationSeconds;
-      final targetFast = widget.set.targetPaceMinSecondsPerKm;
-      final targetSlow = widget.set.targetPaceMaxSecondsPerKm;
+      final targetPace = guided
+          ? runningPaceAndSpeedLabel(step?.fastestPace, step?.slowestPace)
+          : runningPaceAndSpeedLabel(
+              widget.set.targetPaceMinSecondsPerKm,
+              widget.set.targetPaceMaxSecondsPerKm,
+            );
       final status = switch (state.phase) {
         PhoneRunPhase.loading => 'Preparando grabación…',
         PhoneRunPhase.acquiring => 'Buscando señal GPS…',
@@ -189,13 +194,12 @@ class PhoneRunPanelState extends State<PhoneRunPanel> {
                 '${totals.distanceMeters.round()} / ${step.meters!.round()} m',
               RunningStepCompletion.manual => 'Hasta marcar vuelta',
             }),
+            if (targetPace != null) Text('Ritmo objetivo · $targetPace'),
             if (state.nextStep case final next?)
               Text('Después · ${next.kind.label}'),
           ],
-          if (!guided && targetFast != null && targetSlow != null)
-            Text(
-              'Ritmo orientativo · ${workoutClock(targetFast)}–${workoutClock(targetSlow)} min/km',
-            ),
+          if (!guided && targetPace != null)
+            Text('Ritmo orientativo · $targetPace'),
           if (!totals.distanceReliable) ...[
             const SizedBox(height: 8),
             const Text(

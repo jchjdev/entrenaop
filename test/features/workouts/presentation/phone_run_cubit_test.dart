@@ -56,12 +56,14 @@ void main() {
                   restAfterSeconds: 0,
                   status: WorkoutSetStatus.pending,
                 ),
-                steps: const [
+                steps: [
                   PhoneRunStep(
                     setId: 'serie',
                     kind: RunningStepKind.run,
                     completion: RunningStepCompletion.distance,
                     meters: 400,
+                    fastestPace: 270,
+                    slowestPace: scale == 1 ? 270 : 300,
                   ),
                 ],
                 onSave: (_) async => true,
@@ -96,6 +98,19 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Ritmo medio del tramo'), findsOneWidget);
       expect(find.text('Ritmo reciente'), findsNothing);
+      final target = find.text(
+        scale == 1
+            ? 'Ritmo objetivo · 4:30 min/km · 13,3 km/h'
+            : 'Ritmo objetivo · 4:30–5:00 min/km · 12,0–13,3 km/h',
+      );
+      await tester.scrollUntilVisible(target, 140);
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .getRect(find.byType(ListView))
+            .contains(tester.getCenter(target)),
+        isTrue,
+      );
       await tester.pumpWidget(const SizedBox());
     });
   }

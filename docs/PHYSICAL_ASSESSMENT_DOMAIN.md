@@ -392,6 +392,13 @@ agilidad, y presenta dos decimales. Es una forma de leer el resultado del
 simulador. Los mínimos por ejercicio y los objetivos A–D de Aire y Espacio
 se aplican con sus propias reglas.
 
+### Ritmo y velocidad de los 2.000 m
+
+Debajo de un tiempo válido se muestran el ritmo medio y la velocidad media
+para 2.000 m. La velocidad se calcula directamente a partir del tiempo y se
+muestra en km/h con un decimal. El ritmo se redondea al segundo para mostrarlo.
+Ambos valores son de consulta y se calculan de forma independiente del baremo.
+
 ### Nombre visible de la calculadora TGCF
 
 La herramienta se muestra como «Calculadora TGCF», con «Baremo 2027» debajo

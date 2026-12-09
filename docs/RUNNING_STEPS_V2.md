@@ -22,6 +22,13 @@ para resultados. Desde el 03/11 la exportación puede representar sus repeticion
 idénticas mediante `WorkoutRepeatStep`, sin cambiar esa secuencia ni el límite de
 cien pasos incluyendo recuperaciones.
 
+### Velocidad junto al ritmo
+
+En la vista previa y el entrenamiento se muestra la velocidad en km/h junto
+al ritmo objetivo de cada tramo que lo tenga. En un rango se presentan los
+km/h de menor a mayor, con un decimal, por ejemplo `4:30–5:00 min/km ·
+12,0–13,3 km/h`. Se obtiene de los segundos por kilómetro de la pauta.
+
 ## Repeticiones nativas al exportar · 03/11/2026
 
 En el lenguaje de producto se habla de series de carrera. Aquí «repetición»
