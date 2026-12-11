@@ -1,5 +1,15 @@
 # Desarrollo iOS en macOS
 
+## TestFlight interno y Salud
+
+El 11/12/2026 App Store Connect rechazó `1.39.1+86` porque faltaba
+`NSHealthUpdateUsageDescription` en `Runner.app`. En `1.39.2+87` el texto
+describe el acceso de solo lectura. El adaptador de HealthKit solicita permisos
+con `toShare: []`. La validación del Archive debe comprobar ambas descripciones
+de Salud en el `Info.plist` compilado antes de enviar Release Dev con la opción
+**TestFlight Internal Only**.
+[Configuración de HealthKit en Apple](https://developer.apple.com/documentation/xcode/configuring-healthkit-access).
+
 ## Distribución de pruebas · 03/11/2026
 
 Javier descarta TestFlight para este recorrido. Se conserva el flujo de GitHub

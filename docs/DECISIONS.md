@@ -1,5 +1,10 @@
 # Registro de decisiones vigentes
 
+**Salud en TestFlight interno · 11/12/2026.** Javier confirma corregir la
+descripción de privacidad que Apple exige en `Runner.app` y preparar la beta
+Dev `1.39.2+87` para el grupo interno. Las solicitudes de HealthKit son de solo
+lectura. [Distribución iOS](IOS_DEVELOPMENT.md#testflight-interno-y-salud).
+
 **Velocidad en la calculadora de ritmos · 11/12/2026.** Javier pide añadir
 la equivalencia en km/h junto al resumen del resultado de la calculadora de
 ritmos. Confirma la posición bajo el tiempo de la serie y el verde del
