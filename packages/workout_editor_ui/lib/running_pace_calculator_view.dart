@@ -577,10 +577,23 @@ class _ResultCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            Text(
-              showPace
-                  ? '${distanceLabel(calculation.distanceMeters)} en ${_clock(calculation.totalSeconds)} · $speed km/h'
-                  : '${distanceLabel(calculation.distanceMeters)} a ${_paceLabel(pace)} · $speed km/h',
+            Text.rich(
+              TextSpan(
+                text: showPace
+                    ? '${distanceLabel(calculation.distanceMeters)} en ${_clock(calculation.totalSeconds)} · '
+                    : '${distanceLabel(calculation.distanceMeters)} a ${_paceLabel(pace)} · ',
+                children: [
+                  TextSpan(
+                    text: '$speed km/h',
+                    style: TextStyle(
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? Colors.greenAccent
+                          : context.visuals.success,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
               style: TextStyle(color: _paceMuted(context, secondary: true)),
             ),
             if (showPace &&
@@ -601,28 +614,36 @@ class _ResultCard extends StatelessWidget {
               const SizedBox(height: 8),
               LayoutBuilder(
                 builder: (context, constraints) {
+                  const headingStyle = TextStyle(fontWeight: FontWeight.w800);
+                  final scaler = MediaQuery.textScalerOf(context);
+                  final heading = TextPainter(
+                    text: TextSpan(
+                      text: 'Acumulado',
+                      style: DefaultTextStyle.of(context).style
+                          .merge(headingStyle),
+                    ),
+                    textDirection: Directionality.of(context),
+                    textScaler: scaler,
+                  )..layout();
+                  final headingFits =
+                      heading.width <= (constraints.maxWidth - 16) / 3;
+                  heading.dispose();
                   final compact =
-                      constraints.maxWidth /
-                          (MediaQuery.textScalerOf(context).scale(14) / 14) <
-                      270;
+                      !headingFits ||
+                      constraints.maxWidth / (scaler.scale(14) / 14) < 270;
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (!compact) ...[
                         const Row(
                           children: [
-                            Expanded(
-                              child: Text(
-                                'Paso',
-                                style: TextStyle(fontWeight: FontWeight.w800),
-                              ),
-                            ),
+                            Expanded(child: Text('Paso', style: headingStyle)),
                             SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 'Tramo',
                                 textAlign: TextAlign.center,
-                                style: TextStyle(fontWeight: FontWeight.w800),
+                                style: headingStyle,
                               ),
                             ),
                             SizedBox(width: 8),
@@ -630,7 +651,7 @@ class _ResultCard extends StatelessWidget {
                               child: Text(
                                 'Acumulado',
                                 textAlign: TextAlign.end,
-                                style: TextStyle(fontWeight: FontWeight.w800),
+                                style: headingStyle,
                               ),
                             ),
                           ],

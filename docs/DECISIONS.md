@@ -2,8 +2,9 @@
 
 **Velocidad en la calculadora de ritmos · 11/12/2026.** Javier pide añadir
 la equivalencia en km/h junto al resumen del resultado de la calculadora de
-ritmos. Se muestra con un decimal y se mejora la lectura de los parciales
-cuando el ancho de pantalla es reducido. [Diseño](VISUAL_DESIGN.md#velocidad-en-el-resultado-de-la-calculadora-de-ritmos).
+ritmos. Confirma la posición bajo el tiempo de la serie y el verde del
+indicador de mínimos del TGCF. Pide corregir el corte de «Acumulado».
+[Diseño](VISUAL_DESIGN.md#velocidad-en-el-resultado-de-la-calculadora-de-ritmos).
 
 **Velocidad en cinta junto al ritmo · 09/12/2026.** Javier confirma mostrar
 la equivalencia en km/h con un decimal junto al ritmo objetivo de los tramos

@@ -3,6 +3,35 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('destaca la velocidad y evita partir la cabecera Acumulado', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(393, 850);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData.dark(),
+        builder: (context, child) => DefaultTextStyle.merge(
+          style: const TextStyle(fontSize: 18, letterSpacing: 1.2),
+          child: child!,
+        ),
+        home: const RunningPaceCalculatorPage(),
+      ),
+    );
+
+    final summary = tester.widget<Text>(
+      find.text('400 m a 3:40/km · 16,4 km/h'),
+    );
+    final speed = (summary.textSpan! as TextSpan).children!.single as TextSpan;
+    expect(speed.text, '16,4 km/h');
+    expect(speed.style?.color, Colors.greenAccent);
+    expect(find.text('Acumulado'), findsNothing);
+    expect(find.text('Acumulado: 1:28'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('muestra tiempo y parciales para el ejemplo de 400 metros', (
     tester,
   ) async {
