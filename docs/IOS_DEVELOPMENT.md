@@ -1,5 +1,18 @@
 # Desarrollo iOS en macOS
 
+## TestFlight externo por invitación
+
+La compilación `1.39.2+88` prepara el mismo código de la beta `1.39.2+87`
+para un grupo externo de TestFlight. Se incrementa el número de compilación y
+se archiva Release con `APP_ENV=development`. En la exportación de App Store
+Connect, `testFlightInternalTestingOnly` se fija a `false` y la numeración se
+toma de `pubspec.yaml`.
+
+La primera entrega externa requiere la revisión beta de Apple. En TestFlight,
+añadir la compilación al grupo externo y completar los datos de revisión.
+Tras la aprobación, invitar por correo a las personas elegidas.
+[Pruebas externas en Apple](https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers/).
+
 ## TestFlight interno y Salud
 
 El 11/12/2026 App Store Connect rechazó `1.39.1+86` porque faltaba

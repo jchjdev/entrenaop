@@ -1,5 +1,10 @@
 # Registro de decisiones vigentes
 
+**TestFlight para probadores externos · 11/12/2026.** Javier pide una
+compilación Dev para personas que probarán EntrenaOP con invitación por correo.
+La primera compilación externa se tramita mediante la revisión beta de Apple.
+[Distribución iOS](IOS_DEVELOPMENT.md#testflight-externo-por-invitación).
+
 **Salud en TestFlight interno · 11/12/2026.** Javier confirma corregir la
 descripción de privacidad que Apple exige en `Runner.app` y preparar la beta
 Dev `1.39.2+87` para el grupo interno. Las solicitudes de HealthKit son de solo
