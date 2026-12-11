@@ -813,6 +813,14 @@ distribución base del registro; el tamaño final de la imagen y las transicione
 entre trabajo, registro y descanso siguen en revisión. No se modifica código,
 SQL ni motores en este acuerdo documental.
 
+## Velocidad en el resultado de la calculadora de ritmos
+
+El resumen del resultado incluye la velocidad equivalente en km/h con un
+decimal. Por ejemplo, `400 m a 3:40/km · 16,4 km/h` aparece debajo de `1:28`.
+En el cálculo inverso, la velocidad se obtiene del ritmo exacto antes de
+redondearlo para mostrarlo. Los parciales conservan sus tiempos de tramo y
+acumulados, con espacio entre columnas y etiquetas por paso cuando hay poco ancho.
+
 ## Series originales; ampliaciones solo en Carreras · UI-034 · 15/10/2026
 
 Javier corrige el alcance de UI-032/033: quiere Series como antes y las

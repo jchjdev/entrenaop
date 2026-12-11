@@ -1,5 +1,10 @@
 # Registro de decisiones vigentes
 
+**Velocidad en la calculadora de ritmos · 11/12/2026.** Javier pide añadir
+la equivalencia en km/h junto al resumen del resultado de la calculadora de
+ritmos. Se muestra con un decimal y se mejora la lectura de los parciales
+cuando el ancho de pantalla es reducido. [Diseño](VISUAL_DESIGN.md#velocidad-en-el-resultado-de-la-calculadora-de-ritmos).
+
 **Velocidad en cinta junto al ritmo · 09/12/2026.** Javier confirma mostrar
 la equivalencia en km/h con un decimal junto al ritmo objetivo de los tramos
 de carrera, también si se prescribe un rango, y debajo del tiempo de los

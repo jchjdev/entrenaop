@@ -2,6 +2,7 @@ import 'package:entrena_ui/entrena_ui.dart';
 import 'package:workout_core/running_pace_calculator.dart';
 
 import 'duration_input_formatter.dart';
+import 'running_speed_label.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -530,6 +531,8 @@ class _ResultCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasIntermediateSplits = calculation.splits.length > 1;
+    final pace = calculation.paceSecondsPerKilometer;
+    final speed = runningSpeedLabel(pace);
     String distanceLabel(double meters) =>
         isSeries ? '${_number(meters)} m' : _formatDistance(meters);
     return Card(
@@ -576,8 +579,8 @@ class _ResultCard extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               showPace
-                  ? '${distanceLabel(calculation.distanceMeters)} en ${_clock(calculation.totalSeconds)}'
-                  : '${distanceLabel(calculation.distanceMeters)} a ${_paceLabel(calculation.paceSecondsPerKilometer)}',
+                  ? '${distanceLabel(calculation.distanceMeters)} en ${_clock(calculation.totalSeconds)} · $speed km/h'
+                  : '${distanceLabel(calculation.distanceMeters)} a ${_paceLabel(pace)} · $speed km/h',
               style: TextStyle(color: _paceMuted(context, secondary: true)),
             ),
             if (showPace &&
@@ -601,7 +604,7 @@ class _ResultCard extends StatelessWidget {
                   final compact =
                       constraints.maxWidth /
                           (MediaQuery.textScalerOf(context).scale(14) / 14) <
-                      240;
+                      270;
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -614,6 +617,7 @@ class _ResultCard extends StatelessWidget {
                                 style: TextStyle(fontWeight: FontWeight.w800),
                               ),
                             ),
+                            SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 'Tramo',
@@ -621,6 +625,7 @@ class _ResultCard extends StatelessWidget {
                                 style: TextStyle(fontWeight: FontWeight.w800),
                               ),
                             ),
+                            SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 'Acumulado',
@@ -674,6 +679,7 @@ class _ResultCard extends StatelessWidget {
                               : Row(
                                   children: [
                                     Expanded(child: Text(step)),
+                                    const SizedBox(width: 8),
                                     Expanded(
                                       child: Text(
                                         segment,
@@ -683,6 +689,7 @@ class _ResultCard extends StatelessWidget {
                                         ),
                                       ),
                                     ),
+                                    const SizedBox(width: 8),
                                     Expanded(
                                       child: Text(
                                         cumulative,

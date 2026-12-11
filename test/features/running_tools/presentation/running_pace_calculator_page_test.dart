@@ -21,6 +21,7 @@ void main() {
       findsNothing,
     );
     expect(find.text('Tiempo de la serie'), findsOneWidget);
+    expect(find.text('400 m a 3:40/km · 16,4 km/h'), findsOneWidget);
     expect(
       tester
           .widget<Text>(find.byKey(const ValueKey('running-total-time')))
@@ -45,6 +46,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('04:15'), findsWidgets);
+    expect(find.text('400 m a 4:15/km · 14,1 km/h'), findsOneWidget);
     expect(
       tester
           .widget<Text>(find.byKey(const ValueKey('running-total-time')))
@@ -70,7 +72,7 @@ void main() {
       await tester.enterText(input, '2000');
       await tester.pump();
       expect(totalText(tester), '7:20');
-      expect(find.text('2000 m a 3:40/km'), findsOneWidget);
+      expect(find.text('2000 m a 3:40/km · 16,4 km/h'), findsOneWidget);
       expect(find.text('2000 m · meta'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('running-calculation-mode')),
@@ -267,7 +269,7 @@ void main() {
       await tester.pump();
       expect(requiredPace(tester), '4:30/km');
       expect(find.text('Tiempo total'), findsNothing);
-      expect(find.text('10 km en 45:00'), findsOneWidget);
+      expect(find.text('10 km en 45:00 · 13,3 km/h'), findsOneWidget);
       expect(find.text('45:00'), findsWidgets);
       await tapVisible(tester, find.widgetWithText(ChoiceChip, '5 km').last);
       expect(requiredPace(tester), '4:30/km');
@@ -301,8 +303,16 @@ void main() {
       await tester.pump();
       expect(requiredPace(tester), '3:10/km');
       expect(find.text('1:16 / 400 m'), findsWidgets);
-      expect(find.text('2 km en 6:20'), findsOneWidget);
+      expect(find.text('2 km en 6:20 · 18,9 km/h'), findsOneWidget);
       expect(find.text('6:20'), findsOneWidget);
+
+      await tester.enterText(
+        find.byKey(const ValueKey('running-target-time-input')),
+        '6:19',
+      );
+      await tester.pump();
+      expect(requiredPace(tester), '≈ 3:10/km');
+      expect(find.text('2 km en 6:19 · 19,0 km/h'), findsOneWidget);
     },
   );
 
@@ -321,7 +331,7 @@ void main() {
     );
     await tester.pump();
     expect(requiredPace(tester), '≈ 4:59/km');
-    expect(find.text('42,195 km en 3:30:00'), findsOneWidget);
+    expect(find.text('42,195 km en 3:30:00 · 12,1 km/h'), findsOneWidget);
     expect(find.text('3:30:00'), findsOneWidget);
     expect(
       find.text(
