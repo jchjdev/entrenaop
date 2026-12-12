@@ -543,11 +543,7 @@ class _ToolClockPageState extends State<ToolClockPage>
   );
 
   Widget _preparationOption() => FilterChip(
-    label: Text(
-      _mode == _ClockMode.intervals
-          ? 'Cuenta atrás · $_preparationDuration s'
-          : 'Preparación · $_preparationDuration s',
-    ),
+    label: const Text('Preparación · $_preparationDuration s'),
     selected: _prepareBeforeStart,
     onSelected: (selected) => setState(() {
       if (_mode == _ClockMode.intervals) {

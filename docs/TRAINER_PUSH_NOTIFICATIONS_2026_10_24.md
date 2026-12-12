@@ -1,5 +1,11 @@
 # Avisos push del alumno · TRN-029 · 24/10/2026
 
+## Recepción en TestFlight · 12/12/2026
+
+Javier confirma que los avisos funcionan y que la respuesta de Isabel provoca
+una notificación en el teléfono del preparador. El aviso lleva un texto
+genérico y el contenido del mensaje se consulta en la app.
+
 ## Confirmar avisos tras una actualización · 12/12/2026
 
 Si el teléfono ya está registrado, Supabase puede conservar su asociación al

@@ -1,5 +1,10 @@
 # Registro de decisiones vigentes
 
+**Rótulo de la preparación del Reloj · 12/12/2026.** Javier prueba la cuenta
+previa y pide que Temporizador e Intervalos usen el mismo nombre. Ambos
+muestran «Preparación · 3 s».
+[Reloj](ATHLETE_TRAINER_NAVIGATION_2026_10_22.md#reloj--04112026).
+
 **Globo de avisos y lectura en el chat · 12/12/2026.** Javier pide que los
 avisos pendientes aparezcan en el icono del móvil y que abrir una conversación
 marque los mensajes que se muestran. La lectura se limita a esa conversación

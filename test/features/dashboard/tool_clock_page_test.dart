@@ -104,7 +104,7 @@ void main() {
   ) async {
     await open(tester);
     await tap(tester, 'Intervalos');
-    await tap(tester, 'Cuenta atrás · 3 s');
+    await tap(tester, 'Preparación · 3 s');
     await tester.enterText(find.widgetWithText(TextFormField, 'Rondas'), '2');
     await tap(tester, 'Iniciar');
     expect(find.text('Prepárate'), findsOneWidget);
@@ -284,7 +284,7 @@ void main() {
 
       await tap(tester, 'Intervalos');
       expect(find.text('00:20').hitTestable(), findsOneWidget);
-      expect(find.text('Cuenta atrás · 3 s').hitTestable(), findsOneWidget);
+      expect(find.text('Preparación · 3 s').hitTestable(), findsOneWidget);
       expect(find.text('Iniciar').hitTestable(), findsOneWidget);
       await tap(tester, 'Temporizador');
       expect(find.text('01:00').hitTestable(), findsOneWidget);
