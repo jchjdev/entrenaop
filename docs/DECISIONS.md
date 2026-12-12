@@ -1,5 +1,10 @@
 # Registro de decisiones vigentes
 
+**Acceso al directorio desde la web · 12/12/2026.** Javier señala que la
+maqueta de Deportistas no tiene un acceso al directorio. La portada incorpora
+«Buscar preparador» junto a Calculadora TGCF. Abre el directorio web existente.
+[Web pública](WEBSITE.md#buscar-preparador-desde-la-portada).
+
 **Biblioteca compacta en tablet · 12/12/2026.** Javier pide acercar los
 botones al contenido de las tarjetas de Ejercicios y Sesiones. Las tarjetas
 crecen con su contenido y ocupan una fila cuando hay espacio suficiente. En

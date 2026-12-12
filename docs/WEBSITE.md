@@ -1,5 +1,14 @@
 # Web pública de EntrenaOP
 
+## Buscar preparador desde la portada
+
+La maqueta local de Deportistas añade «Buscar preparador» junto a «Calculadora
+TGCF». Abre el [directorio público](https://trainer.entrenaop.es/#/directory),
+que muestra las fichas autorizadas para la web. El recorrido se comprobó en
+Chrome y el enlace cabe también a 320 px. Queda en la revisión web `28ba028`,
+disponible en la [copia completa](audits/website-2026-12-12-directorio.bundle).
+La portada pública y la vista privada de Sites siguen en su revisión anterior.
+
 ## Primera web de lanzamiento
 
 La entrega del 01/12/2026 reúne la portada de Deportistas, la Calculadora TGCF,
