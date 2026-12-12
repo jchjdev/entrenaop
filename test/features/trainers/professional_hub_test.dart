@@ -146,6 +146,36 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Formulario recibido a'), findsOneWidget);
   });
+
+  testWidgets('el enlace a Mensajes admite cambiar a Todos', (tester) async {
+    final repository = NoticeFixture();
+    final router = GoRouter(
+      initialLocation: '/my-trainer?view=notices&kind=message',
+      routes: [
+        GoRoute(
+          path: '/my-trainer',
+          builder: (_, state) => ProfessionalHubPage(
+            repository: repository,
+            userId: 'owner',
+            focusNotices: state.uri.queryParameters['view'] == 'notices',
+            initialNoticeKind: StudentNoticeKind.values.asNameMap()[state
+                .uri
+                .queryParameters['kind']],
+          ),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+    expect(repository.kinds.last, StudentNoticeKind.message);
+
+    await press(tester, 'Todos');
+
+    expect(router.state.uri.queryParameters, {'view': 'notices'});
+    expect(repository.kinds.last, isNull);
+  });
+
   testWidgets(
     'Resumen conserva entrada al vínculo e historial aunque no queden recursos',
     (tester) async {

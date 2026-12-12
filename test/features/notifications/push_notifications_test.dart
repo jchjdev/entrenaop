@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:entrenaop/features/notifications/notice_preferences.dart';
+import 'package:entrenaop/features/trainers/domain/student_notice_repository.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -8,9 +9,15 @@ import 'package:entrenaop/features/notifications/push_notifications.dart';
 import 'package:entrenaop/features/notifications/push_data.dart';
 import 'package:entrenaop/features/notifications/firebase_push_transport.dart';
 
-class Transport implements PushTransport, ProfessionalPushTransport {
+class Transport
+    implements
+        PushTransport,
+        ProfessionalPushTransport,
+        StudentPushOpenTransport {
   @override
   String? lastProfessionalKind;
+  @override
+  StudentPushOpen? lastStudentNotice;
   @override
   bool lastOpenWasReminder = false;
   @override
@@ -81,9 +88,23 @@ class Store implements PushStore {
   }
 }
 
-class Backend implements PushBackend, ProfessionalPushBackend {
+class Backend
+    implements PushBackend, ProfessionalPushBackend, StudentPushOpenBackend {
   String? professionalTarget;
   Completer<String?>? pendingProfessional;
+  StudentNoticeTarget? studentTarget;
+  Completer<StudentNoticeTarget?>? pendingStudentTarget;
+  final studentReferences = <String>[];
+  @override
+  Future<StudentNoticeTarget?> resolveStudentNotice(
+    PushAccount account,
+    String noticeReference,
+  ) async {
+    studentReferences.add(noticeReference);
+    if (pendingStudentTarget case final pending?) return pending.future;
+    return studentTarget;
+  }
+
   @override
   Future<String?> professionalRoute(PushAccount account, String kind) async =>
       pendingProfessional?.future ?? professionalTarget;
@@ -166,6 +187,81 @@ class Fixture {
 const a = PushAccount('A', 'bearer-A'), b = PushAccount('B', 'bearer-B');
 
 void main() {
+  test(
+    'el aviso del alumno abre solo el chat resuelto para su cuenta',
+    () async {
+      final f = Fixture();
+      addTearDown(f.coordinator.dispose);
+      await f.coordinator.setAccount(a);
+      f.transport.lastStudentNotice = const StudentPushOpen(
+        StudentNoticeKind.message,
+        'notice',
+      );
+      f.backend.studentTarget = const StudentNoticeTarget(
+        kind: StudentNoticeTargetKind.conversation,
+        targetId: 'relation',
+      );
+      f.transport.open.add(null);
+      await Future<void>.delayed(Duration.zero);
+      expect(
+        await f.coordinator.routeForOpen(),
+        '/my-trainer/conversations/relation?view=notices&kind=message',
+      );
+      expect(f.backend.studentReferences, ['notice']);
+      f.backend.studentTarget = null;
+      expect(
+        await f.coordinator.routeForOpen(),
+        '/my-trainer?view=notices&kind=message',
+      );
+
+      f.backend.pendingStudentTarget = Completer<StudentNoticeTarget?>();
+      final opening = f.coordinator.routeForOpen();
+      await f.coordinator.setAccount(b);
+      f.backend.pendingStudentTarget!.complete(
+        const StudentNoticeTarget(
+          kind: StudentNoticeTargetKind.conversation,
+          targetId: 'old-relation',
+        ),
+      );
+      expect(await opening, isNull);
+    },
+  );
+
+  test('una pauta abre la preparación, su fecha o la agenda general', () async {
+    final f = Fixture();
+    addTearDown(f.coordinator.dispose);
+    await f.coordinator.setAccount(a);
+    f.transport.lastStudentNotice = const StudentPushOpen(
+      StudentNoticeKind.assignment,
+      'notice',
+    );
+    f.transport.open.add(null);
+    await Future<void>.delayed(Duration.zero);
+    f.backend.studentTarget = StudentNoticeTarget(
+      kind: StudentNoticeTargetKind.workout,
+      targetId: 'workout',
+      scheduledDate: DateTime(2026, 12, 12),
+      programDeliveryId: 'program-delivery',
+    );
+    expect(
+      await f.coordinator.routeForOpen(),
+      '/my-trainer/programs/program-delivery',
+    );
+    f.backend.studentTarget = StudentNoticeTarget(
+      kind: StudentNoticeTargetKind.workout,
+      targetId: 'workout',
+      scheduledDate: DateTime(2026, 12, 12),
+    );
+    expect(await f.coordinator.routeForOpen(), '/plan/week?date=2026-12-12');
+    f.transport.lastStudentNotice = const StudentPushOpen(
+      StudentNoticeKind.assignment,
+      null,
+    );
+    f.transport.open.add(null);
+    await Future<void>.delayed(Duration.zero);
+    expect(await f.coordinator.routeForOpen(), '/plan/week');
+  });
+
   for (final kind in ['coachMessage', 'coachVideo']) {
     test('mantiene la apertura de $kind al volver al primer plano', () async {
       final f = Fixture();

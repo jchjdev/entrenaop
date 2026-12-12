@@ -6,6 +6,8 @@ declare trainer uuid:=gen_random_uuid(); pupil uuid:=gen_random_uuid(); other uu
  rel uuid:=gen_random_uuid(); op uuid:=gen_random_uuid(); delivery uuid:=gen_random_uuid();
  exercise uuid; t uuid; revised uuid; program uuid; revised_program uuid; scheduled uuid; execution uuid;
  payload jsonb; content jsonb; entries jsonb; j jsonb; before_count integer; move_fingerprint text; set_id uuid;
+ device uuid:=gen_random_uuid(); binding uuid:=gen_random_uuid(); claim uuid:=gen_random_uuid();
+ job_id uuid; lease_generation bigint; notice_ref uuid;
 begin
  insert into auth.users(id,email) values(trainer,trainer||'@trainer-programs.invalid'),
   (pupil,pupil||'@trainer-programs.invalid'),(other,other||'@trainer-programs.invalid');
@@ -14,6 +16,9 @@ begin
  insert into public.admin_permissions(user_id) values(other);
  insert into public.trainer_access(trainer_id,enabled,client_limit,last_reason) values(trainer,true,1,'Fixture programas privados');
  insert into public.trainer_client_relations(id,trainer_id,client_id,accepted_at) values(rel,trainer,pupil,now());
+ insert into push_private.installations(id,owner_id,secret_hash,binding_id,platform,token,token_hash)
+ values(device,pupil,repeat('a',64),binding,'ios',device::text,encode(sha256(convert_to(device::text,'UTF8')),'hex'));
+ update push_private.settings set enabled=true where singleton;
  select id into exercise from public.exercises where is_public and id<>'20000000-0000-4000-8000-000000000004' order by id limit 1;
  if exercise is null then raise exception 'Se requiere catálogo público.'; end if;
  payload:=jsonb_build_object('name','Sesión del programa privado','blocks',jsonb_build_array(jsonb_build_object(
@@ -50,6 +55,15 @@ begin
   jsonb_build_object('phase',1,'session',0,'date',current_date+2));
  perform public.assign_trainer_program(delivery,rel,program,entries,'Controla el descanso');
  perform public.assign_trainer_program(delivery,rel,program,entries,'Controla el descanso');
+ reset role;
+ update push_private.notice_jobs
+ set claim_id=claim,lease_generation=generation,lease_until=clock_timestamp()+interval '60 seconds'
+ where installation_id=device and owner_id=pupil and kind='assignment'
+ returning id,generation into job_id,lease_generation;
+ set local role service_role;
+ notice_ref:=(public.prepare_student_notice_job(job_id,claim,lease_generation,binding)->>'notice_ref')::uuid;
+ if notice_ref is null then raise exception 'Un lote de un solo programa pierde su destino';end if;
+ set local role authenticated;
  if jsonb_array_length(public.list_trainer_assignments(pupil))<>2 then raise exception 'Entrega no idempotente'; end if;
  j:=public.list_trainer_agenda(current_date,current_date+7);
  if jsonb_array_length(j)<>2 or j->0->>'client_id'<>pupil::text or j->0->>'template_id'<>t::text
@@ -82,8 +96,13 @@ begin
  end if;
  begin perform public.list_my_assigned_programs(pupil,delivery);
   raise exception 'Puede suplantar al alumno'; exception when insufficient_privilege then null; end;
+ begin perform public.resolve_my_trainer_notice(other,notice_ref);
+  raise exception 'Puede abrir un aviso de otra cuenta'; exception when insufficient_privilege then null; end;
  perform set_config('request.jwt.claim.sub',pupil::text,true);
  perform set_config('request.jwt.claims',jsonb_build_object('sub',pupil,'role','authenticated','aal','aal1')::text,true);
+ if public.resolve_my_trainer_notice(pupil,notice_ref)->>'program_delivery_id' is distinct from delivery::text then
+  raise exception 'El aviso no resuelve el programa pautado';
+ end if;
  begin perform public.get_trainer_program(program);raise exception 'Alumno abre biblioteca profesional';exception when insufficient_privilege then null;end;
  begin perform public.list_trainer_agenda_colors();
   raise exception 'Alumno consulta preferencias del entrenador'; exception when insufficient_privilege then null; end;

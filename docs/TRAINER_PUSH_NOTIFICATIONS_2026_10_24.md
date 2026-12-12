@@ -1,5 +1,18 @@
 # Avisos push del alumno · TRN-029 · 24/10/2026
 
+## Destino al tocar un aviso · 12/12/2026
+
+Un mensaje abre su conversación. Si falta su referencia o el destino ya
+no se puede resolver, abre Avisos filtrados por Mensajes. Una pauta abre
+el programa cuando todas las novedades del envío corresponden a un único
+programa pautado, o la fecha de agenda de una sesión suelta. Un lote con
+varios destinos abre la agenda.
+
+El envío mantiene el texto genérico y solo añade una referencia opaca del
+aviso cuando se puede identificar el destino. La app resuelve esa referencia
+en Supabase con la identidad y los permisos vigentes. Al abrir el chat se
+marcan los mensajes según se muestran en pantalla.
+
 ## Recepción en TestFlight · 12/12/2026
 
 Javier confirma que los avisos funcionan y que la respuesta de Isabel provoca

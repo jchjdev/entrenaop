@@ -43,10 +43,12 @@ class StudentNoticeTarget {
     required this.kind,
     required this.targetId,
     this.scheduledDate,
+    this.programDeliveryId,
   });
   final StudentNoticeTargetKind kind;
   final String targetId;
   final DateTime? scheduledDate;
+  final String? programDeliveryId;
 }
 
 class StudentConversationLink {

@@ -42,6 +42,7 @@ import 'package:entrenaop/features/trainers/presentation/pages/trainer_forms_pag
 import 'package:entrenaop/features/trainers/presentation/pages/trainer_assessments_page.dart';
 import 'package:entrenaop/features/trainers/data/trainer_assessment_repository.dart';
 import 'package:entrenaop/features/trainers/data/supabase_student_notice_repository.dart';
+import 'package:entrenaop/features/trainers/domain/student_notice_repository.dart';
 import 'package:entrenaop/features/trainers/data/supabase_student_assigned_programs_repository.dart';
 import 'package:entrenaop/features/trainers/presentation/pages/student_assigned_programs_page.dart';
 import 'package:entrenaop/features/trainers/presentation/pages/professional_hub_page.dart';
@@ -1662,6 +1663,63 @@ class AppRouter {
               routes: [
                 materialAppRoute(
                   path: '/my-trainer',
+                  routes: [
+                    _workflowRoute(
+                      path: 'conversations/:id',
+                      builder: (context, state) =>
+                          BlocBuilder<AuthCubit, AuthState>(
+                            bloc: authCubit,
+                            builder: (_, auth) => auth is! AuthAuthenticated
+                                ? const SizedBox.shrink()
+                                : TrainerStudentConversationPage(
+                                    key: ValueKey(
+                                      'conversation-${auth.user.id}-${state.pathParameters['id']}',
+                                    ),
+                                    relationId: state.pathParameters['id']!,
+                                    readIncoming: (messages) async {
+                                      final changed =
+                                          await SupabaseStudentNoticeRepository(
+                                            sl<SupabaseClient>(),
+                                            auth.user.id,
+                                          ).readConversationMessages(
+                                            state.pathParameters['id']!,
+                                            messages,
+                                          );
+                                      if (changed &&
+                                          !_studentNoticeReads.isClosed) {
+                                        _studentNoticeReads.add(null);
+                                      }
+                                    },
+                                    repository:
+                                        SupabaseTrainerMessageRepository(
+                                          sl<SupabaseClient>(),
+                                          auth.user.id,
+                                        ),
+                                  ),
+                          ),
+                    ),
+                    for (final programDetail in [false, true])
+                      materialAppRoute(
+                        parentNavigatorKey: _rootNavigatorKey,
+                        path: programDetail ? 'programs/:id' : 'programs',
+                        builder: (_, state) => BlocBuilder<AuthCubit, AuthState>(
+                          bloc: authCubit,
+                          builder: (_, auth) => auth is! AuthAuthenticated
+                              ? const SizedBox.shrink()
+                              : StudentAssignedProgramsPage(
+                                  key: ValueKey(
+                                    'assigned-program-${auth.user.id}-${state.pathParameters['id']}',
+                                  ),
+                                  deliveryId: state.pathParameters['id'],
+                                  repository:
+                                      SupabaseStudentAssignedProgramsRepository(
+                                        sl<SupabaseClient>(),
+                                        auth.user.id,
+                                      ),
+                                ),
+                        ),
+                      ),
+                  ],
                   builder: (_, state) => BlocBuilder<AuthCubit, AuthState>(
                     bloc: authCubit,
                     builder: (context, auth) => auth is! AuthAuthenticated
@@ -1673,6 +1731,8 @@ class AppRouter {
                             userId: auth.user.id,
                             focusNotices:
                                 state.uri.queryParameters['view'] == 'notices',
+                            initialNoticeKind: StudentNoticeKind.values
+                                .asNameMap()[state.uri.queryParameters['kind']],
                             repository: SupabaseStudentNoticeRepository(
                               sl<SupabaseClient>(),
                               auth.user.id,
@@ -1713,27 +1773,6 @@ class AppRouter {
                         sl<SupabaseClient>(),
                         auth.user.id,
                         forTrainer: false,
-                      ),
-                    ),
-            ),
-          ),
-        for (final programDetail in [false, true])
-          materialAppRoute(
-            path: programDetail
-                ? '/my-trainer/programs/:id'
-                : '/my-trainer/programs',
-            builder: (_, state) => BlocBuilder<AuthCubit, AuthState>(
-              bloc: authCubit,
-              builder: (_, auth) => auth is! AuthAuthenticated
-                  ? const SizedBox.shrink()
-                  : StudentAssignedProgramsPage(
-                      key: ValueKey(
-                        'assigned-program-${auth.user.id}-${state.pathParameters['id']}',
-                      ),
-                      deliveryId: state.pathParameters['id'],
-                      repository: SupabaseStudentAssignedProgramsRepository(
-                        sl<SupabaseClient>(),
-                        auth.user.id,
                       ),
                     ),
             ),
@@ -1816,37 +1855,6 @@ class AppRouter {
                 : TrainerStudentFormsPage(
                     key: ValueKey('trainer-forms-${auth.user.id}'),
                     repository: SupabaseTrainerStudentFormRepository(
-                      sl<SupabaseClient>(),
-                      auth.user.id,
-                    ),
-                  ),
-          ),
-        ),
-        _workflowRoute(
-          path: '/my-trainer/conversations/:id',
-          builder: (context, state) => BlocBuilder<AuthCubit, AuthState>(
-            bloc: authCubit,
-            builder: (_, auth) => auth is! AuthAuthenticated
-                ? const SizedBox.shrink()
-                : TrainerStudentConversationPage(
-                    key: ValueKey(
-                      'conversation-${auth.user.id}-${state.pathParameters['id']}',
-                    ),
-                    relationId: state.pathParameters['id']!,
-                    readIncoming: (messages) async {
-                      final changed =
-                          await SupabaseStudentNoticeRepository(
-                            sl<SupabaseClient>(),
-                            auth.user.id,
-                          ).readConversationMessages(
-                            state.pathParameters['id']!,
-                            messages,
-                          );
-                      if (changed && !_studentNoticeReads.isClosed) {
-                        _studentNoticeReads.add(null);
-                      }
-                    },
-                    repository: SupabaseTrainerMessageRepository(
                       sl<SupabaseClient>(),
                       auth.user.id,
                     ),

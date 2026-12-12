@@ -40,12 +40,14 @@ class ProfessionalHubPage extends StatefulWidget {
     required this.userId,
     this.onOpen,
     this.focusNotices = false,
+    this.initialNoticeKind,
     this.noticeEvents,
   });
   final StudentNoticeRepository repository;
   final String userId;
   final Future<void> Function(String)? onOpen;
   final bool focusNotices;
+  final StudentNoticeKind? initialNoticeKind;
   final Stream<void>? noticeEvents;
 
   @override
@@ -56,7 +58,7 @@ class _ProfessionalHubPageState extends State<ProfessionalHubPage>
     with WidgetsBindingObserver {
   StudentNoticeSnapshot? _data;
   List<StudentNotice> _items = [];
-  StudentNoticeKind? _kind;
+  late StudentNoticeKind? _kind = widget.initialNoticeKind;
   bool _busy = true;
   String? _error, _action;
   int _request = 0;
@@ -115,11 +117,15 @@ class _ProfessionalHubPageState extends State<ProfessionalHubPage>
     if (oldWidget.focusNotices != widget.focusNotices) {
       _showNotices = widget.focusNotices;
     }
-    if (oldWidget.userId != widget.userId ||
-        oldWidget.repository != widget.repository) {
+    final changedAccount =
+        oldWidget.userId != widget.userId ||
+        oldWidget.repository != widget.repository;
+    final changedDestination =
+        oldWidget.initialNoticeKind != widget.initialNoticeKind;
+    if (changedAccount || changedDestination) {
       _data = null;
       _items = [];
-      _kind = null;
+      _kind = widget.initialNoticeKind;
       _action = null;
       _load();
     }
@@ -184,6 +190,28 @@ class _ProfessionalHubPageState extends State<ProfessionalHubPage>
     if (GoRouter.maybeOf(context)?.state.uri.path == '/my-trainer') {
       context.go(notices ? '/my-trainer?view=notices' : '/my-trainer');
     }
+  }
+
+  void _selectKind(StudentNoticeKind? kind) {
+    if (_kind == kind) return;
+    final router = GoRouter.maybeOf(context);
+    if (router != null && router.state.uri.path == '/my-trainer') {
+      router.replace(
+        Uri(
+          path: '/my-trainer',
+          queryParameters: {
+            'view': 'notices',
+            if (kind != null) 'kind': kind.name,
+          },
+        ).toString(),
+      );
+      return;
+    }
+    setState(() {
+      _kind = kind;
+      _items = [];
+    });
+    _load();
   }
 
   Future<void> _noticeAction(
@@ -339,15 +367,7 @@ class _ProfessionalHubPageState extends State<ProfessionalHubPage>
                           ChoiceChip(
                             label: Text(_kindLabel(kind)),
                             selected: _kind == kind,
-                            onSelected: _busy
-                                ? null
-                                : (_) {
-                                    setState(() {
-                                      _kind = kind;
-                                      _items = [];
-                                    });
-                                    _load();
-                                  },
+                            onSelected: _busy ? null : (_) => _selectKind(kind),
                           ),
                       ],
                     ),

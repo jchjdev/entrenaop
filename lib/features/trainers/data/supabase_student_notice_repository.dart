@@ -180,6 +180,7 @@ class SupabaseStudentNoticeRepository implements StudentNoticeRepository {
       kind: kind,
       targetId: row['target_id'] as String,
       scheduledDate: date == null ? null : DateTime.parse(date),
+      programDeliveryId: row['program_delivery_id'] as String?,
     );
   }
 

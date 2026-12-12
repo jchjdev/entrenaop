@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../trainers/domain/student_notice_repository.dart';
 import 'notice_preferences.dart';
 
 class PushAccount {
@@ -53,6 +54,23 @@ abstract interface class PushTransport {
 /// Datos de apertura cerrados: el proveedor nunca decide una ruta ni un alumno.
 abstract interface class ProfessionalPushTransport {
   String? get lastProfessionalKind;
+}
+
+class StudentPushOpen {
+  const StudentPushOpen(this.kind, this.noticeReference);
+  final StudentNoticeKind kind;
+  final String? noticeReference;
+}
+
+abstract interface class StudentPushOpenTransport {
+  StudentPushOpen? get lastStudentNotice;
+}
+
+abstract interface class StudentPushOpenBackend {
+  Future<StudentNoticeTarget?> resolveStudentNotice(
+    PushAccount account,
+    String noticeReference,
+  );
 }
 
 abstract interface class PushChannelBackend {
@@ -132,6 +150,7 @@ class PushNotificationCoordinator extends ChangeNotifier {
   bool _initialized = false, _disposed = false;
   bool _pendingOpen = false;
   bool _openWasReminder = false;
+  StudentPushOpen? _studentNotice;
   String? _professionalKind;
   NoticePreferences preferences = const NoticePreferences();
   String? get accountId => _account?.id;
@@ -185,6 +204,10 @@ class PushNotificationCoordinator extends ChangeNotifier {
       _subscriptions.add(
         transport.openEvents.listen((_) {
           _openWasReminder = transport.lastOpenWasReminder;
+          final source = transport;
+          _studentNotice = source is StudentPushOpenTransport
+              ? (source as StudentPushOpenTransport).lastStudentNotice
+              : null;
           _professionalKind = transport is ProfessionalPushTransport
               ? (transport as ProfessionalPushTransport).lastProfessionalKind
               : null;
@@ -435,6 +458,32 @@ class PushNotificationCoordinator extends ChangeNotifier {
       return route ??
           (kind == 'coachMessage' ? '/coach/messages' : '/coach/videos');
     }
+    if (_studentNotice case final notice?) {
+      final resolver = backend;
+      final reference = notice.noticeReference;
+      StudentNoticeTarget? target;
+      if (resolver is StudentPushOpenBackend && reference != null) {
+        try {
+          target = await (resolver as StudentPushOpenBackend)
+              .resolveStudentNotice(account, reference);
+        } catch (_) {
+          // La bandeja o la agenda aplican los permisos de la cuenta actual.
+        }
+      }
+      if (!_currentIdentity(identityVersion, account)) return null;
+      if (notice.kind == StudentNoticeKind.message) {
+        return target?.kind == StudentNoticeTargetKind.conversation
+            ? '/my-trainer/conversations/${Uri.encodeComponent(target!.targetId)}?view=notices&kind=message'
+            : '/my-trainer?view=notices&kind=message';
+      }
+      if (target?.kind == StudentNoticeTargetKind.workout) {
+        if (target!.programDeliveryId case final program?) {
+          return '/my-trainer/programs/${Uri.encodeComponent(program)}';
+        }
+        return _agendaRoute(target.scheduledDate);
+      }
+      return _agendaRoute(null);
+    }
     if (!_openWasReminder) return '/my-trainer?view=notices';
     DateTime? date;
     try {
@@ -443,6 +492,10 @@ class PushNotificationCoordinator extends ChangeNotifier {
       /* La agenda propia sigue disponible. */
     }
     if (!_currentIdentity(identityVersion, account)) return null;
+    return _agendaRoute(date);
+  }
+
+  String _agendaRoute(DateTime? date) {
     if (date == null) return '/plan/week';
     final day =
         '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';

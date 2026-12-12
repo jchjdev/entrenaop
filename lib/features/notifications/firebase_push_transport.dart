@@ -5,6 +5,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../core/config/app_config.dart';
+import '../trainers/domain/student_notice_repository.dart';
 import 'push_notifications.dart';
 
 /// Con auto-init apagado, FlutterFire 17 no pide la dirección APNs al arrancar.
@@ -25,16 +26,41 @@ Future<void> prepareFirebasePushRegistration(
 
 /// Solo transporte. No utiliza Firebase Auth, base de datos ni Analytics.
 class FirebasePushTransport
-    implements PushTransport, ProfessionalPushTransport {
+    implements
+        PushTransport,
+        ProfessionalPushTransport,
+        StudentPushOpenTransport {
   @override
   bool lastOpenWasReminder = false;
   @override
   String? lastProfessionalKind;
+  @override
+  StudentPushOpen? lastStudentNotice;
   void _opened(RemoteMessage m) {
     lastOpenWasReminder =
         m.data['type'] == 'student_notices' &&
         m.data['notice_kind'] == 'reminder';
     final kind = m.data['notice_kind'];
+    final ref = m.data['notice_ref'];
+    final studentKind = m.data['type'] == 'student_notices'
+        ? switch (kind) {
+            'message' => StudentNoticeKind.message,
+            'assignment' => StudentNoticeKind.assignment,
+            _ => null,
+          }
+        : null;
+    lastStudentNotice = studentKind != null
+        ? StudentPushOpen(
+            studentKind,
+            ref is String &&
+                    RegExp(
+                      r'^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$',
+                      caseSensitive: false,
+                    ).hasMatch(ref)
+                ? ref
+                : null,
+          )
+        : null;
     lastProfessionalKind =
         m.data['type'] == 'coach_notices' &&
             (kind == 'coachMessage' || kind == 'coachVideo')

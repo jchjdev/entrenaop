@@ -13,7 +13,7 @@ export function createPushWorker(options: {
   enabled: boolean; secret: string; serviceRoleKey: string; projectId: string; rpc: Rpc;
   schedulerJwt?: string;
   consumeTicket?: (ticket: string) => Promise<boolean>;
-  send: (destination: string, kind: string, previousDay?: boolean, unreadCount?: number) => Promise<Outcome>;
+  send: (destination: string, kind: string, previousDay?: boolean, unreadCount?: number, noticeReference?: string) => Promise<Outcome>;
 }) {
   return async (request: Request): Promise<Response> => {
     const bearer=request.headers.get('Authorization') ?? '';
@@ -44,11 +44,11 @@ export function createPushWorker(options: {
       for (const job of jobs) {
         const identity = {p_id:job.job_id,p_claim:job.claim_id,p_generation:job.generation,p_binding:job.binding_id};
         try {
-          const current = await options.rpc('prepare_student_notice_job',identity) as {kind:string;previous_day?:boolean;unread_count?:number}|null;
+          const current = await options.rpc('prepare_student_notice_job',identity) as {kind:string;previous_day?:boolean;unread_count?:number;notice_ref?:string}|null;
           let outcome: Outcome | 'skipped' | 'deferred' = 'skipped';
           if (current?.kind === 'defer') outcome='deferred';
           else if (current && ['assignment','message','other','reminder','coachMessage','coachVideo'].includes(current.kind)) {
-            try { outcome = await options.send(job.token,current.kind,current.previous_day===true,current.unread_count); } catch { outcome='retry'; }
+            try { outcome = await options.send(job.token,current.kind,current.previous_day===true,current.unread_count,current.notice_ref); } catch { outcome='retry'; }
           }
           await options.rpc('finish_student_notice_job',{...identity,p_outcome:outcome});
           if (outcome==='invalid') await options.rpc('retire_invalid_push_device',{p_id:job.installation_id,p_binding:job.binding_id});
@@ -90,10 +90,13 @@ export function createFcmSender(account: ServiceAccount, fetcher: typeof fetch =
     accessToken=result.access_token; expiresAt=Date.now()+Math.min(result.expires_in??300,3600)*1000;
     return accessToken;
   }
-  return async (destination: string, kind = 'other', previousDay = false, unreadCount?: number): Promise<Outcome> => {
+  return async (destination: string, kind = 'other', previousDay = false, unreadCount?: number, noticeReference?: string): Promise<Outcome> => {
     const professional = kind === 'coachMessage' || kind === 'coachVideo';
     const badge = !professional && unreadCount !== undefined &&
       Number.isSafeInteger(unreadCount) && unreadCount >= 0 ? Math.min(unreadCount, 9999) : undefined;
+    const noticeRef = (kind === 'message' || kind === 'assignment') &&
+      typeof noticeReference === 'string' &&
+      /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(noticeReference) ? noticeReference : undefined;
     const collapse = professional ? 'entrenaop_'+kind : 'entrenaop_notices';
     const body = kind === 'coachMessage' ? 'Tienes mensajes de tus alumnos pendientes.' :
       kind === 'coachVideo' ? 'Tus alumnos han compartido vídeos de técnica pendientes de revisar.' :
@@ -104,7 +107,7 @@ export function createFcmSender(account: ServiceAccount, fetcher: typeof fetch =
     const response = await fetcher(`https://fcm.googleapis.com/v1/projects/${encodeURIComponent(account.project_id)}/messages:send`,{
       method:'POST',headers:{Authorization:'Bearer '+await bearer(),'Content-Type':'application/json'},
       body:JSON.stringify({message:{fid:destination,
-        notification:{title:'EntrenaOP',body},data:{type:professional ? 'coach_notices' : 'student_notices',notice_kind:kind},
+        notification:{title:'EntrenaOP',body},data:{type:professional ? 'coach_notices' : 'student_notices',notice_kind:kind,notice_ref:noticeRef},
         android:{collapse_key:collapse,priority:'NORMAL',ttl:'3600s',notification:{tag:collapse,notification_count:badge}},
         apns:{headers:{'apns-collapse-id':collapse,'apns-expiration':String(Math.floor(Date.now()/1000)+3600)},payload:{aps:{sound:'default',badge}}},
       }}),signal:AbortSignal.timeout(15000),

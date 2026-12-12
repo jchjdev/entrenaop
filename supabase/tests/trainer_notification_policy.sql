@@ -7,6 +7,7 @@ declare coach uuid:=gen_random_uuid();pupil uuid:=gen_random_uuid();other uuid:=
  device uuid:=gen_random_uuid();binding uuid:=gen_random_uuid();exercise uuid;template uuid;scheduled uuid;
  payload jsonb;snapshot jsonb;entry jsonb;job jsonb;prefs jsonb;group_id uuid;seen_generation bigint;idx integer;
  stamp timestamptz:=clock_timestamp();minute integer;target_day date;day_job uuid;count_before integer;trainer_name text;
+ claim uuid:=gen_random_uuid(); mixed_job uuid; mixed_generation bigint;
 begin
  insert into auth.users(id,email) values(coach,coach||'@notice-policy.invalid'),(pupil,pupil||'@notice-policy.invalid'),(other,other||'@notice-policy.invalid');
  insert into auth.mfa_factors(id,user_id,factor_type,status,created_at,updated_at) values(gen_random_uuid(),coach,'totp','verified',now(),now());
@@ -47,6 +48,16 @@ begin
  if (select sum(generation) from trainer_private.notice_groups where owner_id=pupil)<>32 or
     (select sum(generation) from push_private.notice_jobs where owner_id=pupil)<>32 then raise exception 'El reintento adelanta grupos sin insertar avisos';end if;
  if (select min(next_at) from push_private.notice_jobs where owner_id=pupil and kind='assignment')<stamp+interval '4 minutes' then raise exception 'Planificación sin espera de agrupación';end if;
+ update push_private.notice_jobs
+ set claim_id=claim,lease_generation=generation,lease_until=clock_timestamp()+interval '60 seconds'
+ where owner_id=pupil and kind='assignment'
+ returning id,generation into mixed_job,mixed_generation;
+ set local role service_role;
+ payload:=public.prepare_student_notice_job(mixed_job,claim,mixed_generation,binding);
+ if payload->>'kind' is distinct from 'assignment' or payload ? 'notice_ref' then
+  raise exception 'Un lote de sesiones sueltas elige un destino arbitrario';
+ end if;
+ reset role;
  perform set_config('request.jwt.claim.sub',pupil::text,true);
  perform set_config('request.jwt.claims',jsonb_build_object('sub',pupil,'role','authenticated','aal','aal1')::text,true);
  set local role authenticated;
@@ -79,6 +90,11 @@ begin
   raise exception 'El globo no coincide con los grupos pendientes';
  end if;
  reset role;
+ if not exists(select 1 from trainer_private.student_notices n
+   where n.id=(payload->>'notice_ref')::uuid and n.owner_id=pupil
+     and n.relation_id=rel and n.kind='message' and n.read_at is null) then
+  raise exception 'El push no referencia su mensaje pendiente';
+ end if;
  insert into trainer_private.student_notices(owner_id,relation_id,kind,source_id) values(pupil,rel,'message',gen_random_uuid());
  set local role service_role;
  perform public.finish_student_notice_job((job->>'job_id')::uuid,(job->>'claim_id')::uuid,(job->>'generation')::bigint,binding,'sent');

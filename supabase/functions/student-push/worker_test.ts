@@ -179,7 +179,9 @@ test('mensajes y vídeos profesionales usan colapsos distintos sin datos persona
     if(String(input).includes('oauth2.googleapis.com'))return Response.json({access_token:'temporary',expires_in:3600});
     payloads.push(JSON.parse(init!.body as string).message);return Response.json({name:'accepted'});
   });
-  await sender('fid','coachMessage',false,2);await sender('fid','coachVideo');await sender('fid','message',false,2);
+  const noticeRef='f70ca778-ecea-4030-8e27-a29d6b38d818';
+  await sender('fid','coachMessage',false,2,noticeRef);await sender('fid','coachVideo');
+  await sender('fid','message',false,2,noticeRef);
   assert.equal(new Set(payloads.map(p=>p.android.collapse_key)).size,3);
   for(const p of payloads.slice(0,2)) {
     assert.equal(p.data.type,'coach_notices');
@@ -190,8 +192,11 @@ test('mensajes y vídeos profesionales usan colapsos distintos sin datos persona
     assert.equal(p.apns.payload.aps.badge,undefined);
   }
   assert.equal(payloads[2].data.type,'student_notices');
+  assert.equal(payloads[2].data.notice_ref,noticeRef);
   assert.equal(payloads[2].apns.payload.aps.badge,2);
   assert.equal(payloads[2].android.notification.notification_count,2);
   await sender('fid','reminder',false,0);
   assert.equal(payloads[3].apns.payload.aps.badge,0);
+  await sender('fid','assignment',false,1,'https://other.invalid');
+  assert.equal(payloads[4].data.notice_ref,undefined);
 });

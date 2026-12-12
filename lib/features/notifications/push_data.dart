@@ -5,6 +5,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:trainer_access/authenticated_rpc.dart';
 import 'package:uuid/uuid.dart';
 
+import '../trainers/data/supabase_student_notice_repository.dart';
+import '../trainers/domain/student_notice_repository.dart';
 import 'push_notifications.dart';
 import 'notice_preferences.dart';
 
@@ -56,7 +58,11 @@ class LocalPushStore implements PushStore {
 }
 
 class SupabasePushBackend
-    implements PushBackend, ProfessionalPushBackend, PushChannelBackend {
+    implements
+        PushBackend,
+        ProfessionalPushBackend,
+        PushChannelBackend,
+        StudentPushOpenBackend {
   const SupabasePushBackend(this.client);
   final SupabaseClient client;
   Future<dynamic> _rpc(
@@ -73,6 +79,14 @@ class SupabasePushBackend
     'p_id': installation.id,
     'p_secret': installation.secret,
   };
+  @override
+  Future<StudentNoticeTarget?> resolveStudentNotice(
+    PushAccount account,
+    String noticeReference,
+  ) => SupabaseStudentNoticeRepository(
+    client,
+    account.id,
+  ).resolve(noticeReference);
   @override
   Future<String?> professionalRoute(PushAccount account, String kind) async {
     final row = await _rpc(account, 'resolve_my_coach_notice', {

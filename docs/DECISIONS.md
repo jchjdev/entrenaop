@@ -1,5 +1,12 @@
 # Registro de decisiones vigentes
 
+**Destino de los avisos del preparador · 12/12/2026.** Javier pide que al tocar
+un mensaje se abra su chat. Para una pauta con un único programa se abre la
+ficha del programa. Una sesión suelta abre su fecha en la agenda. Los avisos
+de mensaje sin destino resuelto abren Avisos filtrados por Mensajes y las
+tandas de planificación sin destino único abren la agenda.
+[Recorrido](TRAINER_PUSH_NOTIFICATIONS_2026_10_24.md).
+
 **Rótulo de la preparación del Reloj · 12/12/2026.** Javier prueba la cuenta
 previa y pide que Temporizador e Intervalos usen el mismo nombre. Ambos
 muestran «Preparación · 3 s».
