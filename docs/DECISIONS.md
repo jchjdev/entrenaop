@@ -1,5 +1,11 @@
 # Registro de decisiones vigentes
 
+**Globo de avisos y lectura en el chat · 12/12/2026.** Javier pide que los
+avisos pendientes aparezcan en el icono del móvil y que abrir una conversación
+marque los mensajes que se muestran. La lectura se limita a esa conversación
+y a los mensajes recibidos en la página.
+[Comportamiento por plataforma](TRAINER_PUSH_NOTIFICATIONS_2026_10_24.md).
+
 **Push de EntrenaOP Dev en TestFlight interno · 12/12/2026.** Javier habilita
 Push Notifications para el identificador de EntrenaOP y autoriza conectar a
 Firebase Dev una clave APNs limitada a ese identificador y a distribución.

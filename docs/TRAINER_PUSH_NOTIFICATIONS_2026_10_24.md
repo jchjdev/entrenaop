@@ -1,5 +1,17 @@
 # Avisos push del alumno · TRN-029 · 24/10/2026
 
+## Globo del icono y lectura del chat · 12/12/2026
+
+El envío de la bandeja del alumno incluye el número de grupos pendientes. iOS
+lo muestra en el icono si están permitidos los globos. Android usa su indicador
+de notificaciones activas y puede mostrar el número o un punto, según el
+lanzador. Al marcar el último aviso se limpia el indicador del alumno. Los
+avisos profesionales tienen sus propios canales de entrega.
+
+Al mostrar una página del chat se marcan los mensajes entrantes de esa página.
+Los avisos de otros preparadores, los de otras categorías y los mensajes
+recibidos después de la carga siguen pendientes.
+
 ## Preparación iOS para TestFlight · 12/12/2026
 
 El App ID de EntrenaOP tiene Push Notifications activo y Firebase Dev ya tiene

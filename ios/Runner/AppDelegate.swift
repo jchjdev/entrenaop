@@ -1,5 +1,6 @@
 import Flutter
 import UIKit
+import UserNotifications
 import firebase_messaging
 import device_health
 
@@ -19,6 +20,22 @@ import device_health
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "NotificationBadge") {
+      let channel = FlutterMethodChannel(
+        name: "es.entrenaop/notification_badge", binaryMessenger: registrar.messenger())
+      channel.setMethodCallHandler { call, result in
+        guard call.method == "setCount", let count = call.arguments as? Int, count >= 0 else {
+          result(FlutterMethodNotImplemented)
+          return
+        }
+        if #available(iOS 16.0, *) {
+          UNUserNotificationCenter.current().setBadgeCount(count)
+        } else {
+          UIApplication.shared.applicationIconBadgeNumber = count
+        }
+        result(nil)
+      }
+    }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PhoneRunLocation") {
       phoneRunLocation = PhoneRunLocation(messenger: registrar.messenger())
     }

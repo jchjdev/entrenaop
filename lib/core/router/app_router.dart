@@ -27,6 +27,7 @@ import 'package:trainer_access/directory/links.dart';
 import 'package:trainer_access/directory/presentation.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:entrenaop/features/notifications/platform_icon_badge.dart';
 import 'package:entrenaop/features/notifications/push_notifications_scope.dart';
 
 import 'package:trainer_access/trainer_access.dart';
@@ -183,6 +184,7 @@ class AppRouter {
   late final GoRouter config;
   final _rootNavigatorKey = GlobalKey<NavigatorState>();
   final _workflowExits = WorkflowExitRegistry();
+  final _studentNoticeReads = StreamController<void>.broadcast();
 
   AppRouter(
     AuthCubit authCubit, {
@@ -438,6 +440,19 @@ class AppRouter {
                       : _coachWorkspace(
                           auth.user.id,
                           StudentNavigationEntry(
+                            noticeReads: _studentNoticeReads.stream,
+                            updateIconBadge: PlatformIconBadge.update,
+                            iconBadgePreference: PushNotificationsScope.readOf(
+                              context,
+                            ),
+                            canShowIconBadge: () {
+                              final push = PushNotificationsScope.readOf(
+                                context,
+                              );
+                              return push?.accountId == auth.user.id &&
+                                  push?.enabled == true &&
+                                  push?.personalEnabled == true;
+                            },
                             noticeEvents: PushNotificationsScope.readOf(context)
                                 ?.notices,
                             key: ValueKey('student-navigation-${auth.user.id}'),
@@ -1818,6 +1833,19 @@ class AppRouter {
                       'conversation-${auth.user.id}-${state.pathParameters['id']}',
                     ),
                     relationId: state.pathParameters['id']!,
+                    readIncoming: (messages) async {
+                      final changed =
+                          await SupabaseStudentNoticeRepository(
+                            sl<SupabaseClient>(),
+                            auth.user.id,
+                          ).readConversationMessages(
+                            state.pathParameters['id']!,
+                            messages,
+                          );
+                      if (changed && !_studentNoticeReads.isClosed) {
+                        _studentNoticeReads.add(null);
+                      }
+                    },
                     repository: SupabaseTrainerMessageRepository(
                       sl<SupabaseClient>(),
                       auth.user.id,
@@ -1930,6 +1958,7 @@ class AppRouter {
 
   void dispose() {
     config.dispose();
+    unawaited(_studentNoticeReads.close());
     _notifier.dispose();
   }
 }

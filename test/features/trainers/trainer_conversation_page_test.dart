@@ -44,20 +44,24 @@ void main() {
     'el chat del iPhone refresca, conserva el borrador y se pausa en segundo plano',
     (t) async {
       final repository = _Messages();
+      final displayed = <String>[];
       await t.pumpWidget(
         MaterialApp(
           home: TrainerStudentConversationPage(
             repository: repository,
             relationId: 'strength',
+            readIncoming: (messages) async => displayed.addAll(messages),
           ),
         ),
       );
       await t.pumpAndSettle();
       expect(find.text('27-10-2026 10:01'), findsOneWidget);
+      expect(displayed, ['message-1']);
       await t.enterText(find.byType(TextField), 'Tengo una duda de técnica');
       await t.pump(const Duration(seconds: 15));
       await t.pumpAndSettle();
       expect(repository.reads, 2);
+      expect(displayed, ['message-1', 'message-2']);
       expect(find.text('Respuesta de strength número 2'), findsOneWidget);
       expect(
         t.widget<TextField>(find.byType(TextField)).controller!.text,

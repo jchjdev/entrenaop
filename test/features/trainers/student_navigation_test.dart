@@ -13,6 +13,35 @@ StudentNoticeSnapshot data(int unread) => StudentNoticeSnapshot(
 );
 
 void main() {
+  testWidgets('la lectura del chat actualiza y limpia el globo', (tester) async {
+    final reads = StreamController<void>.broadcast();
+    addTearDown(reads.close);
+    final counts = <int>[];
+    var pending = 3;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: StudentNavigationEntry(
+          loadSnapshot: () async => data(pending),
+          loadHasRelationship: () async => true,
+          noticeReads: reads.stream,
+          canShowIconBadge: () => true,
+          updateIconBadge: (count) async => counts.add(count),
+          child: const SizedBox(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(counts, [3]);
+    pending = 2;
+    reads.add(null);
+    await tester.pumpAndSettle();
+    expect(counts, [3, 2]);
+    pending = 0;
+    reads.add(null);
+    await tester.pumpAndSettle();
+    expect(counts, [3, 2, 0]);
+  });
+
   test(
     'push durante una lectura fuerza un snapshot posterior sin perder el aviso',
     () async {

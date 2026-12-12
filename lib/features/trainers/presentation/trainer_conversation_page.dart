@@ -8,13 +8,29 @@ class TrainerStudentConversationPage extends StatelessWidget {
     super.key,
     required this.repository,
     required this.relationId,
+    this.readIncoming,
   });
   final TrainerMessageRepository repository;
   final String relationId;
+  final Future<void> Function(List<String>)? readIncoming;
   @override
   Widget build(BuildContext context) => ConversationView(
     key: ValueKey('student-conversation-$relationId'),
     refreshInterval: const Duration(seconds: 15),
+    onDisplayed: readIncoming == null
+        ? null
+        : (entries) async {
+            final incoming = entries
+                .where((entry) => !entry.mine)
+                .map((entry) => entry.id)
+                .toList();
+            if (incoming.isEmpty) return;
+            try {
+              await readIncoming!(incoming);
+            } catch (_) {
+              // Volver a cargar el chat reintenta la lectura sin ocultar mensajes.
+            }
+          },
     header: () async {
       final detail = await repository.context(relationId);
       return ConversationHeader(title: detail.name, canSend: detail.canSend);

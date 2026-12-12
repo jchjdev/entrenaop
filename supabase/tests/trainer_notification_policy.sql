@@ -74,12 +74,35 @@ begin
  set local role service_role;
  job:=public.claim_student_notice_jobs(1)->0;
  if public.prepare_student_notice_job((job->>'job_id')::uuid,(job->>'claim_id')::uuid,(job->>'generation')::bigint,gen_random_uuid()) is not null then raise exception 'Acepta asociación obsoleta';end if;
- if public.prepare_student_notice_job((job->>'job_id')::uuid,(job->>'claim_id')::uuid,(job->>'generation')::bigint,binding)->>'kind'<>'message' then raise exception 'No prepara mensaje agrupado';end if;
+ payload:=public.prepare_student_notice_job((job->>'job_id')::uuid,(job->>'claim_id')::uuid,(job->>'generation')::bigint,binding);
+ if payload->>'kind' is distinct from 'message' or payload->>'unread_count' is distinct from '1' then
+  raise exception 'El globo no coincide con los grupos pendientes';
+ end if;
  reset role;
  insert into trainer_private.student_notices(owner_id,relation_id,kind,source_id) values(pupil,rel,'message',gen_random_uuid());
  set local role service_role;
  perform public.finish_student_notice_job((job->>'job_id')::uuid,(job->>'claim_id')::uuid,(job->>'generation')::bigint,binding,'sent');
  if public.claim_student_notice_jobs(1)<>'[]'::jsonb then raise exception 'Ignora pausa entre mensajes';end if;
+ reset role;
+ insert into trainer_private.student_notices(owner_id,relation_id,kind,source_id) values(pupil,rel,'message',other);
+ set local role authenticated;
+ if public.read_my_trainer_conversation_messages(pupil,gen_random_uuid(),array[other]) then
+  raise exception 'Marca mensajes de otra conversación';
+ end if;
+ begin
+  perform public.read_my_trainer_conversation_messages(other,rel,array[other]);
+  raise exception 'Acepta la identidad de otro alumno';
+ exception when insufficient_privilege then null;
+ end;
+ if not public.read_my_trainer_conversation_messages(pupil,rel,array[other]) then
+  raise exception 'No marca los mensajes presentados';
+ end if;
+ if public.read_my_trainer_conversation_messages(pupil,rel,array[other]) then
+  raise exception 'La lectura repetida no es idempotente';
+ end if;
+ if (public.get_my_trainer_notice_groups_v2(pupil)->'resources'->'unread_messages_by_conversation'->>rel::text)::int is distinct from 2 then
+  raise exception 'La lectura modifica mensajes que no se han presentado';
+ end if;
  reset role;
  if not exists(select 1 from push_private.notice_jobs where owner_id=pupil and kind='message' and generation>delivered_generation) then raise exception 'Pierde evento durante envío';end if;
  -- Se comprueba el descanso con dos cambios de horario reales de Madrid.

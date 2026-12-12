@@ -19,6 +19,16 @@ class SupabaseStudentNoticeRepository implements StudentNoticeRepository {
   static Map<String, dynamic> _row(dynamic value) =>
       Map<String, dynamic>.from(value as Map);
 
+  Future<bool> readConversationMessages(
+    String relationId,
+    List<String> messageIds,
+  ) async =>
+      await _rpc('read_my_trainer_conversation_messages', {
+        'p_relation_id': relationId,
+        'p_message_ids': messageIds,
+      }) ==
+      true;
+
   static StudentNoticeKind _kind(String value) =>
       StudentNoticeKind.values.firstWhere(
         (kind) => kind.name == value,

@@ -92,10 +92,10 @@ test('aplaza un cambio de descanso sin enviar ni gastar un reintento',async()=>{
 });
 test('el recordatorio conserva su tipo y día tras la revalidación',async()=>{
   const rpc:Rpc=async(name)=>name==='get_student_push_worker_configuration'
-    ? {enabled:true,firebase_project_id:'push-fixture'} : name==='claim_student_notice_jobs' ? [job] : {kind:'reminder',previous_day:true};
+      ? {enabled:true,firebase_project_id:'push-fixture'} : name==='claim_student_notice_jobs' ? [job] : {kind:'reminder',previous_day:true,unread_count:3};
   const worker=createPushWorker({enabled:true,secret,serviceRoleKey:serverKey,projectId:'push-fixture',rpc,
-    send:async(destination,kind,previousDay)=>{
-      assert.equal(destination,'private-destination');assert.equal(kind,'reminder');assert.equal(previousDay,true);return 'sent';
+    send:async(destination,kind,previousDay,unreadCount)=>{
+      assert.equal(destination,'private-destination');assert.equal(kind,'reminder');assert.equal(previousDay,true);assert.equal(unreadCount,3);return 'sent';
     }});
   assert.equal((await (await worker(request())).json()).sent,1);
 });
@@ -179,7 +179,7 @@ test('mensajes y vídeos profesionales usan colapsos distintos sin datos persona
     if(String(input).includes('oauth2.googleapis.com'))return Response.json({access_token:'temporary',expires_in:3600});
     payloads.push(JSON.parse(init!.body as string).message);return Response.json({name:'accepted'});
   });
-  await sender('fid','coachMessage');await sender('fid','coachVideo');await sender('fid','message');
+  await sender('fid','coachMessage',false,2);await sender('fid','coachVideo');await sender('fid','message',false,2);
   assert.equal(new Set(payloads.map(p=>p.android.collapse_key)).size,3);
   for(const p of payloads.slice(0,2)) {
     assert.equal(p.data.type,'coach_notices');
@@ -187,6 +187,11 @@ test('mensajes y vídeos profesionales usan colapsos distintos sin datos persona
     assert.equal(p.android.notification.tag,p.android.collapse_key);
     assert.equal(p.apns.headers['apns-collapse-id'],p.android.collapse_key);
     assert.equal(p.android.priority,'NORMAL');
+    assert.equal(p.apns.payload.aps.badge,undefined);
   }
   assert.equal(payloads[2].data.type,'student_notices');
+  assert.equal(payloads[2].apns.payload.aps.badge,2);
+  assert.equal(payloads[2].android.notification.notification_count,2);
+  await sender('fid','reminder',false,0);
+  assert.equal(payloads[3].apns.payload.aps.badge,0);
 });

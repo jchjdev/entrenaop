@@ -100,11 +100,19 @@ class StudentNavigationEntry extends StatefulWidget {
     required this.loadHasRelationship,
     required this.child,
     this.noticeEvents,
+    this.noticeReads,
+    this.updateIconBadge,
+    this.iconBadgePreference,
+    this.canShowIconBadge,
   });
   final Future<StudentNoticeSnapshot> Function() loadSnapshot;
   final Future<bool> Function() loadHasRelationship;
   final Widget child;
   final Stream<void>? noticeEvents;
+  final Stream<void>? noticeReads;
+  final Future<void> Function(int)? updateIconBadge;
+  final Listenable? iconBadgePreference;
+  final bool Function()? canShowIconBadge;
 
   @override
   State<StudentNavigationEntry> createState() => _StudentNavigationEntryState();
@@ -119,13 +127,26 @@ class _StudentNavigationEntryState extends State<StudentNavigationEntry>
   GoRouter? _router;
   String? _previousPath;
   StreamSubscription<void>? _push;
+  StreamSubscription<void>? _reads;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    controller.addListener(_syncIconBadge);
+    widget.iconBadgePreference?.addListener(_syncIconBadge);
     unawaited(controller.refresh());
     _listenPush();
+    _listenReads();
+  }
+
+  void _syncIconBadge() {
+    final snapshot = controller.snapshot;
+    if (snapshot == null) return;
+    final count = widget.canShowIconBadge?.call() == true
+        ? snapshot.unreadCount
+        : 0;
+    unawaited(widget.updateIconBadge?.call(count));
   }
 
   void _listenPush() {
@@ -135,10 +156,23 @@ class _StudentNavigationEntryState extends State<StudentNavigationEntry>
     );
   }
 
+  void _listenReads() {
+    unawaited(_reads?.cancel());
+    _reads = widget.noticeReads?.listen(
+      (_) => unawaited(controller.refreshAfterNotice()),
+    );
+  }
+
   @override
   void didUpdateWidget(covariant StudentNavigationEntry oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.noticeEvents != widget.noticeEvents) _listenPush();
+    if (oldWidget.noticeReads != widget.noticeReads) _listenReads();
+    if (oldWidget.iconBadgePreference != widget.iconBadgePreference) {
+      oldWidget.iconBadgePreference?.removeListener(_syncIconBadge);
+      widget.iconBadgePreference?.addListener(_syncIconBadge);
+      _syncIconBadge();
+    }
   }
 
   @override
@@ -147,6 +181,9 @@ class _StudentNavigationEntryState extends State<StudentNavigationEntry>
     final router = GoRouter.maybeOf(context);
     if (router == _router) return;
     _router?.routerDelegate.removeListener(_routeChanged);
+    widget.iconBadgePreference?.removeListener(_syncIconBadge);
+    controller.removeListener(_syncIconBadge);
+    unawaited(widget.updateIconBadge?.call(0));
     _router = router;
     _previousPath = router?.state.uri.path;
     router?.routerDelegate.addListener(_routeChanged);
@@ -174,6 +211,7 @@ class _StudentNavigationEntryState extends State<StudentNavigationEntry>
     _router?.routerDelegate.removeListener(_routeChanged);
     controller.dispose();
     unawaited(_push?.cancel());
+    unawaited(_reads?.cancel());
     super.dispose();
   }
 

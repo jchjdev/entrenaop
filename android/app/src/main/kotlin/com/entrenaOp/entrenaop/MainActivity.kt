@@ -1,6 +1,8 @@
 package com.entrenaOp.entrenaop
 
 import android.Manifest
+import android.app.Notification
+import android.app.NotificationManager
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
@@ -15,6 +17,7 @@ class MainActivity : FlutterActivity() {
     private var vibrationChannel: MethodChannel? = null
     private var screenChannel: MethodChannel? = null
     private var lockScreenChannel: MethodChannel? = null
+    private var badgeChannel: MethodChannel? = null
     private var workoutLockScreen: WorkoutLockScreen? = null
     private var phoneRunLocation: PhoneRunLocationChannel? = null
     private var notificationPermissionResult: MethodChannel.Result? = null
@@ -26,6 +29,19 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         phoneRunLocation = PhoneRunLocationChannel(this, flutterEngine.dartExecutor.binaryMessenger)
+        badgeChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger, "es.entrenaop/notification_badge",
+        ).also { channel ->
+            channel.setMethodCallHandler { call, result ->
+                val count = call.arguments as? Int
+                if (call.method != "setCount" || count == null || count < 0) {
+                    result.notImplemented()
+                } else {
+                    syncNoticeBadge(count)
+                    result.success(null)
+                }
+            }
+        }
         val lockScreen = WorkoutLockScreen(this)
         workoutLockScreen = lockScreen
         lockScreenChannel = MethodChannel(
@@ -106,6 +122,27 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    private fun syncNoticeBadge(count: Int) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val manager = getSystemService(NotificationManager::class.java)
+        val notice = manager.activeNotifications.firstOrNull { it.tag == "entrenaop_notices" }
+            ?: return
+        if (count == 0) {
+            manager.cancel(notice.tag, notice.id)
+        } else if (manager.areNotificationsEnabled() && notice.notification.number != count) {
+            // Conserva la notificación de FCM y su enlace sin volver a avisar.
+            val updated = Notification.Builder.recoverBuilder(this, notice.notification)
+                .setNumber(count)
+                .setOnlyAlertOnce(true)
+                .build()
+            try {
+                manager.notify(notice.tag, notice.id, updated)
+            } catch (_: SecurityException) {
+                // El usuario puede retirar el permiso entre la consulta y el envío.
+            }
+        }
+    }
+
     private fun requestVibrationPermission(result: MethodChannel.Result) {
         if (!isForeground || isFinishing) {
             result.success(false)
@@ -174,6 +211,8 @@ class MainActivity : FlutterActivity() {
         notificationPermissionResult = null
         vibrationChannel?.setMethodCallHandler(null)
         vibrationChannel = null
+        badgeChannel?.setMethodCallHandler(null)
+        badgeChannel = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
