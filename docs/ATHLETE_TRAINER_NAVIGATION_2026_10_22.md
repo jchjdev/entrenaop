@@ -124,6 +124,9 @@ la fase de preparación admite pausa y reanudación.
 Intervalos parte de 20 segundos de trabajo,
 10 de descanso y ocho rondas, todos editables. Con descanso cero, las rondas
 de trabajo se suceden directamente. El reloj termina con el último trabajo.
+El botón «Cuenta atrás · 3 s» añade una preparación opcional antes de la
+primera ronda al iniciar o repetir. La preparación se puede pausar y los
+tres segundos se añaden al tiempo de la tanda.
 
 Los tres modos admiten pausa, reanudación y reinicio. La acción principal del
 Reloj ocupa su propia fila. Vuelta y Reiniciar aparecen debajo como botones

@@ -99,6 +99,54 @@ void main() {
     );
   }
 
+  testWidgets('la cuenta atrás solo precede a la primera ronda de cada tanda', (
+    tester,
+  ) async {
+    await open(tester);
+    await tap(tester, 'Intervalos');
+    await tap(tester, 'Cuenta atrás · 3 s');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Rondas'), '2');
+    await tap(tester, 'Iniciar');
+    expect(find.text('Prepárate'), findsOneWidget);
+    expect(find.text('00:03'), findsOneWidget);
+    await advance(tester, 1);
+    await tap(tester, 'Pausar');
+    await advance(tester, 10);
+    expect(find.text('Preparación en pausa'), findsOneWidget);
+    expect(find.text('00:02'), findsOneWidget);
+    await tap(tester, 'Reanudar');
+    await advance(tester, 2);
+    expect(find.text('Trabajo · ronda 1 de 2'), findsOneWidget);
+    expect(find.text('00:20'), findsOneWidget);
+
+    await advance(tester, 9);
+    expect(cues.last, WorkoutCue.workStarted);
+    await advance(tester, 1);
+    expect(cues.last, WorkoutCue.halfway);
+    await advance(tester, 10);
+    expect(find.text('Descanso · ronda 1 de 2'), findsOneWidget);
+    await advance(tester, 10);
+    expect(find.text('Trabajo · ronda 2 de 2'), findsOneWidget);
+    expect(find.text('00:20'), findsOneWidget);
+    await advance(tester, 10);
+    await advance(tester, 10);
+    expect(find.text('Terminado'), findsOneWidget);
+    expect(cues, [
+      WorkoutCue.preparationTick,
+      WorkoutCue.preparationTick,
+      WorkoutCue.workStarted,
+      WorkoutCue.halfway,
+      WorkoutCue.workFinished,
+      WorkoutCue.workStarted,
+      WorkoutCue.halfway,
+      WorkoutCue.workFinished,
+    ]);
+
+    await tap(tester, 'Repetir');
+    expect(find.text('Prepárate'), findsOneWidget);
+    expect(find.text('00:03'), findsOneWidget);
+  });
+
   testWidgets(
     'el temporizador rápido mantiene el restante al pausar y reanudar',
     (tester) async {
@@ -236,6 +284,7 @@ void main() {
 
       await tap(tester, 'Intervalos');
       expect(find.text('00:20').hitTestable(), findsOneWidget);
+      expect(find.text('Cuenta atrás · 3 s').hitTestable(), findsOneWidget);
       expect(find.text('Iniciar').hitTestable(), findsOneWidget);
       await tap(tester, 'Temporizador');
       expect(find.text('01:00').hitTestable(), findsOneWidget);

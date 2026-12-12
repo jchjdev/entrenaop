@@ -1,5 +1,10 @@
 # Registro de decisiones vigentes
 
+**Cuenta atrás en Reloj → Intervalos · 12/12/2026.** Javier pide tiempo para
+colocarse antes de la primera ronda. El botón activa tres segundos de
+preparación al iniciar o repetir una tanda y usa los avisos del temporizador.
+[Recorrido](ATHLETE_TRAINER_NAVIGATION_2026_10_22.md#reloj--04112026).
+
 **Mensajes pendientes en Preparador · 12/12/2026.** Javier pide que la tarjeta
 de conversación del alumno indique si su preparador le ha escrito. El
 contador corresponde a los avisos de mensaje pendientes de esa conversación

@@ -43,6 +43,7 @@ class _ToolClockPageState extends State<ToolClockPage>
   Duration? _sampleAt;
   bool _started = false;
   bool _prepareCountdown = false;
+  bool _prepareIntervals = false;
   var _mode = _ClockMode.stopwatch;
   int? _preset = 60;
   String _custom = '';
@@ -58,12 +59,16 @@ class _ToolClockPageState extends State<ToolClockPage>
   int get _roundCount => int.tryParse(_rounds) ?? 0;
   int get _cycle => _workSeconds + _restSeconds;
   int get _countdownSeconds => _preset ?? parseDurationInput(_custom) ?? 0;
-  int get _preparationSeconds =>
-      _mode == _ClockMode.countdown && _prepareCountdown
-      ? _preparationDuration
-      : 0;
+  bool get _prepareBeforeStart => switch (_mode) {
+    _ClockMode.stopwatch => false,
+    _ClockMode.countdown => _prepareCountdown,
+    _ClockMode.intervals => _prepareIntervals,
+  };
+  int get _preparationSeconds => _prepareBeforeStart ? _preparationDuration : 0;
   bool get _preparing => _started && _elapsedSeconds < _preparationSeconds;
   bool get _configuringCountdown => !_started && _mode == _ClockMode.countdown;
+  bool get _configuringPreparation =>
+      !_started && _mode != _ClockMode.stopwatch;
 
   bool get _valid => switch (_mode) {
     _ClockMode.stopwatch => true,
@@ -76,25 +81,28 @@ class _ToolClockPageState extends State<ToolClockPage>
     _ClockMode.stopwatch => 0,
     _ClockMode.countdown => _preparationSeconds + _countdownSeconds,
     // El descanso separa rondas. La última termina al acabar el trabajo.
-    _ClockMode.intervals => _cycle * _roundCount - _restSeconds,
+    _ClockMode.intervals =>
+      _preparationSeconds + _cycle * _roundCount - _restSeconds,
   };
 
   bool get _finished =>
       _started && _mode != _ClockMode.stopwatch && _elapsedSeconds >= _total;
-  int get _round => _cycle == 0 ? 1 : _elapsedSeconds ~/ _cycle + 1;
-  bool get _resting => _cycle > 0 && _elapsedSeconds % _cycle >= _workSeconds;
+  int get _intervalElapsedSeconds =>
+      (_elapsedSeconds - _preparationSeconds).clamp(0, _elapsedSeconds);
+  int get _round => _cycle == 0 ? 1 : _intervalElapsedSeconds ~/ _cycle + 1;
+  bool get _resting =>
+      _cycle > 0 && _intervalElapsedSeconds % _cycle >= _workSeconds;
 
   int get _displaySeconds => switch (_mode) {
     _ClockMode.stopwatch => _elapsedSeconds,
-    _ClockMode.countdown when _preparing =>
-      _preparationSeconds - _elapsedSeconds,
+    _ when _preparing => _preparationSeconds - _elapsedSeconds,
     _ClockMode.countdown => (_total - _elapsedSeconds).clamp(
       0,
       _countdownSeconds,
     ),
     _ClockMode.intervals when _finished || !_valid => 0,
     _ClockMode.intervals =>
-      (_resting ? _cycle : _workSeconds) - _elapsedSeconds % _cycle,
+      (_resting ? _cycle : _workSeconds) - _intervalElapsedSeconds % _cycle,
   };
 
   @override
@@ -160,11 +168,12 @@ class _ToolClockPageState extends State<ToolClockPage>
         (previousRound != _round || wasResting != _resting)) {
       _signal(_resting ? WorkoutCue.workFinished : WorkoutCue.workStarted);
     } else if (_mode == _ClockMode.countdown || !_resting) {
-      final halfway = _mode == _ClockMode.countdown
-          ? Duration(seconds: _preparationSeconds) +
-                Duration(seconds: _countdownSeconds) ~/ 2
-          : Duration(seconds: (_round - 1) * _cycle) +
-                Duration(seconds: _workSeconds) ~/ 2;
+      final halfway =
+          Duration(seconds: _preparationSeconds) +
+          (_mode == _ClockMode.countdown
+              ? Duration(seconds: _countdownSeconds) ~/ 2
+              : Duration(seconds: (_round - 1) * _cycle) +
+                    Duration(seconds: _workSeconds) ~/ 2);
       if (previousElapsed < halfway && _elapsed >= halfway) {
         _signal(WorkoutCue.halfway);
       }
@@ -262,7 +271,7 @@ class _ToolClockPageState extends State<ToolClockPage>
                               child: _face(),
                             ),
                           ),
-                          if (_configuringCountdown) _preparationOption(),
+                          if (_configuringPreparation) _preparationOption(),
                         ],
                       ),
                     ),
@@ -291,8 +300,10 @@ class _ToolClockPageState extends State<ToolClockPage>
                     _face(),
                     const SizedBox(height: 8),
                     ..._options(),
-                    if (_configuringCountdown)
+                    if (_configuringPreparation) ...[
+                      const SizedBox(height: 8),
                       Center(child: _preparationOption()),
+                    ],
                     const SizedBox(height: 12),
                     _actions(),
                   ]),
@@ -532,9 +543,19 @@ class _ToolClockPageState extends State<ToolClockPage>
   );
 
   Widget _preparationOption() => FilterChip(
-    label: const Text('Preparación · $_preparationDuration s'),
-    selected: _prepareCountdown,
-    onSelected: (selected) => setState(() => _prepareCountdown = selected),
+    label: Text(
+      _mode == _ClockMode.intervals
+          ? 'Cuenta atrás · $_preparationDuration s'
+          : 'Preparación · $_preparationDuration s',
+    ),
+    selected: _prepareBeforeStart,
+    onSelected: (selected) => setState(() {
+      if (_mode == _ClockMode.intervals) {
+        _prepareIntervals = selected;
+      } else {
+        _prepareCountdown = selected;
+      }
+    }),
   );
 
   Widget _intervalOptions() => Wrap(
