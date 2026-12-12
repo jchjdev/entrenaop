@@ -64,9 +64,9 @@ void main() {
         ];
         expect(cards.first.height, lessThan(220));
         expect(cards.last.height, lessThan(220));
+        expect(cards.first.height, cards.last.height);
         if (sideBySide) {
           expect(cards.first.top, cards.last.top);
-          expect(cards.first.height, cards.last.height);
           expect(cards.first.right, lessThan(cards.last.left));
         } else {
           expect(cards.first.left, cards.last.left);
@@ -90,7 +90,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       tester.view.padding = const FakeViewPadding(top: 47, bottom: 34);
       addTearDown(tester.view.reset);
-      final router = _shellRouter();
+      final router = _shellRouter(guided: GuidedTestRepository());
       addTearDown(router.dispose);
       await tester.pumpWidget(
         MaterialApp.router(
@@ -105,14 +105,38 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      for (final (tab, browse, create) in [
-        ('Sesiones', 'Ver las mías', 'Crear sesión'),
-        ('Ejercicios', 'Ver los míos', 'Crear ejercicio'),
+      for (final (tab, official, personal, browse, create) in [
+        (
+          'Sesiones',
+          'Sesiones EntrenaOP',
+          'Mis sesiones',
+          'Ver las mías',
+          'Crear sesión',
+        ),
+        (
+          'Ejercicios',
+          'Ejercicios EntrenaOP',
+          'Mis ejercicios',
+          'Ver los míos',
+          'Crear ejercicio',
+        ),
       ]) {
         await tester.tap(find.text(tab));
         await tester.pumpAndSettle();
         expect(find.text(browse).hitTestable(), findsOneWidget);
         expect(find.text(create).hitTestable(), findsOneWidget);
+        final cardHeights = [
+          for (final title in [official, personal])
+            tester
+                .getSize(
+                  find.ancestor(
+                    of: find.text(title),
+                    matching: find.byType(EntrenaCard),
+                  ),
+                )
+                .height,
+        ];
+        expect(cardHeights.first, cardHeights.last, reason: tab);
         for (final scroll in tester.stateList<ScrollableState>(
           find.byType(Scrollable),
         )) {

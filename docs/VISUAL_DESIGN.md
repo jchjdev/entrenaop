@@ -2316,6 +2316,6 @@ se pueden actualizar.
 
 Ejercicios y Sesiones muestran la tarjeta de EntrenaOP y la personal al
 principio de la pestaña. Los botones siguen de cerca al título y la descripción.
-En pantalla ancha, las tarjetas van juntas con la altura de la que más espacio
-necesita. Con poco ancho o texto ampliado van una bajo otra. Se puede desplazar
-la pestaña si los controles no caben.
+Las tarjetas comparten la altura de la que más espacio necesita. En pantalla
+ancha van juntas. Con poco ancho o texto ampliado van una bajo otra. Se puede
+desplazar la pestaña si los controles no caben.

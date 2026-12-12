@@ -195,25 +195,19 @@ class _LibraryGroup extends StatelessWidget {
                 20,
                 12 + MediaQuery.paddingOf(context).bottom,
               ),
-              child: vertical
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        official,
-                        const SizedBox(height: 12),
-                        personal,
-                      ],
-                    )
-                  : IntrinsicHeight(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Expanded(child: official),
-                          const SizedBox(width: 14),
-                          Expanded(child: personal),
-                        ],
-                      ),
-                    ),
+              child: IntrinsicHeight(
+                child: Flex(
+                  direction: vertical ? Axis.vertical : Axis.horizontal,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: official),
+                    vertical
+                        ? const SizedBox(height: 12)
+                        : const SizedBox(width: 14),
+                    Expanded(child: personal),
+                  ],
+                ),
+              ),
             ),
           ),
         ],
