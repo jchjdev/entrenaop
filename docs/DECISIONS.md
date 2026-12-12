@@ -1,5 +1,13 @@
 # Registro de decisiones vigentes
 
+**Push de EntrenaOP Dev en TestFlight interno · 12/12/2026.** Javier habilita
+Push Notifications para el identificador de EntrenaOP y autoriza conectar a
+Firebase Dev una clave APNs limitada a ese identificador y a distribución.
+Firebase acepta la clave. La primera beta de push se prepara como
+`1.43.0+92`, junto con el contador por conversación y la cuenta atrás de
+Intervalos. La recepción física se verifica en el iPhone de ensayo.
+[Distribución iOS](IOS_DEVELOPMENT.md#push-en-testflight-interno).
+
 **Cuenta atrás en Reloj → Intervalos · 12/12/2026.** Javier pide tiempo para
 colocarse antes de la primera ronda. El botón activa tres segundos de
 preparación al iniciar o repetir una tanda y usa los avisos del temporizador.

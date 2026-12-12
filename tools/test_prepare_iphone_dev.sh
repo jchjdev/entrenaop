@@ -9,7 +9,7 @@ export IPHONE_FIXTURE_LOG="$fixture_dir/commands.log"
 export IPHONE_FIXTURE_OS=Darwin IPHONE_FIXTURE_FAIL=false
 
 # Verifica el entorno y el corte ante fallos sin firma, Mac ni datos de cuentas.
-for name in uname flutter dart git xcodebuild open; do
+for name in uname flutter dart git xcodebuild open plutil; do
   cat > "$fixture_dir/bin/$name" <<'MOCK'
 #!/usr/bin/env bash
 set -euo pipefail
@@ -23,6 +23,14 @@ case "$name" in
     elif [ "$IPHONE_FIXTURE_FAIL" = dependencies ]; then exit 7; fi ;;
   dart) if [ "$IPHONE_FIXTURE_FAIL" = build ]; then exit 8; fi ;;
   xcodebuild) echo 'Xcode fixture' ;;
+  plutil)
+    case "$2" in
+      PROJECT_ID) echo "${IPHONE_FIXTURE_PUSH_PROJECT:-entrenaop-dev}" ;;
+      BUNDLE_ID) echo com.entrenaOp.entrenaop ;;
+      GOOGLE_APP_ID) echo 1:123:ios:fixture ;;
+      GCM_SENDER_ID) echo 123 ;;
+      API_KEY) echo fixture-key ;;
+    esac ;;
 esac
 MOCK
   chmod +x "$fixture_dir/bin/$name"
@@ -41,6 +49,15 @@ echo 'Correcto: app principal, Release Dev explícito, identidad y apertura de X
 : > "$IPHONE_FIXTURE_LOG"
 bash "$script" --no-open > "$fixture_dir/no-open.out"
 if grep -q '^open|' "$IPHONE_FIXTURE_LOG"; then exit 1; fi
+
+: > "$IPHONE_FIXTURE_LOG"
+bash "$script" --push-plist "$fixture_dir/GoogleService-Info.plist" > "$fixture_dir/push.out"
+grep -F -- '--dart-define=PUSH_ENABLED=true --dart-define=PUSH_FIREBASE_PROJECT_ID=entrenaop-dev --dart-define=PUSH_FIREBASE_SENDER_ID=123 --dart-define=PUSH_FIREBASE_IOS_APP_ID=1:123:ios:fixture --dart-define=PUSH_FIREBASE_IOS_API_KEY=fixture-key' "$IPHONE_FIXTURE_LOG"
+if grep -q '^open|' "$IPHONE_FIXTURE_LOG"; then exit 1; fi
+
+: > "$IPHONE_FIXTURE_LOG"
+if IPHONE_FIXTURE_PUSH_PROJECT=other-project bash "$script" --push-plist "$fixture_dir/GoogleService-Info.plist" > "$fixture_dir/wrong-project.out" 2>&1; then exit 1; fi
+if grep -Eq '^(dart|open|xcodebuild)\|' "$IPHONE_FIXTURE_LOG"; then exit 1; fi
 
 : > "$IPHONE_FIXTURE_LOG"
 if bash "$script" --dart-define=APP_ENV=production > "$fixture_dir/arguments.out" 2>&1; then exit 1; fi

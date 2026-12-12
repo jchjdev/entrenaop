@@ -1,5 +1,38 @@
 # Desarrollo iOS en macOS
 
+## Push en TestFlight interno
+
+El 12/12/2026 se comprueba que Push Notifications y HealthKit están activados
+en `com.entrenaOp.entrenaop`. Firebase `entrenaop-dev` tiene la app **EntrenaOP
+iOS Dev** y acepta su clave APNs de distribución, limitada a ese identificador.
+La clave privada queda fuera del repositorio y de la compilación.
+
+En el Mac con Xcode 26.2 o posterior, descargar `GoogleService-Info.plist` de
+esa app en Firebase y preparar la compilación `1.43.0+92` desde la raíz.
+
+```bash
+bash tools/prepare_iphone_dev.sh --push-plist "$HOME/Downloads/GoogleService-Info.plist"
+xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
+  -destination 'generic/platform=iOS' -archivePath build/ios/EntrenaOP-Push-Dev.xcarchive \
+  -allowProvisioningUpdates \
+  ENTRENAOP_RELEASE_ENTITLEMENTS=Runner/RunnerTestFlightPush.entitlements archive
+```
+
+Comprobar la firma de `Runner.app`, `aps-environment=production`, Salud y
+`1.43.0 (92)` antes de distribuir el archivo en App Store Connect con
+**TestFlight Internal Only**. Apple APNs usa el entorno de distribución y la
+app mantiene Supabase y Firebase Dev. Instalar en el iPhone de ensayo, conceder
+el permiso desde **Preparador → Avisos del preparador** y comprobar que un
+mensaje de una cuenta vinculada llega con la app en segundo plano y abre la
+bandeja correcta. La firma, la instalación y la recepción física están
+pendientes de verificación.
+
+La actividad de carrera y fuerza usa ActivityKit local con
+`NSSupportsLiveActivities`. El GPS de la sesión en segundo plano se configura
+con `UIBackgroundModes` y Core Location. Estas funciones ya están configuradas
+en el proyecto. [ActivityKit](https://developer.apple.com/documentation/activitykit/displaying-live-data-with-live-activities) ·
+[Ubicación en segundo plano](https://developer.apple.com/documentation/corelocation/handling-location-updates-in-the-background).
+
 ## TestFlight externo por invitación
 
 La compilación `1.39.2+88` prepara el mismo código de la beta `1.39.2+87`
