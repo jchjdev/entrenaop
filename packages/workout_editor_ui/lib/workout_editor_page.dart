@@ -921,7 +921,7 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   controlAffinity: ListTileControlAffinity.leading,
-                  title: const Text('Omitir última recuperación'),
+                  title: const Text('Omitir último descanso'),
                   subtitle: Text(
                     canOmit
                         ? 'Solo se omite al terminar la última vuelta.'
@@ -1706,7 +1706,6 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
 
   Future<void> _repeatRunningRow(RunningEditorGroup group) async {
     var count = '${group.repetitions}';
-    var omit = group.omitLastRecovery;
     String? error;
     final next = await showDialog<WorkoutEditorSnapshot>(
       context: context,
@@ -1723,13 +1722,6 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
                 decoration: const InputDecoration(labelText: 'Veces'),
                 onChanged: (v) => count = v,
               ),
-              if (group.paired || _segments[group.first].recovery != null)
-                CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Omitir última recuperación'),
-                  value: omit,
-                  onChanged: (v) => update(() => omit = v ?? false),
-                ),
               if (error != null)
                 Text(
                   error!,
@@ -1751,7 +1743,7 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
                       WorkoutEditorSnapshot(_rawSnapshot()),
                       group,
                       int.tryParse(count) ?? 0,
-                      omitLastRecovery: omit,
+                      omitLastRecovery: group.omitLastRecovery,
                     ),
                   );
                 } on FormatException catch (failure) {
@@ -1766,6 +1758,24 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
     );
     if (next != null && mounted) {
       _applyRunningAction(next, expandedIndex: group.first);
+    }
+  }
+
+  void _setOmitLastRecovery(RunningEditorGroup group, bool omit) {
+    FocusScope.of(context).unfocus();
+    try {
+      final next = resizeRunningEditorGroup(
+        WorkoutEditorSnapshot(_rawSnapshot()),
+        group,
+        group.repetitions,
+        omitLastRecovery: omit,
+      );
+      _applyRunningAction(next, expandedIndex: group.first);
+    } on FormatException catch (failure) {
+      setState(() {
+        _invalidSegment = _segments[group.first];
+        _error = failure.message;
+      });
     }
   }
 
@@ -2140,6 +2150,17 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
           'Veces',
           110,
           onChanged: (_) => setState(() {}),
+        ),
+      if (group.repetitions > 1 &&
+          (group.paired || _segments[group.first].recovery != null))
+        CheckboxListTile(
+          contentPadding: EdgeInsets.zero,
+          controlAffinity: ListTileControlAffinity.leading,
+          title: const Text('Omitir último descanso'),
+          value: group.omitLastRecovery,
+          onChanged: _busy
+              ? null
+              : (value) => _setOmitLastRecovery(group, value ?? false),
         ),
       const SizedBox(height: 12),
       _runningFields(group),

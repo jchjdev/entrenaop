@@ -57,6 +57,13 @@ persistencia y validación de pasos, manteniendo las autoridades existentes.
 
 ## Creador de carrera compacto · INT-011
 
+En el deportista, ADMIN y Trainer, al abrir una serie con descanso aparece
+«Omitir último descanso» junto al número de repeticiones. En una combinación
+de tramos, está en «Repetir grupo». Para 10 × 400 m con 3 min de descanso y
+10 min de vuelta a la calma, marcarlo conserva las diez series y los nueve
+descansos entre ellas. Tras la décima, empieza la vuelta a la calma. La pauta
+guarda los pasos efectivos y Garmin recibe la omisión en su bloque nativo.
+
 El 22/10/2026 Javier señala el exceso de desplazamiento y la conversión visible
 de una recuperación en otro paso. Se contrasta el editor abierto de Garmin
 Connect sin modificar ni guardar su sesión. La solución común a deportista,

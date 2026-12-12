@@ -7,7 +7,7 @@ import 'package:workout_editor_ui/running_step_card.dart';
 import 'package:workout_editor_ui/workout_editor_initial_state.dart';
 import 'package:workout_editor_ui/workout_editor_page.dart';
 
-import 'running_editor_groups_test.dart' show fixture;
+import 'running_editor_groups_test.dart' show fixture, lap, recipe, work;
 import '../../../test/helpers/performance_visual_review.dart';
 
 Future<void> show(WidgetTester t, Finder target) async {
@@ -131,6 +131,77 @@ void main() {
       });
     }
   }
+  testWidgets('las diez series pasan directas a la vuelta a la calma', (
+    t,
+  ) async {
+    t.view.physicalSize = const Size(390, 900);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.resetPhysicalSize);
+    addTearDown(t.view.resetDevicePixelRatio);
+    const rest = WorkoutSetDraft(
+      targetType: WorkoutTargetType.duration,
+      targetValue: 180,
+      restAfterSeconds: 0,
+      runningStep: RunningStepMetadata(
+        kind: RunningStepKind.rest,
+        completion: RunningStepCompletion.time,
+      ),
+    );
+    const cooldown = WorkoutSetDraft(
+      targetType: WorkoutTargetType.duration,
+      targetValue: 600,
+      restAfterSeconds: 0,
+      runningStep: RunningStepMetadata(
+        kind: RunningStepKind.cooldown,
+        completion: RunningStepCompletion.time,
+      ),
+    );
+    final initial = workoutEditorStateFromInput(
+      recipe([
+        lap(RunningStepKind.warmup),
+        for (var i = 0; i < 10; i++) ...[work, rest],
+        cooldown,
+      ]),
+    ).value;
+    CreatePersonalWorkoutInput? saved;
+    await t.pumpWidget(
+      editor(initial: initial, save: (value) => saved = value),
+    );
+    await t.pumpAndSettle();
+    await open(t, 1);
+    final omit = find.widgetWithText(
+      CheckboxListTile,
+      'Omitir último descanso',
+    );
+    expect(t.widget<CheckboxListTile>(omit).value, isFalse);
+
+    for (final expected in [true, false, true]) {
+      await show(t, omit);
+      await t.tap(omit);
+      await t.pumpAndSettle();
+      expect(t.widget<CheckboxListTile>(omit).value, expected);
+    }
+    expect(find.text('Carrera × 10'), findsOneWidget);
+    final save = find.text('Guardar carrera');
+    await show(t, save);
+    await t.tap(save);
+    await t.pumpAndSettle();
+
+    expect(t.takeException(), isNull);
+    expect(saved!.blocks.single.exercises.single.sets, [
+      lap(RunningStepKind.warmup),
+      for (var i = 0; i < 9; i++) ...[work, rest],
+      work,
+      cooldown,
+    ]);
+    expect(
+      runningEditorGroups(
+        workoutEditorStateFromInput(saved!),
+      )[1].omitLastRecovery,
+      isTrue,
+    );
+  });
+
   testWidgets('Sin objetivo oculta campos y retira solo los ritmos elegidos', (
     t,
   ) async {

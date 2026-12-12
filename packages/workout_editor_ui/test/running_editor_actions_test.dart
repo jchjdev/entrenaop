@@ -124,9 +124,9 @@ void main() {
       await t.tap(find.text('Repetir grupo'));
       await t.pumpAndSettle();
       await capturePerformanceWidget(t, 'fartlek-group-$width-text-2-top');
-      await t.ensureVisible(find.text('Omitir última recuperación'));
+      await t.ensureVisible(find.text('Omitir último descanso'));
       await t.pumpAndSettle();
-      await t.tap(find.text('Omitir última recuperación'));
+      await t.tap(find.text('Omitir último descanso'));
       await t.pumpAndSettle();
       expect(
         t.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value,
@@ -373,7 +373,7 @@ void main() {
         matching: find.byType(TextFormField),
       );
       await t.enterText(repetitions, '3');
-      await t.tap(find.text('Omitir última recuperación'));
+      await t.tap(find.text('Omitir último descanso'));
       await t.tap(find.text('Aplicar'));
       await t.pumpAndSettle();
       await show(find.text('Guardar prueba'));

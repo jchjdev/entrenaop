@@ -1,5 +1,13 @@
 # Registro de decisiones vigentes
 
+**Último descanso de las series de carrera · 12/12/2026.** Javier pide que el
+preparador pueda mandar una serie que pase al siguiente tramo al completar la
+última repetición. «Omitir último descanso» queda a la vista en la edición de
+la serie del deportista, ADMIN y Trainer. «Repetir grupo» conserva la opción
+para una combinación de tramos. La omisión se guarda en la sesión y Garmin
+la recibe en el bloque de repeticiones.
+[Creador compartido](WORKOUT_EDITOR_SHARED_2026_10_22.md#creador-de-carrera-compacto--int-011).
+
 **Destino de los avisos del preparador · 12/12/2026.** Javier pide que al tocar
 un mensaje se abra su chat. Para una pauta con un único programa se abre la
 ficha del programa. Una sesión suelta abre su fecha en la agenda. Los avisos
