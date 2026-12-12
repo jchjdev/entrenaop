@@ -109,6 +109,13 @@ class SupabaseStudentNoticeRepository implements StudentNoticeRepository {
         hasAppointments: resources['has_appointments'] == true,
         conversationRelationId:
             resources['conversation_relation_id'] as String?,
+        unreadMessagesByConversation: {
+          for (final entry
+              in (resources['unread_messages_by_conversation'] as Map? ??
+                      const {})
+                  .entries)
+            entry.key as String: (entry.value as num).toInt(),
+        },
         conversations: ((resources['conversations'] as List?) ?? const [])
             .map(
               (value) => StudentConversationLink(

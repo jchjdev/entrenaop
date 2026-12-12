@@ -12,6 +12,11 @@ el listado de la app utiliza ahora grupos y su contador cuenta grupos sin leer.
 
 ## Recorrido y límites
 
+En **Preparador → Resumen**, cada tarjeta de conversación muestra el número de
+avisos pendientes por mensajes de ese preparador. El contador incluye toda la
+conversación, aunque se esté consultando otra categoría o página de Avisos.
+Marcar el aviso como leído actualiza el indicador de su conversación.
+
 El alumno dispone de una entrada contextual a los recursos de su preparador en
 Inicio y una bandeja con acceso a mensajes, formularios, pruebas y técnica.
 La presencia de un vínculo vacío no crea esta sección: el servidor comprueba

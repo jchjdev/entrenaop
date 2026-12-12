@@ -56,6 +56,9 @@ class ProfessionalResources extends StatelessWidget {
           'Conversación con ${conversation.trainerName}',
           'Mensajes privados con este preparador',
           '/my-trainer/conversations/${Uri.encodeComponent(conversation.relationId)}',
+          unread:
+              resources.unreadMessagesByConversation[conversation.relationId] ??
+              0,
         ),
       if (resources.hasConversations && resources.conversations.isEmpty)
         _link(
@@ -65,6 +68,10 @@ class ProfessionalResources extends StatelessWidget {
           resources.conversationRelationId != null
               ? '/my-trainer/conversations/${Uri.encodeComponent(resources.conversationRelationId!)}'
               : '/profile/trainer',
+          unread:
+              resources.unreadMessagesByConversation[resources
+                  .conversationRelationId] ??
+              0,
         ),
       if (resources.hasTechnique)
         _link(
@@ -76,14 +83,27 @@ class ProfessionalResources extends StatelessWidget {
     ],
   );
 
-  Widget _link(IconData icon, String title, String subtitle, String route) =>
-      Card(
-        child: ListTile(
-          leading: Icon(icon),
-          title: Text(title),
-          subtitle: Text(subtitle),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => onOpen(route),
-        ),
-      );
+  Widget _link(
+    IconData icon,
+    String title,
+    String subtitle,
+    String route, {
+    int unread = 0,
+  }) => Card(
+    child: ListTile(
+      leading: unread > 0
+          ? Semantics(
+              label: unread == 1
+                  ? '1 mensaje sin leer'
+                  : '$unread mensajes sin leer',
+              excludeSemantics: true,
+              child: Badge.count(count: unread, child: Icon(icon)),
+            )
+          : Icon(icon),
+      title: Text(title),
+      subtitle: Text(subtitle),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => onOpen(route),
+    ),
+  );
 }

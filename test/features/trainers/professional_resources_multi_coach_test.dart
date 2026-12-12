@@ -18,11 +18,22 @@ void main() {
                   StudentConversationLink('fuerza', 'Javier'),
                   StudentConversationLink('carrera', 'Ervi'),
                 ],
+                unreadMessagesByConversation: {'carrera': 2},
               ),
               onOpen: (route) async => paths.add(route),
             ),
           ),
         ),
+      );
+      final ervi = find.widgetWithText(ListTile, 'Conversación con Ervi');
+      final javier = find.widgetWithText(ListTile, 'Conversación con Javier');
+      expect(
+        find.descendant(of: ervi, matching: find.text('2')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: javier, matching: find.byType(Badge)),
+        findsNothing,
       );
       await tester.tap(find.text('Conversación con Javier'));
       await tester.tap(find.text('Conversación con Ervi'));

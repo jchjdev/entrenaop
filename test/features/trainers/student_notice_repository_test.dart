@@ -198,6 +198,24 @@ void main() {
     );
   });
 
+  test('el contador de conversación procede del resumen y admite servidores anteriores', () async {
+    final response = server.responses['get_my_trainer_notice_groups_v2'] as Map;
+    final resources = response['resources'] as Map;
+    expect(
+      (await repository.snapshot()).resources.unreadMessagesByConversation,
+      isEmpty,
+    );
+    resources['unread_messages_by_conversation'] = {
+      'relation': 3,
+      'another': 1,
+    };
+    final snapshot = await repository.snapshot(kind: StudentNoticeKind.form);
+    expect(snapshot.resources.unreadMessagesByConversation, {
+      'relation': 3,
+      'another': 1,
+    });
+  });
+
   test(
     'resolver no acusa lectura y conserva pauta/fecha autorizadas',
     () async {

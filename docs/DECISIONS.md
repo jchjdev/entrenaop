@@ -1,5 +1,11 @@
 # Registro de decisiones vigentes
 
+**Mensajes pendientes en Preparador · 12/12/2026.** Javier pide que la tarjeta
+de conversación del alumno indique si su preparador le ha escrito. El
+contador corresponde a los avisos de mensaje pendientes de esa conversación
+y usa la lectura explícita de Avisos.
+[Recorrido](TRAINER_STUDENT_NOTICES.md#recorrido-y-límites).
+
 **TestFlight para probadores externos · 11/12/2026.** Javier pide una
 compilación Dev para personas que probarán EntrenaOP con invitación por correo.
 La primera compilación externa se tramita mediante la revisión beta de Apple.

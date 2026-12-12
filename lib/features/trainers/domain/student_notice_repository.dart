@@ -65,6 +65,7 @@ class StudentNoticeResources {
     this.hasAppointments = false,
     this.conversationRelationId,
     this.conversations = const [],
+    this.unreadMessagesByConversation = const {},
   });
   final bool hasForms, hasAssessments, hasConversations, hasTechnique;
   final bool hasAssignedWorkouts;
@@ -72,6 +73,7 @@ class StudentNoticeResources {
   final bool hasAppointments;
   final String? conversationRelationId;
   final List<StudentConversationLink> conversations;
+  final Map<String, int> unreadMessagesByConversation;
 
   bool get hasContent =>
       hasForms ||
