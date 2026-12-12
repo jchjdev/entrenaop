@@ -187,10 +187,7 @@ class _LibraryGroup extends StatelessWidget {
       return CustomScrollView(
         key: PageStorageKey(storageKey),
         slivers: [
-          SliverFillRemaining(
-            // Las dos tarjetas comparten el alto útil. Solo hay recorrido
-            // vertical si su contenido legible supera realmente la pestaña.
-            hasScrollBody: false,
+          SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.fromLTRB(
                 20,
@@ -202,18 +199,20 @@ class _LibraryGroup extends StatelessWidget {
                   ? Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Expanded(child: official),
+                        official,
                         const SizedBox(height: 12),
-                        Expanded(child: personal),
+                        personal,
                       ],
                     )
-                  : Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(child: official),
-                        const SizedBox(width: 14),
-                        Expanded(child: personal),
-                      ],
+                  : IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(child: official),
+                          const SizedBox(width: 14),
+                          Expanded(child: personal),
+                        ],
+                      ),
                     ),
             ),
           ),
@@ -249,7 +248,7 @@ class _CollectionCard extends StatelessWidget {
     padding: const EdgeInsets.all(16),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      mainAxisSize: MainAxisSize.min,
       children: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -274,7 +273,7 @@ class _CollectionCard extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 16),
         if (primary)
           FilledButton.icon(
             onPressed: onBrowse,

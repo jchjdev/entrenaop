@@ -1,14 +1,87 @@
+import 'package:entrenaop/core/navigation/app_shell.dart';
+import 'package:entrenaop/core/presentation/widgets/entrena_card.dart';
 import 'package:entrenaop/core/theme/entrena_theme.dart';
+import 'package:entrenaop/features/guided_programs/domain/guided_program_repository.dart';
 import 'package:entrenaop/features/library/presentation/library_hub_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:entrenaop/core/navigation/app_shell.dart';
 
 import '../../helpers/performance_visual_review.dart';
+import '../../support/guided_program_fixture.dart';
 
 void main() {
   setUpAll(loadReviewFont);
+  for (final (size, sideBySide) in [
+    (const Size(768, 1024), true),
+    (const Size(1024, 768), true),
+    (const Size(507, 1024), false),
+  ]) {
+    testWidgets('las tarjetas quedan compactas en tablet a $size', (
+      tester,
+    ) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final router = _shellRouter(guided: GuidedTestRepository());
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          theme: EntrenaTheme.dark,
+          routerConfig: router,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Programas').hitTestable(), findsOneWidget);
+
+      for (final (tab, official, personal, browse, create) in [
+        (
+          'Sesiones',
+          'Sesiones EntrenaOP',
+          'Mis sesiones',
+          'Explorar sesiones',
+          'Crear sesión',
+        ),
+        (
+          'Ejercicios',
+          'Ejercicios EntrenaOP',
+          'Mis ejercicios',
+          'Explorar ejercicios',
+          'Crear ejercicio',
+        ),
+      ]) {
+        await tester.tap(find.text(tab));
+        await tester.pumpAndSettle();
+        final cards = [
+          for (final title in [official, personal])
+            tester.getRect(
+              find.ancestor(
+                of: find.text(title),
+                matching: find.byType(EntrenaCard),
+              ),
+            ),
+        ];
+        expect(cards.first.height, lessThan(220));
+        expect(cards.last.height, lessThan(220));
+        if (sideBySide) {
+          expect(cards.first.top, cards.last.top);
+          expect(cards.first.height, cards.last.height);
+          expect(cards.first.right, lessThan(cards.last.left));
+        } else {
+          expect(cards.first.left, cards.last.left);
+          expect(cards.first.bottom, lessThan(cards.last.top));
+        }
+        expect(find.text(browse).hitTestable(), findsOneWidget);
+        expect(find.text(create).hitTestable(), findsOneWidget);
+        await capturePerformanceWidget(
+          tester,
+          'biblioteca-tablet-${tab.toLowerCase()}-${size.width.toInt()}',
+        );
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
   for (final size in [const Size(390, 844), const Size(412, 915)]) {
     testWidgets('las dos tarjetas caben sin scroll con navegación a $size', (
       tester,
@@ -237,7 +310,7 @@ void main() {
   });
 }
 
-GoRouter _shellRouter() => GoRouter(
+GoRouter _shellRouter({GuidedProgramRepository? guided}) => GoRouter(
   initialLocation: '/library',
   routes: [
     StatefulShellRoute.indexedStack(
@@ -258,7 +331,7 @@ GoRouter _shellRouter() => GoRouter(
               GoRoute(
                 path: path,
                 builder: (_, _) => path == '/library'
-                    ? const LibraryHubPage()
+                    ? LibraryHubPage(guided: guided)
                     : const Scaffold(),
               ),
             ],

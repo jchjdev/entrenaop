@@ -2311,3 +2311,11 @@ El índice distingue los temas con encabezados grandes y fondo propio.
 
 En Trainer, el icono de ayuda junto a «Actualizar pautas» explica qué sesiones
 se pueden actualizar.
+
+## Tarjetas compactas en Biblioteca
+
+Ejercicios y Sesiones muestran la tarjeta de EntrenaOP y la personal al
+principio de la pestaña. Los botones siguen de cerca al título y la descripción.
+En pantalla ancha, las tarjetas van juntas con la altura de la que más espacio
+necesita. Con poco ancho o texto ampliado van una bajo otra. Se puede desplazar
+la pestaña si los controles no caben.

@@ -1,5 +1,10 @@
 # Registro de decisiones vigentes
 
+**Biblioteca compacta en tablet · 12/12/2026.** Javier pide acercar los
+botones al contenido de las tarjetas de Ejercicios y Sesiones. Las tarjetas
+crecen con su contenido y ocupan una fila cuando hay espacio suficiente.
+[Diseño](VISUAL_DESIGN.md#tarjetas-compactas-en-biblioteca).
+
 **Reintentos de publicación en Hostinger · 12/12/2026.** Javier pide corregir
 los fallos repetidos de ADMIN y Trainer Dev. Una desconexión FTPS puede hacer
 que el siguiente intento agote el tiempo si repite la subida completa. Dentro
