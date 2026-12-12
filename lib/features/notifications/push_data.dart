@@ -174,7 +174,7 @@ class SupabasePushBackend
     required String platform,
     bool? professionalOnly,
   }) async {
-    await _rpc(
+    final registration = await _rpc(
       account,
       professionalOnly == null
           ? 'refresh_my_push_device'
@@ -188,13 +188,15 @@ class SupabasePushBackend
         'p_token': token,
         'p_platform': platform,
       },
-    );
+    ) as Map;
     // La capacidad pertenece a este binding. Una app anterior conserva sus
     // canales y no recibe avisos de citas que todavía no sabe abrir.
+    // Al renovar el mismo dispositivo el servidor puede conservar su binding.
+    final confirmedBinding = registration['binding_id'] as String;
     try {
       await _rpc(account, 'enable_my_appointment_notices', {
         ..._key(installation),
-        'p_binding': bindingId,
+        'p_binding': confirmedBinding,
       });
     } on PostgrestException catch (error) {
       if (error.code != 'PGRST202') rethrow;

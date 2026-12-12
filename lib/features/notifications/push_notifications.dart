@@ -159,7 +159,10 @@ class PushNotificationCoordinator extends ChangeNotifier {
       try {
         await action();
       } catch (_) {
-        if (epoch == _epoch && !_disposed) error = 'No se pudo confirmar el estado de los avisos. Reintenta con conexión.';
+        if (epoch == _epoch && !_disposed) {
+          error =
+              'No se pudo comprobar el registro de avisos de este teléfono.';
+        }
       } finally {
         if (epoch == _epoch && !_disposed) {
           busy = false;
@@ -250,8 +253,8 @@ class PushNotificationCoordinator extends ChangeNotifier {
   Future<void> setAccount(PushAccount? account) {
     final changed = _account?.id != account?.id;
     _account = account;
-    final epoch = ++_epoch;
     if (changed) {
+      _epoch++;
       _identityVersion++;
       preferences = const NoticePreferences();
       personalEnabled = true;
@@ -263,6 +266,7 @@ class PushNotificationCoordinator extends ChangeNotifier {
     }
     error = null;
     _notify();
+    final epoch = _epoch;
     return _run(epoch, () async {
       final previous = _transportOwner;
       if (previous != null && previous.id != _account?.id) {
@@ -287,8 +291,8 @@ class PushNotificationCoordinator extends ChangeNotifier {
       }
       final permitted = await transport.permitted();
       if (!_current(epoch, account)) return;
+      denied = !permitted;
       if (!permitted) {
-        denied = true;
         await _revoke(account);
         if (_current(epoch, account)) enabled = false;
         return;

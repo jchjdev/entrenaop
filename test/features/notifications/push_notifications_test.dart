@@ -25,6 +25,8 @@ class Transport implements PushTransport, ProfessionalPushTransport {
   bool allowed = true;
   int initializations = 0, requests = 0, deletions = 0;
   Completer<String?>? pending;
+  Completer<bool>? permissionPrompt;
+  final permissionRequested = Completer<void>();
   final requested = Completer<void>();
   @override
   Stream<void> get foregroundEvents => foreground.stream;
@@ -39,7 +41,11 @@ class Transport implements PushTransport, ProfessionalPushTransport {
 
   @override
   Future<bool> permitted({bool request = false}) async {
-    if (request) requests++;
+    if (request) {
+      requests++;
+      if (!permissionRequested.isCompleted) permissionRequested.complete();
+      if (permissionPrompt case final prompt?) return prompt.future;
+    }
     return allowed;
   }
 
@@ -328,6 +334,29 @@ void main() {
     expect(f.backend.revoked, ['A']);
     expect(f.coordinator.enabled, false);
   });
+  test(
+    'volver del permiso de iOS no cancela la activación del alumno',
+    () async {
+      final f = Fixture();
+      addTearDown(f.coordinator.dispose);
+      await f.coordinator.setAccount(a);
+      final prompt = Completer<bool>();
+      f.transport.permissionPrompt = prompt;
+      final activating = f.coordinator.enable();
+      await f.transport.permissionRequested.future;
+      final resumed = f.coordinator.refresh();
+      final renewed = f.coordinator.setAccount(
+        const PushAccount('A', 'renewed-bearer-A'),
+      );
+      prompt.complete(true);
+      await Future.wait([activating, resumed, renewed]);
+      expect(f.store.choices['A'], true);
+      expect(f.backend.owner, 'A');
+      expect(f.coordinator.error, isNull);
+      expect(f.coordinator.enabled, true);
+      expect(f.transport.requests, 1);
+    },
+  );
   test('cambio A→B mientras se obtiene dirección no registra A ni reutiliza su intención', () async {
     final f = Fixture();
     f.store.choices.addAll({'A': true, 'B': true});

@@ -1,5 +1,12 @@
 # Avisos push del alumno · TRN-029 · 24/10/2026
 
+## Confirmar avisos tras una actualización · 12/12/2026
+
+Si el teléfono ya está registrado, Supabase puede conservar su asociación al
+renovarla. La app usa el identificador que devolvió el servidor al habilitar
+los avisos de citas. Volver de la solicitud de permisos o renovar la sesión
+de la misma cuenta deja terminar la activación en curso.
+
 ## Globo del icono y lectura del chat · 12/12/2026
 
 El envío de la bandeja del alumno incluye el número de grupos pendientes. iOS
