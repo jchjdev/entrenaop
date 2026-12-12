@@ -18,14 +18,16 @@ xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Relea
   ENTRENAOP_RELEASE_ENTITLEMENTS=Runner/RunnerTestFlightPush.entitlements archive
 ```
 
-Comprobar la firma de `Runner.app`, `aps-environment=production`, Salud y
-`1.43.0 (92)` antes de distribuir el archivo en App Store Connect con
-**TestFlight Internal Only**. Apple APNs usa el entorno de distribución y la
-app mantiene Supabase y Firebase Dev. Instalar en el iPhone de ensayo, conceder
+Exportar primero la IPA con el método App Store Connect. Comprobar en la IPA
+firmada para distribución la versión `1.43.0 (92)`, el permiso
+`aps-environment=production` y los permisos de Salud. El archivo local puede
+tener la firma de desarrollo hasta que Xcode lo vuelva a firmar para
+distribución. Subir con **TestFlight Internal Only**. La app mantiene Supabase y
+Firebase Dev. Instalar en el iPhone de ensayo, conceder
 el permiso desde **Preparador → Avisos del preparador** y comprobar que un
 mensaje de una cuenta vinculada llega con la app en segundo plano y abre la
-bandeja correcta. La firma, la instalación y la recepción física están
-pendientes de verificación.
+bandeja correcta. La IPA de la 92 se ha verificado. La instalación y la
+recepción física quedan pendientes.
 
 La actividad de carrera y fuerza usa ActivityKit local con
 `NSSupportsLiveActivities`. El GPS de la sesión en segundo plano se configura

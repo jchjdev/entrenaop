@@ -3,8 +3,8 @@
 ## Preparación iOS para TestFlight · 12/12/2026
 
 El App ID de EntrenaOP tiene Push Notifications activo y Firebase Dev ya tiene
-la app iOS y su clave APNs de distribución. Se prepara la beta interna
-`1.43.0+92`. Para acreditar el recorrido todavía hay que firmar la compilación,
+la app iOS y su clave APNs de distribución. La IPA de la beta interna
+`1.43.0+92` lleva Firebase Dev y el permiso de APNs de distribución. Queda
 instalarla y comprobar recepción y apertura en un iPhone real.
 [Preparación y firma en el Mac](IOS_DEVELOPMENT.md#push-en-testflight-interno).
 
