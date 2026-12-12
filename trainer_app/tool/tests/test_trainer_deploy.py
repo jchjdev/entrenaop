@@ -149,8 +149,8 @@ class TrainerDeployTests(unittest.TestCase):
         package, manifest = self.package()
         remote = Remote(manifest)
         publish = trainer.publish
-        def checked_publish(ftp, package, *, progress):
-            return publish(ftp, package, verifier=lambda expected: None, progress=progress)
+        def checked_publish(ftp, package, **options):
+            return publish(ftp, package, verifier=lambda expected: None, **options)
         with patch.dict(os.environ, self.environment), \
                 patch.object(trainer, "require_current_main") as current, \
                 patch.object(trainer, "IPv4FTP_TLS", return_value=remote), \
@@ -158,10 +158,25 @@ class TrainerDeployTests(unittest.TestCase):
             result = trainer.deploy(package)
         self.assertEqual(result["revision"], SHA)
         self.assertEqual(remote.credentials, ("trainer-private-user", "trainer-private-password"))
-        current.assert_called_once_with(SHA)
+        self.assertEqual([args.args for args in current.call_args_list], [(SHA,), (SHA,)])
         self.assertEqual(remote.writes[-1], "index.html")
         self.assertEqual(remote.closed, 1)
         self.assertEqual(remote.files["default.php"], b"preserve host file")
+
+    def test_main_advancing_after_upload_leaves_previous_release_active(self):
+        package, manifest = self.package()
+        remote = Remote(manifest)
+        previous = {name: remote.files[name] for name in trainer.shared_deploy.ROOT_FILES}
+        with patch.dict(os.environ, self.environment), \
+                patch.object(trainer, "require_current_main",
+                             side_effect=[None, ValueError("main advanced")]), \
+                patch.object(trainer, "IPv4FTP_TLS", return_value=remote), \
+                self.assertRaisesRegex(ValueError, "main advanced"):
+            trainer.deploy(package)
+        self.assertTrue(remote.writes)
+        self.assertTrue(all(name.startswith("releases/") for name in remote.writes))
+        self.assertEqual({name: remote.files[name] for name in previous}, previous)
+        self.assertEqual(remote.closed, 1)
 
     def test_failed_https_restores_previous_entry_without_deleting_history(self):
         package, manifest = self.package()

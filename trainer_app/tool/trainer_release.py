@@ -98,9 +98,11 @@ def require_current_main(revision):
     return shared_deploy.require_current_main(revision)
 
 
-def publish(ftp, package, verifier=verify, *, progress=lambda phase: None):
+def publish(ftp, package, verifier=verify, *, progress=lambda phase: None,
+            confirmed_assets=None):
     return shared_deploy.publish(ftp, package, identity=identity,
-                                 verifier=verifier, progress=progress)
+                                 verifier=verifier, progress=progress,
+                                 confirmed_assets=confirmed_assets)
 
 
 def deploy(package):

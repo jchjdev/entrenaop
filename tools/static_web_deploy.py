@@ -92,7 +92,8 @@ def require_current_main(revision):
             raise ValueError("main ha avanzado; se conserva la publicación actual hasta validar la nueva revisión.")
 
 
-def publish(ftp, package, *, identity, verifier, progress=lambda phase: None):
+def publish(ftp, package, *, identity, verifier, progress=lambda phase: None,
+            confirmed_assets=None):
     package = Path(package)
     expected = json.loads((package / "build-info.json").read_text(encoding="utf-8"))
     identity(expected)
@@ -104,11 +105,16 @@ def publish(ftp, package, *, identity, verifier, progress=lambda phase: None):
     identity(json.loads(previous["build-info.json"].decode("utf-8-sig")))
     token = expected["releaseId"]
     progress("upload_assets")
+    if confirmed_assets is None:
+        confirmed_assets = set()
+    assets = sorted(path for path in (package / "releases").rglob("*") if path.is_file())
+    total = len(assets)
+    print(f"Recursos confirmados: {len(confirmed_assets)}/{total}.", flush=True)
     made = set()
-    for path in sorted((package / "releases").rglob("*")):
-        if not path.is_file():
-            continue
+    for path in assets:
         relative = path.relative_to(package).as_posix()
+        if relative in confirmed_assets:
+            continue
         parent = Path(relative).parent.as_posix()
         components = parent.split("/")
         for count in range(1, len(components) + 1):
@@ -122,8 +128,12 @@ def publish(ftp, package, *, identity, verifier, progress=lambda phase: None):
                 made.add(directory)
         with path.open("rb") as data:
             ftp.storbinary("STOR " + relative, data)
+        # Solo STOR completado con respuesta positiva permite reutilizar el archivo.
+        confirmed_assets.add(relative)
+        if len(confirmed_assets) % 10 == 0 or len(confirmed_assets) == total:
+            print(f"Recursos confirmados: {len(confirmed_assets)}/{total}.", flush=True)
+    progress("activate")
     try:
-        progress("activate")
         # La entrada se activa al final; los recursos de la versión anterior se conservan.
         for name in ROOT_FILES:
             replace_file(ftp, name, (package / name).read_bytes(), token)
@@ -170,6 +180,7 @@ def deploy(package, *, identity, publisher, require_current_main, credential_nam
     if not user.strip() or not password:
         raise ValueError("Faltan los secretos de la cuenta de publicación.")
     context = ftps_context()
+    confirmed_assets = set()
     for attempt in range(3):
         # Cada conexión nueva contrasta main; nunca recuperar un despliegue
         # obsoleto por el mero hecho de reintentar una transferencia.
@@ -178,14 +189,18 @@ def deploy(package, *, identity, publisher, require_current_main, credential_nam
         ftp = ftp_factory(context=context, timeout=45)
         def progress(value):
             nonlocal phase
+            if value == "activate":
+                require_current_main(expected["revision"])
             phase = value
+            print(f"Publicación {label}: {phase}.", flush=True)
         try:
+            print(f"Publicación {label}: conexión {attempt + 1}/3.", flush=True)
             ftp.connect(FTP_HOST, 21)
             phase = "authenticate"
             ftp.auth()
             ftp.login(user, password)
             ftp.prot_p()
-            return publisher(ftp, package, progress=progress)
+            return publisher(ftp, package, progress=progress, confirmed_assets=confirmed_assets)
         except Exception as error:
             print("Transferencia " + label + ":", transfer_diagnostic(phase, error), file=sys.stderr)
             # Antes de activar solo se han escrito recursos aislados. Se

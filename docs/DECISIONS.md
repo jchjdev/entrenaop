@@ -1,5 +1,12 @@
 # Registro de decisiones vigentes
 
+**Reintentos de publicación en Hostinger · 12/12/2026.** Javier pide corregir
+los fallos repetidos de ADMIN y Trainer Dev. Una desconexión FTPS puede hacer
+que el siguiente intento agote el tiempo si repite la subida completa. Dentro
+de la misma ejecución se reanuda tras los archivos confirmados por Hostinger,
+con progreso visible y una comprobación de `main` antes de activar la portada.
+[ADMIN Dev](ADMIN_DEPLOYMENT_2026_10_19.md) · [Trainer Dev](TRAINER_DEPLOYMENT_2026_10_25.md).
+
 **Último descanso de las series de carrera · 12/12/2026.** Javier pide que el
 preparador pueda mandar una serie que pase al siguiente tramo al completar la
 última repetición. «Omitir último descanso» queda a la vista en la edición de

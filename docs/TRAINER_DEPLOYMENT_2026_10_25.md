@@ -78,6 +78,9 @@ además de su alcance previo.
 
 Los fallos transitorios previos a la activación admiten hasta tres conexiones;
 no se reintenta una activación/restauración fallida ni un certificado inválido.
+Desde el 12/12, el job conserva los archivos ya confirmados dentro de la misma
+ejecución y reenvía los pendientes. Registra el avance, dispone de 35 minutos y
+vuelve a comprobar `main` antes de activar la entrada.
 Los mensajes contienen fases y categorías cerradas, no respuestas remotas ni
 credenciales. Una avería de red o de Hostinger puede seguir haciendo fallar una
 publicación: el circuito no promete disponibilidad del proveedor.

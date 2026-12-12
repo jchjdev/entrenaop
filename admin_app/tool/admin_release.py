@@ -80,9 +80,11 @@ def verify_public(expected):
             raise ValueError("Hostinger no está sirviendo el MIME de WebAssembly.")
 
 
-def publish(ftp, package, verifier=verify_public, *, progress=lambda phase: None):
+def publish(ftp, package, verifier=verify_public, *, progress=lambda phase: None,
+            confirmed_assets=None):
     return shared_deploy.publish(ftp, package, identity=identity,
-                                 verifier=verifier, progress=progress)
+                                 verifier=verifier, progress=progress,
+                                 confirmed_assets=confirmed_assets)
 
 
 def deploy(package):

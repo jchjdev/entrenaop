@@ -8,7 +8,7 @@ import ssl
 import socket
 import tempfile
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import admin_release as release
@@ -42,6 +42,7 @@ class Remote:
     def storbinary(self, command, data):
         name = command.removeprefix("STOR ")
         if self.fail_assets and name.endswith("main.dart.js"):
+            self.files[name] = data.read(3)
             raise ftplib.error_temp("Synthetic transfer failure")
         self.files[name] = data.read()
         self.writes.append(name)
@@ -244,8 +245,8 @@ class ReleaseTests(unittest.TestCase):
             session = Mock(wraps=remote)
             sessions.append(session)
         publish = release.publish
-        def isolated_publish(ftp, package, *, progress):
-            return publish(ftp, package, lambda expected: None, progress=progress)
+        def isolated_publish(ftp, package, **options):
+            return publish(ftp, package, lambda expected: None, **options)
         with patch.dict(os.environ, {"HOSTINGER_ADMIN_FTPS_USER": "fixture", "HOSTINGER_ADMIN_FTPS_PASSWORD": "fixture"}), \
                 patch.object(release, "IPv4FTP_TLS", side_effect=sessions) as factory, \
                 patch.object(release, "require_current_main") as current, \
@@ -258,7 +259,13 @@ class ReleaseTests(unittest.TestCase):
             result = release.deploy(self.output)
         self.assertEqual(result["revision"], SHA)
         self.assertEqual(factory.call_count, 2)
-        self.assertEqual(current.call_count, 2)
+        self.assertEqual(current.call_args_list, [call(SHA)] * 3)
+        self.assertTrue(first.writes)
+        self.assertFalse(set(first.writes) & set(second.writes))
+        for path in (self.output / "releases").rglob("*"):
+            if path.is_file():
+                self.assertEqual(second.files[path.relative_to(self.output).as_posix()],
+                                 path.read_bytes())
         self.assertNotIn("index.html", first.writes)
         self.assertEqual(second.writes[-1], "index.html")
         for session in sessions:
@@ -272,7 +279,7 @@ class ReleaseTests(unittest.TestCase):
                              ("connect", ssl.SSLCertVerificationError("private"))):
             with self.subTest(phase=phase):
                 session = Mock()
-                def fail(ftp, package, *, progress):
+                def fail(ftp, package, *, progress, confirmed_assets):
                     progress(phase)
                     raise error
                 with patch.dict(os.environ, {"HOSTINGER_ADMIN_FTPS_USER": "fixture", "HOSTINGER_ADMIN_FTPS_PASSWORD": "fixture"}), \

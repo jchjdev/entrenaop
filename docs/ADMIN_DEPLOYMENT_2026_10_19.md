@@ -44,7 +44,11 @@ un build local que pueda tener fuentes pendientes de otros equipos.
    bootstrap, aplicación, CanvasKit y assets usan la misma carpeta de versión.
    Desde la corrección del 22/10, los errores temporales de conexión o transferencia
    anteriores a activar permiten hasta tres intentos, con conexión nueva y otra
-   comprobación de main. No se reintentan credenciales rechazadas, certificados
+   comprobación de main. Desde el 12/12 cada intento conserva los archivos que
+   Hostinger confirmó en la ejecución y reenvía los pendientes. El registro
+   muestra cuántos recursos se han confirmado. El job tiene un límite de 35
+   minutos y vuelve a comprobar `main` antes de activar la entrada.
+   No se reintentan credenciales rechazadas, certificados
    inválidos ni fallos durante activación o recuperación de la entrada anterior.
    Se registra fase, categoría de excepción y códigos numéricos, sin mensajes
    privados del servidor.

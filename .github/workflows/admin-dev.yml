@@ -128,7 +128,7 @@ jobs:
     needs: validate
     if: github.ref == 'refs/heads/main' && needs.validate.outputs.publish_required == 'true' && vars.ADMIN_DEV_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 35
     environment:
       name: admin-dev
       url: https://admin.entrenaop.es/
