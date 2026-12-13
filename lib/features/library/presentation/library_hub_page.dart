@@ -193,7 +193,7 @@ class _LibraryGroup extends StatelessWidget {
                 20,
                 12,
                 20,
-                12 + MediaQuery.paddingOf(context).bottom,
+                10 + MediaQuery.paddingOf(context).bottom,
               ),
               child: IntrinsicHeight(
                 child: Flex(
