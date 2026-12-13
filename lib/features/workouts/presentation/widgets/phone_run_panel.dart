@@ -133,6 +133,11 @@ class PhoneRunPanelState extends State<PhoneRunPanel> {
       final recent = state.recentPace;
       final guided = widget.steps.isNotEmpty;
       final step = state.step;
+      final recordingStep = state.phase == PhoneRunPhase.recording
+          ? step
+          : null;
+      final hasNextStep = state.nextStep != null;
+      final advanceLabel = hasNextStep ? 'Siguiente tramo' : 'Terminar tramo';
       final busy = state.busy || _saving;
       final theme = Theme.of(context);
       final distance =
@@ -192,7 +197,7 @@ class PhoneRunPanelState extends State<PhoneRunPanel> {
                 '${workoutClock((step.seconds! - totals.seconds).clamp(0, step.seconds!))} restantes',
               RunningStepCompletion.distance =>
                 '${totals.distanceMeters.round()} / ${step.meters!.round()} m',
-              RunningStepCompletion.manual => 'Hasta marcar vuelta',
+              RunningStepCompletion.manual => 'Hasta pulsar «$advanceLabel»',
             }),
             if (targetPace != null) Text('Ritmo objetivo · $targetPace'),
             if (state.nextStep case final next?)
@@ -228,23 +233,21 @@ class PhoneRunPanelState extends State<PhoneRunPanel> {
                 _saving ? 'Guardando…' : 'Guardar y registrar esfuerzo',
               ),
             )
-          else if (state.tracking)
+          else if (recordingStep != null)
             FilledButton.icon(
               onPressed: busy
                   ? null
-                  : step != null && state.phase == PhoneRunPhase.recording
-                  ? () => _recorder.markLap(step.id)
-                  : pause,
+                  : () => _recorder.markLap(recordingStep.id),
               icon: Icon(
-                step != null && state.phase == PhoneRunPhase.recording
-                    ? Icons.flag_outlined
-                    : Icons.pause_rounded,
+                hasNextStep ? Icons.arrow_forward_rounded : Icons.flag_outlined,
               ),
-              label: Text(
-                step != null && state.phase == PhoneRunPhase.recording
-                    ? 'Marcar vuelta'
-                    : 'Pausar',
-              ),
+              label: Text(advanceLabel),
+            )
+          else if (state.tracking)
+            FilledButton.icon(
+              onPressed: busy ? null : pause,
+              icon: const Icon(Icons.pause_rounded),
+              label: const Text('Pausar'),
             )
           else
             FilledButton.icon(
@@ -258,9 +261,7 @@ class PhoneRunPanelState extends State<PhoneRunPanel> {
                     : 'Iniciar GPS',
               ),
             ),
-          if (guided &&
-              step != null &&
-              state.phase == PhoneRunPhase.recording) ...[
+          if (recordingStep != null) ...[
             const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: busy ? null : pause,
@@ -296,9 +297,9 @@ class PhoneRunPanelState extends State<PhoneRunPanel> {
                 onChanged: busy
                     ? null
                     : (value) => _recorder.configure(trackMode: value),
-                title: const Text('Pista · marcar la vuelta'),
+                title: const Text('Modo pista'),
                 subtitle: const Text(
-                  'Los tramos por distancia esperan tu pulsación.',
+                  'En los tramos por distancia, pulsa el botón de avance al cruzar la línea.',
                 ),
               ),
             DropdownButtonFormField<PhoneRunVoice>(

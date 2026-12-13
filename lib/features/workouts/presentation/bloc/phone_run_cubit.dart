@@ -434,7 +434,7 @@ class PhoneRunCubit extends Cubit<PhoneRunState> {
         '${(step!.seconds! - current.totals.seconds).clamp(0, step.seconds!)} s restantes',
       RunningStepCompletion.distance =>
         '${current.totals.distanceMeters.round()} / ${step!.meters!.round()} m',
-      RunningStepCompletion.manual => 'Hasta marcar vuelta',
+      RunningStepCompletion.manual => 'Avance manual',
       null => '',
     };
     unawaited(

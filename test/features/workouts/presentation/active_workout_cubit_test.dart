@@ -296,7 +296,7 @@ void main() {
       await tester.pump(const Duration(seconds: 8));
       location.fix(tester.binding.clock.now(), 0.0003);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Marcar vuelta'));
+      await tester.tap(find.text('Siguiente tramo'));
       await tester.pumpAndSettle();
       expect(find.text('0 / 400 m'), findsOneWidget);
       final manual = find.text('Volver al registro manual');

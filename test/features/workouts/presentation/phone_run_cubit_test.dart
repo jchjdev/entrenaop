@@ -115,6 +115,91 @@ void main() {
     });
   }
 
+  testWidgets('Siguiente tramo avanza desde calentamiento, serie y descanso', (
+    tester,
+  ) async {
+    final location = _Location();
+    addTearDown(location.events.close);
+    var now = DateTime.utc(2026, 11, 23);
+    final cubit = PhoneRunCubit(
+      executionId: 'series',
+      location: location,
+      checkpoints: _Checkpoints(),
+      now: () => now,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: PhoneRunPanel(
+            createRecorder: () => cubit,
+            set: const WorkoutExecutionSet(
+              id: 'calentamiento',
+              blockOrder: 0,
+              blockName: 'Series',
+              itemOrder: 0,
+              exerciseId: 'carrera',
+              exerciseName: 'Carrera',
+              setOrder: 0,
+              restAfterSeconds: 0,
+              status: WorkoutSetStatus.pending,
+            ),
+            steps: const [
+              PhoneRunStep(
+                setId: 'calentamiento',
+                kind: RunningStepKind.warmup,
+                completion: RunningStepCompletion.manual,
+              ),
+              PhoneRunStep(
+                setId: 'serie-1',
+                kind: RunningStepKind.run,
+                completion: RunningStepCompletion.distance,
+                meters: 400,
+              ),
+              PhoneRunStep(
+                setId: 'descanso',
+                kind: RunningStepKind.rest,
+                completion: RunningStepCompletion.time,
+                seconds: 60,
+              ),
+              PhoneRunStep(
+                setId: 'serie-2',
+                kind: RunningStepKind.run,
+                completion: RunningStepCompletion.distance,
+                meters: 400,
+              ),
+            ],
+            onSave: (_) async => true,
+            onManual: (_) async {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Empezar entrenamiento'));
+    await tester.pumpAndSettle();
+    location.fix(now, 0);
+    await tester.pumpAndSettle();
+    expect(find.text('Hasta pulsar «Siguiente tramo»'), findsOneWidget);
+
+    for (final (label, nextId) in [
+      ('Siguiente tramo', 'serie-1'),
+      ('Siguiente tramo', 'descanso'),
+      ('Siguiente tramo', 'serie-2'),
+      ('Terminar tramo', null),
+    ]) {
+      now = now.add(const Duration(seconds: 5));
+      await tester.pump(const Duration(milliseconds: 500));
+      final advance = find.widgetWithText(FilledButton, label);
+      await tester.ensureVisible(advance);
+      await tester.tap(advance);
+      await tester.pumpAndSettle();
+      expect(cubit.state.step?.id, nextId);
+      expect(cubit.laps.last.totals.seconds, 5);
+    }
+    expect(find.text('Revisar parciales'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   test('encadena diez series por distancia y recuperaciones sin duplicar la vuelta', () async {
     final location = _Location();
     final checkpoints = _Checkpoints();

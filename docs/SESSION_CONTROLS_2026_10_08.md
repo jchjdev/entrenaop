@@ -138,12 +138,16 @@ sesión no determina distancias, duraciones ni descansos.
   descanso parado y las recuperaciones por tiempo; **Pausar** detiene el reloj
   de sesión y el GPS.
 - **Distancia.** En **Automático**, avanza con distancia fiable y permite
-  marcar la vuelta antes. En **Pista**, marca el parcial al pulsar **Marcar
-  vuelta** en la línea; el resto de los tramos conserva su propia regla.
+  pasar al siguiente tramo antes. En **Modo pista**, pulsa el botón de avance
+  al cruzar la línea para registrar el parcial.
 - **Hasta pulsar.** Calentamientos, cambios libres y otros pasos abiertos
-  avanzan con **Marcar vuelta**. Si falta señal durante un tramo por
-  distancia, se conserva el tiempo y se puede marcar o continuar por la vía
+  esperan al botón de avance. Si falta señal durante un tramo por distancia,
+  se conserva el tiempo y se puede avanzar o continuar por la vía
   manual. El objetivo de distancia no se guarda como medición automática.
+- **Siguiente tramo.** Durante la grabación, el botón permite cerrar un
+  calentamiento, un descanso o una serie antes de llegar al objetivo y pasar
+  al siguiente tramo con lo que se haya medido. En el último dice **Terminar
+  tramo** y abre la revisión de la grabación.
 - **Avisos.** Indican el inicio, los cambios de fase y el final de la sesión.
   Tonos diferenciados para fin de trabajo y fin de recuperación, con sonido
   y vibración según los ajustes. La cuenta atrás corta ayuda en recuperaciones

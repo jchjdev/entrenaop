@@ -1,5 +1,10 @@
 # Registro de decisiones vigentes
 
+**Avance manual en la carrera guiada · 13/12/2026.** Javier pide que el
+botón indique cómo pasar del calentamiento, un descanso o una serie al tramo
+siguiente. Muestra «Siguiente tramo» y en el último cambia a «Terminar tramo».
+[Recorrido](SESSION_CONTROLS_2026_10_08.md#carrera-guiada-con-el-móvil).
+
 **Mismas tarjetas de Biblioteca también como invitado · 13/12/2026.**
 Javier confirma que Sesiones y Ejercicios usan las mismas tarjetas, rótulos
 y botones con o sin cuenta. Los botones personales piden cuenta al invitado.
