@@ -1,7 +1,7 @@
 import 'locations.dart';
 
 /// Reglas del directorio, independientes de Flutter y del proveedor de datos.
-enum DirectoryVisibility { app, web }
+enum DirectoryVisibility { app, appGuest, web }
 
 enum DirectoryMode { online, presencial, ambas }
 
@@ -23,6 +23,7 @@ class DirectoryProfile {
     this.accepting = true,
     this.favorite = false,
     this.appContactEnabled = false,
+    this.contactAvailable = false,
     this.isOwner = false,
     this.provinceCode = '',
     this.island = '',
@@ -45,6 +46,7 @@ class DirectoryProfile {
   final DirectoryVisibility visibility;
   final bool accepting, favorite;
   final bool appContactEnabled, isOwner;
+  final bool contactAvailable;
 
   List<({String label, Uri uri})> get contacts => [
     if (email.isNotEmpty)
@@ -133,12 +135,14 @@ class DirectoryOwnerProfile {
     required this.enabled,
     this.pilotUntil,
     this.webAllowed = true,
+    this.appGuestAllowed = false,
   });
   final DirectoryProfile? profile;
   final int revision;
   final bool eligible, published, blocked, consent, enabled;
   final DateTime? pilotUntil;
   final bool webAllowed;
+  final bool appGuestAllowed;
 }
 
 class DirectoryPage {

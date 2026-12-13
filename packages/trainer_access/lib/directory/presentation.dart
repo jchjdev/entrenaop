@@ -76,6 +76,7 @@ class TrainerDirectoryPage extends StatefulWidget {
     required this.publicBase,
     this.profileId,
     this.onContactInApp,
+    this.onGuestContact,
     this.onContacts,
     this.onSignIn,
   });
@@ -86,6 +87,7 @@ class TrainerDirectoryPage extends StatefulWidget {
   final Uri publicBase;
   final String? profileId;
   final ValueChanged<String>? onContactInApp;
+  final ValueChanged<DirectoryProfile>? onGuestContact;
   final VoidCallback? onContacts;
   final VoidCallback? onSignIn;
   @override
@@ -320,7 +322,14 @@ class _TrainerDirectoryPageState extends State<TrainerDirectoryPage>
             const SizedBox(height: 12),
             Text('Servicios: ${p.services.join(', ')}'),
             if (p.price.isNotEmpty) Text('Precio orientativo: ${p.price}'),
-            if (p.appContactEnabled &&
+            if (_guest && p.contactAvailable && widget.onGuestContact != null)
+              FilledButton.icon(
+                onPressed: () => widget.onGuestContact!(p),
+                icon: const Icon(Icons.chat_bubble_outline),
+                label: const Text('Contactar'),
+              ),
+            if (!_guest &&
+                p.appContactEnabled &&
                 p.accepting &&
                 !p.isOwner &&
                 (widget.repository.signedIn || widget.onSignIn != null) &&
@@ -334,32 +343,33 @@ class _TrainerDirectoryPageState extends State<TrainerDirectoryPage>
             const Text(
               'Contactar no crea un vínculo ni da acceso a tus datos. El acuerdo se realiza con el profesional.',
             ),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                for (final contact in p.contacts)
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(
-                        child: OutlinedButton(
-                          onPressed: () => _contact(contact.uri),
-                          child: Text(contact.label),
+            if (!_guest)
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  for (final contact in p.contacts)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: OutlinedButton(
+                            onPressed: () => _contact(contact.uri),
+                            child: Text(contact.label),
+                          ),
                         ),
-                      ),
-                      IconButton(
-                        tooltip: 'Copiar ${contact.label}',
-                        onPressed: () => Clipboard.setData(
-                          ClipboardData(text: contact.uri.toString()),
+                        IconButton(
+                          tooltip: 'Copiar ${contact.label}',
+                          onPressed: () => Clipboard.setData(
+                            ClipboardData(text: contact.uri.toString()),
+                          ),
+                          icon: const Icon(Icons.copy_outlined),
                         ),
-                        icon: const Icon(Icons.copy_outlined),
-                      ),
-                    ],
-                  ),
-              ],
-            ),
-            if (p.visibility == DirectoryVisibility.web)
+                      ],
+                    ),
+                ],
+              ),
+            if (!_guest && p.visibility == DirectoryVisibility.web)
               TextButton.icon(
                 icon: const Icon(Icons.share_outlined),
                 label: const Text('Copiar enlace de la ficha'),
@@ -393,12 +403,7 @@ class _TrainerDirectoryPageState extends State<TrainerDirectoryPage>
                   ),
               ],
             )
-          else if (widget.onSignIn case final signIn?)
-            TextButton(
-              onPressed: signIn,
-              child: const Text('Inicia sesión para guardar favoritos'),
-            )
-          else
+          else if (!_guest)
             const Text(
               'Entra en la app para guardar favoritos o denunciar un perfil.',
             ),

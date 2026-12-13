@@ -29,7 +29,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:trainer_access/directory/data.dart';
 import 'package:trainer_access/directory/links.dart';
 import 'package:trainer_access/directory/presentation.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:trainer_access/directory/domain.dart';
 
 import 'material_app_route.dart';
 
@@ -38,7 +38,7 @@ const _training = '$guestRoot/entrena';
 const _preparations = '$_training/preparaciones';
 const _library = '$guestRoot/biblioteca';
 const _profile = '$guestRoot/perfil';
-const _directory = '$guestRoot/preparadores';
+const guestDirectoryPath = '$guestRoot/preparadores';
 const _tools = '$guestRoot/herramientas';
 
 List<RouteBase> guestRoutes(GuestAccountPrompt account) {
@@ -68,7 +68,7 @@ List<RouteBase> guestRoutes(GuestAccountPrompt account) {
             _training,
             _library,
             _profile,
-            _directory,
+            guestDirectoryPath,
           },
           overlayPages: const {_preparations},
         ),
@@ -260,7 +260,7 @@ List<RouteBase> guestRoutes(GuestAccountPrompt account) {
         StatefulShellBranch(
           routes: [
             materialAppRoute(
-              path: _directory,
+              path: guestDirectoryPath,
               builder: (_, _) => _GuestDirectory(account: account),
               routes: [
                 materialAppRoute(
@@ -420,7 +420,7 @@ class _GuestDirectoryState extends State<_GuestDirectory> {
   late final _repository = SupabaseDirectoryRepository(
     sl<SupabaseClient>(),
     owner: null,
-    webOnly: true,
+    appGuest: true,
   );
 
   @override
@@ -428,13 +428,19 @@ class _GuestDirectoryState extends State<_GuestDirectory> {
     repository: _repository,
     loadPhoto: _repository.photo,
     profileId: widget.profileId,
-    onOpen: (id) => context.push('$_directory/${Uri.encodeComponent(id)}'),
-    onContact: (uri) => launchUrl(uri, mode: LaunchMode.externalApplication),
-    onContactInApp: (id) => widget.account.show(
-      context,
-      message: 'Entra con tu cuenta para contactar con este preparador desde EntrenaOP.',
-      returnLocation: '/directory/${Uri.encodeComponent(id)}',
-    ),
+    onOpen: (id) =>
+        context.push('$guestDirectoryPath/${Uri.encodeComponent(id)}'),
+    onContact: (_) async => false,
+    onGuestContact: (DirectoryProfile profile) {
+      final id = Uri.encodeComponent(profile.id);
+      widget.account.show(
+        context,
+        message: 'Entra con tu cuenta y confirma tu correo para contactar con este preparador.',
+        returnLocation: profile.appContactEnabled
+            ? '/contact-profile/$id'
+            : '/directory/$id',
+      );
+    },
     onSignIn: () => widget.account.signIn(
       context,
       returnLocation: switch (widget.profileId) {

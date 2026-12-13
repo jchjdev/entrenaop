@@ -13,6 +13,7 @@ DirectoryProfile sampleDirectoryProfile({
   String? photo = 'coach/photo.jpg',
   DirectoryVisibility visibility = DirectoryVisibility.app,
   bool favorite = false,
+  bool contactAvailable = false,
   String provinceCode = '',
   String island = '',
   String city = '',
@@ -32,6 +33,7 @@ DirectoryProfile sampleDirectoryProfile({
   website: website,
   photoPath: photo,
   favorite: favorite,
+  contactAvailable: contactAvailable,
 );
 
 class FakeDirectory implements DirectoryRepository {
@@ -39,6 +41,7 @@ class FakeDirectory implements DirectoryRepository {
   bool signedIn = true;
   DirectoryVisibility visibility = DirectoryVisibility.app;
   bool saved = false, fail = false, empty = false;
+  bool guestContact = false;
   int calls = 0, reportsSent = 0;
   (String, DirectoryReportReason, String)? lastReport;
   Set<String> selectedSpecialties = {};
@@ -68,8 +71,11 @@ class FakeDirectory implements DirectoryRepository {
   }
 
   @override
-  Future<DirectoryProfile> profile(String id) async =>
-      sampleDirectoryProfile(favorite: saved, visibility: visibility);
+  Future<DirectoryProfile> profile(String id) async => sampleDirectoryProfile(
+    favorite: saved,
+    visibility: visibility,
+    contactAvailable: guestContact,
+  );
   @override
   Future<void> favorite(String id, bool value) async {
     saved = value;
@@ -108,6 +114,7 @@ Widget directory(
   FakeDirectory repository, {
   String? id,
   VoidCallback? onSignIn,
+  ValueChanged<DirectoryProfile>? onGuestContact,
 }) => MaterialApp(
   home: TrainerDirectoryPage(
     repository: repository,
@@ -116,11 +123,39 @@ Widget directory(
     onOpen: (_) {},
     onContact: (_) async => true,
     onSignIn: onSignIn,
+    onGuestContact: onGuestContact,
     publicBase: trainerDirectoryPublicBase,
   ),
 );
 
 void main() {
+  testWidgets('el invitado puede leer la ficha y solo Contactar pide cuenta', (
+    tester,
+  ) async {
+    final repository = FakeDirectory()
+      ..signedIn = false
+      ..visibility = DirectoryVisibility.appGuest
+      ..guestContact = true;
+    DirectoryProfile? selected;
+    await tester.pumpWidget(
+      directory(
+        repository,
+        id: 'one',
+        onSignIn: () => fail('La ficha no debe pedir cuenta al abrirse'),
+        onGuestContact: (profile) => selected = profile,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Ervi · Carrera'), findsOneWidget);
+    expect(find.text('Correo'), findsNothing);
+    expect(find.byTooltip('Copiar Correo'), findsNothing);
+    expect(find.text('Copiar enlace de la ficha'), findsNothing);
+    expect(find.textContaining('guardar favoritos'), findsNothing);
+    final contact = find.text('Contactar');
+    await tester.ensureVisible(contact);
+    await tester.tap(contact);
+    expect(selected?.id, 'one');
+  });
   testWidgets('el directorio invita a entrar cuando no hay fichas públicas', (
     tester,
   ) async {

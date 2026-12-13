@@ -17,9 +17,12 @@ demostración es orientativa y añadir una preparación pide cuenta.
 Inicio enlaza con el mismo menú y permite volver a iniciar sesión. TGCF usa el
 baremo incluido y conserva las marcas en la pantalla mientras se consulta.
 
-«Buscar preparador» muestra el buscador cuando hay fichas públicas. Si el
-catálogo público está vacío, ofrece un acceso directo al directorio con cuenta.
-Las fichas autorizadas solo para la app requieren correo confirmado.
+«Buscar preparador» muestra las fichas que sus titulares publican para
+invitados en la app o para app y web. Se puede consultar la información
+profesional sin cuenta y el acceso de contacto pide cuenta y correo
+confirmado. Si el catálogo de invitados está vacío, se ofrece acceso al
+directorio identificado. Las fichas publicadas únicamente para usuarios
+identificados conservan ese alcance.
 El aviso aparece al entrenar, seguir un programa, crear o pedir una función
 personal de cuenta. Permite continuar explorando. Tras entrar se abre el
 destino de la acción si la app sigue en ejecución. El usuario confirma el

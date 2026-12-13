@@ -41,25 +41,31 @@ class _TwoCoaches extends FakeDirectory {
 
 class _RpcCapture extends http.BaseClient {
   Map<String, dynamic>? body;
+  String? path;
+  Object? response;
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    path = request.url.path;
     body = jsonDecode(
       utf8.decode(await request.finalize().toBytes()),
     ) as Map<String, dynamic>;
     return http.StreamedResponse(
       Stream.value(
         utf8.encode(
-          jsonEncode({
-            'profile': null,
-            'revision': 2,
-            'eligible': true,
-            'published': true,
-            'blocked': false,
-            'consent': true,
-            'enabled': true,
-            'pilot_until': '2026-11-28T21:07:47Z',
-            'web_allowed': false,
-          }),
+          jsonEncode(
+            response ??
+                {
+                  'profile': null,
+                  'revision': 2,
+                  'eligible': true,
+                  'published': true,
+                  'blocked': false,
+                  'consent': true,
+                  'enabled': true,
+                  'pilot_until': '2026-11-28T21:07:47Z',
+                  'web_allowed': false,
+                },
+          ),
         ),
       ),
       200,
@@ -156,6 +162,49 @@ void main() {
       expect((transport.body!['p_data'] as Map)['island'], 'Gran Canaria');
       expect((transport.body!['p_data'] as Map)['city'], isEmpty);
       expect(result.pilotUntil, DateTime.utc(2026, 11, 28, 21, 7, 47));
+      await repository.save(
+        sampleDirectoryProfile(visibility: DirectoryVisibility.appGuest),
+        revision: 2,
+        published: true,
+        consent: true,
+      );
+      final guest = transport.body!['p_data'] as Map;
+      expect(guest['visibility'], 'app');
+      expect(
+        guest['app_guest_consent_version'],
+        directoryAppGuestConsentVersion,
+      );
+    },
+  );
+
+  test(
+    'el catálogo de invitados usa su consulta y conserva los filtros',
+    () async {
+      final transport = _RpcCapture()..response = {'items': [], 'next': null};
+      final client = SupabaseClient(
+        'https://pilot.invalid',
+        'public-key',
+        httpClient: transport,
+      );
+      addTearDown(client.dispose);
+      final repository = SupabaseDirectoryRepository(
+        client,
+        owner: null,
+        appGuest: true,
+      );
+      await repository.search(city: 'Zaragoza', specialtyIds: {'running'});
+      expect(transport.path, '/rest/v1/rpc/directory_guest_search');
+      expect(transport.body?['p_city'], 'Zaragoza');
+      expect(transport.body?['p_specialty_ids'], ['running']);
+      expect(transport.body, isNot(contains('p_web_only')));
+      final web = SupabaseDirectoryRepository(
+        client,
+        owner: null,
+        webOnly: true,
+      );
+      await web.search();
+      expect(transport.path, '/rest/v1/rpc/directory_search');
+      expect(transport.body?['p_web_only'], true);
     },
   );
 }

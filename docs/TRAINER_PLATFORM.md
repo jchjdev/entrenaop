@@ -940,6 +940,29 @@ Conversaciones → Contactos, acepta y responde. Después abre «Invitar como al
 prepara y comparte el enlace para que Isabel lo acepte, y se comprueba
 que la invitación y aceptación del vínculo conservan esa misma conversación.
 
+### Fichas para invitados dentro de la app · 13/12/2026
+
+Trainer ofrece «En la app, también sin cuenta» a quienes tienen derecho
+vigente al directorio por su plan o por una ficha regalada desde ADMIN.
+El permiso temporal del piloto conserva la consulta con cuenta. «App y web
+pública» requiere un plan de Trainer que incluya directorio. El editor señala
+cuándo la habilitación actual solo cubre la app.
+
+La opción de invitado requiere que el titular la elija y acepte su alcance.
+El registro de cada revisión publicada conserva la versión de esta aceptación.
+Las fichas existentes mantienen su audiencia hasta que el titular la cambie.
+Un guardado desde un editor anterior conserva el alcance que ese editor declara
+en su consentimiento. Retirar la publicación, la habilitación o la aceptación
+de invitados corta el acceso a la consulta y a la foto de la ficha.
+
+Las consultas de invitado de la app tienen una respuesta de lectura propia.
+Incluyen información profesional y foto. El servidor omite los valores de
+correo, sitio web y WhatsApp en esa respuesta. «Contactar» lleva al acceso y
+se sirve la vía de contacto después de identificar una cuenta con correo
+confirmado. La ficha solo app queda fuera del buscador y de los enlaces del
+directorio web. Como cualquier catálogo consultable sin cuenta, la vista de
+invitado permite que quien ya la ha visto conserve una copia.
+
 ### Piloto con Javier y Ervi · 31/10/2026
 
 El recorrido inicial de publicación ya está confirmado: tras actualizar la

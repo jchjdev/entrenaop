@@ -237,7 +237,11 @@ class AppRouter {
 
         if (state.uri.path == '/directory' ||
             state.uri.path.startsWith('/directory/')) {
-          return null;
+          if (isLoading || isAuthenticated) return null;
+          final profileId = state.pathParameters['profileId'];
+          return profileId == null
+              ? guestDirectoryPath
+              : '$guestDirectoryPath/${Uri.encodeComponent(profileId)}';
         }
         if (isLoading) return null;
         if (state.uri.path == guestRoot ||

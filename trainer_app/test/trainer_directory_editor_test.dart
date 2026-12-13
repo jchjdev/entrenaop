@@ -62,6 +62,7 @@ class DraftRepository implements DirectoryRepository {
       enabled: value.enabled,
       pilotUntil: value.pilotUntil,
       webAllowed: value.webAllowed,
+      appGuestAllowed: value.appGuestAllowed,
     );
     return value;
   }
@@ -293,6 +294,70 @@ void main() {
       isNotNull,
     );
     expect(repository.writes, 0);
+  });
+
+  testWidgets('el regalo con ficha ofrece invitados y exige nueva aceptación', (
+    tester,
+  ) async {
+    final repository = DraftRepository()
+      ..value = const DirectoryOwnerProfile(
+        profile: DirectoryProfile(
+          id: 'published',
+          name: 'Preparador de prueba',
+          description: 'Carrera para oposiciones',
+          specialties: ['Carrera'],
+          specialtyIds: ['running'],
+          services: ['Seguimiento'],
+          mode: DirectoryMode.online,
+          city: '',
+          visibility: DirectoryVisibility.app,
+          photoPath: 'fixture.jpg',
+          email: 'coach@example.test',
+        ),
+        revision: 1,
+        eligible: true,
+        published: true,
+        blocked: false,
+        consent: true,
+        enabled: true,
+        webAllowed: false,
+        appGuestAllowed: true,
+      );
+    await tester.pumpWidget(editor(repository));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Dónde quieres aparecer'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    final visibility = find.byType(DropdownButton<DirectoryVisibility>);
+    final options = tester.widget<DropdownButton<DirectoryVisibility>>(
+      visibility,
+    );
+    expect(options.items!.map((item) => item.value), [
+      DirectoryVisibility.app,
+      DirectoryVisibility.appGuest,
+    ]);
+    expect(
+      find.textContaining('Para aparecer también en la web'),
+      findsOneWidget,
+    );
+    await tester.tap(visibility);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('En la app, también sin cuenta').last);
+    await tester.pumpAndSettle();
+    final acceptance = find.byType(CheckboxListTile);
+    await tester.ensureVisible(acceptance);
+    expect(tester.widget<CheckboxListTile>(acceptance).value, isFalse);
+    await pressSave(tester);
+    expect(repository.writes, 0);
+    await tester.ensureVisible(acceptance);
+    await tester.tap(acceptance);
+    await tester.pumpAndSettle();
+    await pressSave(tester);
+    expect(repository.writes, 1);
+    expect(repository.submitted?.visibility, DirectoryVisibility.appGuest);
+    expect(repository.published, isTrue);
   });
 
   testWidgets('validación visible al guardar desde el final del formulario', (

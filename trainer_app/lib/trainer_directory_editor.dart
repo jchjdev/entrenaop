@@ -86,9 +86,6 @@ class _TrainerDirectoryEditorState extends State<TrainerDirectoryEditor> {
     _provinceCode = p?.provinceCode ?? '';
     _island = p?.island ?? '';
     _visibility = p?.visibility ?? DirectoryVisibility.app;
-    if (state.pilotUntil != null && !state.webAllowed) {
-      _visibility = DirectoryVisibility.app;
-    }
     _photo = p?.photoPath;
     _savedPhoto = _photo;
     _accepting = p?.accepting ?? true;
@@ -251,6 +248,18 @@ class _TrainerDirectoryEditorState extends State<TrainerDirectoryEditor> {
   );
   Future<void> _save() async {
     if (_busy || _state == null) return;
+    if (_published &&
+        _visibility == DirectoryVisibility.web &&
+        !_state!.webAllowed) {
+      _showError('La web pública requiere un plan de Trainer con directorio.');
+      return;
+    }
+    if (_published &&
+        _visibility == DirectoryVisibility.appGuest &&
+        !_state!.appGuestAllowed) {
+      _showError('Tu acceso actual solo permite mostrar la ficha con cuenta.');
+      return;
+    }
     final profile = _draft();
     final error = profile.validate(publishing: _published, consent: _consent);
     if (error != null) {
@@ -311,10 +320,11 @@ class _TrainerDirectoryEditorState extends State<TrainerDirectoryEditor> {
                   child: const Text('Reintentar'),
                 ),
               if (_state case final state?) ...[
-                if (state.pilotUntil case final until?)
+                if (state.pilotUntil case final until?
+                    when !state.appGuestAllowed && !state.webAllowed)
                   Text(
                     'Piloto Dev habilitado hasta ${until.toLocal().day}/${until.toLocal().month}/${until.toLocal().year}. '
-                    'Tu ficha puede aparecer solo dentro de la app.',
+                    'Tu ficha puede aparecer en la app para personas con cuenta.',
                   ),
                 if (!state.enabled)
                   const Text(
@@ -489,10 +499,19 @@ class _TrainerDirectoryEditorState extends State<TrainerDirectoryEditor> {
                       value: DirectoryVisibility.app,
                       child: Text('Solo dentro de la app'),
                     ),
-                    if (state.pilotUntil == null || state.webAllowed)
-                      const DropdownMenuItem(
+                    if (state.appGuestAllowed ||
+                        _visibility == DirectoryVisibility.appGuest)
+                      DropdownMenuItem(
+                        value: DirectoryVisibility.appGuest,
+                        enabled: state.appGuestAllowed,
+                        child: const Text('En la app, también sin cuenta'),
+                      ),
+                    if (state.webAllowed ||
+                        _visibility == DirectoryVisibility.web)
+                      DropdownMenuItem(
                         value: DirectoryVisibility.web,
-                        child: Text('App y web pública'),
+                        enabled: state.webAllowed,
+                        child: const Text('App y web pública'),
                       ),
                   ],
                   onChanged: _busy
@@ -503,6 +522,13 @@ class _TrainerDirectoryEditorState extends State<TrainerDirectoryEditor> {
                           _dirty = true;
                         }),
                 ),
+                if (!state.webAllowed && state.eligible)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 8),
+                    child: Text(
+                      'Tu habilitación incluye la ficha en la app. Para aparecer también en la web necesitas un plan de Trainer con directorio.',
+                    ),
+                  ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Admito nuevos alumnos'),

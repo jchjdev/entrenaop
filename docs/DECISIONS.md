@@ -1,5 +1,11 @@
 # Registro de decisiones vigentes
 
+**Visibilidad voluntaria para invitados del directorio · 13/12/2026.** Javier
+confirma que cada preparador puede publicar la ficha dentro de la app para
+quien entra sin cuenta, con aceptación expresa del alcance. El directorio
+web conserva su propia visibilidad y habilitación. Los datos de contacto de
+la app se abren con cuenta y correo confirmado. [Contrato](TRAINER_PLATFORM.md#fichas-para-invitados-dentro-de-la-app--13122026).
+
 **Preparaciones y navegación de invitado · 13/12/2026.** El ejemplo del plan
 adaptativo lleva al catálogo de Preparaciones. Biblioteca conserva sus programas
 guiados. Inicio enlaza con Herramientas y con el acceso a la cuenta. El directorio

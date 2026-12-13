@@ -20,7 +20,9 @@ DirectoryProfile _directoryProfileFromJson(_Json j) => DirectoryProfile(
   city: j['city'] as String,
   provinceCode: j['province_code'] as String? ?? '',
   island: j['island'] as String? ?? '',
-  visibility: DirectoryVisibility.values.byName(j['visibility'] as String),
+  visibility: j['app_guest_consent_version'] != null
+      ? DirectoryVisibility.appGuest
+      : DirectoryVisibility.values.byName(j['visibility'] as String),
   photoPath: j['photo_path'] as String?,
   email: j['email'] as String,
   website: j['website'] as String,
@@ -29,6 +31,7 @@ DirectoryProfile _directoryProfileFromJson(_Json j) => DirectoryProfile(
   accepting: j['accepting'] as bool,
   favorite: j['favorite'] == true,
   appContactEnabled: j['app_contact_enabled'] == true,
+  contactAvailable: j['contact_available'] == true,
   isOwner: j['is_owner'] == true,
 );
 
@@ -42,7 +45,11 @@ _Json _directoryProfileToJson(DirectoryProfile p) => {
   'city': p.city.trim(),
   'province_code': p.provinceCode,
   'island': p.island,
-  'visibility': p.visibility.name,
+  'visibility': p.visibility == DirectoryVisibility.appGuest
+      ? DirectoryVisibility.app.name
+      : p.visibility.name,
+  if (p.visibility == DirectoryVisibility.appGuest)
+    'app_guest_consent_version': directoryAppGuestConsentVersion,
   'photo_path': p.photoPath,
   'email': p.email.trim(),
   'website': p.website.trim(),
@@ -61,10 +68,12 @@ class SupabaseDirectoryRepository
     this.client, {
     required this.owner,
     this.webOnly = false,
-  });
+    this.appGuest = false,
+  }) : assert(!appGuest || (owner == null && !webOnly));
   final SupabaseClient client;
   final String? owner;
   final bool webOnly;
+  final bool appGuest;
   @override
   bool get signedIn => owner != null;
   void _identity() {
@@ -82,6 +91,10 @@ class SupabaseDirectoryRepository
       throw DirectoryFailure(
         e.code == '40001'
             ? 'La ficha ha cambiado. Recarga antes de guardar.'
+            : e.message == 'directory_web_access_required'
+            ? 'La web pública requiere un plan de Trainer con directorio.'
+            : e.message == 'directory_guest_access_required'
+            ? 'Tu acceso actual solo permite mostrar la ficha con cuenta.'
             : e.code == '42501'
             ? 'Esta cuenta no tiene acceso o el perfil ya no está disponible.'
             : e.code == '23505'
@@ -104,16 +117,18 @@ class SupabaseDirectoryRepository
   }) async {
     final j = _Json.from(
       await _rpc(
-        specialtyIds.isEmpty
+        appGuest
+            ? 'directory_guest_search'
+            : specialtyIds.isEmpty
             ? 'directory_search'
             : 'directory_search_with_specialties',
         {
           'p_query': query.trim(),
           'p_mode': mode?.name,
           'p_city': city.trim(),
-          'p_favorites': favorites,
+          if (!appGuest) 'p_favorites': favorites,
           'p_after': after,
-          'p_web_only': webOnly,
+          if (!appGuest) 'p_web_only': webOnly,
           if (specialtyIds.isNotEmpty) 'p_specialty_ids': specialtyIds.toList(),
         },
       ) as Map,
@@ -196,8 +211,10 @@ class SupabaseDirectoryRepository
   Future<DirectoryProfile> profile(String id) async =>
       _directoryProfileFromJson(
         _Json.from(
-          await _rpc('directory_profile', {'p_id': id, 'p_web_only': webOnly})
-              as Map,
+          await _rpc(
+            appGuest ? 'directory_guest_profile' : 'directory_profile',
+            {'p_id': id, if (!appGuest) 'p_web_only': webOnly},
+          ) as Map,
         ),
       );
   @override
@@ -237,6 +254,7 @@ class SupabaseDirectoryRepository
       enabled: j['enabled'] == true,
       pilotUntil: DateTime.tryParse(j['pilot_until'] as String? ?? ''),
       webAllowed: j['web_allowed'] != false,
+      appGuestAllowed: j['app_guest_allowed'] == true,
     );
   }
 
