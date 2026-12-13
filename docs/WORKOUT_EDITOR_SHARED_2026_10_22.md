@@ -30,16 +30,20 @@ tres aplicaciones; sus servicios, catálogos, cuotas y permisos siguen separados
 
 «Híbrido» es una modalidad del creador común para combinar y repetir bloques
 de carrera y fuerza. En el selector del deportista, el icono reúne un corredor
-y una mancuerna. Cada bloque se abre con su editor existente. La secuencia se
+y una mancuerna. Cada tarjeta muestra el trabajo del bloque y reutiliza los
+controles de carrera o fuerza en el lienzo. La secuencia se
 guarda en orden en una sola receta, con sus recuperaciones y formatos. Una
 secuencia repetida se guarda como bloques individuales para poder editar cada
 ocurrencia. El servidor aplica las validaciones de carrera y fuerza y mantiene
 las autoridades de guardado y revisión de cada consumidor.
 
 En ADMIN y Trainer de escritorio se conserva el selector compacto. Al abrir
-un bloque desde la secuencia se edita dentro del portal, con la biblioteca
-del bloque a la izquierda, el lienzo en el centro y las propiedades a la
-derecha. Aplicar vuelve a la secuencia del mismo borrador.
+un bloque desde la secuencia, las tarjetas siguen en el lienzo. La biblioteca
+del bloque queda a la izquierda y el inspector a la derecha permite cambiar
+el tramo o el ejercicio seleccionado. Los cambios se guardan en la sesión.
+«Repetir bloques» copia únicamente el intervalo elegido. Por defecto, la
+selección deja fuera los bloques de calentamiento y vuelta a la calma de
+los extremos. Un descanso vacío guarda cero segundos.
 
 En el móvil se puede iniciar el GPS desde el primer tramo de carrera. Al
 completar el bloque con GPS pasan los parciales a la revisión y se abre la

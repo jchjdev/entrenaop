@@ -109,6 +109,32 @@ void _hybridRevisionTest() {
   testWidgets('una revisión híbrida abre los editores de sus bloques', (
     tester,
   ) async {
+    WorkoutBlock boundary(RunningStepKind kind) => WorkoutBlock(
+      id: kind.name,
+      name: kind.label,
+      format: WorkoutBlockFormat.running,
+      rounds: 1,
+      restAfterSeconds: 0,
+      items: [
+        WorkoutItem(
+          id: '${kind.name}-item',
+          exerciseId: runningExerciseId,
+          exerciseName: kind.label,
+          sets: [
+            WorkoutSet(
+              id: '${kind.name}-set',
+              order: 0,
+              targetDurationSeconds: 180,
+              restAfterSeconds: 0,
+              runningStep: RunningStepMetadata(
+                kind: kind,
+                completion: RunningStepCompletion.time,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
     final template = WorkoutTemplate(
       id: _original.id,
       name: 'Rondas híbridas',
@@ -116,6 +142,7 @@ void _hybridRevisionTest() {
       estimatedDurationMinutes: _original.estimatedDurationMinutes,
       version: _original.version,
       blocks: [
+        boundary(RunningStepKind.warmup),
         const WorkoutBlock(
           id: 'run',
           name: 'Serie de 600 m',
@@ -139,6 +166,7 @@ void _hybridRevisionTest() {
           ],
         ),
         ..._original.blocks,
+        boundary(RunningStepKind.cooldown),
       ],
     );
     CreatePersonalWorkoutInput? saved;
@@ -153,31 +181,41 @@ void _hybridRevisionTest() {
       ),
     );
     await tester.pumpAndSettle();
-    final run = find.text('1. Serie de 600 m');
+    final run = find.byKey(const ValueKey('hybrid-block-header-1'));
     await tester.ensureVisible(run);
     await tester.tap(run);
     await tester.pumpAndSettle();
-    final apply = find.text('Aplicar al entrenamiento');
+    expect(find.text('Orden del entrenamiento'), findsOneWidget);
+    final repeat = find.widgetWithText(TextButton, 'Repetir bloques');
     await tester.scrollUntilVisible(
-      apply,
+      repeat.hitTestable(),
       240,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.ensureVisible(apply);
+    await tester.ensureVisible(repeat);
     await tester.pumpAndSettle();
-    await tester.tap(apply);
+    await tester.tap(repeat);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Repetir bloques'));
     await tester.pumpAndSettle();
     await _save(tester);
     expect(
       saved?.blocks.map((block) => block.name),
-      ['Serie de 600 m', 'Bloque principal'],
+      [
+        'Calentamiento',
+        'Serie de 600 m',
+        'Bloque principal',
+        'Serie de 600 m',
+        'Bloque principal',
+        'Enfriamiento',
+      ],
       reason: tester
           .widgetList<Text>(find.byType(Text))
           .map((text) => text.data)
           .join(' | '),
     );
-    expect(saved?.blocks.first.exercises.single.sets.single.targetValue, 600);
-    expect(saved?.blocks.last.exercises.single.sets.last.targetLoadKg, 15);
+    expect(saved?.blocks[1].exercises.single.sets.single.targetValue, 600);
+    expect(saved?.blocks[4].exercises.single.sets.last.targetLoadKg, 15);
   });
 }
 
@@ -292,9 +330,7 @@ void main() {
       find.widgetWithText(TextField, 'Distancia (m)'),
       '600',
     );
-    await tester.tap(find.text('Aplicar al entrenamiento'));
-    await tester.pumpAndSettle();
-    expect(find.text('1. Carrera'), findsOneWidget);
+    expect(find.byKey(const ValueKey('hybrid-block-header-0')), findsOneWidget);
 
     await tester.tap(find.text('Añadir fuerza'));
     await tester.pumpAndSettle();
@@ -303,8 +339,21 @@ void main() {
     await tester.tap(find.text('Ejercicio de partida').first);
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'Cantidad'), '10');
-    await tester.tap(find.text('Aplicar al entrenamiento'));
+    await tester.enterText(find.widgetWithText(TextField, 'Descanso'), '');
+    final replace = find.text('Cambiar ejercicio · Ejercicio de partida');
+    await tester.ensureVisible(replace);
+    await tester.tap(replace);
     await tester.pumpAndSettle();
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(Dialog),
+            matching: find.text('Ejercicio privado de Alba'),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Orden del entrenamiento'), findsOneWidget);
     await tester.tap(find.text('Guardar privado'));
     await tester.pumpAndSettle();
     expect(submitted?.name, 'Dos rondas híbridas');
@@ -316,6 +365,10 @@ void main() {
       submitted?.blocks.first.exercises.single.sets.single.targetValue,
       600,
     );
+    final exercise = submitted?.blocks.last.exercises.single;
+    expect(exercise?.exerciseId, 'private');
+    expect(exercise?.sets.first.targetValue, 10);
+    expect(exercise?.sets.first.restAfterSeconds, 0);
     expect(tester.takeException(), isNull);
   });
 
@@ -1244,10 +1297,8 @@ void main() {
         await _setField(tester, find.widgetWithText(TextField, 'Rondas'), '3');
         await _setField(
           tester,
-          find.byWidgetPredicate(
-            (widget) =>
-                widget is TextField &&
-                widget.decoration?.helperText == 'Entre rondas · min:seg',
+          find.byKey(
+            const ValueKey('editor-field-Descanso entre rondas (m:ss)'),
           ),
           '00:37',
         );

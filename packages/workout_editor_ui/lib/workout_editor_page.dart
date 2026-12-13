@@ -58,7 +58,6 @@ class WorkoutEditorPage extends StatefulWidget {
     this.initialEditorState,
     this.fixedRunningMode,
     this.fixedHybridMode = false,
-    this.onSectionSaved,
     this.saveLocalDraft,
     this.onClose,
   });
@@ -77,7 +76,6 @@ class WorkoutEditorPage extends StatefulWidget {
   /// El acceso de carrera/fuerza del deportista conserva su modalidad.
   final bool? fixedRunningMode;
   final bool fixedHybridMode;
-  final ValueChanged<Map<String, dynamic>>? onSectionSaved;
 
   /// Persistencia local aportada por el consumidor, sin SDK ni cuentas aquí.
   final Future<void> Function(Map<String, dynamic>)? saveLocalDraft;
@@ -107,12 +105,16 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
   final _name = TextEditingController();
   final _description = TextEditingController();
   final _duration = TextEditingController();
-  final _segments = <_Segment>[_Segment()];
+  final _standaloneSegments = <_Segment>[_Segment()];
+  List<_Segment> get _segments =>
+      _activeHybridSection?.segments ?? _standaloneSegments;
   _Segment? _expandedSegment;
   _Segment? _invalidSegment;
   final _separateRepetitions = <_Segment>{};
   final _groupBreaks = <_Segment>{};
-  final _blocks = <_StrengthBlock>[_StrengthBlock()];
+  final _standaloneBlocks = <_StrengthBlock>[_StrengthBlock()];
+  List<_StrengthBlock> get _blocks =>
+      _activeHybridSection?.blocks ?? _standaloneBlocks;
   _StrengthBlock? _expandedStrengthBlock;
   _Exercise? _selectedStrengthExercise;
   List<WorkoutEditorExercise> _catalog = const [];
@@ -122,8 +124,8 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
   bool _running = true;
   bool _hybrid = false;
   final _hybridSections = <Map<String, dynamic>>[];
-  final _hybridBlockExit = WorkflowExitController();
-  ({bool running, int? index})? _editingHybridBlock;
+  _ActiveHybridSection? _activeHybridSection;
+  bool get _editingRunning => _activeHybridSection?.running ?? _running;
   bool _busy = false;
   bool _creatingExercise = false;
   bool _loadingWarmups = false;
@@ -147,15 +149,34 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
     'descriptionText': _description.text,
     'durationText': _duration.text,
     'running': _running,
-    if (_hybrid) 'hybridSections': _hybridSections.toList(),
+    if (_hybrid)
+      'hybridSections': [
+        for (final (index, section) in _hybridSections.indexed)
+          _activeHybridSection?.index == index
+              ? _activeSectionSnapshot()
+              : section,
+      ],
     if (_warmupTemplateId != null) ...{
       'warmupTemplateId': _warmupTemplateId,
       'warmupName': _warmupName,
       'warmupCanBeSkipped': _warmupCanBeSkipped,
     },
-    'segments': [for (final v in _segments) v.raw],
-    'blocks': [for (final block in _blocks) _rawStrengthBlock(block)],
+    'segments': [for (final v in _standaloneSegments) v.raw],
+    'blocks': [for (final block in _standaloneBlocks) _rawStrengthBlock(block)],
   };
+
+  Map<String, dynamic> _activeSectionSnapshot() {
+    final active = _activeHybridSection!;
+    return {
+      ..._hybridSections[active.index],
+      'nameText': active.name.text,
+      'segments': [for (final segment in active.segments) segment.raw],
+      'blocks': [for (final block in active.blocks) _rawStrengthBlock(block)],
+    };
+  }
+
+  Map<String, dynamic> _runningSnapshot() =>
+      _activeHybridSection == null ? _rawSnapshot() : _activeSectionSnapshot();
 
   Map<String, dynamic> _rawStrengthBlock(_StrengthBlock b) => {
     'nameText': b.name.text,
@@ -227,38 +248,9 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
       v.dispose();
     }
     _blocks.clear();
-    for (final row in raw['blocks'] as List) {
-      final b = _StrengthBlock()
-        ..name.text = row['nameText'] as String
-        ..format = WorkoutBlockFormat.values.byName(row['format'] as String)
-        ..rounds.text = row['roundsText'] as String
-        ..rest.text = row['restText'] as String
-        ..cap.text = row['capText'] as String;
-      b.exercises.single.dispose();
-      b.exercises.clear();
-      for (final r in row['exercises'] as List) {
-        final e = _Exercise(automaticSlot: r['automaticSlot'] as bool)
-          ..exerciseId = r['exerciseId'] as String?
-          ..type = WorkoutTargetType.values.byName(r['targetType'] as String)
-          ..customSets = r['customSets'] as bool
-          ..count.text = r['countText'] as String
-          ..target.text = r['targetText'] as String
-          ..rest.text = r['restText'] as String
-          ..load.text = r['loadText'] as String
-          ..rir.text = r['rirText'] as String
-          ..amrapRepetitions.text = r['amrapRepetitionsText'] as String
-          ..amrapRir.text = r['amrapRirText'] as String;
-        for (final v in r['variations'] as List) {
-          e.variations[v['setIndex'] as int] = _SetVariation()
-            ..target.text = v['targetText'] as String
-            ..rest.text = v['restText'] as String
-            ..load.text = v['loadText'] as String
-            ..rir.text = v['rirText'] as String;
-        }
-        b.exercises.add(e);
-      }
-      _blocks.add(b);
-    }
+    _blocks.addAll(
+      (raw['blocks'] as List).cast<Map>().map(_StrengthBlock.fromRaw),
+    );
   }
 
   void _workChanged() {
@@ -276,19 +268,23 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
       _name,
       _description,
       _duration,
-      for (final s in _segments) ...[
-        s.count,
-        s.target,
-        s.pace,
-        s.paceMax,
-        s.recoveryTime,
-      ],
-      for (final b in _blocks) ...[
-        b.name,
-        b.rounds,
-        b.rest,
-        b.cap,
-        for (final e in b.exercises) ...[
+      if (_activeHybridSection case final active?) active.name,
+      ..._recipeFields(),
+    ];
+    for (final field in fields) {
+      if (_observedControllers.add(field)) field.addListener(_queueWork);
+    }
+    _queueWork();
+  }
+
+  Iterable<TextEditingController> _recipeFields() sync* {
+    for (final s in _segments) {
+      yield* [s.count, s.target, s.pace, s.paceMax, s.recoveryTime];
+    }
+    for (final b in _blocks) {
+      yield* [b.name, b.rounds, b.rest, b.cap];
+      for (final e in b.exercises) {
+        yield* [
           e.count,
           e.target,
           e.rest,
@@ -296,19 +292,12 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
           e.rir,
           e.amrapRepetitions,
           e.amrapRir,
-          for (final v in e.variations.values) ...[
-            v.target,
-            v.rest,
-            v.load,
-            v.rir,
-          ],
-        ],
-      ],
-    ];
-    for (final field in fields) {
-      if (_observedControllers.add(field)) field.addListener(_queueWork);
+        ];
+        for (final v in e.variations.values) {
+          yield* [v.target, v.rest, v.load, v.rir];
+        }
+      }
     }
-    _queueWork();
   }
 
   void _queueWork() {
@@ -448,11 +437,11 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
     _duration.text,
     _running,
     _hybrid,
-    if (_hybrid) _hybridSections,
+    if (_hybrid) _rawSnapshot()['hybridSections'],
     _warmupTemplateId,
     _warmupCanBeSkipped,
     widget.additionalStateStamp,
-    for (final segment in _segments)
+    for (final segment in _standaloneSegments)
       [
         segment.count.text,
         segment.target.text,
@@ -465,7 +454,7 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
         segment.recoveryByDistance,
         segment.recovery?.name,
       ],
-    for (final block in _blocks)
+    for (final block in _standaloneBlocks)
       [
         block.name.text,
         block.rounds.text,
@@ -503,9 +492,6 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _running = widget.fixedRunningMode ?? true;
-    if (widget.onSectionSaved != null) {
-      _name.text = _running ? 'Carrera' : 'Fuerza';
-    }
     if (widget.fixedHybridMode) {
       _hybrid = true;
       _running = false;
@@ -708,17 +694,18 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
     _name.dispose();
     _description.dispose();
     _duration.dispose();
-    for (final segment in _segments) {
+    _activeHybridSection?.dispose();
+    for (final segment in _standaloneSegments) {
       segment.dispose();
     }
-    for (final block in _blocks) {
+    for (final block in _standaloneBlocks) {
       block.dispose();
     }
     super.dispose();
   }
 
   CreatePersonalWorkoutInput _input() {
-    if (_running &&
+    if (_editingRunning &&
         _segments.any((s) => s.wantsPace && s.pace.text.trim().isEmpty)) {
       throw const FormatException('Indica el ritmo o selecciona Sin objetivo.');
     }
@@ -764,11 +751,6 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
             'Hay ejercicios retirados en este entrenamiento: ${retained.take(3).map((e) => e.name).join(', ')}. Sustitúyelos o recupéralos desde su biblioteca antes de guardar.',
           );
         }
-      }
-      if (widget.onSectionSaved case final onSectionSaved?) {
-        _savedStamp = _draftStamp;
-        onSectionSaved(_rawSnapshot());
-        return;
       }
       setState(() {
         _busy = true;
@@ -820,14 +802,16 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
   }
 
   String? _runningEstimate() {
-    if (!_running ||
+    if (!_editingRunning ||
         _segments.any(
           (segment) => !segment.manual && segment.target.text.trim().isEmpty,
         )) {
       return null;
     }
     try {
-      final input = _input();
+      final input = projectWorkoutEditorSnapshot(
+        WorkoutEditorSnapshot(_runningSnapshot()),
+      );
       final estimate = estimateRunningWorkout(
         input.blocks.single.exercises.single.sets,
       );
@@ -873,7 +857,7 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
   }
 
   Future<void> _repeatGroup() async {
-    final snapshot = WorkoutEditorSnapshot(_rawSnapshot());
+    final snapshot = WorkoutEditorSnapshot(_runningSnapshot());
     final groups = _runningGroups;
     var count = '2';
     var first = groups.indexWhere(
@@ -1112,7 +1096,6 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
     return WorkflowDraftGuard(
       hasUnsavedChanges: () => _draftStamp != _savedStamp,
       isBusy: () => _busy || _creatingExercise,
-      beforeExit: _editingHybridBlock == null ? null : _canLeaveHybridBlock,
       saveDraftBeforeExit: _work == null && widget.saveLocalDraft == null
           ? null
           : _saveBeforeExit,
@@ -1132,7 +1115,7 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
   }
 
   Widget _buildPage(BuildContext context) => widget.embedded
-      ? _pageContent()
+      ? _editorContent()
       : Scaffold(
           appBar: AppBar(
             leading: widget.onClose == null
@@ -1156,7 +1139,7 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
           body: GestureDetector(
             behavior: HitTestBehavior.translucent,
             onTap: () => FocusScope.of(context).unfocus(),
-            child: _pageContent(),
+            child: _editorContent(),
           ),
         );
 
@@ -1170,6 +1153,7 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
     ],
     selected: {_hybrid ? 'hybrid' : (_running ? 'running' : 'strength')},
     onSelectionChanged: (selection) => setState(() {
+      _selectHybridSection(null);
       _hybrid = selection.first == 'hybrid';
       _running = selection.first == 'running';
     }),
@@ -1181,186 +1165,388 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
     label: Text(_busy ? 'Guardando…' : widget.saveLabel),
   );
 
-  Widget _pageContent() {
-    final block = _editingHybridBlock;
-    if (block == null) return _editorContent();
-    return WorkflowExitScope(
-      controller: _hybridBlockExit,
-      child: _hybridBlockEditor(
-        running: block.running,
-        index: block.index,
-        embedded: true,
-        close: () async {
-          if (await _canLeaveHybridBlock() && mounted) {
-            setState(() => _editingHybridBlock = null);
-          }
-        },
-        apply: (section) => _applyHybridSection(section, block.index),
-      ),
-    );
-  }
-
-  Future<bool> _canLeaveHybridBlock() async =>
-      await (_hybridBlockExit.onExit?.call() ?? Future.value(true));
-
-  Widget _hybridBlockEditor({
-    required bool running,
-    required int? index,
-    required bool embedded,
-    required VoidCallback close,
-    required ValueChanged<Map<String, dynamic>> apply,
-  }) {
-    final title = running ? 'Bloque de carrera' : 'Bloque de fuerza';
-    return WorkoutEditorPage(
-      loadExercises: () async => _catalog,
-      onCreateExercise: widget.onCreateExercise,
-      exercisePreferences: widget.exercisePreferences,
-      fixedRunningMode: running,
-      initialEditorState: index == null ? null : _hybridSections[index],
-      embedded: embedded,
-      title: title,
-      heading: title,
-      instructions: '',
-      saveLabel: 'Aplicar al entrenamiento',
-      onClose: close,
-      onSectionSaved: apply,
-      onSave: (_) => throw StateError('El bloque se guarda con la sesión.'),
-      onSaved: (_) {},
-    );
-  }
-
-  Future<void> _editHybridSection({required bool running, int? index}) async {
-    if (widget.embedded || ProfessionalWorkspaceScope.isDesktop(context)) {
-      setState(() => _editingHybridBlock = (running: running, index: index));
-      return;
+  void _selectHybridSection(int? index) {
+    final previous = _activeHybridSection;
+    if (previous?.index == index) return;
+    if (previous != null) {
+      _hybridSections[previous.index] = _activeSectionSnapshot();
+      _observedControllers.removeAll([previous.name, ..._recipeFields()]);
+      _activeHybridSection = null;
+      previous.dispose();
     }
-    final section = await Navigator.of(context, rootNavigator: true)
-        .push<Map<String, dynamic>>(
-          MaterialPageRoute(
-            builder: (context) => _hybridBlockEditor(
-              running: running,
-              index: index,
-              embedded: false,
-              close: () => Navigator.of(context).pop(),
-              apply: (raw) => Navigator.of(context).pop(raw),
-            ),
-          ),
-        );
-    if (!mounted || section == null) return;
-    _applyHybridSection(section, index);
+    if (index != null) {
+      _activeHybridSection = _ActiveHybridSection(
+        index,
+        _hybridSections[index],
+      );
+    }
+    _expandedSegment = _segments.firstOrNull;
+    _invalidSegment = null;
+    _separateRepetitions.clear();
+    _groupBreaks.clear();
+    _expandedStrengthBlock = _blocks.firstOrNull;
+    _selectedStrengthExercise = null;
+    _error = null;
   }
 
-  void _applyHybridSection(Map<String, dynamic> section, int? index) {
+  void _addHybridSection({required bool running}) {
+    if (_busy || _hybridSections.length >= 40) return;
+    final title = running ? 'Carrera' : 'Fuerza';
+    final stage = running ? _Segment() : null;
+    final block = running ? null : _StrengthBlock();
+    final raw = {
+      'schema': 1,
+      'running': running,
+      'nameText': title,
+      'descriptionText': '',
+      'durationText': '',
+      'segments': [if (stage != null) stage.raw],
+      'blocks': [if (block != null) _rawStrengthBlock(block)],
+    };
+    stage?.dispose();
+    block?.dispose();
     setState(() {
-      _editingHybridBlock = null;
-      _error = null;
-      if (index == null) {
-        _hybridSections.add(section);
-      } else {
-        _hybridSections[index] = section;
-      }
+      _hybridSections.add(raw);
+      _selectHybridSection(_hybridSections.length - 1);
     });
-    if (widget.onCreateExercise != null) unawaited(_loadCatalog());
   }
 
   Future<void> _repeatHybridSequence() async {
-    final original = List.of(_hybridSections);
-    final count = await showDialog<int>(
+    final sections = (_rawSnapshot()['hybridSections'] as List)
+        .cast<Map<String, dynamic>>();
+    var first = sections.indexWhere((section) => !_hybridBookend(section));
+    var last = sections.lastIndexWhere((section) => !_hybridBookend(section));
+    if (first < 0) first = 0;
+    if (last < first) last = sections.length - 1;
+    var rounds = 2;
+    final repeat = await showDialog<bool>(
       context: context,
-      builder: (context) => SimpleDialog(
-        title: const Text('Repetir secuencia'),
-        children: [
-          for (
-            var rounds = 2;
-            rounds <= 20 && original.length * rounds <= 40;
-            rounds++
-          )
-            SimpleDialogOption(
-              onPressed: () => Navigator.of(context).pop(rounds),
-              child: Text('$rounds rondas'),
+      builder: (context) => StatefulBuilder(
+        builder: (context, update) {
+          final length = last - first + 1;
+          final maximum = (1 + (40 - sections.length) ~/ length).clamp(1, 20);
+          final options = [
+            for (final (index, section) in sections.indexed)
+              DropdownMenuItem(
+                value: index,
+                child: Text(
+                  '${index + 1}. ${_hybridTitle(section)}',
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+          ];
+          return AlertDialog(
+            scrollable: true,
+            title: const Text('Repetir bloques'),
+            content: SizedBox(
+              width: 400,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  InputDecorator(
+                    decoration: const InputDecoration(labelText: 'Desde'),
+                    child: DropdownButton<int>(
+                      isExpanded: true,
+                      value: first,
+                      items: options,
+                      onChanged: (value) => update(() {
+                        first = value!;
+                        if (last < first) last = first;
+                        rounds = 2;
+                      }),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  InputDecorator(
+                    decoration: const InputDecoration(labelText: 'Hasta'),
+                    child: DropdownButton<int>(
+                      isExpanded: true,
+                      value: last,
+                      items: options.skip(first).toList(),
+                      onChanged: (value) => update(() {
+                        last = value!;
+                        rounds = 2;
+                      }),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  if (maximum < 2)
+                    const Text(
+                      'Selecciona menos bloques para poder repetirlos.',
+                    )
+                  else
+                    InputDecorator(
+                      decoration: const InputDecoration(
+                        labelText: 'Rondas en total',
+                      ),
+                      child: DropdownButton<int>(
+                        isExpanded: true,
+                        value: rounds,
+                        items: [
+                          for (var n = 2; n <= maximum; n++)
+                            DropdownMenuItem(value: n, child: Text('$n')),
+                        ],
+                        onChanged: (value) => update(() => rounds = value!),
+                      ),
+                    ),
+                ],
+              ),
             ),
-        ],
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: const Text('Cancelar'),
+              ),
+              FilledButton(
+                onPressed: maximum < 2
+                    ? null
+                    : () => Navigator.of(context).pop(true),
+                child: const Text('Repetir bloques'),
+              ),
+            ],
+          );
+        },
       ),
     );
-    if (!mounted || count == null) return;
-    setState(
-      () => _hybridSections.addAll([
-        for (var round = 1; round < count; round++) ...original,
-      ]),
-    );
+    if (!mounted || repeat != true) return;
+    final range = sections.sublist(first, last + 1);
+    setState(() {
+      _selectHybridSection(null);
+      _hybridSections.insertAll(last + 1, [
+        for (var round = 1; round < rounds; round++)
+          for (final section in range) Map<String, dynamic>.of(section),
+      ]);
+    });
+  }
+
+  RunningStepKind? _hybridPhase(Map<String, dynamic> section) {
+    if (section['running'] != true) return null;
+    final kinds = (section['segments'] as List)
+        .cast<Map>()
+        .map((step) => step['stepKind'] ?? RunningStepKind.run.name)
+        .toSet();
+    return kinds.length == 1
+        ? RunningStepKind.values.byName(kinds.single as String)
+        : RunningStepKind.run;
+  }
+
+  bool _hybridBookend(Map<String, dynamic> section) =>
+      _hybridPhase(section) == RunningStepKind.warmup ||
+      _hybridPhase(section) == RunningStepKind.cooldown;
+
+  String _hybridTitle(Map<String, dynamic> section) {
+    final blocks = section['blocks'] as List;
+    return section['running'] == false && blocks.length == 1
+        ? (blocks.single as Map)['nameText'] as String
+        : section['nameText'] as String;
   }
 
   List<Widget> _addHybridButtons() => [
     OutlinedButton.icon(
       onPressed: _busy || _hybridSections.length >= 40
           ? null
-          : () => _editHybridSection(running: true),
+          : () => _addHybridSection(running: true),
       icon: const Icon(Icons.directions_run_rounded),
       label: const Text('Añadir carrera'),
     ),
     OutlinedButton.icon(
       onPressed: _busy || _hybridSections.length >= 40
           ? null
-          : () => _editHybridSection(running: false),
+          : () => _addHybridSection(running: false),
       icon: const Icon(Icons.fitness_center_rounded),
       label: const Text('Añadir fuerza'),
     ),
   ];
 
-  Widget _hybridEditor({required bool hasLibrary}) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Text(
-        'Orden del entrenamiento',
-        style: Theme.of(context).textTheme.titleLarge,
-      ),
-      const SizedBox(height: 8),
-      for (final (index, section) in _hybridSections.indexed)
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: Icon(
-            section['running'] == true
-                ? Icons.directions_run_rounded
-                : Icons.fitness_center_rounded,
+  String _hybridSummary(Map<String, dynamic> section) {
+    if (section['running'] == true) {
+      final steps = (section['segments'] as List).cast<Map>();
+      return steps
+          .take(3)
+          .map((step) {
+            final count = (int.tryParse(step['countText'] as String) ?? 1);
+            final target = step['targetText'] as String;
+            final pace = step['paceText'] as String;
+            final paceMax = step['paceMaxText'] as String;
+            final recovery = step['recoveryTimeText'] as String;
+            final recoveryKind = switch (step['recoveryType']) {
+              'passive' => 'pasiva',
+              'walking' => 'andando',
+              'jogging' => 'trotando',
+              _ => null,
+            };
+            final distance = step['byDistance'] == true;
+            final approach = step['manual'] == true
+                ? 'Hasta Lap'
+                : target.isEmpty
+                ? (distance ? 'Distancia pendiente' : 'Tiempo pendiente')
+                : '${count > 1 ? '$count × ' : ''}$target ${distance ? 'm' : 'min'}';
+            return [
+              approach,
+              if (pace.isNotEmpty)
+                '$pace${paceMax.isEmpty || paceMax == pace ? '' : '–$paceMax'} min/km',
+              if (recoveryKind != null)
+                'Rec. $recovery ${step['recoveryByDistance'] == true ? 'm' : 'min'} $recoveryKind',
+            ].join(' · ');
+          })
+          .followedBy([if (steps.length > 3) '+${steps.length - 3} tramos'])
+          .join('\n');
+    }
+    return (section['blocks'] as List)
+        .cast<Map>()
+        .map((block) {
+          final format = WorkoutBlockFormat.values.byName(
+            block['format'] as String,
+          );
+          final items = (block['exercises'] as List).cast<Map>();
+          final names = items.map((item) {
+            final name = _catalog
+                .where((exercise) => exercise.id == item['exerciseId'])
+                .firstOrNull
+                ?.name;
+            if (name == null) return 'Elegir ejercicio';
+            final amrap = format == WorkoutBlockFormat.amrap;
+            final target =
+                (amrap && item['targetType'] != 'repetitions'
+                        ? item['amrapRepetitionsText']
+                        : item['targetText'])
+                    as String;
+            final unit = switch (amrap ? 'repetitions' : item['targetType']) {
+              'duration' => 's',
+              'distance' => 'm',
+              _ => 'rep.',
+            };
+            if (target.isEmpty || format == WorkoutBlockFormat.tabata) {
+              return name;
+            }
+            final count = int.tryParse(item['countText'] as String) ?? 1;
+            final series =
+                format == WorkoutBlockFormat.straightSets && count > 1
+                ? '$count × '
+                : '';
+            final load = item['loadText'] as String;
+            return '$name $series$target $unit${load.isEmpty ? '' : ' · $load kg'}';
+          });
+          final formatDetail = switch (format) {
+            WorkoutBlockFormat.superset ||
+            WorkoutBlockFormat.circuit ||
+            WorkoutBlockFormat.intervals ||
+            WorkoutBlockFormat.emom => ' · ${block['roundsText']} rondas',
+            WorkoutBlockFormat.tabata => ' · 20 s / 10 s',
+            WorkoutBlockFormat.amrap => ' · ${block['capText']} min',
+            _ => '',
+          };
+          return '${_strengthFormatName(format)}$formatDetail\n${names.take(3).join(' / ')}${items.length > 3 ? ' / …' : ''}';
+        })
+        .take(3)
+        .join('\n');
+  }
+
+  void _moveHybridSection(int index, int position) {
+    setState(() {
+      _selectHybridSection(null);
+      final moved = _hybridSections.removeAt(index);
+      if (position >= 0) _hybridSections.insert(position, moved);
+    });
+  }
+
+  Widget _hybridEditor({required bool hasLibrary, required bool properties}) =>
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Orden del entrenamiento',
+            style: Theme.of(context).textTheme.titleLarge,
           ),
-          title: Text('${index + 1}. ${section['nameText']}'),
-          onTap: _busy
-              ? null
-              : () => _editHybridSection(
-                  running: section['running'] == true,
-                  index: index,
-                ),
-          trailing: PopupMenuButton<int>(
-            tooltip: 'Opciones del bloque ${index + 1}',
+          const SizedBox(height: 8),
+          WorkoutReorderableCards(
+            identities: [..._hybridSections],
             enabled: !_busy,
-            onSelected: (position) => setState(() {
-              final moved = _hybridSections.removeAt(index);
-              if (position >= 0) _hybridSections.insert(position, moved);
-            }),
-            itemBuilder: (context) => [
-              if (index > 0)
-                PopupMenuItem(value: index - 1, child: const Text('Subir')),
-              if (index + 1 < _hybridSections.length)
-                PopupMenuItem(value: index + 1, child: const Text('Bajar')),
-              const PopupMenuItem(value: -1, child: Text('Quitar bloque')),
+            keyPrefix: 'hybrid-block-drag-handle',
+            itemLabel: 'bloque híbrido',
+            onReorder: _moveHybridSection,
+            itemBuilder: (_, index, handle) =>
+                _hybridCard(index, properties: properties, handle: handle),
+            feedbackBuilder: (_, index) =>
+                _hybridCard(index, properties: properties, feedback: true),
+          ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              if (!hasLibrary) ..._addHybridButtons(),
+              if (_hybridSections.isNotEmpty && _hybridSections.length < 40)
+                TextButton.icon(
+                  onPressed: _busy ? null : _repeatHybridSequence,
+                  icon: const Icon(Icons.repeat_rounded),
+                  label: const Text('Repetir bloques'),
+                ),
             ],
           ),
-        ),
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          if (!hasLibrary) ..._addHybridButtons(),
-          if (_hybridSections.length >= 2 && _hybridSections.length <= 20)
-            TextButton.icon(
-              onPressed: _busy ? null : _repeatHybridSequence,
-              icon: const Icon(Icons.repeat_rounded),
-              label: const Text('Repetir secuencia'),
-            ),
         ],
-      ),
-    ],
-  );
+      );
+
+  Widget _hybridCard(
+    int index, {
+    required bool properties,
+    Widget? handle,
+    bool feedback = false,
+  }) {
+    final initial = _hybridSections[index];
+    final selected = _activeHybridSection?.index == index;
+    final section = selected ? _activeSectionSnapshot() : initial;
+    final phase = _hybridPhase(section);
+    return WorkoutEditorCard(
+      key: feedback ? null : ValueKey(initial),
+      index: index,
+      title: _hybridTitle(section),
+      summary: _hybridSummary(section),
+      color: phase == null
+          ? _strengthColor(WorkoutBlockFormat.straightSets)
+          : _runningColor(phase),
+      expanded: selected && !feedback,
+      selected: selected,
+      propertiesInPanel: properties,
+      headerKeyPrefix: 'hybrid-block-header',
+      dragHandle: handle,
+      onToggle: () => setState(() {
+        FocusScope.of(context).unfocus();
+        _selectHybridSection(selected ? null : index);
+      }),
+      menu: feedback
+          ? const SizedBox.shrink()
+          : PopupMenuButton<int>(
+              tooltip: 'Opciones del bloque ${index + 1}',
+              enabled: !_busy,
+              onSelected: (position) => _moveHybridSection(index, position),
+              itemBuilder: (context) => [
+                if (index > 0)
+                  PopupMenuItem(value: index - 1, child: const Text('Subir')),
+                if (index + 1 < _hybridSections.length)
+                  PopupMenuItem(value: index + 1, child: const Text('Bajar')),
+                const PopupMenuItem(value: -1, child: Text('Quitar bloque')),
+              ],
+            ),
+      editor: selected && !feedback
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (!properties && (_editingRunning || _blocks.length > 1))
+                  _hybridNameField(),
+                if (_editingRunning)
+                  _catalogDrop<RunningStepKind>(
+                    _runningEditor(properties: properties),
+                    (_) => _runningCount < 40,
+                    _insertRunningKind,
+                    'Soltar para añadir un tramo',
+                  )
+                else
+                  _strengthEditor(properties: properties),
+              ],
+            )
+          : const SizedBox.shrink(),
+    );
+  }
 
   Widget _editorContent() => LayoutBuilder(
     builder: (context, constraints) {
@@ -1368,7 +1554,6 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
           ProfessionalWorkspaceScope.isDesktop(context) &&
           constraints.hasBoundedHeight;
       final hasLibrary = desktop && constraints.maxWidth >= 900;
-      final inPlaceBlock = widget.embedded && widget.onSectionSaved != null;
       final properties = ProfessionalEditorWorkspace.hasInspector(
         context,
         constraints,
@@ -1376,7 +1561,7 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
       final embeddedFlow =
           widget.embedded && (!desktop || constraints.maxWidth < 900);
       final children = <Widget>[
-        if (!desktop || inPlaceBlock) ...[
+        if (!desktop) ...[
           Text(
             widget.heading,
             style: widget.embedded
@@ -1392,11 +1577,7 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
           key: const ValueKey('workout-name'),
           controller: _name,
           maxLength: 80,
-          decoration: InputDecoration(
-            labelText: widget.onSectionSaved == null
-                ? 'Nombre de la sesión'
-                : 'Nombre del bloque',
-          ),
+          decoration: const InputDecoration(labelText: 'Nombre de la sesión'),
         ),
         const SizedBox(height: 12),
         if (desktop)
@@ -1489,7 +1670,7 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
         ],
         const SizedBox(height: 20),
         if (_hybrid)
-          _hybridEditor(hasLibrary: hasLibrary)
+          _hybridEditor(hasLibrary: hasLibrary, properties: properties)
         else if (_running)
           _catalogDrop<RunningStepKind>(
             _runningEditor(properties: properties),
@@ -1507,14 +1688,6 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
           ),
         ],
         const SizedBox(height: 24),
-        if (!desktop && inPlaceBlock)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(
-              onPressed: widget.onClose,
-              child: const Text('Volver al entrenamiento'),
-            ),
-          ),
         if (!desktop)
           Align(alignment: Alignment.centerLeft, child: _saveButton()),
       ];
@@ -1545,14 +1718,11 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
           ? content
           : ProfessionalEditorWorkspace(
               library: _hybrid
-                  ? ProfessionalInspector(
-                      title: 'Bloques del entrenamiento',
-                      children: _addHybridButtons(),
-                    )
+                  ? _hybridLibrary()
                   : _running
                   ? _runningLibrary()
                   : _exerciseLibrary(),
-              inspector: _hybrid
+              inspector: _hybrid && _activeHybridSection == null
                   ? const ProfessionalInspector(
                       title: 'Propiedades del bloque',
                       subtitle: 'Selecciona un bloque para editarlo.',
@@ -1562,25 +1732,17 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
               footer: desktop
                   ? Row(
                       children: [
-                        if (_error != null || !inPlaceBlock)
-                          Expanded(
-                            child: Text(
-                              _error ?? 'Los cambios pertenecen al borrador.',
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(
-                                    color: _error == null
-                                        ? null
-                                        : Theme.of(context).colorScheme.error,
-                                  ),
-                            ),
-                          )
-                        else
-                          const Spacer(),
-                        if (inPlaceBlock)
-                          TextButton(
-                            onPressed: widget.onClose,
-                            child: const Text('Volver al entrenamiento'),
+                        Expanded(
+                          child: Text(
+                            _error ?? 'Los cambios pertenecen al borrador.',
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: _error == null
+                                      ? null
+                                      : Theme.of(context).colorScheme.error,
+                                ),
                           ),
+                        ),
                         const SizedBox(width: 16),
                         _saveButton(),
                       ],
@@ -1591,8 +1753,42 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
     },
   );
 
+  Widget _hybridLibrary() => _activeHybridSection == null
+      ? ProfessionalInspector(
+          title: 'Bloques del entrenamiento',
+          children: _addHybridButtons(),
+        )
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: _addHybridButtons(),
+              ),
+            ),
+            const Divider(height: 1),
+            Expanded(
+              child: _editingRunning ? _runningLibrary() : _exerciseLibrary(),
+            ),
+          ],
+        );
+
+  Widget _hybridNameField() => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: TextField(
+      controller: _activeHybridSection!.name,
+      decoration: InputDecoration(
+        labelText: _editingRunning ? 'Nombre del bloque' : 'Nombre de la etapa',
+      ),
+      maxLength: 60,
+      onChanged: (_) => setState(() {}),
+    ),
+  );
+
   Widget _recipeInspector() {
-    if (_running) {
+    if (_editingRunning) {
       final groups = _runningGroups;
       final row = groups.indexWhere(_runningGroupExpanded);
       return ProfessionalInspector(
@@ -1600,7 +1796,10 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
         subtitle: row < 0
             ? 'Selecciona un tramo del lienzo.'
             : '${row + 1}. ${(_segments[groups[row].first].kind ?? RunningStepKind.run).label}',
-        children: [if (row >= 0) _runningGroupEditor(groups[row], row)],
+        children: [
+          if (_activeHybridSection != null) _hybridNameField(),
+          if (row >= 0) _runningGroupEditor(groups[row], row),
+        ],
       );
     }
     final block = _blocks.where((b) => b == _expandedStrengthBlock).firstOrNull;
@@ -1616,6 +1815,8 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
           ? 'Selecciona un bloque o ejercicio del lienzo.'
           : block.name.text,
       children: [
+        if (_activeHybridSection != null && _blocks.length > 1)
+          _hybridNameField(),
         if (block != null) ...[
           ExpansionTile(
             key: PageStorageKey('block-properties-${identityHashCode(block)}'),
@@ -1895,7 +2096,7 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
   );
 
   List<RunningEditorGroup> get _runningGroups => runningEditorGroups(
-    WorkoutEditorSnapshot(_rawSnapshot()),
+    WorkoutEditorSnapshot(_runningSnapshot()),
     separateRepetitions: {
       for (var i = 0; i < _segments.length; i++)
         if (_separateRepetitions.contains(_segments[i])) i,
@@ -1968,7 +2169,7 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
       return;
     }
     try {
-      var next = WorkoutEditorSnapshot(_rawSnapshot());
+      var next = WorkoutEditorSnapshot(_runningSnapshot());
       // La recuperación se representa con los mismos pasos V2 de siempre,
       // pero la presentación conserva cada pareja dentro de su serie.
       for (final index in group.work.reversed) {
@@ -2025,7 +2226,7 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
                   Navigator.pop(
                     dialogContext,
                     resizeRunningEditorGroup(
-                      WorkoutEditorSnapshot(_rawSnapshot()),
+                      WorkoutEditorSnapshot(_runningSnapshot()),
                       group,
                       int.tryParse(count) ?? 0,
                       omitLastRecovery: group.omitLastRecovery,
@@ -2050,7 +2251,7 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
     FocusScope.of(context).unfocus();
     try {
       final next = resizeRunningEditorGroup(
-        WorkoutEditorSnapshot(_rawSnapshot()),
+        WorkoutEditorSnapshot(_runningSnapshot()),
         group,
         group.repetitions,
         omitLastRecovery: omit,
@@ -2080,7 +2281,7 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
         case 'duplicate':
           _applyRunningAction(
             duplicateRunningEditorGroup(
-              WorkoutEditorSnapshot(_rawSnapshot()),
+              WorkoutEditorSnapshot(_runningSnapshot()),
               group,
             ),
             expandedIndex: group.last + 1,
@@ -2092,7 +2293,7 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
           final length = group.last - group.first + 1;
           _applyRunningAction(
             repeatRunningEditorGroup(
-              WorkoutEditorSnapshot(_rawSnapshot()),
+              WorkoutEditorSnapshot(_runningSnapshot()),
               first: group.first,
               last: group.last,
               repetitions: 1,
@@ -2106,7 +2307,7 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
         case 'up':
           _applyRunningAction(
             moveRunningEditorGroup(
-              WorkoutEditorSnapshot(_rawSnapshot()),
+              WorkoutEditorSnapshot(_runningSnapshot()),
               group,
               groups[row - 1],
             ),
@@ -2116,7 +2317,7 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
           final next = groups[row + 1];
           _applyRunningAction(
             moveRunningEditorGroup(
-              WorkoutEditorSnapshot(_rawSnapshot()),
+              WorkoutEditorSnapshot(_runningSnapshot()),
               group,
               next,
             ),
@@ -2320,7 +2521,7 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
   }
 
   void _openInvalidRunningSegment() {
-    if (!_running) return;
+    if (!_editingRunning) return;
     for (var i = 0; i < _segments.length; i++) {
       final segment = _segments[i];
       try {
@@ -2330,7 +2531,7 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
         validateWorkoutDraft(
           projectWorkoutEditorSnapshot(
             WorkoutEditorSnapshot({
-              ..._rawSnapshot(),
+              ..._runningSnapshot(),
               'nameText': 'Comprobar tramo',
               'segments': [segment.raw],
             }),
@@ -2798,7 +2999,12 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
           runSpacing: 12,
           crossAxisAlignment: WrapCrossAlignment.end,
           children: [
-            _field(block.name, 'Nombre del bloque', 230),
+            _field(
+              block.name,
+              'Nombre del bloque',
+              230,
+              onChanged: (_) => setState(() {}),
+            ),
             if (!widget.warmup)
               SizedBox(
                 width: 265,
@@ -3553,7 +3759,7 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
             labelText: caption,
             hintText: clock ? '00:00' : null,
             helperText: label.startsWith('Descanso entre rondas')
-                ? 'Entre rondas · min:seg'
+                ? 'Vacío equivale a 00:00'
                 : clock
                 ? 'min:seg'
                 : minutes
@@ -3678,6 +3884,36 @@ class _Segment {
   }
 }
 
+class _ActiveHybridSection {
+  _ActiveHybridSection(this.index, Map<String, dynamic> raw)
+    : running = raw['running'] as bool,
+      name = TextEditingController(text: raw['nameText'] as String),
+      segments = (raw['segments'] as List)
+          .cast<Map>()
+          .map(_Segment.fromRaw)
+          .toList(),
+      blocks = (raw['blocks'] as List)
+          .cast<Map>()
+          .map(_StrengthBlock.fromRaw)
+          .toList();
+
+  final int index;
+  final bool running;
+  final TextEditingController name;
+  final List<_Segment> segments;
+  final List<_StrengthBlock> blocks;
+
+  void dispose() {
+    name.dispose();
+    for (final segment in segments) {
+      segment.dispose();
+    }
+    for (final block in blocks) {
+      block.dispose();
+    }
+  }
+}
+
 class _StrengthBlock {
   _StrengthBlock();
 
@@ -3708,6 +3944,39 @@ class _StrengthBlock {
     block.exercises
       ..clear()
       ..addAll(source.items.map(_Exercise.fromItem));
+    return block;
+  }
+
+  factory _StrengthBlock.fromRaw(Map row) {
+    final block = _StrengthBlock()
+      ..name.text = row['nameText'] as String
+      ..format = WorkoutBlockFormat.values.byName(row['format'] as String)
+      ..rounds.text = row['roundsText'] as String
+      ..rest.text = row['restText'] as String
+      ..cap.text = row['capText'] as String;
+    block.exercises.single.dispose();
+    block.exercises.clear();
+    for (final raw in row['exercises'] as List) {
+      final item = _Exercise(automaticSlot: raw['automaticSlot'] as bool)
+        ..exerciseId = raw['exerciseId'] as String?
+        ..type = WorkoutTargetType.values.byName(raw['targetType'] as String)
+        ..customSets = raw['customSets'] as bool
+        ..count.text = raw['countText'] as String
+        ..target.text = raw['targetText'] as String
+        ..rest.text = raw['restText'] as String
+        ..load.text = raw['loadText'] as String
+        ..rir.text = raw['rirText'] as String
+        ..amrapRepetitions.text = raw['amrapRepetitionsText'] as String
+        ..amrapRir.text = raw['amrapRirText'] as String;
+      for (final variation in raw['variations'] as List) {
+        item.variations[variation['setIndex'] as int] = _SetVariation()
+          ..target.text = variation['targetText'] as String
+          ..rest.text = variation['restText'] as String
+          ..load.text = variation['loadText'] as String
+          ..rir.text = variation['rirText'] as String;
+      }
+      block.exercises.add(item);
+    }
     return block;
   }
 

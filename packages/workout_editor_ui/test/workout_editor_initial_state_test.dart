@@ -5,6 +5,43 @@ import 'package:workout_editor_ui/workout_editor_initial_state.dart';
 import 'package:workout_editor_ui/workout_editor_snapshot.dart';
 
 void main() {
+  test('el descanso vacío entre rondas equivale a cero segundos', () {
+    const set = WorkoutSetDraft(
+      targetType: WorkoutTargetType.repetitions,
+      targetValue: 10,
+      restAfterSeconds: 0,
+    );
+    const input = CreatePersonalWorkoutInput(
+      name: 'Circuito sin descanso',
+      blocks: [
+        WorkoutBlockDraft(
+          name: 'Estaciones',
+          format: WorkoutBlockFormat.circuit,
+          rounds: 2,
+          exercises: [
+            WorkoutExerciseDraft(exerciseId: 'flexiones', sets: [set, set]),
+            WorkoutExerciseDraft(exerciseId: 'dominadas', sets: [set, set]),
+          ],
+        ),
+      ],
+    );
+    final snapshot = workoutEditorStateFromInput(input);
+    final block = (snapshot.value['blocks'] as List).single as Map;
+    block['restText'] = '';
+    for (final item in block['exercises'] as List) {
+      (item as Map)['restText'] = '';
+    }
+    final restored = projectWorkoutEditorSnapshot(snapshot);
+    validateWorkoutDraft(restored);
+    expect(restored.blocks.single.restAfterSeconds, 0);
+    expect(
+      restored.blocks.single.exercises
+          .expand((exercise) => exercise.sets)
+          .map((set) => set.restAfterSeconds),
+      everyElement(0),
+    );
+  });
+
   test('el híbrido conserva el orden y las reglas de carrera y fuerza', () {
     const run = WorkoutBlockDraft(
       name: '600 metros a ritmo',

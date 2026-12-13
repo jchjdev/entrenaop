@@ -5,7 +5,10 @@
 y mancuerna. La receta reúne los formatos actuales de carrera y fuerza. En el
 reloj, Lap debe avanzar a la estación siguiente y, desde la última, volver a
 carrera cuando sea lo pautado. En ADMIN y Trainer se exige el selector compacto
-y la edición de cada bloque dentro del espacio de trabajo habitual.
+y la edición de cada bloque dentro del espacio de trabajo habitual. Las
+tarjetas muestran la pauta y el inspector edita el tramo o el ejercicio
+seleccionado. Se repite el intervalo de bloques elegido y un descanso vacío
+equivale a cero segundos.
 [Creador compartido](WORKOUT_EDITOR_SHARED_2026_10_22.md#entrenamiento-híbrido).
 
 **Ensayo de entrenamiento híbrido en Garmin · 13/12/2026.** Javier prioriza

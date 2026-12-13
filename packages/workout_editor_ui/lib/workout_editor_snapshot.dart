@@ -166,13 +166,22 @@ CreatePersonalWorkoutInput projectWorkoutEditorSnapshot(
   final warmupTemplateId = snapshot.value['warmupTemplateId'] as String?;
   final warmupCanBeSkipped = snapshot.value['warmupCanBeSkipped'] != false;
   if (snapshot.value['hybridSections'] case final List sections) {
-    final blocks = [
-      for (final section in sections.cast<Map>())
-        ...projectWorkoutEditorSnapshot(
-          WorkoutEditorSnapshot(Map<String, dynamic>.from(section)),
-          nameRunningBlock: true,
-        ).blocks,
-    ];
+    final blocks = <WorkoutBlockDraft>[];
+    for (final (index, section) in sections.cast<Map>().indexed) {
+      try {
+        blocks.addAll(
+          projectWorkoutEditorSnapshot(
+            WorkoutEditorSnapshot(Map<String, dynamic>.from(section)),
+            nameRunningBlock: true,
+          ).blocks,
+        );
+      } on FormatException catch (error) {
+        final title = (section['nameText'] as String).trim();
+        throw FormatException(
+          '${index + 1}. ${title.isEmpty ? 'Bloque' : title} · ${error.message}',
+        );
+      }
+    }
     if (!isHybridWorkout(blocks.map((block) => block.format))) {
       throw const FormatException(
         'Añade carrera y fuerza al entrenamiento híbrido.',
@@ -297,7 +306,7 @@ CreatePersonalWorkoutInput projectWorkoutEditorSnapshot(
         : format == WorkoutBlockFormat.emom
         ? 60
         : usesRounds
-        ? _clock(block.rest.trim())
+        ? _optionalRest(block.rest, _clock)
         : 0;
     final cap = format == WorkoutBlockFormat.amrap ? _clock(block.cap) : null;
     if (rounds == null ||
@@ -340,7 +349,7 @@ CreatePersonalWorkoutInput projectWorkoutEditorSnapshot(
               format == WorkoutBlockFormat.emom ||
               format == WorkoutBlockFormat.intervals
           ? 0
-          : int.tryParse(item.rest.trim());
+          : _optionalRest(item.rest, int.tryParse);
       final load =
           format == WorkoutBlockFormat.tabata || item.load.trim().isEmpty
           ? null
@@ -512,6 +521,11 @@ class _RawVariation {
   String get rest => raw['restText'] as String;
   String get load => raw['loadText'] as String;
   String get rir => raw['rirText'] as String;
+}
+
+int? _optionalRest(String value, int? Function(String) parse) {
+  final rest = value.trim();
+  return rest.isEmpty ? 0 : parse(rest);
 }
 
 int? _clock(String value) {
