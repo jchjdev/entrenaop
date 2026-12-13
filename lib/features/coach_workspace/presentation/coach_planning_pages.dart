@@ -6,6 +6,9 @@ import 'package:go_router/go_router.dart';
 import 'package:trainer_access/trainer_access.dart';
 import 'package:trainer_access/trainer_appointments.dart';
 import 'package:trainer_access/trainer_messages.dart';
+import 'package:workout_editor_ui/exercise_catalog_filters.dart';
+import 'package:workout_editor_ui/workout_editor_exercise.dart';
+import 'package:workout_editor_ui/workout_editor_page.dart';
 import 'package:workout_editor_ui/workout_template_content.dart';
 
 import '../../../core/navigation/workflow_exit_guard.dart';
@@ -133,48 +136,121 @@ mixin CoachWriteState<T extends StatefulWidget> on State<T> {
   );
 }
 
-class CoachLibraryPage extends StatelessWidget {
+class CoachLibraryPage extends StatefulWidget {
   const CoachLibraryPage({super.key, this.pick = false});
   final bool pick;
+
+  @override
+  State<CoachLibraryPage> createState() => _CoachLibraryPageState();
+}
+
+class _CoachLibraryPageState extends State<CoachLibraryPage> {
+  int _revision = 0;
+
+  Future<void> _open(CoachLibrarySession session) async {
+    final accepted = await context.push<bool>(
+      '/coach/library/${Uri.encodeComponent(session.id)}${widget.pick ? '?pick=1' : ''}',
+    );
+    if (widget.pick && accepted == true && mounted) {
+      // onExit se resuelve antes de que go_router retire el match anterior.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted &&
+            GoRouter.of(context).state.uri.path == '/coach/library') {
+          context.pop(session);
+        }
+      });
+    }
+  }
+
+  Future<void> _create() async {
+    final id = await context.push<String>('/coach/library/new');
+    if (!mounted || id == null) return;
+    setState(() => _revision++);
+    if (!widget.pick) {
+      await context.push<bool>('/coach/library/${Uri.encodeComponent(id)}');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final repo = CoachWorkspaceScope.of(context).planning!;
     return CoachPagedList<CoachLibrarySession>(
+      key: ValueKey(_revision),
       title: 'Mis sesiones',
       pageSize: 50,
       load: (before) => repo.sessions(before: before),
       filter: (s, q) => s.name.toLowerCase().contains(q),
       searchLabel: 'Buscar entre las sesiones cargadas',
-      empty: 'Crea tus sesiones desde Trainer web. Después podrás asignarlas aquí.',
+      empty: 'Todavía no tienes sesiones guardadas.',
       header: Padding(
         padding: const EdgeInsets.only(bottom: 12),
-        child: OutlinedButton.icon(
-          icon: const Icon(Icons.fitness_center),
-          label: const Text('Consultar ejercicios y demostraciones'),
-          onPressed: () => context.push('/coach/exercises'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            FilledButton.icon(
+              icon: const Icon(Icons.add),
+              label: const Text('Crear sesión'),
+              onPressed: _create,
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.fitness_center),
+              label: const Text('Consultar ejercicios y demostraciones'),
+              onPressed: () => context.push('/coach/exercises'),
+            ),
+          ],
         ),
       ),
       row: (context, s) => CoachNavigationCard(
         title: s.name,
         subtitle:
-            '${s.isRunning ? 'Carrera' : 'Fuerza'} · Versión ${s.version}',
+            '${s.isRunning ? 'Con carrera' : 'Fuerza'} · Versión ${s.version}',
         icon: s.isRunning ? Icons.directions_run : Icons.fitness_center,
-        onTap: () async {
-          final accepted = await context.push<bool>(
-            '/coach/library/${Uri.encodeComponent(s.id)}${pick ? '?pick=1' : ''}',
-          );
-          if (pick && accepted == true && context.mounted) {
-            // onExit se resuelve antes de que go_router retire el match anterior.
-            // Esperar al siguiente frame evita devolver el DTO a la vista previa.
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (context.mounted &&
-                  GoRouter.of(context).state.uri.path == '/coach/library') {
-                context.pop(s);
-              }
-            });
-          }
-        },
+        onTap: () => _open(s),
       ),
+    );
+  }
+}
+
+class CoachSessionEditorPage extends StatefulWidget {
+  const CoachSessionEditorPage({super.key});
+
+  @override
+  State<CoachSessionEditorPage> createState() => _CoachSessionEditorPageState();
+}
+
+class _CoachSessionEditorPageState extends State<CoachSessionEditorPage> {
+  final _operationId = trainerMessageOperationId();
+
+  @override
+  Widget build(BuildContext context) {
+    final repo = CoachWorkspaceScope.of(context).planning!;
+    return WorkoutEditorPage(
+      loadWarmups: repo.warmups,
+      loadExercises: () async => [
+        for (final catalog in await Future.wait([
+          repo.exercises(official: true),
+          repo.exercises(official: false),
+        ]))
+          for (final exercise in catalog)
+            if (exercise.current && exercise.id != runningExerciseId)
+              WorkoutEditorExercise(
+                id: exercise.id,
+                name: exercise.name,
+                thumbnailUrl: exercise.imageUrl,
+                exerciseType: exercise.exerciseType,
+                muscleGroups: exerciseMuscleLabels(exercise.muscleGroups),
+                equipment: exercise.equipment,
+                catalogScope: exercise.official ? 'EntrenaOP' : 'Míos',
+              ),
+      ],
+      onSave: (input) => repo.createSession(_operationId, input),
+      onSaved: (id) => context.pop(id),
+      title: 'Crear sesión privada',
+      heading: 'Diseña tu entrenamiento',
+      instructions: 'Guárdalo en Mis sesiones para asignarlo a tus alumnos.',
+      saveLabel: 'Guardar sesión',
+      saveErrorMessage: 'No se pudo confirmar el guardado. Reintenta con los mismos datos si falló la conexión.',
     );
   }
 }

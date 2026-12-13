@@ -1,5 +1,5 @@
 import {garminRunningWorkout} from './training.ts';
-import {garminStrengthWorkout} from './strength.ts';
+import {garminStrengthFitKey,garminStrengthWorkout} from './strength.ts';
 import {runningPrescription} from '../device_training/prescription.ts';
 import {strengthPrescription} from '../device_training/strength.ts';
 import {validatedRunningRepeats} from '../device_training/running_repeats.ts';
@@ -21,8 +21,6 @@ export function deliveredGarminLapStepIndices(snapshot:unknown): number[] {
   return indices;
 }
 const kinds=new Set(['active','warmup','cooldown','rest','recovery']);
-const exercises:Record<string,number>={BARBELL_BENCH_PRESS:1,PUSH_UP:77,PULL_UP:38};
-const categories:Record<string,string>={BENCH_PRESS:'benchPress',PUSH_UP:'pushUp',PULL_UP:'pullUp'};
 function scalar(value:unknown,scale=1):number|null {
   return typeof value==='number'&&Number.isFinite(value)&&value>=0&&value*scale<=1e9?Math.round(value*scale):null;
 }
@@ -44,9 +42,10 @@ function signature(sport:string,steps:Row[],native:boolean):string|null {
     if(native&&s.secondaryTargetType!=null&&s.secondaryTargetType!=='open')return null;
     let exercise:string|null=null,weight:number|null=null;
     if(sport==='strength'&&kind!=='rest'){
-      const category=native?String(s.exerciseCategory??'unknown'):categories[String(s.exerciseCategory)]??'unknown';
-      const name=native?s.exerciseName:exercises[String(s.exerciseName)];
-      exercise=category==='unknown'?'unknown':`${category}:${String(name)}`;
+      const category=s.exerciseCategory??'unknown';
+      exercise=native
+        ?category==='unknown'?'unknown':`${category}:${s.exerciseName}`
+        :garminStrengthFitKey(category,s.exerciseName);
       const rawWeight=native?s.exerciseWeight:s.weightValue;
       weight=rawWeight==null?null:scalar(rawWeight,100);
       if(rawWeight!=null&&weight===null)return null;

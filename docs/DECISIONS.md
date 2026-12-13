@@ -1,5 +1,16 @@
 # Registro de decisiones vigentes
 
+**Creación de sesiones desde Preparador en el móvil · 13/12/2026.** Javier
+confirma que el recorrido se dirige a todos los preparadores habilitados.
+«Mis sesiones» abre el creador compartido y guarda en la biblioteca
+profesional con la autoridad vigente. La asignación reutiliza la ficha y el
+calendario existentes. [Recorrido profesional](TRAINER_SELF_TRAINING.md#crear-y-pautar-desde-el-móvil).
+
+**Identidad de sentadillas en Garmin nativo · 13/12/2026.** La primera prueba
+física muestra flexiones y dominadas y deja la sentadilla como «Ir». La
+traducción usa el perfil público de cada variante para enviar su identidad
+Garmin y reconocerla en FIT. [Integración Garmin](DEVICE_GARMIN_TRAINING.md#sentadillas-en-el-envío-nativo--13122026).
+
 **Autoría de entrenamiento híbrido · 13/12/2026.** Javier confirma
 «Entrenamiento híbrido», con acceso «Híbrido» y un icono que combina corredor
 y mancuerna. La receta reúne los formatos actuales de carrera y fuerza. En el

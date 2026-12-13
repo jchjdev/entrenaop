@@ -2,11 +2,14 @@ import '../domain/coach_workspace_repository.dart';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:trainer_access/authenticated_rpc.dart';
+import 'package:trainer_access/published_warmup_catalog.dart';
 import 'package:trainer_access/trainer_access.dart';
 import 'package:trainer_access/trainer_appointments.dart';
 import 'package:trainer_access/trainer_followup.dart';
 import 'package:trainer_access/trainer_followup_codec.dart';
 import 'package:workout_core/workout_template.dart';
+import 'package:workout_core/workout_draft_codec.dart';
+import 'package:workout_core/workout_draft_validator.dart';
 import 'package:workout_core/workout_template_model.dart';
 import 'package:workout_core/workout_template_query.dart';
 
@@ -23,6 +26,41 @@ class SupabaseCoachPlanningRepository implements CoachPlanningRepository {
     if (client.auth.currentUser?.id != owner) {
       throw StateError('La cuenta ha cambiado.');
     }
+  }
+
+  @override
+  Future<String> createSession(
+    String operationId,
+    CreatePersonalWorkoutInput input,
+  ) async {
+    validateWorkoutDraft(input);
+    return await _rpc('save_trainer_workout', {
+      'p_operation_id': operationId,
+      'p_payload': workoutDraftToJson(input),
+    }) as String;
+  }
+
+  @override
+  Future<List<WorkoutTemplate>> warmups() async {
+    final catalog = await SupabasePublishedWarmupCatalog(client, owner).load();
+    final private = <WorkoutTemplate>[];
+    for (var offset = 0; ; offset += 50) {
+      _identity();
+      final rows = await client
+          .from('workout_templates')
+          .select(workoutTemplateSelect)
+          .eq('owner_user_id', owner)
+          .eq('origin', 'coach')
+          .eq('status', 'published')
+          .eq('is_private_warmup', true)
+          .isFilter('trashed_at', null)
+          .order('id')
+          .range(offset, offset + 49);
+      _identity();
+      private.addAll(rows.map(WorkoutTemplateModel.fromJson));
+      if (rows.length < 50) break;
+    }
+    return [...private, ...catalog];
   }
 
   @override
@@ -226,7 +264,9 @@ class SupabaseCoachPlanningRepository implements CoachPlanningRepository {
         _identity();
         final batch = await client
             .from('exercises')
-            .select('id,name,description,video_url,thumbnail_url,image_path')
+            .select(
+              'id,name,description,video_url,thumbnail_url,image_path,exercise_type,muscle_groups,equipment',
+            )
             .eq('is_public', true)
             .eq('origin', 'system')
             .order('id')
@@ -268,6 +308,10 @@ class SupabaseCoachPlanningRepository implements CoachPlanningRepository {
         name: r['name'] as String,
         official: official,
         description: r['description'] as String? ?? '',
+        exerciseType: r['exercise_type'] as String?,
+        muscleGroups: (r['muscle_groups'] as List? ?? const []).cast<String>(),
+        equipment: (r['equipment'] as List? ?? const []).cast<String>(),
+        current: official || r['current'] == true,
         videoUrl: r['video_url'] as String?,
         imageUrl: path == null
             ? r['thumbnail_url'] as String?

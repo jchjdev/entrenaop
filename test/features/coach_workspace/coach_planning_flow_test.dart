@@ -2,6 +2,7 @@ import 'package:entrenaop/core/theme/entrena_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:workout_core/workout_template.dart';
 
 import '../../support/coach_mobile_fixture.dart';
 import '../../support/coach_planning_fixture.dart';
@@ -46,6 +47,40 @@ Future<void> tapText(WidgetTester t, String text) async {
 }
 
 void main() {
+  testWidgets('crea desde Mis sesiones y abre la asignación existente', (
+    t,
+  ) async {
+    final p = FakeCoachPlanning();
+    final router = await mount(t, p, '/coach/library');
+    await tapText(t, 'Crear sesión');
+    expect(router.state.uri.path, '/coach/library/new');
+    expect(find.text('Híbrido'), findsOneWidget);
+    await t.enterText(
+      find.widgetWithText(TextField, 'Nombre de la sesión'),
+      'Series del martes',
+    );
+    final distance = find.widgetWithText(TextField, 'Distancia (m)');
+    await t.ensureVisible(distance);
+    await t.enterText(distance, '600');
+    await tapText(t, 'Guardar sesión');
+    expect(router.state.uri.path, '/coach/library/new-template');
+    final saved = p.createdSessions.single;
+    expect(saved.name, 'Series del martes');
+    expect(saved.blocks.single.format, WorkoutBlockFormat.running);
+    expect(
+      saved.blocks.single.exercises.single.sets.single.targetType,
+      WorkoutTargetType.distance,
+    );
+    expect(saved.blocks.single.exercises.single.sets.single.targetValue, 600);
+    await tapText(t, 'Asignar sesión');
+    expect(router.state.uri.queryParameters['session'], 'new-template');
+    await tapText(t, 'Elegir alumno');
+    await tapText(t, 'Isabel Rodríguez Fernández');
+    await tapText(t, 'Confirmar asignación');
+    expect(p.assigned.single['template'], 'new-template');
+    expect(p.assigned.single['relation'], 'relation');
+  });
+
   testWidgets(
     'asignación preseleccionada conserva identidad y datos tras respuesta incierta',
     (t) async {

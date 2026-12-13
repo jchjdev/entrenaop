@@ -78,6 +78,10 @@ StatefulShellBranch coachWorkspaceBranch(WorkflowExitRegistry exits) {
                     ),
                   ),
                   planning(
+                    'library/new',
+                    (_) => const CoachSessionEditorPage(),
+                  ),
+                  planning(
                     'library/:sessionId',
                     (state) => CoachSessionPreviewPage(
                       id: state.pathParameters['sessionId']!,

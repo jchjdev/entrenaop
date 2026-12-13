@@ -31,7 +31,7 @@ test("publica dos rondas nativas de carrera y fuerza, con cada estación cerrada
   order_index,exercise_name,exercise_code,sets:[{order_index:0,target_reps,rest_after_seconds:0}],
  });
  const strength={order_index:1,name:"Circuito",format:"circuit",rounds:1,rest_after_seconds:0,time_cap_seconds:null,
-  items:[station("Flexiones",25,0,"push_up_standard"),station("Sentadillas",20,1,null),
+  items:[station("Flexiones",25,0,"push_up_standard"),station("Sentadillas",20,1,"squat_bodyweight"),
    station("Dominadas",10,2,"pull_up_pronated")]};
  const hybrid={...raw,sport:"hybrid",blocks:[run,strength,{...run,order_index:2},{...strength,order_index:3}]};
  const fetchGarmin:typeof fetch=async (_url,request)=>{
@@ -48,6 +48,8 @@ test("publica dos rondas nativas de carrera y fuerza, con cada estación cerrada
   assert.equal(first.steps[1].durationValue,30);
   assert.deepEqual(circuit.steps.map((item:{description:string})=>item.description),
    ["25 repeticiones · Flexiones","20 repeticiones · Sentadillas","10 repeticiones · Dominadas"]);
+  assert.deepEqual(circuit.steps.map((item:Record<string,unknown>)=>[item.exerciseCategory,item.exerciseName]),
+   [["PUSH_UP","PUSH_UP"],["SQUAT","AIR_SQUAT"],["PULL_UP","PULL_UP"]]);
   assert.ok(circuit.steps.every((item:Record<string,unknown>)=>
    item.durationType==="OPEN"&&!Object.hasOwn(item,"durationValue")));
   assert.equal(second.steps[0].stepOrder,circuit.steps[2].stepOrder+1);

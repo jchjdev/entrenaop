@@ -15,6 +15,7 @@ declare
   draft jsonb;
   device_recipe jsonb;
   projected jsonb;
+  squat_profile text;
 begin
   insert into auth.users(id, email) values
     (athlete, athlete || '@hybrid-test.invalid'), (coach, coach || '@hybrid-test.invalid');
@@ -64,6 +65,17 @@ begin
     or not (projected#>'{blocks,1,items,0}' ? 'exercise_code') then
     raise exception 'La proyección nativa pierde carrera o la identidad de la estación';
   end if;
+  foreach squat_profile in array array['squat_bodyweight','goblet_squat','back_squat','front_squat'] loop
+    select id into exercise from public.exercises
+     where is_public and training_profile_code=squat_profile and training_profile_version=1
+     order by id limit 1;
+    if exercise is null then raise exception 'Falta el ejercicio de catálogo %',squat_profile; end if;
+    projected := device_private.strength_snapshot(jsonb_set(
+      device_recipe,'{blocks,1,items,0,exercise_id}',to_jsonb(exercise)));
+    if projected#>>'{blocks,1,items,0,exercise_code}' is distinct from squat_profile then
+      raise exception 'Garmin pierde la equivalencia específica %',squat_profile;
+    end if;
+  end loop;
   device_recipe := jsonb_set(device_recipe,'{blocks}',jsonb_build_array(device_recipe#>'{blocks,0}'));
   if device_private.strength_snapshot(device_recipe) is distinct from device_recipe then
     raise exception 'Cambió la receta Garmin de carrera que ya se enviaba';

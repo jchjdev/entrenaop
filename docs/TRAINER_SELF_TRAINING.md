@@ -1,5 +1,18 @@
 # Planificación propia y nombre de perfil · 26/10/2026
 
+## Crear y pautar desde el móvil
+
+Cualquier preparador habilitado puede abrir «Preparador → Mis sesiones →
+Crear sesión» con las comprobaciones profesionales vigentes. La pantalla
+usa el editor del deportista para Carrera, Fuerza e Híbrido y carga los
+ejercicios vigentes de EntrenaOP y de su biblioteca profesional. Guardar
+crea una sesión privada profesional mediante `save_trainer_workout`. La
+ficha enlaza con la asignación existente a un alumno y una fecha.
+
+La biblioteca integra las sesiones guardadas en móvil y Trainer web. El
+editor móvil protege los cambios al salir de la pantalla. Los trabajos sin
+guardar se conservan mientras siga abierta la pantalla del editor móvil.
+
 ## Resultados propios de pautas externas · 03/11/2026
 
 La pauta recibida de otro preparador ya figura realizada en «Para mí», pero su

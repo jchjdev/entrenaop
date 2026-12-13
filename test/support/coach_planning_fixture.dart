@@ -20,6 +20,7 @@ TrainerClient planningPerson([String id = 'isabel']) => TrainerClient.fromJson({
 class FakeCoachPlanning implements CoachPlanningRepository {
   int reads = 0;
   bool failAssignment = false;
+  final createdSessions = <CreatePersonalWorkoutInput>[];
   final assigned = <Map<String, Object>>[],
       moved = <Map<String, Object>>[],
       noteWrites = <Map<String, Object>>[],
@@ -27,6 +28,18 @@ class FakeCoachPlanning implements CoachPlanningRepository {
   final withdrawn = <String>[];
   @override
   final FakeCoachAppointments appointments = FakeCoachAppointments();
+  @override
+  Future<String> createSession(
+    String operationId,
+    CreatePersonalWorkoutInput input,
+  ) async {
+    createdSessions.add(input);
+    return 'new-template';
+  }
+
+  @override
+  Future<List<WorkoutTemplate>> warmups() async => [];
+
   @override
   Future<List<CoachLibrarySession>> sessions({
     CoachLibrarySession? before,

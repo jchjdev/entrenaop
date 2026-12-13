@@ -1,5 +1,21 @@
 # Envío común de carrera · INT-007 · 22/10/2026
 
+## Sentadillas en el envío nativo · 13/12/2026
+
+Garmin recibe `SQUAT / AIR_SQUAT` para la sentadilla con peso corporal,
+`GOBLET_SQUAT` para la goblet y las claves de barra correspondientes para
+la frontal y la trasera. La equivalencia se aplica por perfil público
+versionado. Las estaciones sin coincidencia exacta conservan su indicación
+y las dosis originales. El receptor de FIT comparte las equivalencias de
+las sesiones de fuerza con el adaptador de envío.
+
+La pauta multideporte solicita `isSessionTransitionEnabled: false`. Queda
+pendiente contrastar un archivo real si el reloj o Garmin Connect muestran
+transiciones de todos modos. La aplicación Connect IQ existente ofrece
+nombres personalizados en fuerza y su compatibilidad con el híbrido queda
+pendiente de comprobación. La confirmación de los nombres en el fēnix
+requiere volver a enviar la pauta con la equivalencia nueva.
+
 ## Nombres legibles en Fuerza · 04/11/2026
 
 La Beta 1.7 negocia el mismo formato para manifiesto, cambios y FIT. Fuerza

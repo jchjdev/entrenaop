@@ -7,9 +7,12 @@ import {ActivityReturnService} from '../_shared/device_activity/return_service.t
 import type {ObservedStrengthActivity} from '../_shared/device_activity/strength_result.ts';
 import type {ActivityJob} from '../_shared/device_activity/return_service.ts';
 type Row=Record<string,any>;
-function fixture(code:string,timed:boolean,rest:boolean,compact:boolean){
-  const category=code==='bench_press_barbell'?'benchPress':code==='push_up_standard'?'pushUp':'pullUp';
-  const name=code==='bench_press_barbell'?1:code==='push_up_standard'?77:38;
+const fitExercises = {
+  bench_press_barbell:['benchPress',1],push_up_standard:['pushUp',77],pull_up_pronated:['pullUp',38],
+  squat_bodyweight:['squat',100],goblet_squat:['squat',37],back_squat:['squat',6],front_squat:['squat',8],
+} as const;
+function fixture(code:keyof typeof fitExercises,timed:boolean,rest:boolean,compact:boolean){
+  const [category,name]=fitExercises[code];
   const snapshot={sport:'strength',name:'Fuerza matriz',source:'coach',date:'2026-11-06',blocks:[{
     order_index:0,format:'straight_sets',rounds:1,rest_after_seconds:0,time_cap_seconds:null,
     items:[{order_index:0,exercise_code:code,exercise_name:'Ejercicio',sets:Array.from({length:3},(_,order_index)=>({
@@ -39,6 +42,7 @@ function fixture(code:string,timed:boolean,rest:boolean,compact:boolean){
   const activity=garminFitObservation(encoder.close(),{activityId:'123',activityName:'Fuerza matriz'}) as ObservedStrengthActivity;
   activity.offsetSeconds=3600;
   assert.equal(activity.prescriptionReference,deliveredGarminPrescriptionReference(snapshot));
+  assert.equal(activity.sets[0].exerciseCode,code);
   return {snapshot,activity};
 }
 async function run(snapshot:Row,activity:ObservedStrengthActivity){
@@ -57,7 +61,7 @@ async function run(snapshot:Row,activity:ObservedStrengthActivity){
   {read:async()=>activity,reference:deliveredGarminPrescriptionReference},()=>Date.parse('2026-11-06T10:00:00Z'));
   await service.process(job);return actions;
 }
-for(const code of ['bench_press_barbell','push_up_standard','pull_up_pronated'])for(const timed of [false,true])
+for(const code of Object.keys(fitExercises) as (keyof typeof fitExercises)[])for(const timed of [false,true])
  for(const rest of [false,true])for(const compact of [false,true]){
   test(`fuerza automática: ${code}, ${timed?'tiempo':'repeticiones'}, ${rest?'descanso':'sin descanso'}, ${compact?'bucle':'expandida'}`,async()=>{
     const {snapshot,activity}=fixture(code,timed,rest,compact),before=JSON.stringify(activity),actions=await run(snapshot,activity);

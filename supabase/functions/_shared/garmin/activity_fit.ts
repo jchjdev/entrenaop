@@ -4,6 +4,7 @@ import type {ObservedRunningActivity} from '../device_activity/running_result.ts
 import {validateStrengthObservation} from '../device_activity/strength_result.ts';
 import type {ObservedActivity, ObservedStrengthActivity} from '../device_activity/strength_result.ts';
 import {nativeGarminPrescription} from './activity_reference.ts';
+import {garminStrengthExerciseCode} from './strength.ts';
 
 export const maxActivityFileBytes = 4 * 1024 * 1024;
 type Message = Record<string, unknown>;
@@ -57,11 +58,11 @@ export function garminFitObservation(bytes: Uint8Array, metadata: {activityId: s
         const s=raw as Message;
         const categories=Array.isArray(s.category)?s.category:[],subtypes=Array.isArray(s.categorySubtype)?s.categorySubtype:[];
         // El SDK decodifica categorías; el subtipo conserva el índice del perfil FIT.
-        const key=categories.length===1&&subtypes.length===1?`${categories[0]}:${subtypes[0]}`:'';
-        const exerciseCode:Record<string,string>={'benchPress:1':'bench_press_barbell','pushUp:77':'push_up_standard','pullUp:38':'pull_up_pronated'};
+        const exerciseCode=categories.length===1&&subtypes.length===1
+          ?garminStrengthExerciseCode(categories[0],subtypes[0]):null;
         if(s.setType!=='active'&&s.setType!=='rest')throw new ActivityReturnError('unsupported_activity_file');
         return {index,startedAt:date(s.startTime),seconds:number(s.duration),kind:s.setType,
-          repetitions:optional(s.repetitions),loadKg:optional(s.weight),exerciseCode:exerciseCode[key]??null,workoutStepIndex:optional(s.wktStepIndex)};
+          repetitions:optional(s.repetitions),loadKg:optional(s.weight),exerciseCode,workoutStepIndex:optional(s.wktStepIndex)};
       }),
     };
     validateStrengthObservation(result);return result;

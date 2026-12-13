@@ -45,6 +45,10 @@ el tramo o el ejercicio seleccionado. Los cambios se guardan en la sesión.
 selección deja fuera los bloques de calentamiento y vuelta a la calma de
 los extremos. Un descanso vacío guarda cero segundos.
 
+El deportista y la creación privada desde «Preparador → Mis sesiones» usan
+las mismas tarjetas, campos, selección de bloques y validaciones. En
+pantallas estrechas los campos se muestran debajo del bloque seleccionado.
+
 En el móvil se puede iniciar el GPS desde el primer tramo de carrera. Al
 completar el bloque con GPS pasan los parciales a la revisión y se abre la
 estación de fuerza. Después de la fuerza y de cualquier descanso pautado,

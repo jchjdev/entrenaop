@@ -40,16 +40,27 @@ class CoachExerciseReference {
     this.description = '',
     this.imageUrl,
     this.videoUrl,
+    this.exerciseType,
+    this.muscleGroups = const [],
+    this.equipment = const [],
+    this.current = true,
   });
   final String id, name, description;
   final bool official;
   final String? imageUrl, videoUrl;
+  final String? exerciseType;
+  final List<String> muscleGroups, equipment;
+  final bool current;
 }
 
-/// Acciones móviles sobre contratos profesionales existentes. No contiene
-/// autoría, facturación ni autoridad para ampliar el servicio de un alumno.
+/// Acciones móviles sobre los contratos profesionales de Trainer.
 abstract interface class CoachPlanningRepository {
   Future<List<CoachExerciseReference>> exercises({required bool official});
+  Future<List<WorkoutTemplate>> warmups();
+  Future<String> createSession(
+    String operationId,
+    CreatePersonalWorkoutInput input,
+  );
   Future<List<CoachLibrarySession>> sessions({CoachLibrarySession? before});
   Future<WorkoutTemplate> template(String id);
   Future<TrainerClient> self();
