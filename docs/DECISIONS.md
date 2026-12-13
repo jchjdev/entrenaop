@@ -1,5 +1,10 @@
 # Registro de decisiones vigentes
 
+**Mismas tarjetas de Biblioteca también como invitado · 13/12/2026.**
+Javier confirma que Sesiones y Ejercicios usan las mismas tarjetas, rótulos
+y botones con o sin cuenta. Los botones personales piden cuenta al invitado.
+[Diseño](VISUAL_DESIGN.md#tarjetas-compactas-en-biblioteca).
+
 **Preparaciones compartidas con invitados · 13/12/2026.** Javier pide
 reutilizar los recorridos existentes. Invitados y deportistas usan la misma
 pantalla y el mismo controlador de Preparaciones. La variante invitada

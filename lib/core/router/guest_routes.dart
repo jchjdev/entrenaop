@@ -161,6 +161,11 @@ List<RouteBase> guestRoutes(
                   initialTab: state.uri.queryParameters['tab'] ?? 'sessions',
                   guided: sl<GuidedProgramReader>(),
                   guestLibrary: _library,
+                  onGuestOpenPersonal: (location) => account.show(
+                    context,
+                    message: 'Entra con tu cuenta para consultar tu biblioteca personal.',
+                    returnLocation: location,
+                  ),
                   onGuestCreateExercise: () => createExercise(context),
                   onGuestCreateSession: () => createSession(context),
                 ),

@@ -12,6 +12,77 @@ import '../../support/guided_program_fixture.dart';
 
 void main() {
   setUpAll(loadReviewFont);
+  testWidgets(
+    'las tarjetas y acciones de invitado coinciden con la Biblioteca con cuenta',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      tester.view.padding = const FakeViewPadding(top: 47, bottom: 34);
+      addTearDown(tester.view.reset);
+      final layout = <String, Rect>{};
+      for (final guest in [false, true]) {
+        final router = _shellRouter(
+          guided: GuidedTestRepository(),
+          guest: guest,
+        );
+        addTearDown(router.dispose);
+        await tester.pumpWidget(
+          MaterialApp.router(
+            key: ValueKey(guest),
+            theme: EntrenaTheme.dark,
+            routerConfig: router,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: const TextScaler.linear(1.2)),
+              child: child!,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        for (final (tab, official, personal, explore, browse, create) in [
+          (
+            'Sesiones',
+            'Sesiones EntrenaOP',
+            'Mis sesiones',
+            'Explorar sesiones',
+            'Ver las mías',
+            'Crear sesión',
+          ),
+          (
+            'Ejercicios',
+            'Ejercicios EntrenaOP',
+            'Mis ejercicios',
+            'Explorar ejercicios',
+            'Ver los míos',
+            'Crear ejercicio',
+          ),
+        ]) {
+          await tester.tap(find.text(tab));
+          await tester.pumpAndSettle();
+          final positions = <String, Rect>{
+            for (final title in [official, personal])
+              title: tester.getRect(
+                find.ancestor(
+                  of: find.text(title),
+                  matching: find.byType(EntrenaCard),
+                ),
+              ),
+            for (final action in [explore, browse, create])
+              action: tester.getRect(find.text(action).hitTestable()),
+          };
+          if (guest) {
+            expect(positions, {
+              for (final key in positions.keys) key: layout[key],
+            });
+          } else {
+            layout.addAll(positions);
+          }
+        }
+      }
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   for (final (size, sideBySide) in [
     (const Size(768, 1024), true),
     (const Size(1024, 768), true),
@@ -334,36 +405,43 @@ void main() {
   });
 }
 
-GoRouter _shellRouter({GuidedProgramRepository? guided}) => GoRouter(
-  initialLocation: '/library',
-  routes: [
-    StatefulShellRoute.indexedStack(
-      builder: (_, _, shell) => RepaintBoundary(
-        key: const ValueKey('review-boundary'),
-        child: AppShell(navigationShell: shell),
-      ),
-      branches: [
-        for (final path in [
-          '/home',
-          '/plan',
-          '/library',
-          '/evolution',
-          '/profile',
-        ])
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: path,
-                builder: (_, _) => path == '/library'
-                    ? LibraryHubPage(guided: guided)
-                    : const Scaffold(),
-              ),
-            ],
+GoRouter _shellRouter({GuidedProgramRepository? guided, bool guest = false}) =>
+    GoRouter(
+      initialLocation: '/library',
+      routes: [
+        StatefulShellRoute.indexedStack(
+          builder: (_, _, shell) => RepaintBoundary(
+            key: const ValueKey('review-boundary'),
+            child: AppShell(navigationShell: shell),
           ),
+          branches: [
+            for (final path in [
+              '/home',
+              '/plan',
+              '/library',
+              '/evolution',
+              '/profile',
+            ])
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: path,
+                    builder: (_, _) => path == '/library'
+                        ? LibraryHubPage(
+                            guided: guided,
+                            guestLibrary: guest ? '/explorar/biblioteca' : null,
+                            onGuestOpenPersonal: guest ? (_) {} : null,
+                            onGuestCreateExercise: guest ? () {} : null,
+                            onGuestCreateSession: guest ? () {} : null,
+                          )
+                        : const Scaffold(),
+                  ),
+                ],
+              ),
+          ],
+        ),
       ],
-    ),
-  ],
-);
+    );
 
 GoRouter _router() {
   GoRouter.optionURLReflectsImperativeAPIs = true;

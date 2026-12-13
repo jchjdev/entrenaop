@@ -14,13 +14,23 @@ class LibraryHubPage extends StatelessWidget {
     this.guided,
     this.initialTab = 'sessions',
     this.guestLibrary,
+    this.onGuestOpenPersonal,
     this.onGuestCreateExercise,
     this.onGuestCreateSession,
   });
   final GuidedProgramReader? guided;
   final String initialTab;
   final String? guestLibrary;
+  final ValueChanged<String>? onGuestOpenPersonal;
   final VoidCallback? onGuestCreateExercise, onGuestCreateSession;
+
+  void _openPersonal(BuildContext context, String location) {
+    if (onGuestOpenPersonal case final open?) {
+      open(location);
+    } else {
+      context.push(location);
+    }
+  }
 
   Future<void> _createSession(BuildContext context) async {
     final route = await chooseSessionEditor(context);
@@ -90,7 +100,6 @@ class LibraryHubPage extends StatelessWidget {
                         title: 'Sesiones EntrenaOP',
                         description: 'Listas para entrenar.',
                         icon: Icons.layers_outlined,
-                        primary: true,
                         onBrowse: () => context.push(
                           guestLibrary == null
                               ? '/plan/library'
@@ -99,23 +108,18 @@ class LibraryHubPage extends StatelessWidget {
                         browseLabel: 'Explorar sesiones',
                       ),
                       personal: _CollectionCard(
-                        title: guestLibrary == null
-                            ? 'Mis sesiones'
-                            : 'Tu propia sesión',
-                        description: guestLibrary == null
-                            ? 'Creadas por ti.'
-                            : 'Monta una sesión de fuerza o de carrera.',
+                        title: 'Mis sesiones',
+                        description: 'Creadas por ti.',
                         icon: Icons.edit_calendar_outlined,
-                        onBrowse:
-                            onGuestCreateSession ??
-                            () => context.push('/plan/library?tab=personal'),
-                        browseLabel: guestLibrary == null
-                            ? 'Ver las mías'
-                            : 'Crear sesión',
-                        createLabel: 'Crear sesión',
-                        onCreate: guestLibrary == null
-                            ? () => _createSession(context)
-                            : null,
+                        onBrowse: () => _openPersonal(
+                          context,
+                          '/plan/library?tab=personal',
+                        ),
+                        browseLabel: 'Ver las mías',
+                        create: (
+                          'Crear sesión',
+                          onGuestCreateSession ?? () => _createSession(context),
+                        ),
                       ),
                     ),
                     _LibraryGroup(
@@ -124,7 +128,6 @@ class LibraryHubPage extends StatelessWidget {
                         title: 'Ejercicios EntrenaOP',
                         description: 'Técnica y práctica.',
                         icon: Icons.fitness_center_outlined,
-                        primary: true,
                         onBrowse: () => context.push(
                           guestLibrary == null
                               ? '/library/exercises'
@@ -133,24 +136,19 @@ class LibraryHubPage extends StatelessWidget {
                         browseLabel: 'Explorar ejercicios',
                       ),
                       personal: _CollectionCard(
-                        title: guestLibrary == null
-                            ? 'Mis ejercicios'
-                            : 'Tu propio ejercicio',
-                        description: guestLibrary == null
-                            ? 'Creados por ti.'
-                            : 'Añade tus ejercicios a la biblioteca.',
+                        title: 'Mis ejercicios',
+                        description: 'Creados por ti.',
                         icon: Icons.fitness_center_outlined,
-                        onBrowse:
-                            onGuestCreateExercise ??
-                            () =>
-                                context.push('/library/exercises?tab=personal'),
-                        browseLabel: guestLibrary == null
-                            ? 'Ver los míos'
-                            : 'Crear ejercicio',
-                        createLabel: 'Crear ejercicio',
-                        onCreate: guestLibrary == null
-                            ? () => _createExercise(context)
-                            : null,
+                        onBrowse: () => _openPersonal(
+                          context,
+                          '/library/exercises?tab=personal',
+                        ),
+                        browseLabel: 'Ver los míos',
+                        create: (
+                          'Crear ejercicio',
+                          onGuestCreateExercise ??
+                              () => _createExercise(context),
+                        ),
                       ),
                     ),
                   ],
@@ -262,22 +260,18 @@ class _CollectionCard extends StatelessWidget {
     required this.icon,
     required this.onBrowse,
     required this.browseLabel,
-    this.primary = false,
-    this.onCreate,
-    this.createLabel,
+    this.create,
   });
   final String title;
   final String description;
   final IconData icon;
   final VoidCallback onBrowse;
   final String browseLabel;
-  final bool primary;
-  final VoidCallback? onCreate;
-  final String? createLabel;
+  final (String, VoidCallback)? create;
 
   @override
   Widget build(BuildContext context) => EntrenaCard(
-    tone: primary ? EntrenaCardTone.accent : EntrenaCardTone.quiet,
+    tone: create == null ? EntrenaCardTone.accent : EntrenaCardTone.quiet,
     padding: const EdgeInsets.all(16),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -307,19 +301,13 @@ class _CollectionCard extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        if (primary)
+        if (create == null)
           FilledButton.icon(
             onPressed: onBrowse,
             icon: const Icon(Icons.arrow_forward_rounded, size: 18),
             label: Text(browseLabel),
           )
-        else if (onCreate == null)
-          OutlinedButton.icon(
-            onPressed: onBrowse,
-            icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-            label: Text(browseLabel),
-          )
-        else
+        else if (create case (final label, final action))
           Builder(
             builder: (context) {
               final browse = OutlinedButton(
@@ -327,9 +315,9 @@ class _CollectionCard extends StatelessWidget {
                 child: Text(browseLabel),
               );
               final create = OutlinedButton.icon(
-                onPressed: onCreate,
+                onPressed: action,
                 icon: const Icon(Icons.add_rounded, size: 18),
-                label: Text(createLabel!),
+                label: Text(label),
               );
               if (MediaQuery.sizeOf(context).width < 900 ||
                   MediaQuery.textScalerOf(context).scale(14) > 20) {

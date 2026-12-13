@@ -2319,3 +2319,7 @@ principio de la pestaña. Los botones siguen de cerca al título y la descripci�
 Las tarjetas comparten la altura de la que más espacio necesita. En pantalla
 ancha van juntas. Con poco ancho o texto ampliado van una bajo otra. Se puede
 desplazar la pestaña si los controles no caben.
+
+El recorrido de invitado usa las mismas tarjetas y botones. «Ver las mías»,
+«Ver los míos» y las acciones para crear piden cuenta desde el botón que
+corresponde.

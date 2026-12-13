@@ -264,6 +264,17 @@ void main() {
       '/explorar/biblioteca',
     );
     await tap('Ejercicios');
+    final ownExercises = find.text('Ver los míos');
+    await Scrollable.ensureVisible(
+      tester.element(ownExercises),
+      alignment: 0.45,
+    );
+    await tap('Ver los míos');
+    expect(
+      find.text('Entra con tu cuenta para consultar tu biblioteca personal.'),
+      findsOneWidget,
+    );
+    await tap('Seguir explorando');
     await tap('Explorar ejercicios');
     expect(find.text('Sentadilla de catálogo'), findsOneWidget);
     expect(find.text('Ejercicio privado'), findsNothing);
@@ -290,6 +301,17 @@ void main() {
     await tester.tap(find.byTooltip('Volver a Biblioteca').hitTestable());
     await tester.pumpAndSettle();
     await tap('Sesiones');
+    final ownSessions = find.text('Ver las mías');
+    await Scrollable.ensureVisible(
+      tester.element(ownSessions),
+      alignment: 0.45,
+    );
+    await tap('Ver las mías');
+    expect(
+      find.text('Entra con tu cuenta para consultar tu biblioteca personal.'),
+      findsOneWidget,
+    );
+    await tap('Seguir explorando');
     await tap('Explorar sesiones');
     expect(find.text('Push Press'), findsOneWidget);
     await tap('Sesión inicial de EntrenaOP');
