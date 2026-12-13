@@ -122,6 +122,8 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
   bool _running = true;
   bool _hybrid = false;
   final _hybridSections = <Map<String, dynamic>>[];
+  final _hybridBlockExit = WorkflowExitController();
+  ({bool running, int? index})? _editingHybridBlock;
   bool _busy = false;
   bool _creatingExercise = false;
   bool _loadingWarmups = false;
@@ -501,6 +503,9 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _running = widget.fixedRunningMode ?? true;
+    if (widget.onSectionSaved != null) {
+      _name.text = _running ? 'Carrera' : 'Fuerza';
+    }
     if (widget.fixedHybridMode) {
       _hybrid = true;
       _running = false;
@@ -1107,6 +1112,7 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
     return WorkflowDraftGuard(
       hasUnsavedChanges: () => _draftStamp != _savedStamp,
       isBusy: () => _busy || _creatingExercise,
+      beforeExit: _editingHybridBlock == null ? null : _canLeaveHybridBlock,
       saveDraftBeforeExit: _work == null && widget.saveLocalDraft == null
           ? null
           : _saveBeforeExit,
@@ -1126,7 +1132,7 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
   }
 
   Widget _buildPage(BuildContext context) => widget.embedded
-      ? _editorContent()
+      ? _pageContent()
       : Scaffold(
           appBar: AppBar(
             leading: widget.onClose == null
@@ -1150,7 +1156,7 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
           body: GestureDetector(
             behavior: HitTestBehavior.translucent,
             onTap: () => FocusScope.of(context).unfocus(),
-            child: _editorContent(),
+            child: _pageContent(),
           ),
         );
 
@@ -1175,32 +1181,78 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
     label: Text(_busy ? 'Guardando…' : widget.saveLabel),
   );
 
-  Future<void> _editHybridSection({required bool running, int? index}) async {
+  Widget _pageContent() {
+    final block = _editingHybridBlock;
+    if (block == null) return _editorContent();
+    return WorkflowExitScope(
+      controller: _hybridBlockExit,
+      child: _hybridBlockEditor(
+        running: block.running,
+        index: block.index,
+        embedded: true,
+        close: () async {
+          if (await _canLeaveHybridBlock() && mounted) {
+            setState(() => _editingHybridBlock = null);
+          }
+        },
+        apply: (section) => _applyHybridSection(section, block.index),
+      ),
+    );
+  }
+
+  Future<bool> _canLeaveHybridBlock() async =>
+      await (_hybridBlockExit.onExit?.call() ?? Future.value(true));
+
+  Widget _hybridBlockEditor({
+    required bool running,
+    required int? index,
+    required bool embedded,
+    required VoidCallback close,
+    required ValueChanged<Map<String, dynamic>> apply,
+  }) {
     final title = running ? 'Bloque de carrera' : 'Bloque de fuerza';
+    return WorkoutEditorPage(
+      loadExercises: () async => _catalog,
+      onCreateExercise: widget.onCreateExercise,
+      exercisePreferences: widget.exercisePreferences,
+      fixedRunningMode: running,
+      initialEditorState: index == null ? null : _hybridSections[index],
+      embedded: embedded,
+      title: title,
+      heading: title,
+      instructions: '',
+      saveLabel: 'Aplicar al entrenamiento',
+      onClose: close,
+      onSectionSaved: apply,
+      onSave: (_) => throw StateError('El bloque se guarda con la sesión.'),
+      onSaved: (_) {},
+    );
+  }
+
+  Future<void> _editHybridSection({required bool running, int? index}) async {
+    if (widget.embedded || ProfessionalWorkspaceScope.isDesktop(context)) {
+      setState(() => _editingHybridBlock = (running: running, index: index));
+      return;
+    }
     final section = await Navigator.of(context, rootNavigator: true)
         .push<Map<String, dynamic>>(
           MaterialPageRoute(
-            builder: (context) => WorkoutEditorPage(
-              loadExercises: () async => _catalog,
-              onCreateExercise: widget.onCreateExercise,
-              exercisePreferences: widget.exercisePreferences,
-              fixedRunningMode: running,
-              initialEditorState: index == null ? null : _hybridSections[index],
-              title: title,
-              heading: title,
-              instructions:
-                  'Este bloque forma parte de tu entrenamiento híbrido.',
-              saveLabel: 'Aplicar al entrenamiento',
-              onClose: () => Navigator.of(context).pop(),
-              onSectionSaved: (raw) => Navigator.of(context).pop(raw),
-              onSave: (_) =>
-                  throw StateError('El bloque se guarda con la sesión.'),
-              onSaved: (_) {},
+            builder: (context) => _hybridBlockEditor(
+              running: running,
+              index: index,
+              embedded: false,
+              close: () => Navigator.of(context).pop(),
+              apply: (raw) => Navigator.of(context).pop(raw),
             ),
           ),
         );
     if (!mounted || section == null) return;
+    _applyHybridSection(section, index);
+  }
+
+  void _applyHybridSection(Map<String, dynamic> section, int? index) {
     setState(() {
+      _editingHybridBlock = null;
       _error = null;
       if (index == null) {
         _hybridSections.add(section);
@@ -1238,7 +1290,24 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
     );
   }
 
-  Widget _hybridEditor() => Column(
+  List<Widget> _addHybridButtons() => [
+    OutlinedButton.icon(
+      onPressed: _busy || _hybridSections.length >= 40
+          ? null
+          : () => _editHybridSection(running: true),
+      icon: const Icon(Icons.directions_run_rounded),
+      label: const Text('Añadir carrera'),
+    ),
+    OutlinedButton.icon(
+      onPressed: _busy || _hybridSections.length >= 40
+          ? null
+          : () => _editHybridSection(running: false),
+      icon: const Icon(Icons.fitness_center_rounded),
+      label: const Text('Añadir fuerza'),
+    ),
+  ];
+
+  Widget _hybridEditor({required bool hasLibrary}) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Text(
@@ -1281,20 +1350,7 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
         spacing: 8,
         runSpacing: 8,
         children: [
-          OutlinedButton.icon(
-            onPressed: _busy || _hybridSections.length >= 40
-                ? null
-                : () => _editHybridSection(running: true),
-            icon: const Icon(Icons.directions_run_rounded),
-            label: const Text('Añadir carrera'),
-          ),
-          OutlinedButton.icon(
-            onPressed: _busy || _hybridSections.length >= 40
-                ? null
-                : () => _editHybridSection(running: false),
-            icon: const Icon(Icons.fitness_center_rounded),
-            label: const Text('Añadir fuerza'),
-          ),
+          if (!hasLibrary) ..._addHybridButtons(),
           if (_hybridSections.length >= 2 && _hybridSections.length <= 20)
             TextButton.icon(
               onPressed: _busy ? null : _repeatHybridSequence,
@@ -1309,9 +1365,10 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
   Widget _editorContent() => LayoutBuilder(
     builder: (context, constraints) {
       final desktop =
-          !_hybrid &&
           ProfessionalWorkspaceScope.isDesktop(context) &&
           constraints.hasBoundedHeight;
+      final hasLibrary = desktop && constraints.maxWidth >= 900;
+      final inPlaceBlock = widget.embedded && widget.onSectionSaved != null;
       final properties = ProfessionalEditorWorkspace.hasInspector(
         context,
         constraints,
@@ -1319,7 +1376,7 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
       final embeddedFlow =
           widget.embedded && (!desktop || constraints.maxWidth < 900);
       final children = <Widget>[
-        if (!desktop) ...[
+        if (!desktop || inPlaceBlock) ...[
           Text(
             widget.heading,
             style: widget.embedded
@@ -1327,7 +1384,7 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
                 : Theme.of(context).textTheme.headlineMedium,
           ),
           const SizedBox(height: 8),
-          Text(widget.instructions),
+          if (widget.instructions.isNotEmpty) Text(widget.instructions),
           const SizedBox(height: 24),
         ],
         if (_work != null) _workStatus(),
@@ -1335,7 +1392,11 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
           key: const ValueKey('workout-name'),
           controller: _name,
           maxLength: 80,
-          decoration: const InputDecoration(labelText: 'Nombre de la sesión'),
+          decoration: InputDecoration(
+            labelText: widget.onSectionSaved == null
+                ? 'Nombre de la sesión'
+                : 'Nombre del bloque',
+          ),
         ),
         const SizedBox(height: 12),
         if (desktop)
@@ -1373,7 +1434,7 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
             widget.fixedRunningMode == null &&
             !widget.fixedHybridMode) ...[
           if (desktop) const SizedBox(height: 8),
-          if (desktop)
+          if (ProfessionalWorkspaceScope.isDesktop(context))
             Align(alignment: Alignment.centerLeft, child: _modeSelector())
           else
             _modeSelector(),
@@ -1428,7 +1489,7 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
         ],
         const SizedBox(height: 20),
         if (_hybrid)
-          _hybridEditor()
+          _hybridEditor(hasLibrary: hasLibrary)
         else if (_running)
           _catalogDrop<RunningStepKind>(
             _runningEditor(properties: properties),
@@ -1446,6 +1507,14 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
           ),
         ],
         const SizedBox(height: 24),
+        if (!desktop && inPlaceBlock)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: widget.onClose,
+              child: const Text('Volver al entrenamiento'),
+            ),
+          ),
         if (!desktop)
           Align(alignment: Alignment.centerLeft, child: _saveButton()),
       ];
@@ -1474,25 +1543,44 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
       );
       return embeddedFlow
           ? content
-          : _hybrid
-          ? content
           : ProfessionalEditorWorkspace(
-              library: _running ? _runningLibrary() : _exerciseLibrary(),
-              inspector: _recipeInspector(),
+              library: _hybrid
+                  ? ProfessionalInspector(
+                      title: 'Bloques del entrenamiento',
+                      children: _addHybridButtons(),
+                    )
+                  : _running
+                  ? _runningLibrary()
+                  : _exerciseLibrary(),
+              inspector: _hybrid
+                  ? const ProfessionalInspector(
+                      title: 'Propiedades del bloque',
+                      subtitle: 'Selecciona un bloque para editarlo.',
+                      children: [],
+                    )
+                  : _recipeInspector(),
               footer: desktop
                   ? Row(
                       children: [
-                        Expanded(
-                          child: Text(
-                            _error ?? 'Los cambios pertenecen al borrador.',
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(
-                                  color: _error == null
-                                      ? null
-                                      : Theme.of(context).colorScheme.error,
-                                ),
+                        if (_error != null || !inPlaceBlock)
+                          Expanded(
+                            child: Text(
+                              _error ?? 'Los cambios pertenecen al borrador.',
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: _error == null
+                                        ? null
+                                        : Theme.of(context).colorScheme.error,
+                                  ),
+                            ),
+                          )
+                        else
+                          const Spacer(),
+                        if (inPlaceBlock)
+                          TextButton(
+                            onPressed: widget.onClose,
+                            child: const Text('Volver al entrenamiento'),
                           ),
-                        ),
                         const SizedBox(width: 16),
                         _saveButton(),
                       ],

@@ -163,6 +163,8 @@ void _hybridRevisionTest() {
       240,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.ensureVisible(apply);
+    await tester.pumpAndSettle();
     await tester.tap(apply);
     await tester.pumpAndSettle();
     await _save(tester);
@@ -232,6 +234,91 @@ Future<void> _setField(WidgetTester tester, Finder field, String text) async {
 
 void main() {
   _hybridRevisionTest();
+  testWidgets('el híbrido conserva el portal y sus paneles de escritorio', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1800, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final exit = WorkflowExitController();
+    CreatePersonalWorkoutInput? submitted;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: EntrenaTheme.dark,
+        home: ProfessionalWorkspaceShell(
+          scaffoldKey: GlobalKey<ScaffoldState>(),
+          navigation: const Center(child: Text('Navegación del portal')),
+          headerBuilder: (_, _) => const Text('Preparadores / Sesiones'),
+          child: WorkflowExitScope(
+            controller: exit,
+            child: WorkoutEditorPage(
+              embedded: true,
+              title: 'Crear sesión privada',
+              heading: 'Sesión privada',
+              instructions: '',
+              loadExercises: () async => _catalog,
+              saveLabel: 'Guardar privado',
+              onSave: (input) async {
+                submitted = input;
+                return 'saved';
+              },
+              onSaved: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('workout-name')),
+      'Dos rondas híbridas',
+    );
+    await tester.tap(find.text('Híbrido'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSize(find.byKey(const ValueKey('workout-mode-selector'))).width,
+      lessThan(350),
+    );
+    const library = ValueKey('professional-library-pane');
+    const inspector = ValueKey('professional-inspector-pane');
+    expect(find.byKey(library), findsOneWidget);
+    await tester.tap(find.text('Añadir carrera'));
+    await tester.pumpAndSettle();
+    expect(find.text('Navegación del portal'), findsOneWidget);
+    expect(find.text('Preparadores / Sesiones'), findsOneWidget);
+    expect(find.byKey(library), findsOneWidget);
+    expect(find.byKey(inspector), findsOneWidget);
+    expect(find.text('Propiedades del tramo'), findsOneWidget);
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Distancia (m)'),
+      '600',
+    );
+    await tester.tap(find.text('Aplicar al entrenamiento'));
+    await tester.pumpAndSettle();
+    expect(find.text('1. Carrera'), findsOneWidget);
+
+    await tester.tap(find.text('Añadir fuerza'));
+    await tester.pumpAndSettle();
+    expect(find.text('Navegación del portal'), findsOneWidget);
+    expect(find.text('Propiedades del ejercicio'), findsOneWidget);
+    await tester.tap(find.text('Ejercicio de partida').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Cantidad'), '10');
+    await tester.tap(find.text('Aplicar al entrenamiento'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Guardar privado'));
+    await tester.pumpAndSettle();
+    expect(submitted?.name, 'Dos rondas híbridas');
+    expect(submitted?.blocks.map((block) => block.format), [
+      WorkoutBlockFormat.running,
+      WorkoutBlockFormat.straightSets,
+    ]);
+    expect(
+      submitted?.blocks.first.exercises.single.sets.single.targetValue,
+      600,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'metadatos de sesión conservan texto y se restauran sin colisión de scroll',
     (tester) async {

@@ -36,6 +36,11 @@ secuencia repetida se guarda como bloques individuales para poder editar cada
 ocurrencia. El servidor aplica las validaciones de carrera y fuerza y mantiene
 las autoridades de guardado y revisión de cada consumidor.
 
+En ADMIN y Trainer de escritorio se conserva el selector compacto. Al abrir
+un bloque desde la secuencia se edita dentro del portal, con la biblioteca
+del bloque a la izquierda, el lienzo en el centro y las propiedades a la
+derecha. Aplicar vuelve a la secuencia del mismo borrador.
+
 En el móvil se puede iniciar el GPS desde el primer tramo de carrera. Al
 completar el bloque con GPS pasan los parciales a la revisión y se abre la
 estación de fuerza. Después de la fuerza y de cualquier descanso pautado,

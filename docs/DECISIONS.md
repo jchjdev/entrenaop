@@ -4,7 +4,8 @@
 «Entrenamiento híbrido», con acceso «Híbrido» y un icono que combina corredor
 y mancuerna. La receta reúne los formatos actuales de carrera y fuerza. En el
 reloj, Lap debe avanzar a la estación siguiente y, desde la última, volver a
-carrera cuando sea lo pautado.
+carrera cuando sea lo pautado. En ADMIN y Trainer se exige el selector compacto
+y la edición de cada bloque dentro del espacio de trabajo habitual.
 [Creador compartido](WORKOUT_EDITOR_SHARED_2026_10_22.md#entrenamiento-híbrido).
 
 **Ensayo de entrenamiento híbrido en Garmin · 13/12/2026.** Javier prioriza

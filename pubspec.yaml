@@ -1,7 +1,7 @@
 name: entrenaop
 description: "App de entrenamiento personal y preparación de oposiciones militares"
 publish_to: 'none'
-version: 1.49.0+109
+version: 1.49.1+110
 
 environment:
   sdk: '>=3.13.0 <4.0.0'
