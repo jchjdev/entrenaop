@@ -26,6 +26,23 @@ La entrada personal de carrera/fuerza mantiene su modalidad. ADMIN y Trainer
 conservan el selector existente. Una mejora del formulario común llega a las
 tres aplicaciones; sus servicios, catálogos, cuotas y permisos siguen separados.
 
+## Entrenamiento híbrido en estudio
+
+La propuesta de producto es una tercera modalidad del creador común para
+combinar y repetir bloques de carrera y fuerza. «Entrenamiento híbrido» es
+el nombre propuesto y «Híbrido» encaja como rótulo corto del selector. El
+icono propuesto reúne un corredor y una mancuerna con el estilo del selector.
+
+El primer ensayo prioriza el Garmin fēnix y el envío nativo. Una pauta corta
+de dos rondas debe mostrar el ritmo del tramo de carrera, pasar al circuito
+al detectar que se alcanza la distancia y permitir adelantar el cambio con
+el botón de vuelta. Las estaciones de fuerza muestran el objetivo y se
+cierran de forma manual, aunque el reloj pueda sugerir las repeticiones.
+La revisión debe permitir corregir las repeticiones registradas. El ensayo
+debe comprobar si pueden editarse en el reloj, qué datos devuelve Garmin y
+cómo llegan los parciales a EntrenaOP. Con ese resultado se decidirá si
+conviene ampliar la app de Connect IQ.
+
 ## Borradores y regresiones corregidas
 
 - Los borradores personales previos siguen leyéndose con su receta tipada.

@@ -1,5 +1,11 @@
 # Registro de decisiones vigentes
 
+**Ensayo de entrenamiento híbrido en Garmin · 13/12/2026.** Javier prioriza
+el reloj para las rondas que alternan carrera y fuerza. Se ensayará primero
+el envío nativo al fēnix. Cada estación de fuerza debe poder cerrarse de
+forma manual y las repeticiones podrán corregirse en la revisión.
+[Propuesta y criterios del ensayo](WORKOUT_EDITOR_SHARED_2026_10_22.md#entrenamiento-híbrido-en-estudio).
+
 **Avance manual en la carrera guiada · 13/12/2026.** Javier pide que el
 botón indique cómo pasar del calentamiento, un descanso o una serie al tramo
 siguiente. Muestra «Siguiente tramo» y en el último cambia a «Terminar tramo».
