@@ -8,10 +8,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key, this.onExplore, this.onOpenTools});
+  const LoginPage({super.key, this.onExplore});
 
   final VoidCallback? onExplore;
-  final VoidCallback? onOpenTools;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -158,11 +157,6 @@ class _LoginPageState extends State<LoginPage> {
                       child: const Text('Explorar sin cuenta'),
                     ),
                   ],
-                  if (widget.onOpenTools case final openTools?)
-                    TextButton(
-                      onPressed: isLoading ? null : openTools,
-                      child: const Text('Herramientas sin cuenta'),
-                    ),
                 ],
               ),
             ),

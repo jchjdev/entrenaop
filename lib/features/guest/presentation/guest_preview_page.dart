@@ -1,18 +1,20 @@
 import 'package:entrenaop/core/presentation/widgets/entrena_card.dart';
 import 'package:entrenaop/core/presentation/widgets/entrena_wordmark.dart';
+import 'package:entrenaop/features/dashboard/presentation/widgets/home_tools_section.dart';
 import 'package:flutter/material.dart';
 
 class GuestHomePage extends StatelessWidget {
   const GuestHomePage({
     required this.onExploreLibrary,
     required this.onSeePlan,
-    required this.onOpenTools,
+    required this.toolsPath,
     required this.onSignIn,
     super.key,
   });
 
   final VoidCallback onExploreLibrary, onSeePlan;
-  final VoidCallback onOpenTools, onSignIn;
+  final String toolsPath;
+  final VoidCallback onSignIn;
 
   @override
   Widget build(BuildContext context) => GuestPage(
@@ -44,11 +46,7 @@ class GuestHomePage extends StatelessWidget {
         icon: const Icon(Icons.library_books_outlined),
         label: const Text('Explorar Biblioteca'),
       ),
-      OutlinedButton.icon(
-        onPressed: onOpenTools,
-        icon: const Icon(Icons.av_timer_outlined),
-        label: const Text('Herramientas'),
-      ),
+      HomeToolsSection(guestBase: toolsPath),
       TextButton(onPressed: onSignIn, child: const Text('Iniciar sesión')),
     ],
   );
@@ -139,21 +137,15 @@ class _TrainingDay extends StatelessWidget {
 }
 
 class GuestPage extends StatelessWidget {
-  const GuestPage({
-    required this.title,
-    required this.children,
-    this.showBack = false,
-    super.key,
-  });
+  const GuestPage({required this.title, required this.children, super.key});
 
   final String title;
   final List<Widget> children;
-  final bool showBack;
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      automaticallyImplyLeading: showBack,
+      automaticallyImplyLeading: false,
       title: const EntrenaWordmark(width: 148),
     ),
     body: Align(

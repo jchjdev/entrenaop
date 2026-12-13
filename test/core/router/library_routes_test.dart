@@ -26,6 +26,7 @@ import 'package:entrenaop/features/preparation_goal/domain/entities/preparation_
 import 'package:entrenaop/features/preparation_goal/domain/repositories/preparation_goal_repository.dart';
 import 'package:entrenaop/features/workouts/domain/entities/workout_template.dart';
 import 'package:entrenaop/features/workouts/domain/repositories/workout_repository.dart';
+import 'package:entrenaop/features/workouts/domain/services/workout_cue_service.dart';
 import 'package:entrenaop/features/workouts/domain/usecases/get_starter_workout_usecase.dart';
 import 'package:entrenaop/features/workouts/domain/usecases/workout_execution_usecases.dart';
 import 'package:entrenaop/features/workouts/presentation/bloc/workout_preview_cubit.dart';
@@ -41,6 +42,72 @@ void main() {
       ProAccessFixture(isPro: true),
     ),
   );
+  testWidgets('una sola entrada de invitado reúne las herramientas en Inicio', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 760));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    sl.registerSingleton<WorkoutCueService>(_SilentWorkoutCues());
+    addTearDown(sl.reset);
+    final login = AccountAuthFixture();
+    final auth = login.cubit()..watchAuthState();
+    login.changes.add(const AuthSessionChange(null));
+    addTearDown(auth.close);
+    addTearDown(login.changes.close);
+    final router = AppRouter(auth);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(_app(auth, router));
+    await tester.pumpAndSettle();
+
+    String location() => router.config.routeInformationProvider.value.uri.path;
+    final explore = find.text('Explorar sin cuenta');
+    expect(explore, findsOneWidget);
+    expect(find.text('Herramientas sin cuenta'), findsNothing);
+    await tester.ensureVisible(explore);
+    await tester.tap(explore);
+    await tester.pumpAndSettle();
+    expect(location(), '/explorar');
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.text('Así se adapta tu plan'), findsOneWidget);
+    expect(find.text('Explorar Biblioteca'), findsOneWidget);
+    expect(find.text('Herramientas'), findsOneWidget);
+
+    for (final (label, segment, title) in [
+      ('Ritmos de carrera', 'ritmos', 'Calculadora de ritmos'),
+      ('Calculadora TGCF', 'tgcf', 'Calculadora TGCF'),
+      ('Reloj', 'reloj', 'Reloj'),
+    ]) {
+      final tool = find.text(label);
+      await tester.scrollUntilVisible(tool, 100);
+      await tester.tap(tool.hitTestable());
+      // La ruta se prueba sin esperar la lectura asíncrona del baremo.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(location(), '/explorar/herramientas/$segment', reason: label);
+      expect(find.widgetWithText(AppBar, title), findsOneWidget);
+      expect(find.byType(NavigationBar).hitTestable(), findsNothing);
+      await tester.tap(find.byType(BackButton).hitTestable());
+      await tester.pumpAndSettle();
+      expect(location(), '/explorar');
+      expect(find.byType(NavigationBar), findsOneWidget);
+    }
+
+    router.config.go('/explorar/herramientas/ritmos');
+    await tester.pumpAndSettle();
+    expect(
+      find.widgetWithText(AppBar, 'Calculadora de ritmos'),
+      findsOneWidget,
+    );
+    await tester.tap(find.byType(BackButton).hitTestable());
+    await tester.pumpAndSettle();
+    expect(location(), '/explorar');
+    router.config.go('/explorar/herramientas');
+    await tester.pumpAndSettle();
+    expect(location(), '/explorar');
+    expect(auth.state, isA<AuthUnauthenticated>());
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'el aviso de cuenta permite cancelar con letra doble y poca altura',
     (tester) async {
@@ -116,22 +183,13 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await tap('Herramientas sin cuenta');
-    expect(find.text('Reloj'), findsOneWidget);
-    expect(find.text('Calculadora TGCF'), findsOneWidget);
-    expect(find.byType(NavigationBar), findsNothing);
-    await tap('Explorar EntrenaOP');
+    await tap('Explorar sin cuenta');
     expect(find.byType(NavigationBar), findsOneWidget);
     final shell = find.ancestor(
       of: find.byType(NavigationBar),
       matching: find.byType(Scaffold),
     );
     expect(tester.widget<Scaffold>(shell).extendBody, isTrue);
-    await tap('Herramientas');
-    expect(find.text('Calculadora TGCF'), findsOneWidget);
-    await tap('Iniciar sesión');
-    expect(router.config.routeInformationProvider.value.uri.path, '/');
-    await tap('Explorar sin cuenta');
     await tap('Así se adapta tu plan');
     expect(
       router.config.routeInformationProvider.value.uri.path,
@@ -552,6 +610,11 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+}
+
+class _SilentWorkoutCues extends Fake implements WorkoutCueService {
+  @override
+  Future<void> prepare() async {}
 }
 
 Widget _app(AuthCubit auth, AppRouter router) => BlocProvider<AuthCubit>.value(

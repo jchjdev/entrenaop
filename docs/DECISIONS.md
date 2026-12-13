@@ -1,5 +1,11 @@
 # Registro de decisiones vigentes
 
+**Una entrada para explorar sin cuenta · 13/12/2026.** Javier confirma un
+solo acceso de invitado desde el inicio de sesión. El Inicio de invitado
+reúne Preparaciones, Biblioteca y el acceso directo a Reloj, Ritmos y TGCF en
+la navegación habitual. Cada herramienta vuelve a ese Inicio.
+[Producto](PRODUCT.md#explorar-sin-cuenta).
+
 **Visibilidad voluntaria para invitados del directorio · 13/12/2026.** Javier
 confirma que cada preparador puede publicar la ficha dentro de la app para
 quien entra sin cuenta, con aceptación expresa del alcance. El directorio
@@ -8,15 +14,14 @@ la app se abren con cuenta y correo confirmado. [Contrato](TRAINER_PLATFORM.md#f
 
 **Preparaciones y navegación de invitado · 13/12/2026.** El ejemplo del plan
 adaptativo lleva al catálogo de Preparaciones. Biblioteca conserva sus programas
-guiados. Inicio enlaza con Herramientas y con el acceso a la cuenta. El directorio
+guiados. Inicio muestra las herramientas y el acceso a la cuenta. El directorio
 ofrece búsqueda anónima cuando hay fichas públicas y enlaza al acceso con cuenta
 cuando solo hay fichas de la app. [Producto](PRODUCT.md#explorar-sin-cuenta).
 
 **El invitado entra en la app del deportista · 13/12/2026.** Javier confirma
 la navegación habitual, el catálogo editorial real y la demostración de un
 plan adaptativo. Entrenar, seguir un programa y crear piden cuenta en el
-momento de la acción. El acceso directo a Herramientas abre las mismas utilidades
-que Inicio. [Producto](PRODUCT.md#explorar-sin-cuenta).
+momento de la acción. [Producto](PRODUCT.md#explorar-sin-cuenta).
 
 **Explorar sin cuenta · 13/12/2026.** Javier confirma un recorrido de
 consulta con la selección de Biblioteca, Herramientas y fichas web de

@@ -410,12 +410,10 @@ class AppRouter {
         ),
         materialAppRoute(
           path: '/',
-          builder: (context, state) => LoginPage(
-            onExplore: () => guest.explore(context),
-            onOpenTools: () => guest.explore(context, tools: true),
-          ),
+          builder: (context, state) =>
+              LoginPage(onExplore: () => guest.explore(context)),
         ),
-        ...guestRoutes(guest),
+        ...guestRoutes(guest, rootNavigatorKey: _rootNavigatorKey),
         materialAppRoute(
           path: '/sign-up',
           builder: (context, state) => const SignUpPage(),

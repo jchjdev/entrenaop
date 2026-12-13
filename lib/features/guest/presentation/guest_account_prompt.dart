@@ -12,9 +12,9 @@ class GuestAccountPrompt {
     return location;
   }
 
-  void explore(BuildContext context, {bool tools = false}) {
+  void explore(BuildContext context) {
     _returnLocation = null;
-    context.push(tools ? '/explorar/herramientas' : '/explorar');
+    context.push('/explorar');
   }
 
   void signIn(BuildContext context, {String? returnLocation}) {

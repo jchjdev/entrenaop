@@ -2,7 +2,8 @@
 
 ## Explorar sin cuenta
 
-«Explorar sin cuenta» abre Inicio con la navegación del deportista. Biblioteca
+«Explorar sin cuenta» es el único acceso de invitado desde el inicio de sesión.
+Abre Inicio con la navegación del deportista. Biblioteca
 reutiliza los listados y las fichas de ejercicios, sesiones y programas. La
 consulta pública de programas entrega la revisión editorial publicada vigente,
 sus fases y sesiones visibles. Entrega solo campos de presentación. El servidor
@@ -13,9 +14,9 @@ acceso con cuenta.
 «Así se adapta tu plan» abre Preparaciones, con el catálogo habilitado y una
 semana de ejemplo que permite ver un ajuste según el esfuerzo declarado. La
 demostración es orientativa y añadir una preparación pide cuenta.
-«Herramientas sin cuenta» abre Reloj, Ritmos y Calculadora TGCF desde el acceso.
-Inicio enlaza con el mismo menú y permite volver a iniciar sesión. TGCF usa el
-baremo incluido y conserva las marcas en la pantalla mientras se consulta.
+Inicio muestra Reloj, Ritmos y Calculadora TGCF con acceso directo a cada
+herramienta y permite volver a iniciar sesión. TGCF usa el baremo incluido
+y conserva las marcas en la pantalla mientras se consulta.
 
 «Buscar preparador» muestra las fichas que sus titulares publican para
 invitados en la app o para app y web. Se puede consultar la información

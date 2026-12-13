@@ -1,7 +1,6 @@
 import 'package:entrenaop/core/di/injection_container.dart';
 import 'package:entrenaop/core/navigation/app_shell.dart';
 import 'package:entrenaop/features/dashboard/presentation/pages/tool_clock_page.dart';
-import 'package:entrenaop/features/dashboard/presentation/widgets/home_tools_section.dart';
 import 'package:entrenaop/features/exercises/domain/usecases/get_exercise_by_id_usecase.dart';
 import 'package:entrenaop/features/exercises/presentation/bloc/exercise_library_cubit.dart';
 import 'package:entrenaop/features/exercises/presentation/pages/exercise_library_page.dart';
@@ -27,9 +26,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:trainer_access/directory/data.dart';
+import 'package:trainer_access/directory/domain.dart';
 import 'package:trainer_access/directory/links.dart';
 import 'package:trainer_access/directory/presentation.dart';
-import 'package:trainer_access/directory/domain.dart';
 
 import 'material_app_route.dart';
 
@@ -39,9 +38,13 @@ const _preparations = '$_training/preparaciones';
 const _library = '$guestRoot/biblioteca';
 const _profile = '$guestRoot/perfil';
 const guestDirectoryPath = '$guestRoot/preparadores';
-const _tools = '$guestRoot/herramientas';
+const _toolsSegment = 'herramientas';
+const _tools = '$guestRoot/$_toolsSegment';
 
-List<RouteBase> guestRoutes(GuestAccountPrompt account) {
+List<RouteBase> guestRoutes(
+  GuestAccountPrompt account, {
+  required GlobalKey<NavigatorState> rootNavigatorKey,
+}) {
   void createExercise(BuildContext context) => account.show(
     context,
     message: 'Entra con tu cuenta para crear y guardar tus ejercicios.',
@@ -58,6 +61,7 @@ List<RouteBase> guestRoutes(GuestAccountPrompt account) {
   }
 
   return [
+    materialAppRoute(path: _tools, redirect: (_, _) => guestRoot),
     StatefulShellRoute.indexedStack(
       pageBuilder: (context, state, shell) => MaterialPage<void>(
         key: state.pageKey,
@@ -81,9 +85,41 @@ List<RouteBase> guestRoutes(GuestAccountPrompt account) {
               builder: (context, _) => GuestHomePage(
                 onExploreLibrary: () => context.go(_library),
                 onSeePlan: () => context.go(_preparations),
-                onOpenTools: () => context.push(_tools),
+                toolsPath: _tools,
                 onSignIn: () => account.signIn(context),
               ),
+              routes: [
+                materialAppRoute(
+                  path: '$_toolsSegment/reloj',
+                  parentNavigatorKey: rootNavigatorKey,
+                  builder: (_, _) =>
+                      ToolClockPage(cueService: sl<WorkoutCueService>()),
+                ),
+                materialAppRoute(
+                  path: '$_toolsSegment/ritmos',
+                  parentNavigatorKey: rootNavigatorKey,
+                  builder: (_, _) => const RunningPaceCalculatorPage(),
+                ),
+                materialAppRoute(
+                  path: '$_toolsSegment/tgcf',
+                  parentNavigatorKey: rootNavigatorKey,
+                  builder: (_, _) => FasPeriodicCalculatorPage.guest(
+                    onGuestAction: (context, action) => account.show(
+                      context,
+                      message: switch (action) {
+                        FasGuestAccountAction.history => 'Entra con tu cuenta para consultar tu historial de pruebas.',
+                        FasGuestAccountAction.save => 'Entra con tu cuenta para guardar tus pruebas. Las marcas de esta consulta no se guardan automáticamente.',
+                      },
+                      returnLocation: switch (action) {
+                        FasGuestAccountAction.history =>
+                          '/assessment/fas-history',
+                        FasGuestAccountAction.save =>
+                          '/assessment/fas-calculator',
+                      },
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -273,51 +309,6 @@ List<RouteBase> guestRoutes(GuestAccountPrompt account) {
               ],
             ),
           ],
-        ),
-      ],
-    ),
-    materialAppRoute(
-      path: _tools,
-      builder: (context, _) => GuestPage(
-        title: 'Herramientas',
-        showBack: true,
-        children: [
-          const HomeToolsSection(guestBase: _tools, showHeading: false),
-          OutlinedButton(
-            onPressed: () => context.go(guestRoot),
-            child: const Text('Explorar EntrenaOP'),
-          ),
-          TextButton(
-            onPressed: () => account.signIn(context),
-            child: const Text('Iniciar sesión'),
-          ),
-        ],
-      ),
-      routes: [
-        materialAppRoute(
-          path: 'reloj',
-          builder: (_, _) => ToolClockPage(cueService: sl<WorkoutCueService>()),
-        ),
-        materialAppRoute(
-          path: 'ritmos',
-          builder: (_, _) => const RunningPaceCalculatorPage(),
-        ),
-        materialAppRoute(
-          path: 'tgcf',
-          builder: (_, _) => FasPeriodicCalculatorPage.guest(
-            onGuestAction: (context, action) => account.show(
-              context,
-              message: switch (action) {
-                FasGuestAccountAction.history =>
-                  'Entra con tu cuenta para consultar tu historial de pruebas.',
-                FasGuestAccountAction.save => 'Entra con tu cuenta para guardar tus pruebas. Las marcas de esta consulta no se guardan automáticamente.',
-              },
-              returnLocation: switch (action) {
-                FasGuestAccountAction.history => '/assessment/fas-history',
-                FasGuestAccountAction.save => '/assessment/fas-calculator',
-              },
-            ),
-          ),
         ),
       ],
     ),
