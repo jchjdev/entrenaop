@@ -21,18 +21,33 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 enum _MarkPreset { minimum, maximum }
 
+enum FasGuestAccountAction { save, history }
+
 class FasPeriodicCalculatorPage extends StatefulWidget {
   const FasPeriodicCalculatorPage({
     super.key,
-    required this.birthDateRepository,
-    required this.repository,
+    required ProfileBirthDateRepository birthDateRepository,
+    required FasPeriodicAssessmentRepository repository,
     this.reference,
     this.references,
     this.today,
-  });
+  }) : birthDateRepository = birthDateRepository,
+       repository = repository,
+       onGuestAction = null;
 
-  final ProfileBirthDateRepository birthDateRepository;
-  final FasPeriodicAssessmentRepository repository;
+  const FasPeriodicCalculatorPage.guest({
+    super.key,
+    this.reference,
+    required void Function(BuildContext, FasGuestAccountAction) onGuestAction,
+  }) : birthDateRepository = null,
+       repository = null,
+       references = null,
+       today = null,
+       onGuestAction = onGuestAction;
+
+  final ProfileBirthDateRepository? birthDateRepository;
+  final FasPeriodicAssessmentRepository? repository;
+  final void Function(BuildContext, FasGuestAccountAction)? onGuestAction;
   final FasPeriodic2027Reference? reference;
   final BuiltinAssessmentReferenceRepository? references;
   final DateTime? today;
@@ -76,7 +91,7 @@ class _FasPeriodicCalculatorPageState extends State<FasPeriodicCalculatorPage> {
     super.initState();
     _assessmentDate = _calculationDate;
     _reference = _loadReference();
-    _loadProfileAge();
+    if (widget.birthDateRepository != null) _loadProfileAge();
   }
 
   bool get _validAgeInput {
@@ -153,7 +168,7 @@ class _FasPeriodicCalculatorPageState extends State<FasPeriodicCalculatorPage> {
   }
 
   Future<DateTime?> _loadBirthDate() =>
-      widget.birthDateRepository.get().timeout(const Duration(seconds: 15));
+      widget.birthDateRepository!.get().timeout(const Duration(seconds: 15));
 
   @override
   void dispose() {
@@ -254,6 +269,10 @@ class _FasPeriodicCalculatorPageState extends State<FasPeriodicCalculatorPage> {
     }
     _dismissKeyboard();
     if (!_formKey.currentState!.validate()) return;
+    if (widget.onGuestAction case final requestAccount?) {
+      requestAccount(context, FasGuestAccountAction.save);
+      return;
+    }
     setState(() => _savingAssessment = true);
     try {
       var birthDate = await _loadBirthDate();
@@ -281,7 +300,7 @@ class _FasPeriodicCalculatorPageState extends State<FasPeriodicCalculatorPage> {
         if (completeProfile != true || !mounted) return;
         final chosen = await chooseBirthDate(context);
         if (chosen == null || !mounted) return;
-        await widget.birthDateRepository.save(chosen);
+        await widget.birthDateRepository!.save(chosen);
         birthDate = await _loadBirthDate();
         if (!mounted || birthDate == null) return;
       }
@@ -340,7 +359,7 @@ class _FasPeriodicCalculatorPageState extends State<FasPeriodicCalculatorPage> {
           marks: marks,
         );
       } else {
-        await widget.repository.save(
+        await widget.repository!.save(
           category: _category.name,
           age: age,
           completedAt: _assessmentDate,
@@ -680,7 +699,11 @@ class _FasPeriodicCalculatorPageState extends State<FasPeriodicCalculatorPage> {
               child: OutlinedButton(
                 onPressed: () {
                   _dismissKeyboard();
-                  context.push('/assessment/fas-history');
+                  if (widget.onGuestAction case final requestAccount?) {
+                    requestAccount(context, FasGuestAccountAction.history);
+                  } else {
+                    context.push('/assessment/fas-history');
+                  }
                 },
                 child: const Text('Historial'),
               ),

@@ -1,5 +1,11 @@
 # Registro de decisiones vigentes
 
+**Explorar sin cuenta · 13/12/2026.** Javier confirma un recorrido de
+consulta con la selección de Biblioteca, Herramientas y fichas web de
+preparadores. Entrenar, crear, guardar y contactar dentro de EntrenaOP piden
+cuenta. La prueba se prepara como un cambio independiente de `main`,
+reversible con Git y una beta posterior. [Producto](PRODUCT.md#explorar-sin-cuenta).
+
 **Acceso al directorio desde la web · 12/12/2026.** Javier señala que la
 maqueta de Deportistas no tiene un acceso al directorio. La portada incorpora
 «Buscar preparador» junto a Calculadora TGCF. Abre el directorio web existente.

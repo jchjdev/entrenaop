@@ -153,12 +153,15 @@ import 'package:entrenaop/features/workouts/presentation/pages/running_workout_e
 import 'package:entrenaop/features/workouts/presentation/pages/workout_library_page.dart';
 import 'package:entrenaop/features/workouts/presentation/pages/workout_preview_page.dart';
 import 'package:entrenaop/features/workouts/domain/usecases/get_starter_workout_usecase.dart';
+import 'package:entrenaop/features/guest/presentation/guest_account_prompt.dart';
 import 'package:flutter/material.dart';
 import 'package:entrenaop/features/preparation_goal/presentation/pages/preparation_training_page.dart';
 import 'package:entrenaop/features/preparation_goal/domain/repositories/preparation_setup_progress_store.dart';
 import 'package:entrenaop/features/preparation_goal/domain/repositories/preparation_training_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+
+import 'guest_routes.dart';
 
 class RouterNotifier extends ChangeNotifier {
   late final StreamSubscription<AuthState> _subscription;
@@ -193,6 +196,7 @@ class AppRouter {
     AppleResultsCoordinator? appleResults,
     AppleTrainingCoordinator? appleTraining,
   }) : _notifier = RouterNotifier(authCubit) {
+    final guest = GuestAccountPrompt();
     // Hace que `push` actualice también la URL web. Sin esta opción la pantalla
     // cambiaba, pero el navegador seguía mostrando /home.
     GoRouter.optionURLReflectsImperativeAPIs = true;
@@ -236,8 +240,14 @@ class AppRouter {
           return null;
         }
         if (isLoading) return null;
+        if (state.uri.path == guestRoot ||
+            state.uri.path.startsWith('$guestRoot/')) {
+          return isAuthenticated ? guest.takeReturnLocation() ?? '/home' : null;
+        }
         if (!isAuthenticated && !isPublicRoute) return '/';
-        if (isAuthenticated && isPublicRoute) return '/home';
+        if (isAuthenticated && isPublicRoute) {
+          return guest.takeReturnLocation() ?? '/home';
+        }
         return null;
       },
       routes: [
@@ -396,8 +406,10 @@ class AppRouter {
         ),
         materialAppRoute(
           path: '/',
-          builder: (context, state) => const LoginPage(),
+          builder: (context, state) =>
+              LoginPage(onExplore: () => guest.explore(context)),
         ),
+        guestRoute(guest),
         materialAppRoute(
           path: '/sign-up',
           builder: (context, state) => const SignUpPage(),

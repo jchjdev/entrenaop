@@ -88,6 +88,30 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async => reference = await loadFasPeriodicReferenceAsset());
 
+  testWidgets('el invitado calcula y pide cuenta para guardar el test', (
+    tester,
+  ) async {
+    final actions = <FasGuestAccountAction>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: FasPeriodicCalculatorPage.guest(
+          onGuestAction: (_, action) => actions.add(action),
+          reference: reference,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _enterMarks(tester);
+    expect(find.text('80 puntos'), findsOneWidget);
+    final save = find.text('Guardar test');
+    await tester.ensureVisible(save);
+    await tester.pumpAndSettle();
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(actions, [FasGuestAccountAction.save]);
+    expect(find.text('80 puntos'), findsOneWidget);
+  });
+
   testWidgets('recupera la edad del perfil tras un fallo de lectura', (
     tester,
   ) async {

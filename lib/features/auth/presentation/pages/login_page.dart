@@ -8,7 +8,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key});
+  const LoginPage({super.key, this.onExplore});
+
+  final VoidCallback? onExplore;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -148,6 +150,13 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ),
                   ),
+                  if (widget.onExplore case final explore?) ...[
+                    const SizedBox(height: 12),
+                    OutlinedButton(
+                      onPressed: isLoading ? null : explore,
+                      child: const Text('Explorar sin cuenta'),
+                    ),
+                  ],
                 ],
               ),
             ),

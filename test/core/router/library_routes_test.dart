@@ -2,6 +2,7 @@ import 'package:entrenaop/features/pro/domain/pro_access.dart';
 import 'package:entrenaop/features/guided_programs/domain/guided_program_repository.dart';
 
 import '../../support/guided_program_fixture.dart';
+import '../../support/account_auth_fixture.dart';
 
 import '../../support/pro_access_fixture.dart';
 
@@ -10,6 +11,7 @@ import 'package:entrenaop/features/dashboard/domain/repositories/home_favorites_
 import 'package:entrenaop/features/dashboard/presentation/widgets/home_favorites.dart';
 import 'package:entrenaop/core/router/app_router.dart';
 import 'package:entrenaop/core/theme/entrena_theme.dart';
+import 'package:entrenaop/features/auth/domain/entities/auth_session_change.dart';
 import 'package:entrenaop/features/auth/domain/entities/user_entity.dart';
 import 'package:entrenaop/features/auth/presentation/bloc/auth_cubit.dart';
 import 'package:entrenaop/features/auth/presentation/bloc/auth_state.dart';
@@ -36,6 +38,85 @@ void main() {
       ProAccessFixture(isPro: true),
     ),
   );
+  testWidgets(
+    'el invitado consulta una sesión y vuelve a su ficha tras entrar',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(390, 950));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      _register(_Exercises());
+      addTearDown(sl.reset);
+      final login = AccountAuthFixture();
+      final auth = login.cubit()..watchAuthState();
+      login.changes.add(const AuthSessionChange(null));
+      addTearDown(auth.close);
+      addTearDown(login.changes.close);
+      final router = AppRouter(auth);
+      addTearDown(router.dispose);
+      await tester.pumpWidget(_app(auth, router));
+      await tester.pumpAndSettle();
+
+      Future<void> tap(String label) async {
+        final button = find.text(label).hitTestable();
+        expect(button, findsOneWidget);
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+      }
+
+      await tap('Explorar sin cuenta');
+      await tap('Sesiones de ejemplo');
+      await tap('Primera sesión · Fuerza base');
+      await tap('Entrenar');
+      expect(
+        find.text('Entra con tu cuenta para entrenar y guardar tu progreso.'),
+        findsOneWidget,
+      );
+      await tap('Seguir explorando');
+      expect(
+        router.config.routeInformationProvider.value.uri.path,
+        '/explorar/sesiones/fuerza',
+      );
+      expect(auth.state, isA<AuthUnauthenticated>());
+      await tap('Entrenar');
+      await tap('Iniciar sesión');
+      expect(router.config.routeInformationProvider.value.uri.path, '/');
+      await auth.signIn(email: 'persona@example.com', password: 'ejemplo123');
+      await tester.pumpAndSettle();
+      expect(
+        router.config.routeInformationProvider.value.uri.path,
+        '/plan/starter-session',
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('un enlace directo a un creador o al historial exige cuenta', (
+    tester,
+  ) async {
+    final login = AccountAuthFixture();
+    final auth = login.cubit()..watchAuthState();
+    login.changes.add(const AuthSessionChange(null));
+    addTearDown(auth.close);
+    addTearDown(login.changes.close);
+    final router = AppRouter(auth);
+    addTearDown(router.dispose);
+    addTearDown(sl.reset);
+    await tester.pumpWidget(_app(auth, router));
+    await tester.pumpAndSettle();
+    for (final path in [
+      '/library/exercises/new',
+      '/plan/library/new-running',
+      '/assessment/fas-history',
+      '/my-trainer',
+    ]) {
+      router.config.go(path);
+      await tester.pumpAndSettle();
+      expect(
+        router.config.routeInformationProvider.value.uri.path,
+        '/',
+        reason: path,
+      );
+    }
+  });
   for (final width in [390.0, 1000.0]) {
     for (final path in [
       '/plan/starter-session',

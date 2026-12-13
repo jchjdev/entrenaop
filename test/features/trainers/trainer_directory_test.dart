@@ -38,7 +38,7 @@ class FakeDirectory implements DirectoryRepository {
   @override
   bool signedIn = true;
   DirectoryVisibility visibility = DirectoryVisibility.app;
-  bool saved = false, fail = false;
+  bool saved = false, fail = false, empty = false;
   int calls = 0, reportsSent = 0;
   (String, DirectoryReportReason, String)? lastReport;
   Set<String> selectedSpecialties = {};
@@ -60,7 +60,9 @@ class FakeDirectory implements DirectoryRepository {
     selectedSpecialties = specialtyIds;
     if (fail) throw const DirectoryFailure('Sin conexión de prueba');
     return DirectoryPage(
-      favorites && !saved ? [] : [sampleDirectoryProfile(favorite: saved)],
+      empty || (favorites && !saved)
+          ? []
+          : [sampleDirectoryProfile(favorite: saved)],
       null,
     );
   }
@@ -102,18 +104,41 @@ class FakeDirectory implements DirectoryRepository {
   }) async {}
 }
 
-Widget directory(FakeDirectory repository, {String? id}) => MaterialApp(
+Widget directory(
+  FakeDirectory repository, {
+  String? id,
+  VoidCallback? onSignIn,
+}) => MaterialApp(
   home: TrainerDirectoryPage(
     repository: repository,
     profileId: id,
     loadPhoto: (_) async => Uint8List(0),
     onOpen: (_) {},
     onContact: (_) async => true,
+    onSignIn: onSignIn,
     publicBase: trainerDirectoryPublicBase,
   ),
 );
 
 void main() {
+  testWidgets('el directorio invita a entrar cuando no hay fichas públicas', (
+    tester,
+  ) async {
+    final repository = FakeDirectory()
+      ..signedIn = false
+      ..empty = true;
+    var requests = 0;
+    await tester.pumpWidget(directory(repository, onSignIn: () => requests++));
+    await tester.pumpAndSettle();
+    final entry = find.text(
+      'Inicia sesión para ver los preparadores disponibles',
+    );
+    await tester.ensureVisible(entry);
+    await tester.tap(entry);
+    expect(requests, 1);
+    expect(repository.saved, isFalse);
+    expect(repository.reportsSent, 0);
+  });
   testWidgets('filtra por varias especialidades del mismo catálogo', (
     tester,
   ) async {

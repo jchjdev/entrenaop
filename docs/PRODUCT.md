@@ -1,5 +1,25 @@
 # Producto EntrenaOP
 
+## Explorar sin cuenta
+
+El acceso ofrece «Explorar sin cuenta». La Biblioteca de consulta presenta la
+sesión inicial de fuerza con sus ejercicios y un ejemplo de rodaje. El ejemplo
+de carrera explica la estructura y lleva al creador después de entrar. Reloj,
+Ritmos y Calculadora TGCF funcionan como invitado. La calculadora usa el baremo
+incluido y conserva las marcas en la pantalla mientras se consulta.
+
+«Buscar preparador» utiliza la lectura pública del directorio. Entrar permite
+consultar las fichas autorizadas solo para la app tras confirmar el correo.
+El aviso de cuenta permite continuar explorando. Después del acceso se abre
+el destino de la acción si la app sigue en ejecución. La sesión inicial abre
+su ficha para que el usuario decida cuándo entrenar. No se guarda ni transfiere
+automáticamente contenido de invitado al identificarse.
+
+El recorrido usa rutas de consulta propias y reutiliza las pantallas y
+permisos autenticados para las acciones de cuenta. Se puede retirar revirtiendo
+su commit en `main`, actualizando los números de versión y compilación y
+distribuyendo el siguiente artefacto de prueba.
+
 **Edición FAS/Tropa desde ADMIN · 05/11/2026:** crear/retomar revisión, editar presentación/fuente/vigencia y valores de baremos, comparar, simular, revisar, publicar y retirar para nuevas preparaciones. La tabla FAS completa se trabaja por prueba/sexo/edad en páginas de 20 filas; los mínimos Tropa por hito. Se conserva configuración e historial de preparaciones existentes. Protocolos/estructura y entrenamiento permanecen protegidos. [Contrato y alcance](BUILTIN_ASSESSMENT_AUTHORING.md).
 
 **FAS y Tropa en ADMIN · 05/11/2026:** sus fichas consultan catálogo, fuente, mínimos y condiciones existentes, con secciones plegables y reintento. Se elimina la apariencia de preparación vacía. La consulta inicial se amplía mediante la autoría versionada descrita arriba; los programas configurables conservan su creador. [Estado y límites](audits/ADMIN_CREATORS_PREPARATIONS_2026_11_05.md).

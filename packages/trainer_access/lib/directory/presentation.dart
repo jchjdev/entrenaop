@@ -77,6 +77,7 @@ class TrainerDirectoryPage extends StatefulWidget {
     this.profileId,
     this.onContactInApp,
     this.onContacts,
+    this.onSignIn,
   });
   final DirectoryRepository repository;
   final DirectoryPhotoLoader loadPhoto;
@@ -86,6 +87,7 @@ class TrainerDirectoryPage extends StatefulWidget {
   final String? profileId;
   final ValueChanged<String>? onContactInApp;
   final VoidCallback? onContacts;
+  final VoidCallback? onSignIn;
   @override
   State<TrainerDirectoryPage> createState() => _TrainerDirectoryPageState();
 }
@@ -307,7 +309,7 @@ class _TrainerDirectoryPageState extends State<TrainerDirectoryPage>
             if (p.appContactEnabled &&
                 p.accepting &&
                 !p.isOwner &&
-                widget.repository.signedIn &&
+                (widget.repository.signedIn || widget.onSignIn != null) &&
                 widget.onContactInApp != null)
               FilledButton.icon(
                 onPressed: () => widget.onContactInApp!(p.id),
@@ -376,6 +378,11 @@ class _TrainerDirectoryPageState extends State<TrainerDirectoryPage>
                     child: const Text('Denunciar perfil'),
                   ),
               ],
+            )
+          else if (widget.onSignIn case final signIn?)
+            TextButton(
+              onPressed: signIn,
+              child: const Text('Inicia sesión para guardar favoritos'),
             )
           else
             const Text(
@@ -502,11 +509,19 @@ class _TrainerDirectoryPageState extends State<TrainerDirectoryPage>
                   _error == null &&
                   _items.isEmpty &&
                   _profile == null)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.symmetric(vertical: 24),
-                  child: Text(
-                    'No hay preparadores disponibles con estos criterios. Prueba otra búsqueda.',
-                  ),
+                  child: switch (widget.onSignIn) {
+                    final signIn? => OutlinedButton(
+                      onPressed: signIn,
+                      child: const Text(
+                        'Inicia sesión para ver los preparadores disponibles',
+                      ),
+                    ),
+                    null => const Text(
+                      'No hay preparadores disponibles con estos criterios. Prueba otra búsqueda.',
+                    ),
+                  },
                 ),
               if (_profile case final p?) _tile(p),
               for (final p in _items) _tile(p),
