@@ -44,10 +44,14 @@ class PreparationGoalRemoteDataSourceImpl
   @override
   Future<List<PreparationProgram>> getAvailablePrograms() async {
     try {
-      // La consulta pública solo necesita los campos del catálogo habilitado.
-      // Las portadas editoriales y las revisiones se consultan con cuenta.
+      // El catálogo de invitados solo necesita la foto de la tarjeta y su foco.
       final columns = supabaseClient.auth.currentUser == null
-          ? 'id, name, kind'
+          ? '''
+            id,
+            name,
+            kind,
+            preparation_program_covers(card_image_path, focal_x, focal_y)
+          '''
           : '''
             id,
             name,

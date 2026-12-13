@@ -63,10 +63,13 @@ class PreparationProgramModel {
     if (value is! Map) return null;
     final card = value['card_image_path'];
     final header = value['header_image_path'];
-    if (card is! String || header is! String) return null;
+    if (card is! String || card.isEmpty) return null;
+    final cardUrl = resolveUrl(card);
     return PreparationProgramCover(
-      cardUrl: resolveUrl(card),
-      headerUrl: resolveUrl(header),
+      cardUrl: cardUrl,
+      headerUrl: header is String && header.isNotEmpty
+          ? resolveUrl(header)
+          : cardUrl,
       focalX: (value['focal_x'] as num?)?.toDouble() ?? 0.5,
       focalY: (value['focal_y'] as num?)?.toDouble() ?? 0.5,
       headerFocalX: (value['header_focal_x'] as num?)?.toDouble(),

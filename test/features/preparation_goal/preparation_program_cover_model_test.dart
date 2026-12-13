@@ -35,6 +35,22 @@ void main() {
       }
     },
   );
+  test(
+    'el catálogo sin cuenta resuelve la portada con solo el recorte de tarjeta',
+    () {
+      final result = PreparationProgramModel.fromJson({
+        ...program,
+        'preparation_program_covers': {
+          'card_image_path': 'card.jpg',
+          'focal_x': 0.8,
+          'focal_y': 0.3,
+        },
+      }, resolveCoverUrl: resolve);
+      expect(result.cover?.cardUrl, 'https://example.test/card.jpg');
+      expect(result.cover?.focalX, 0.8);
+      expect(result.cover?.focalY, 0.3);
+    },
+  );
   test('una retirada, relación ausente o catálogo antiguo conserva la preparación sin foto', () {
     for (final relation in [
       null,

@@ -21,6 +21,7 @@ import 'package:entrenaop/features/exercises/domain/usecases/create_exercise_use
 import 'package:entrenaop/features/exercises/domain/usecases/get_exercises_usecase.dart';
 import 'package:entrenaop/features/exercises/domain/usecases/get_exercise_by_id_usecase.dart';
 import 'package:entrenaop/features/exercises/domain/usecases/update_exercise_usecase.dart';
+import 'package:entrenaop/features/guest/data/guest_welcome_preferences.dart';
 import 'package:entrenaop/features/guest/presentation/guest_account_prompt.dart';
 import 'package:entrenaop/features/preparation_goal/domain/entities/preparation_program.dart';
 import 'package:entrenaop/features/preparation_goal/domain/repositories/preparation_goal_repository.dart';
@@ -34,6 +35,7 @@ import 'package:entrenaop/features/workouts/presentation/bloc/workout_library_cu
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workout_core/exercise_image.dart';
 
 void main() {
@@ -48,7 +50,9 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(320, 760));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     sl.registerSingleton<WorkoutCueService>(_SilentWorkoutCues());
+    sl.registerSingleton<PreparationGoalRepository>(_GuestPreparations());
     addTearDown(sl.reset);
+    await _registerGuestWelcome();
     final login = AccountAuthFixture();
     final auth = login.cubit()..watchAuthState();
     login.changes.add(const AuthSessionChange(null));
@@ -67,8 +71,23 @@ void main() {
     await tester.tap(explore);
     await tester.pumpAndSettle();
     expect(location(), '/explorar');
+    expect(find.text('Bienvenido a EntrenaOP'), findsOneWidget);
+    final hide = find.text('No volver a mostrar');
+    await Scrollable.ensureVisible(tester.element(hide), alignment: 0.45);
+    await tester.pumpAndSettle();
+    expect(hide.hitTestable(), findsOneWidget);
+    await tester.tap(hide.hitTestable());
+    await tester.pumpAndSettle();
+    expect(find.text('Bienvenido a EntrenaOP'), findsNothing);
+    expect(sl<GuestWelcomePreferences>().isHidden, isTrue);
+    router.config.go('/');
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(explore);
+    await tester.tap(explore);
+    await tester.pumpAndSettle();
+    expect(find.text('Bienvenido a EntrenaOP'), findsNothing);
     expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.text('Así se adapta tu plan'), findsOneWidget);
+    expect(find.text('Explorar preparaciones'), findsOneWidget);
     expect(find.text('Explorar Biblioteca'), findsOneWidget);
     expect(find.text('Herramientas'), findsOneWidget);
 
@@ -163,6 +182,8 @@ void main() {
     sl.registerSingleton<GuidedProgramReader>(guided);
     sl.registerSingleton<PreparationGoalRepository>(_GuestPreparations());
     addTearDown(sl.reset);
+    await _registerGuestWelcome();
+    await sl<GuestWelcomePreferences>().hide();
     final login = AccountAuthFixture();
     final auth = login.cubit()..watchAuthState();
     login.changes.add(const AuthSessionChange(null));
@@ -190,21 +211,28 @@ void main() {
       matching: find.byType(Scaffold),
     );
     expect(tester.widget<Scaffold>(shell).extendBody, isTrue);
-    await tap('Así se adapta tu plan');
+    await tap('Entrena');
     expect(
       router.config.routeInformationProvider.value.uri.path,
-      '/explorar/entrena/preparaciones',
+      '/explorar/entrena',
     );
     expect(tester.widget<Scaffold>(shell).extendBody, isTrue);
     expect(find.text('Evaluación TGCF 2027'), findsOneWidget);
-    await tap('Añadir preparación');
+    expect(find.text('Añadir preparación'), findsNothing);
+    await tap('Ver acceso Pro');
     expect(
       find.text(
-        'Entra con tu cuenta para añadir una preparación y guardar tus marcas.',
+        'Seguir esta preparación con un plan adaptativo requiere EntrenaOP Pro. Entra con tu cuenta para ver las opciones de acceso.',
       ),
       findsOneWidget,
     );
     await tap('Seguir explorando');
+    await tap('Inicio');
+    await tap('Explorar preparaciones');
+    expect(
+      router.config.routeInformationProvider.value.uri.path,
+      '/explorar/entrena',
+    );
     await tap('Me costó acabar');
     expect(find.text('Rodaje fácil para recuperar'), findsOneWidget);
     await tap('Biblioteca');
@@ -615,6 +643,13 @@ void main() {
 class _SilentWorkoutCues extends Fake implements WorkoutCueService {
   @override
   Future<void> prepare() async {}
+}
+
+Future<void> _registerGuestWelcome() async {
+  SharedPreferences.setMockInitialValues({});
+  sl.registerSingleton(
+    GuestWelcomePreferences(await SharedPreferences.getInstance()),
+  );
 }
 
 Widget _app(AuthCubit auth, AppRouter router) => BlocProvider<AuthCubit>.value(

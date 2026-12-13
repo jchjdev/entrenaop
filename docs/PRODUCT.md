@@ -11,9 +11,14 @@ sigue protegiendo borradores, datos personales, seguimiento y ejecución.
 Las fichas de ejercicios enseñan descripción y foto. El vídeo conserva el
 acceso con cuenta.
 
-«Así se adapta tu plan» abre Preparaciones, con el catálogo habilitado y una
-semana de ejemplo que permite ver un ajuste según el esfuerzo declarado. La
-demostración es orientativa y añadir una preparación pide cuenta.
+«Entrena» muestra directamente las preparaciones habilitadas, con las
+portadas de tarjeta cargadas en ADMIN y una semana de ejemplo que permite ver
+un ajuste según el esfuerzo declarado. La consulta y el ejemplo son abiertos.
+Seguir un plan adaptativo requiere EntrenaOP Pro. «Ver acceso Pro» explica
+el requisito y abre la oferta correspondiente después de iniciar sesión.
+Inicio explica que la cuenta gratuita permite seguir un programa guiado
+activo a la vez y crear ejercicios y sesiones dentro de las cuotas vigentes.
+La acción «No volver a mostrar» guarda la preferencia en el dispositivo.
 Inicio muestra Reloj, Ritmos y Calculadora TGCF con acceso directo a cada
 herramienta y permite volver a iniciar sesión. TGCF usa el baremo incluido
 y conserva las marcas en la pantalla mientras se consulta.

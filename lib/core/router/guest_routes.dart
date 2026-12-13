@@ -4,6 +4,7 @@ import 'package:entrenaop/features/dashboard/presentation/pages/tool_clock_page.
 import 'package:entrenaop/features/exercises/domain/usecases/get_exercise_by_id_usecase.dart';
 import 'package:entrenaop/features/exercises/presentation/bloc/exercise_library_cubit.dart';
 import 'package:entrenaop/features/exercises/presentation/pages/exercise_library_page.dart';
+import 'package:entrenaop/features/guest/data/guest_welcome_preferences.dart';
 import 'package:entrenaop/features/guest/presentation/guest_account_prompt.dart';
 import 'package:entrenaop/features/guest/presentation/guest_preview_page.dart';
 import 'package:entrenaop/features/guided_programs/domain/guided_program_repository.dart';
@@ -13,6 +14,7 @@ import 'package:entrenaop/features/library/presentation/library_hub_page.dart';
 import 'package:entrenaop/features/physical_assessment/presentation/pages/fas_periodic_calculator_page.dart';
 import 'package:entrenaop/features/preparation_goal/domain/repositories/preparation_goal_repository.dart';
 import 'package:entrenaop/features/preparation_goal/presentation/pages/preparation_goal_page.dart';
+import 'package:entrenaop/features/pro/domain/pro_offer.dart';
 import 'package:entrenaop/features/running_tools/presentation/pages/running_pace_calculator_page.dart';
 import 'package:entrenaop/features/workouts/domain/services/workout_cue_service.dart';
 import 'package:entrenaop/features/workouts/domain/usecases/get_starter_workout_usecase.dart';
@@ -62,6 +64,7 @@ List<RouteBase> guestRoutes(
 
   return [
     materialAppRoute(path: _tools, redirect: (_, _) => guestRoot),
+    materialAppRoute(path: _preparations, redirect: (_, _) => _training),
     StatefulShellRoute.indexedStack(
       pageBuilder: (context, state, shell) => MaterialPage<void>(
         key: state.pageKey,
@@ -74,7 +77,6 @@ List<RouteBase> guestRoutes(
             _profile,
             guestDirectoryPath,
           },
-          overlayPages: const {_preparations},
         ),
       ),
       branches: [
@@ -82,12 +84,17 @@ List<RouteBase> guestRoutes(
           routes: [
             materialAppRoute(
               path: guestRoot,
-              builder: (context, _) => GuestHomePage(
-                onExploreLibrary: () => context.go(_library),
-                onSeePlan: () => context.go(_preparations),
-                toolsPath: _tools,
-                onSignIn: () => account.signIn(context),
-              ),
+              builder: (context, _) {
+                final welcome = sl<GuestWelcomePreferences>();
+                return GuestHomePage(
+                  onExploreLibrary: () => context.go(_library),
+                  onSeePlan: () => context.go(_training),
+                  toolsPath: _tools,
+                  onSignIn: () => account.signIn(context),
+                  showWelcome: !welcome.isHidden,
+                  hideWelcome: welcome.hide,
+                );
+              },
               routes: [
                 materialAppRoute(
                   path: '$_toolsSegment/reloj',
@@ -127,33 +134,17 @@ List<RouteBase> guestRoutes(
           routes: [
             materialAppRoute(
               path: _training,
-              builder: (context, _) => GuestPage(
-                title: 'Entrena',
-                children: [
-                  const Text(
-                    'Elige qué prueba quieres preparar y descubre cómo se ajusta el plan a tus entrenamientos.',
-                  ),
-                  FilledButton(
-                    onPressed: () => context.push(_preparations),
-                    child: const Text('Ver preparaciones'),
-                  ),
-                ],
-              ),
-              routes: [
-                materialAppRoute(
-                  path: 'preparaciones',
-                  builder: (_, _) => PublicPreparationCatalogPage(
-                    load: () =>
-                        sl<PreparationGoalRepository>().getAvailablePrograms(),
-                    onAdd: (context) => account.show(
-                      context,
-                      message: 'Entra con tu cuenta para añadir una preparación y guardar tus marcas.',
-                      returnLocation: '/plan/goal',
-                    ),
-                    example: const GuestAdaptivePlanExample(),
-                  ),
+              builder: (_, _) => PublicPreparationCatalogPage(
+                load: () =>
+                    sl<PreparationGoalRepository>().getAvailablePrograms(),
+                onSeePro: (context, program) => account.show(
+                  context,
+                  message: 'Seguir esta preparación con un plan adaptativo requiere EntrenaOP Pro. Entra con tu cuenta para ver las opciones de acceso.',
+                  returnLocation: ProOfferContext(preparationName: program.name)
+                      .location(),
                 ),
-              ],
+                example: const GuestAdaptivePlanExample(),
+              ),
             ),
           ],
         ),

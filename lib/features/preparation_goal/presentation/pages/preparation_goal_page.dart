@@ -1,13 +1,19 @@
+import 'package:entrenaop/core/presentation/images/editorial_cover_provider.dart';
 import 'package:entrenaop/core/presentation/widgets/entrena_card.dart';
+import 'package:entrenaop/core/presentation/widgets/entrena_wordmark.dart';
 import 'package:entrenaop/features/preparation_goal/domain/entities/preparation_goal.dart';
 import 'package:entrenaop/features/preparation_goal/domain/entities/preparation_program.dart';
 import 'package:entrenaop/features/preparation_goal/presentation/bloc/preparation_goal_cubit.dart';
 import 'package:entrenaop/features/preparation_goal/presentation/bloc/preparation_goal_state.dart';
 import 'package:flutter/material.dart';
-import 'package:entrenaop/core/presentation/images/editorial_cover_provider.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+
+typedef PreparationProCallback = void Function(
+  BuildContext context,
+  PreparationProgram program,
+);
 
 class PreparationGoalPage extends StatelessWidget {
   const PreparationGoalPage({this.trainingWeek, super.key});
@@ -54,13 +60,13 @@ class PreparationGoalPage extends StatelessWidget {
 class PublicPreparationCatalogPage extends StatefulWidget {
   const PublicPreparationCatalogPage({
     required this.load,
-    required this.onAdd,
+    required this.onSeePro,
     required this.example,
     super.key,
   });
 
   final Future<List<PreparationProgram>> Function() load;
-  final ValueChanged<BuildContext> onAdd;
+  final PreparationProCallback onSeePro;
   final Widget example;
 
   @override
@@ -74,12 +80,15 @@ class _PublicPreparationCatalogPageState
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Preparaciones')),
+    appBar: AppBar(
+      automaticallyImplyLeading: false,
+      title: const EntrenaWordmark(width: 148),
+    ),
     body: FutureBuilder<List<PreparationProgram>>(
       future: _programs,
       builder: (context, snapshot) => _CatalogContent(
         state: PreparationGoalState(programs: snapshot.data ?? const []),
-        onPreviewAdd: widget.onAdd,
+        onSeePro: widget.onSeePro,
         example: widget.example,
         loading: snapshot.connectionState != ConnectionState.done,
         onRetry: snapshot.hasError
@@ -94,7 +103,7 @@ class _CatalogContent extends StatelessWidget {
   const _CatalogContent({
     required this.state,
     this.trainingWeek,
-    this.onPreviewAdd,
+    this.onSeePro,
     this.example,
     this.loading = false,
     this.onRetry,
@@ -102,7 +111,7 @@ class _CatalogContent extends StatelessWidget {
 
   final PreparationGoalState state;
   final DateTime? trainingWeek;
-  final ValueChanged<BuildContext>? onPreviewAdd;
+  final PreparationProCallback? onSeePro;
   final Widget? example;
   final bool loading;
   final VoidCallback? onRetry;
@@ -110,15 +119,15 @@ class _CatalogContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final saving = state.status == PreparationGoalStatus.saving;
+    final guest = onSeePro != null;
     return SafeArea(
-      bottom: onPreviewAdd == null,
+      bottom: !guest,
       child: ListView(
         padding: EdgeInsets.fromLTRB(
           20,
           8,
           20,
-          32 +
-              (onPreviewAdd == null ? 0 : MediaQuery.paddingOf(context).bottom),
+          32 + (guest ? MediaQuery.paddingOf(context).bottom : 0),
         ),
         children: [
           Center(
@@ -128,7 +137,9 @@ class _CatalogContent extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    trainingWeek == null
+                    guest
+                        ? 'Preparaciones adaptativas'
+                        : trainingWeek == null
                         ? 'Elige lo que estás preparando'
                         : 'Tus programas de preparación',
                     style: const TextStyle(
@@ -138,20 +149,21 @@ class _CatalogContent extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    onPreviewAdd == null
-                        ? 'Puedes seguir varias preparaciones al mismo tiempo. Solo publicaremos programas con pruebas y baremos verificados.'
-                        : 'Elige una prueba y prepara tu objetivo con tus marcas y los días que puedes entrenar.',
+                    guest
+                        ? 'Consulta las pruebas disponibles y prueba un ejemplo. Seguir un plan adaptativo requiere EntrenaOP Pro.'
+                        : 'Puedes seguir varias preparaciones al mismo tiempo. Solo publicaremos programas con pruebas y baremos verificados.',
                     style: const TextStyle(color: Colors.white60, height: 1.45),
                   ),
                   const SizedBox(height: 22),
                   if (loading)
                     const LinearProgressIndicator()
-                  else if (onRetry case final retry?)
+                  else if (onRetry case final retry?) ...[
+                    const Text('No hemos podido cargar las preparaciones.'),
                     OutlinedButton(
                       onPressed: retry,
                       child: const Text('Reintentar cargar las preparaciones'),
-                    )
-                  else if (state.programs.isEmpty)
+                    ),
+                  ] else if (state.programs.isEmpty)
                     const _EmptyCatalog()
                   else
                     for (final program in state.programs) ...[
@@ -160,7 +172,7 @@ class _CatalogContent extends StatelessWidget {
                         activeGoal: _goalFor(program, state.goals),
                         saving: saving,
                         trainingWeek: trainingWeek,
-                        onPreviewAdd: onPreviewAdd,
+                        onSeePro: onSeePro,
                       ),
                       const SizedBox(height: 12),
                     ],
@@ -194,14 +206,14 @@ class _ProgramCard extends StatelessWidget {
     required this.activeGoal,
     required this.saving,
     this.trainingWeek,
-    this.onPreviewAdd,
+    this.onSeePro,
   });
 
   final PreparationProgram program;
   final PreparationGoal? activeGoal;
   final bool saving;
   final DateTime? trainingWeek;
-  final ValueChanged<BuildContext>? onPreviewAdd;
+  final PreparationProCallback? onSeePro;
 
   @override
   Widget build(BuildContext context) {
@@ -253,17 +265,17 @@ class _ProgramCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 18),
-          if (goal == null)
+          if (onSeePro case final seePro?)
+            OutlinedButton.icon(
+              onPressed: () => seePro(context, program),
+              icon: const Icon(Icons.lock_outline),
+              label: const Text('Ver acceso Pro'),
+            )
+          else if (goal == null)
             FilledButton.icon(
               onPressed: saving
                   ? null
-                  : () {
-                      if (onPreviewAdd case final previewAdd?) {
-                        previewAdd(context);
-                      } else {
-                        context.read<PreparationGoalCubit>().add(program);
-                      }
-                    },
+                  : () => context.read<PreparationGoalCubit>().add(program),
               icon: const Icon(Icons.add_rounded),
               label: const Text('Añadir preparación'),
             )

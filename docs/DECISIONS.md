@@ -1,5 +1,12 @@
 # Registro de decisiones vigentes
 
+**Bienvenida y Preparaciones de invitado · 13/12/2026.** Javier pide que
+«Entrena» muestre directamente el catálogo con las mismas portadas de
+tarjeta. El acceso a un plan adaptativo se identifica como Pro antes de pedir
+la cuenta. Inicio explica qué se puede usar como invitado y qué ofrece una
+cuenta gratuita. «No volver a mostrar» se guarda en el dispositivo.
+[Producto](PRODUCT.md#explorar-sin-cuenta).
+
 **Una entrada para explorar sin cuenta · 13/12/2026.** Javier confirma un
 solo acceso de invitado desde el inicio de sesión. El Inicio de invitado
 reúne Preparaciones, Biblioteca y el acceso directo a Reloj, Ritmos y TGCF en

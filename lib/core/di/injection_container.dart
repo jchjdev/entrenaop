@@ -1,4 +1,5 @@
 import 'package:entrenaop/features/physical_assessment/data/repositories/builtin_assessment_reference_repository.dart';
+import 'package:entrenaop/features/guest/data/guest_welcome_preferences.dart';
 
 import '../../features/workouts/data/repositories/workout_effort_repository.dart';
 import '../../features/preparation_goal/domain/repositories/preparation_setup_progress_store.dart';
@@ -159,6 +160,7 @@ Future<void> initDependencies() async {
     () => SupabaseProAccessRepository(sl()),
   );
   final sharedPreferences = await SharedPreferences.getInstance();
+  sl.registerSingleton(GuestWelcomePreferences(sharedPreferences));
   sl.registerFactoryParam<PreparationSetupProgressStore, String, void>(
     (ownerId, _) => SharedPreferencesPreparationSetupProgressStore(
       sharedPreferences,
