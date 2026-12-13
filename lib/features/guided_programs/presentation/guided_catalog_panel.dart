@@ -9,18 +9,24 @@ import '../domain/guided_program_repository.dart';
 import 'guided_program_cubits.dart';
 
 class GuidedCatalogPanel extends StatelessWidget {
-  const GuidedCatalogPanel({super.key, required this.repository});
-  final GuidedProgramRepository repository;
+  const GuidedCatalogPanel({
+    super.key,
+    required this.repository,
+    this.guestLibrary,
+  });
+  final GuidedProgramReader repository;
+  final String? guestLibrary;
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => GuidedCatalogCubit(repository)..load(),
-    child: _Catalog(repository: repository),
+    child: _Catalog(repository: repository, guestLibrary: guestLibrary),
   );
 }
 
 class _Catalog extends StatefulWidget {
-  const _Catalog({required this.repository});
-  final GuidedProgramRepository repository;
+  const _Catalog({required this.repository, required this.guestLibrary});
+  final GuidedProgramReader repository;
+  final String? guestLibrary;
   @override
   State<_Catalog> createState() => _CatalogState();
 }
@@ -123,17 +129,21 @@ class _CatalogState extends State<_Catalog> with AutomaticKeepAliveClientMixin {
               isDense: false,
               itemHeight: null,
               decoration: const InputDecoration(labelText: 'Mostrar'),
-              items: const [
-                DropdownMenuItem(
+              items: [
+                const DropdownMenuItem(
                   value: 'all',
                   child: Text('Todos los programas'),
                 ),
-                DropdownMenuItem(value: 'guide', child: Text('Rutinas')),
-                DropdownMenuItem(value: 'phased', child: Text('Por fases')),
-                DropdownMenuItem(
-                  value: 'following',
-                  child: Text('Programas iniciados'),
+                const DropdownMenuItem(value: 'guide', child: Text('Rutinas')),
+                const DropdownMenuItem(
+                  value: 'phased',
+                  child: Text('Por fases'),
                 ),
+                if (widget.guestLibrary == null)
+                  const DropdownMenuItem(
+                    value: 'following',
+                    child: Text('Programas iniciados'),
+                  ),
               ],
               onChanged: (v) {
                 if (v != null) {
@@ -197,9 +207,16 @@ class _CatalogState extends State<_Catalog> with AutomaticKeepAliveClientMixin {
             TextButton(onPressed: cubit.load, child: const Text('Reintentar')),
           ],
           if (!state.loading && state.error == null && state.items.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 28),
-              child: Text('No hay programas con estos criterios.'),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 28),
+              child: Text(
+                widget.guestLibrary != null &&
+                        _search.text.trim().isEmpty &&
+                        _filter == 'all' &&
+                        cubit.categoryId == null
+                    ? 'Aún no hay programas publicados. En Entrena puedes ver cómo se adapta un plan.'
+                    : 'No hay programas con estos criterios.',
+              ),
             ),
           if (state.items.isNotEmpty)
             Padding(
@@ -218,7 +235,9 @@ class _CatalogState extends State<_Catalog> with AutomaticKeepAliveClientMixin {
                           width: width,
                           program: p,
                           onTap: () async {
-                            await context.push('/library/programs/${p.id}');
+                            await context.push(
+                              '${widget.guestLibrary ?? '/library'}/programs/${p.id}',
+                            );
                             if (mounted) await cubit.load(keepItems: true);
                           },
                         ),

@@ -19,7 +19,7 @@ class GuidedCatalogState {
 
 class GuidedCatalogCubit extends Cubit<GuidedCatalogState> {
   GuidedCatalogCubit(this.repository) : super(const GuidedCatalogState());
-  final GuidedProgramRepository repository;
+  final GuidedProgramReader repository;
   String query = '';
   GuidedProgramMode? mode;
   String? categoryId;
@@ -115,9 +115,16 @@ class GuidedDetailState {
 }
 
 class GuidedDetailCubit extends Cubit<GuidedDetailState> {
-  GuidedDetailCubit(this.repository, this.programId)
-    : super(const GuidedDetailState());
-  final GuidedProgramRepository repository;
+  GuidedDetailCubit(GuidedProgramRepository repository, this.programId)
+    : _reader = repository,
+      _accountRepository = repository,
+      super(const GuidedDetailState());
+  GuidedDetailCubit.preview(this._reader, this.programId)
+    : _accountRepository = null,
+      super(const GuidedDetailState());
+
+  final GuidedProgramReader _reader;
+  final GuidedProgramRepository? _accountRepository;
   final String programId;
   Future<void> load() async {
     if (isClosed) return;
@@ -125,7 +132,7 @@ class GuidedDetailCubit extends Cubit<GuidedDetailState> {
       GuidedDetailState(detail: state.detail, loading: true, busy: state.busy),
     );
     try {
-      final detail = await repository.detail(programId);
+      final detail = await _reader.detail(programId);
       if (!isClosed) emit(GuidedDetailState(detail: detail));
     } catch (_) {
       if (!isClosed) {
@@ -139,12 +146,13 @@ class GuidedDetailCubit extends Cubit<GuidedDetailState> {
     }
   }
 
-  Future<void> follow() async => _mutate(() => repository.follow(programId));
+  Future<void> follow() async =>
+      _mutate((repository) => repository.follow(programId));
   Future<void> abandon() async {
     final follow = state.detail?.follow;
     if (follow == null || follow.completed || follow.abandoned) return;
     await _mutate(
-      () => repository.abandon(follow.id),
+      (repository) => repository.abandon(follow.id),
       errorMessage: 'No se pudo dejar el programa. Revisa la conexión y termina o abandona cualquier sesión en curso antes de reintentar.',
     );
   }
@@ -153,7 +161,7 @@ class GuidedDetailCubit extends Cubit<GuidedDetailState> {
     final follow = state.detail?.follow;
     if (follow == null || follow.completed || follow.abandoned) return;
     await _mutate(
-      () => repository.setPaused(follow.id, paused: paused),
+      (repository) => repository.setPaused(follow.id, paused: paused),
       errorMessage: 'No se pudo cambiar el programa. Revisa la conexión y termina o abandona la sesión en curso antes de pausar.',
     );
   }
@@ -161,7 +169,7 @@ class GuidedDetailCubit extends Cubit<GuidedDetailState> {
   Future<void> advance() async {
     final f = state.detail?.follow;
     if (f == null) return;
-    await _mutate(() => repository.advance(f.id, f.phaseIndex));
+    await _mutate((repository) => repository.advance(f.id, f.phaseIndex));
   }
 
   Future<void> keepFreeProgram() async {
@@ -170,19 +178,20 @@ class GuidedDetailCubit extends Cubit<GuidedDetailState> {
       return;
     }
     await _mutate(
-      () => repository.keepFreeProgram(follow.id),
+      (repository) => repository.keepFreeProgram(follow.id),
       errorMessage: 'No se pudo elegir el programa. Termina o abandona las sesiones abiertas de los otros programas y vuelve a intentarlo.',
     );
   }
 
   Future<void> _mutate(
-    Future<void> Function() action, {
+    Future<void> Function(GuidedProgramRepository) action, {
     String errorMessage = 'No se pudo guardar el cambio. Si tienes una sesión en curso, resuélvela antes de avanzar.',
   }) async {
-    if (state.busy) return;
+    final repository = _accountRepository;
+    if (repository == null || state.busy) return;
     emit(GuidedDetailState(detail: state.detail, busy: true));
     try {
-      await action();
+      await action(repository);
       if (!isClosed) await load();
     } on ProAccessDenied catch (denied) {
       if (!isClosed) {

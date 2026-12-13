@@ -10,6 +10,7 @@ class ExerciseDetailSheet extends StatelessWidget {
     this.description,
     this.imageUrl,
     this.videoUrl,
+    this.videoRequiresAccount = false,
     this.subtitle,
     this.sessionInstructions,
     this.muscleGroups = const [],
@@ -18,6 +19,7 @@ class ExerciseDetailSheet extends StatelessWidget {
   });
   final String name;
   final String? description, imageUrl, videoUrl, subtitle, sessionInstructions;
+  final bool videoRequiresAccount;
   final List<String> muscleGroups, equipment;
   final VoidCallback? onEdit;
 
@@ -73,6 +75,10 @@ class ExerciseDetailSheet extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 20),
+            if (videoRequiresAccount) ...[
+              const Text('Vídeo disponible con cuenta'),
+              const SizedBox(height: 12),
+            ],
             Text(
               description?.trim().isNotEmpty == true
                   ? description!

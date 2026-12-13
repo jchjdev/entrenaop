@@ -29,7 +29,7 @@ class ExerciseLibraryCubit extends Cubit<ExerciseLibraryState> {
        super(const ExerciseLibraryState());
 
   final GetExercisesUseCase _getExercises;
-  final String userId;
+  final String? userId;
   int _request = 0;
 
   Future<void> load() async {
@@ -52,7 +52,10 @@ class ExerciseLibraryCubit extends Cubit<ExerciseLibraryState> {
           .toList();
       final personal = exercises
           .where(
-            (e) => e.origin == ExerciseOrigin.user && e.createdBy == userId,
+            (e) =>
+                userId != null &&
+                e.origin == ExerciseOrigin.user &&
+                e.createdBy == userId,
           )
           .toList();
       int compare(ExerciseEntity a, ExerciseEntity b) =>

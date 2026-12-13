@@ -14,12 +14,16 @@ class WorkoutPreviewPage extends StatelessWidget {
     this.sessionOptions,
     this.canStart = true,
     this.onExecutionReturned,
+    this.onGuestStart,
+    this.backLocation = '/library',
     super.key,
   });
   final String routeBase;
   final Widget? sessionOptions;
   final bool canStart;
   final Future<void> Function()? onExecutionReturned;
+  final ValueChanged<BuildContext>? onGuestStart;
+  final String backLocation;
 
   @override
   Widget build(
@@ -42,7 +46,7 @@ class WorkoutPreviewPage extends StatelessWidget {
             if (context.canPop()) {
               context.pop();
             } else {
-              context.go('/library');
+              context.go(backLocation);
             }
           },
           icon: const Icon(Icons.arrow_back_rounded),
@@ -82,6 +86,7 @@ class WorkoutPreviewPage extends StatelessWidget {
               failed: state.status == WorkoutPreviewStatus.failure,
               sessionOptions: sessionOptions,
               enabled: canStart,
+              onGuestStart: onGuestStart,
             ),
     ),
   );
@@ -97,9 +102,11 @@ class _SessionAction extends StatelessWidget {
     required this.failed,
     this.sessionOptions,
     this.enabled = true,
+    this.onGuestStart,
   });
   final bool running, starting, failed;
   final Widget? sessionOptions;
+  final ValueChanged<BuildContext>? onGuestStart;
   final bool enabled;
 
   @override
@@ -131,10 +138,16 @@ class _SessionAction extends StatelessWidget {
                 style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
                 onPressed: starting || !enabled
                     ? null
-                    : () => startWithOpenWorkoutPrompt(
-                        context,
-                        context.read<WorkoutPreviewCubit>().start,
-                      ),
+                    : () {
+                        if (onGuestStart case final start?) {
+                          start(context);
+                        } else {
+                          startWithOpenWorkoutPrompt(
+                            context,
+                            context.read<WorkoutPreviewCubit>().start,
+                          );
+                        }
+                      },
                 icon: starting
                     ? const SizedBox.square(
                         dimension: 18,

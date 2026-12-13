@@ -1,5 +1,11 @@
 # Registro de decisiones vigentes
 
+**El invitado entra en la app del deportista · 13/12/2026.** Javier confirma
+la navegación habitual, el catálogo editorial real y la demostración de un
+plan adaptativo. Entrenar, seguir un programa y crear piden cuenta en el
+momento de la acción. El acceso directo a Herramientas abre las mismas utilidades
+que Inicio. [Producto](PRODUCT.md#explorar-sin-cuenta).
+
 **Explorar sin cuenta · 13/12/2026.** Javier confirma un recorrido de
 consulta con la selección de Biblioteca, Herramientas y fichas web de
 preparadores. Entrenar, crear, guardar y contactar dentro de EntrenaOP piden

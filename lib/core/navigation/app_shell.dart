@@ -11,9 +11,10 @@ import 'workspace_navigation_scope.dart';
 import 'section_navigation_controller.dart';
 
 class AppShell extends StatefulWidget {
-  const AppShell({required this.navigationShell, super.key});
+  const AppShell({required this.navigationShell, this.sectionRoots, super.key});
 
   final StatefulNavigationShell navigationShell;
+  final Set<String>? sectionRoots;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -21,7 +22,7 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   late final _sectionNavigation = SectionNavigationController(
-    rootLocations: _pulsoOverlayRoutes,
+    rootLocations: widget.sectionRoots ?? _pulsoOverlayRoutes,
     navigationShell: () => widget.navigationShell,
   );
   StatefulNavigationShell get navigationShell => widget.navigationShell;

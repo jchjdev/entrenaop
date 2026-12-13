@@ -1,4 +1,5 @@
 import 'package:entrenaop/features/workouts/domain/entities/workout_template.dart';
+import 'package:entrenaop/features/workouts/domain/usecases/get_starter_workout_usecase.dart';
 import 'package:entrenaop/features/workouts/presentation/bloc/workout_library_cubit.dart';
 import 'package:entrenaop/features/workouts/presentation/bloc/workout_library_state.dart';
 import 'package:entrenaop/features/workouts/presentation/widgets/session_creation.dart';
@@ -14,10 +15,15 @@ class WorkoutLibraryPage extends StatefulWidget {
     super.key,
     this.initialPersonalTab = false,
     this.loadProAccess,
+    this.guestLibrary,
+    this.onGuestCreateExercise,
+    this.onGuestCreateSession,
   });
 
   final bool initialPersonalTab;
   final LoadProAccess? loadProAccess;
+  final String? guestLibrary;
+  final VoidCallback? onGuestCreateExercise, onGuestCreateSession;
 
   @override
   State<WorkoutLibraryPage> createState() => _WorkoutLibraryPageState();
@@ -37,8 +43,9 @@ class _WorkoutLibraryPageState extends State<WorkoutLibraryPage> {
             backgroundColor: Colors.transparent,
             leading: IconButton(
               tooltip: 'Volver',
-              onPressed: () =>
-                  context.canPop() ? context.pop() : context.go('/library'),
+              onPressed: () => context.canPop()
+                  ? context.pop()
+                  : context.go(widget.guestLibrary ?? '/library'),
               icon: const Icon(Icons.arrow_back_rounded),
             ),
             title: const Text('Sesiones'),
@@ -46,29 +53,35 @@ class _WorkoutLibraryPageState extends State<WorkoutLibraryPage> {
               IconButton(
                 tooltip: 'Crear ejercicio personal',
                 icon: const Icon(Icons.add_circle_outline_rounded),
-                onPressed: () => context.push('/exercises/new'),
+                onPressed:
+                    widget.onGuestCreateExercise ??
+                    () => context.push('/exercises/new'),
               ),
             ],
-            bottom: const TabBar(
-              tabs: [
-                Tab(text: 'EntrenaOP'),
-                Tab(text: 'Mis sesiones'),
-              ],
-            ),
+            bottom: widget.guestLibrary == null
+                ? const TabBar(
+                    tabs: [
+                      Tab(text: 'EntrenaOP'),
+                      Tab(text: 'Mis sesiones'),
+                    ],
+                  )
+                : null,
           ),
           floatingActionButton: FloatingActionButton.extended(
-            onPressed: () async {
-              final route = await chooseSessionEditor(context);
-              if (route == null || !context.mounted) return;
-              final createdId = await context.push<String>(route);
-              if (createdId != null && context.mounted) {
-                await context.read<WorkoutLibraryCubit>().load();
-                if (context.mounted) {
-                  _personalContentKey.currentState?._reset();
-                  DefaultTabController.of(context).animateTo(1);
-                }
-              }
-            },
+            onPressed:
+                widget.onGuestCreateSession ??
+                () async {
+                  final route = await chooseSessionEditor(context);
+                  if (route == null || !context.mounted) return;
+                  final createdId = await context.push<String>(route);
+                  if (createdId != null && context.mounted) {
+                    await context.read<WorkoutLibraryCubit>().load();
+                    if (context.mounted) {
+                      _personalContentKey.currentState?._reset();
+                      DefaultTabController.of(context).animateTo(1);
+                    }
+                  }
+                },
             icon: const Icon(Icons.add_rounded),
             label: const Text('Crear sesión'),
           ),
@@ -90,13 +103,16 @@ class _WorkoutLibraryPageState extends State<WorkoutLibraryPage> {
                   onRetry: context.read<WorkoutLibraryCubit>().load,
                 );
               }
+              final official = _LibraryContent(
+                state: state,
+                workouts: state.workouts,
+                personal: false,
+                guestLibrary: widget.guestLibrary,
+              );
+              if (widget.guestLibrary != null) return official;
               return TabBarView(
                 children: [
-                  _LibraryContent(
-                    state: state,
-                    workouts: state.workouts,
-                    personal: false,
-                  ),
+                  official,
                   _LibraryContent(
                     key: _personalContentKey,
                     state: state,
@@ -121,12 +137,14 @@ class _LibraryContent extends StatefulWidget {
     required this.workouts,
     required this.personal,
     this.loadProAccess,
+    this.guestLibrary,
   });
 
   final WorkoutLibraryState state;
   final List<WorkoutTemplateSummary> workouts;
   final bool personal;
   final LoadProAccess? loadProAccess;
+  final String? guestLibrary;
 
   @override
   State<_LibraryContent> createState() => _LibraryContentState();
@@ -221,7 +239,11 @@ class _LibraryContentState extends State<_LibraryContent>
                           'Demostración · no es tu sesión asignada.',
                         ),
                         trailing: const Icon(Icons.chevron_right_rounded),
-                        onTap: () => context.push('/plan/starter-session'),
+                        onTap: () => context.push(
+                          widget.guestLibrary == null
+                              ? '/plan/starter-session'
+                              : '${widget.guestLibrary}/sesiones/${GetStarterWorkoutUseCase.starterTemplateId}',
+                        ),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -271,6 +293,11 @@ class _LibraryContentState extends State<_LibraryContent>
                               workout: workout,
                               personal: personal,
                               busy: state.busyTemplateId == workout.id,
+                              onOpen: () => context.push(
+                                widget.guestLibrary == null
+                                    ? '/plan/library/${workout.id}'
+                                    : '${widget.guestLibrary}/sesiones/${workout.id}',
+                              ),
                               onDuplicate: personal
                                   ? () => _duplicate(context, workout)
                                   : null,
@@ -382,6 +409,7 @@ class _WorkoutCard extends StatelessWidget {
     required this.workout,
     required this.personal,
     required this.busy,
+    required this.onOpen,
     this.onDuplicate,
     this.onEdit,
     this.onArchive,
@@ -390,6 +418,7 @@ class _WorkoutCard extends StatelessWidget {
   final WorkoutTemplateSummary workout;
   final bool personal;
   final bool busy;
+  final VoidCallback onOpen;
   final Future<void> Function()? onDuplicate;
   final Future<void> Function()? onEdit;
   final Future<void> Function()? onArchive;
@@ -399,7 +428,7 @@ class _WorkoutCard extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => context.push('/plan/library/${workout.id}'),
+        onTap: onOpen,
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Column(

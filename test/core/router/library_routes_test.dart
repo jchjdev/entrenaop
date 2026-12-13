@@ -21,6 +21,7 @@ import 'package:entrenaop/features/exercises/domain/usecases/create_exercise_use
 import 'package:entrenaop/features/exercises/domain/usecases/get_exercises_usecase.dart';
 import 'package:entrenaop/features/exercises/domain/usecases/get_exercise_by_id_usecase.dart';
 import 'package:entrenaop/features/exercises/domain/usecases/update_exercise_usecase.dart';
+import 'package:entrenaop/features/guest/presentation/guest_account_prompt.dart';
 import 'package:entrenaop/features/workouts/domain/entities/workout_template.dart';
 import 'package:entrenaop/features/workouts/domain/repositories/workout_repository.dart';
 import 'package:entrenaop/features/workouts/domain/usecases/get_starter_workout_usecase.dart';
@@ -39,55 +40,166 @@ void main() {
     ),
   );
   testWidgets(
-    'el invitado consulta una sesión y vuelve a su ficha tras entrar',
+    'el aviso de cuenta permite cancelar con letra doble y poca altura',
     (tester) async {
-      await tester.binding.setSurfaceSize(const Size(390, 950));
+      await tester.binding.setSurfaceSize(const Size(320, 340));
       addTearDown(() => tester.binding.setSurfaceSize(null));
-      _register(_Exercises());
       addTearDown(sl.reset);
-      final login = AccountAuthFixture();
-      final auth = login.cubit()..watchAuthState();
-      login.changes.add(const AuthSessionChange(null));
-      addTearDown(auth.close);
-      addTearDown(login.changes.close);
-      final router = AppRouter(auth);
-      addTearDown(router.dispose);
-      await tester.pumpWidget(_app(auth, router));
+      final prompt = GuestAccountPrompt();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: EntrenaTheme.dark,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(2)),
+            child: child!,
+          ),
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => prompt.show(
+                  context,
+                  message: 'Crea una cuenta para seguir este programa y guardar tu progreso.',
+                  returnLocation: '/library/programs/program',
+                ),
+                child: const Text('Seguir programa'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Seguir programa'));
       await tester.pumpAndSettle();
-
-      Future<void> tap(String label) async {
-        final button = find.text(label).hitTestable();
-        expect(button, findsOneWidget);
-        await tester.tap(button);
-        await tester.pumpAndSettle();
-      }
-
-      await tap('Explorar sin cuenta');
-      await tap('Sesiones de ejemplo');
-      await tap('Primera sesión · Fuerza base');
-      await tap('Entrenar');
-      expect(
-        find.text('Entra con tu cuenta para entrenar y guardar tu progreso.'),
-        findsOneWidget,
-      );
-      await tap('Seguir explorando');
-      expect(
-        router.config.routeInformationProvider.value.uri.path,
-        '/explorar/sesiones/fuerza',
-      );
-      expect(auth.state, isA<AuthUnauthenticated>());
-      await tap('Entrenar');
-      await tap('Iniciar sesión');
-      expect(router.config.routeInformationProvider.value.uri.path, '/');
-      await auth.signIn(email: 'persona@example.com', password: 'ejemplo123');
+      final cancel = find.text('Seguir explorando');
+      await tester.ensureVisible(cancel);
       await tester.pumpAndSettle();
-      expect(
-        router.config.routeInformationProvider.value.uri.path,
-        '/plan/starter-session',
-      );
+      await tester.tap(cancel);
+      await tester.pumpAndSettle();
+      expect(find.byType(Dialog), findsNothing);
+      expect(prompt.takeReturnLocation(), isNull);
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('el invitado consulta una sesión y vuelve a su ficha tras entrar', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 760));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final workouts = _Workouts(guestData: true);
+    _register(_Exercises(), workouts: workouts);
+    sl.registerSingleton(GetWorkoutTemplateUseCase(workouts));
+    sl.registerSingleton(GetPublicWorkoutsUseCase(workouts));
+    final guided = GuidedTestRepository()..followed = false;
+    sl.registerSingleton<GuidedProgramReader>(guided);
+    addTearDown(sl.reset);
+    final login = AccountAuthFixture();
+    final auth = login.cubit()..watchAuthState();
+    login.changes.add(const AuthSessionChange(null));
+    addTearDown(auth.close);
+    addTearDown(login.changes.close);
+    final router = AppRouter(auth);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(_app(auth, router));
+    await tester.pumpAndSettle();
+
+    Future<void> tap(String label) async {
+      final text = find.text(label);
+      expect(text, findsOneWidget);
+      await tester.ensureVisible(text);
+      final button = text.hitTestable();
+      expect(button, findsOneWidget);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+    }
+
+    await tap('Herramientas sin cuenta');
+    expect(find.text('Reloj'), findsOneWidget);
+    expect(find.text('Calculadora TGCF'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+    await tap('Explorar EntrenaOP');
+    expect(find.byType(NavigationBar), findsOneWidget);
+    await tap('Así se adapta tu plan');
+    await tap('Me costó acabar');
+    expect(find.text('Rodaje fácil para recuperar'), findsOneWidget);
+    await tap('Biblioteca');
+    await tap('Hipertrofia básica');
+    await tap('Seguir programa');
+    expect(
+      find.text(
+        'Crea una cuenta para seguir este programa y guardar tu progreso.',
+      ),
+      findsOneWidget,
+    );
+    await tap('Seguir explorando');
+    expect(guided.followed, isFalse);
+    await tap('Push Press');
+    expect(find.text('Vista de la sesión'), findsOneWidget);
+    await tap('Empezar sesión');
+    await tap('Seguir explorando');
+    expect(workouts.starts, 0);
+    await tester.tap(find.byTooltip('Volver').hitTestable());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton).hitTestable());
+    await tester.pumpAndSettle();
+    expect(
+      router.config.routeInformationProvider.value.uri.path,
+      '/explorar/biblioteca',
+    );
+    await tap('Ejercicios');
+    await tap('Explorar ejercicios');
+    expect(find.text('Sentadilla de catálogo'), findsOneWidget);
+    expect(find.text('Ejercicio privado'), findsNothing);
+    await tester.tap(find.byTooltip('Crear ejercicio').hitTestable());
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Entra con tu cuenta para crear y guardar tus ejercicios.'),
+      findsOneWidget,
+    );
+    final createButton = find.widgetWithText(
+      FilledButton,
+      'Crear cuenta gratis',
+    );
+    final signInButton = find.widgetWithText(OutlinedButton, 'Iniciar sesión');
+    expect(
+      tester.getSize(createButton).width,
+      tester.getSize(signInButton).width,
+    );
+    expect(
+      tester.getRect(createButton).bottom,
+      lessThan(tester.getRect(signInButton).top),
+    );
+    await tap('Seguir explorando');
+    await tester.tap(find.byTooltip('Volver a Biblioteca').hitTestable());
+    await tester.pumpAndSettle();
+    await tap('Sesiones');
+    await tap('Explorar sesiones');
+    expect(find.text('Push Press'), findsOneWidget);
+    await tap('Sesión inicial de EntrenaOP');
+    await tap('Empezar sesión');
+    expect(
+      find.text('Entra con tu cuenta para entrenar y guardar tu progreso.'),
+      findsOneWidget,
+    );
+    await tap('Seguir explorando');
+    expect(
+      router.config.routeInformationProvider.value.uri.path,
+      '/explorar/biblioteca/sesiones/${GetStarterWorkoutUseCase.starterTemplateId}',
+    );
+    expect(auth.state, isA<AuthUnauthenticated>());
+    expect(workouts.starts, 0);
+    await tap('Empezar sesión');
+    await tap('Iniciar sesión');
+    expect(router.config.routeInformationProvider.value.uri.path, '/');
+    await auth.signIn(email: 'persona@example.com', password: 'ejemplo123');
+    await tester.pumpAndSettle();
+    expect(
+      router.config.routeInformationProvider.value.uri.path,
+      '/plan/starter-session',
+    );
+    expect(workouts.starts, 0);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('un enlace directo a un creador o al historial exige cuenta', (
     tester,
@@ -422,25 +534,27 @@ Widget _app(AuthCubit auth, AppRouter router) => BlocProvider<AuthCubit>.value(
   ),
 );
 
-void _register(_Exercises repository) {
+void _register(_Exercises repository, {_Workouts? workouts}) {
   sl.registerSingleton(GetExercisesUseCase(repository));
   sl.registerSingleton(CreateExerciseUseCase(repository));
   sl.registerSingleton(GetExerciseByIdUseCase(repository));
   sl.registerSingleton(UpdateExerciseUseCase(repository));
-  final workouts = _Workouts();
+  final workoutRepository = workouts ?? _Workouts();
   sl.registerFactoryParam<WorkoutPreviewCubit, String, void>(
     (id, _) => WorkoutPreviewCubit(
       templateId: id,
-      getWorkoutTemplate: GetWorkoutTemplateUseCase(workouts),
-      startExecution: StartWorkoutExecutionUseCase(workouts),
+      getWorkoutTemplate: GetWorkoutTemplateUseCase(workoutRepository),
+      startExecution: StartWorkoutExecutionUseCase(workoutRepository),
     )..load(),
   );
   sl.registerFactory(
     () => WorkoutLibraryCubit(
-      getPublicWorkouts: GetPublicWorkoutsUseCase(workouts),
-      getPersonalWorkouts: GetPersonalWorkoutsUseCase(workouts),
-      duplicatePersonalWorkout: DuplicatePersonalWorkoutUseCase(workouts),
-      archivePersonalWorkout: ArchivePersonalWorkoutUseCase(workouts),
+      getPublicWorkouts: GetPublicWorkoutsUseCase(workoutRepository),
+      getPersonalWorkouts: GetPersonalWorkoutsUseCase(workoutRepository),
+      duplicatePersonalWorkout: DuplicatePersonalWorkoutUseCase(
+        workoutRepository,
+      ),
+      archivePersonalWorkout: ArchivePersonalWorkoutUseCase(workoutRepository),
     )..load(),
   );
 }
@@ -532,10 +646,32 @@ class _SwitchableAuth extends Cubit<AuthState> implements AuthCubit {
 }
 
 class _Workouts implements WorkoutRepository {
+  _Workouts({this.guestData = false});
+
+  final bool guestData;
+  int starts = 0;
+
   @override
-  Future<WorkoutTemplate?> getTemplateById(String id) async => null;
+  Future<WorkoutTemplate?> getTemplateById(String id) async =>
+      guestData ? guidedWorkoutFixture : null;
   @override
-  Future<List<WorkoutTemplateSummary>> getPublicTemplates() async => [];
+  Future<String> startExecution(String id) async {
+    starts++;
+    return 'unexpected-start';
+  }
+
+  @override
+  Future<List<WorkoutTemplateSummary>> getPublicTemplates() async => [
+    if (guestData)
+      const WorkoutTemplateSummary(
+        id: 'session',
+        name: 'Push Press',
+        description: null,
+        estimatedDurationMinutes: 40,
+        origin: WorkoutTemplateOrigin.system,
+        version: 1,
+      ),
+  ];
   @override
   Future<List<WorkoutTemplateSummary>> getPersonalTemplates() async => [];
   @override

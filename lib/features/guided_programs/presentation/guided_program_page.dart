@@ -10,7 +10,10 @@ import 'guided_program_cubits.dart';
 import '../../pro/presentation/widgets/pro_access_widgets.dart';
 
 class GuidedProgramPage extends StatefulWidget {
-  const GuidedProgramPage({super.key});
+  const GuidedProgramPage({super.key, this.guestLibrary, this.onGuestFollow});
+
+  final String? guestLibrary;
+  final ValueChanged<BuildContext>? onGuestFollow;
   @override
   State<GuidedProgramPage> createState() => _GuidedProgramPageState();
 }
@@ -175,7 +178,7 @@ class _GuidedProgramPageState extends State<GuidedProgramPage> {
               if (context.canPop()) {
                 context.pop();
               } else {
-                context.go('/library');
+                context.go(widget.guestLibrary ?? '/library');
               }
             },
           ),
@@ -299,9 +302,21 @@ class _GuidedProgramPageState extends State<GuidedProgramPage> {
                       ],
                       if (d.follow == null)
                         FilledButton(
-                          onPressed: state.busy ? null : cubit.follow,
+                          onPressed: state.busy
+                              ? null
+                              : () {
+                                  if (widget.onGuestFollow case final follow?) {
+                                    follow(context);
+                                  } else {
+                                    cubit.follow();
+                                  }
+                                },
                           child: Text(
-                            state.busy ? 'Guardando…' : 'Iniciar programa',
+                            widget.onGuestFollow != null
+                                ? 'Seguir programa'
+                                : state.busy
+                                ? 'Guardando…'
+                                : 'Iniciar programa',
                           ),
                         ),
                       if (d.follow?.resumable == true) ...[
@@ -440,7 +455,7 @@ class _GuidedProgramPageState extends State<GuidedProgramPage> {
                                 ),
                                 onTap: () async {
                                   final path =
-                                      '/library/programs/${d.program.id}/session/$phase/$i';
+                                      '${widget.guestLibrary ?? '/library'}/programs/${d.program.id}/session/$phase/$i';
                                   await context.push(path);
                                   if (mounted) await cubit.load();
                                 },

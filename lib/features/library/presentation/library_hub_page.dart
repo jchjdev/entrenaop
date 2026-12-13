@@ -9,9 +9,18 @@ import '../../guided_programs/domain/guided_program_repository.dart';
 import '../../guided_programs/presentation/guided_catalog_panel.dart';
 
 class LibraryHubPage extends StatelessWidget {
-  const LibraryHubPage({super.key, this.guided, this.initialTab = 'sessions'});
-  final GuidedProgramRepository? guided;
+  const LibraryHubPage({
+    super.key,
+    this.guided,
+    this.initialTab = 'sessions',
+    this.guestLibrary,
+    this.onGuestCreateExercise,
+    this.onGuestCreateSession,
+  });
+  final GuidedProgramReader? guided;
   final String initialTab;
+  final String? guestLibrary;
+  final VoidCallback? onGuestCreateExercise, onGuestCreateSession;
 
   Future<void> _createSession(BuildContext context) async {
     final route = await chooseSessionEditor(context);
@@ -71,7 +80,10 @@ class LibraryHubPage extends StatelessWidget {
                 child: TabBarView(
                   children: [
                     if (guided case final repository?)
-                      GuidedCatalogPanel(repository: repository),
+                      GuidedCatalogPanel(
+                        repository: repository,
+                        guestLibrary: guestLibrary,
+                      ),
                     _LibraryGroup(
                       storageKey: 'library-sessions',
                       official: _CollectionCard(
@@ -79,18 +91,31 @@ class LibraryHubPage extends StatelessWidget {
                         description: 'Listas para entrenar.',
                         icon: Icons.layers_outlined,
                         primary: true,
-                        onBrowse: () => context.push('/plan/library'),
+                        onBrowse: () => context.push(
+                          guestLibrary == null
+                              ? '/plan/library'
+                              : '$guestLibrary/sesiones',
+                        ),
                         browseLabel: 'Explorar sesiones',
                       ),
                       personal: _CollectionCard(
-                        title: 'Mis sesiones',
-                        description: 'Creadas por ti.',
+                        title: guestLibrary == null
+                            ? 'Mis sesiones'
+                            : 'Tu propia sesión',
+                        description: guestLibrary == null
+                            ? 'Creadas por ti.'
+                            : 'Monta una sesión de fuerza o de carrera.',
                         icon: Icons.edit_calendar_outlined,
-                        onBrowse: () =>
-                            context.push('/plan/library?tab=personal'),
-                        browseLabel: 'Ver las mías',
+                        onBrowse:
+                            onGuestCreateSession ??
+                            () => context.push('/plan/library?tab=personal'),
+                        browseLabel: guestLibrary == null
+                            ? 'Ver las mías'
+                            : 'Crear sesión',
                         createLabel: 'Crear sesión',
-                        onCreate: () => _createSession(context),
+                        onCreate: guestLibrary == null
+                            ? () => _createSession(context)
+                            : null,
                       ),
                     ),
                     _LibraryGroup(
@@ -100,18 +125,32 @@ class LibraryHubPage extends StatelessWidget {
                         description: 'Técnica y práctica.',
                         icon: Icons.fitness_center_outlined,
                         primary: true,
-                        onBrowse: () => context.push('/library/exercises'),
+                        onBrowse: () => context.push(
+                          guestLibrary == null
+                              ? '/library/exercises'
+                              : '$guestLibrary/ejercicios',
+                        ),
                         browseLabel: 'Explorar ejercicios',
                       ),
                       personal: _CollectionCard(
-                        title: 'Mis ejercicios',
-                        description: 'Creados por ti.',
+                        title: guestLibrary == null
+                            ? 'Mis ejercicios'
+                            : 'Tu propio ejercicio',
+                        description: guestLibrary == null
+                            ? 'Creados por ti.'
+                            : 'Añade tus ejercicios a la biblioteca.',
                         icon: Icons.fitness_center_outlined,
-                        onBrowse: () =>
-                            context.push('/library/exercises?tab=personal'),
-                        browseLabel: 'Ver los míos',
+                        onBrowse:
+                            onGuestCreateExercise ??
+                            () =>
+                                context.push('/library/exercises?tab=personal'),
+                        browseLabel: guestLibrary == null
+                            ? 'Ver los míos'
+                            : 'Crear ejercicio',
                         createLabel: 'Crear ejercicio',
-                        onCreate: () => _createExercise(context),
+                        onCreate: guestLibrary == null
+                            ? () => _createExercise(context)
+                            : null,
                       ),
                     ),
                   ],

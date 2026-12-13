@@ -5,9 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 class HomeToolsSection extends StatelessWidget {
-  const HomeToolsSection({super.key, this.showHeading = true});
+  const HomeToolsSection({super.key, this.showHeading = true, this.guestBase});
 
   final bool showHeading;
+  final String? guestBase;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -20,17 +21,21 @@ class HomeToolsSection extends StatelessWidget {
       LayoutBuilder(
         builder: (context, constraints) {
           final cards = [
-            const _ToolCard(
+            _ToolCard(
               icon: Icons.timer_outlined,
               title: 'Ritmos de carrera',
               description: 'Tiempos y parciales',
-              route: '/tools/running-pace-calculator',
+              route: guestBase == null
+                  ? '/tools/running-pace-calculator'
+                  : '$guestBase/ritmos',
             ),
-            const _ToolCard(
+            _ToolCard(
               icon: Icons.calculate_outlined,
               title: 'Calculadora TGCF',
               description: 'Baremo 2027',
-              route: '/assessment/fas-calculator',
+              route: guestBase == null
+                  ? '/assessment/fas-calculator'
+                  : '$guestBase/tgcf',
             ),
           ];
           if (constraints.maxWidth < 260 ||
@@ -52,11 +57,11 @@ class HomeToolsSection extends StatelessWidget {
         },
       ),
       const SizedBox(height: 10),
-      const _ToolCard(
+      _ToolCard(
         icon: Icons.av_timer_outlined,
         title: 'Reloj',
         description: 'Cronómetro, temporizador e intervalos',
-        route: '/tools/clock',
+        route: guestBase == null ? '/tools/clock' : '$guestBase/reloj',
       ),
     ],
   );

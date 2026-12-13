@@ -2,18 +2,27 @@
 
 ## Explorar sin cuenta
 
-El acceso ofrece «Explorar sin cuenta». La Biblioteca de consulta presenta la
-sesión inicial de fuerza con sus ejercicios y un ejemplo de rodaje. El ejemplo
-de carrera explica la estructura y lleva al creador después de entrar. Reloj,
-Ritmos y Calculadora TGCF funcionan como invitado. La calculadora usa el baremo
-incluido y conserva las marcas en la pantalla mientras se consulta.
+«Explorar sin cuenta» abre Inicio con la navegación del deportista. Biblioteca
+reutiliza los listados y las fichas de ejercicios, sesiones y programas. La
+consulta pública de programas entrega la revisión editorial publicada vigente,
+sus fases y sesiones visibles. Entrega solo campos de presentación. El servidor
+sigue protegiendo borradores, datos personales, seguimiento y ejecución.
+Las fichas de ejercicios enseñan descripción y foto. El vídeo conserva el
+acceso con cuenta.
+
+Entrena muestra una semana de ejemplo con un ajuste según el esfuerzo declarado.
+La demostración es orientativa y no genera una pauta. «Herramientas sin cuenta»
+abre Reloj, Ritmos y Calculadora TGCF directamente desde el acceso. Las mismas
+herramientas están en Inicio. TGCF usa el baremo incluido y conserva las marcas
+en la pantalla mientras se consulta.
 
 «Buscar preparador» utiliza la lectura pública del directorio. Entrar permite
 consultar las fichas autorizadas solo para la app tras confirmar el correo.
-El aviso de cuenta permite continuar explorando. Después del acceso se abre
-el destino de la acción si la app sigue en ejecución. La sesión inicial abre
-su ficha para que el usuario decida cuándo entrenar. No se guarda ni transfiere
-automáticamente contenido de invitado al identificarse.
+El aviso aparece al entrenar, seguir un programa, crear o pedir una función
+personal de cuenta. Permite continuar explorando. Tras entrar se abre el
+destino de la acción si la app sigue en ejecución. El usuario confirma el
+inicio de una sesión o un programa desde su ficha. El contenido de invitado no
+se guarda ni se transfiere automáticamente al identificarse.
 
 El recorrido usa rutas de consulta propias y reutiliza las pantallas y
 permisos autenticados para las acciones de cuenta. Se puede retirar revirtiendo

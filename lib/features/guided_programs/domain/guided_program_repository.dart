@@ -80,9 +80,7 @@ class GuidedProgramDetail {
   }
 }
 
-abstract class GuidedProgramRepository {
-  String? get currentUserId;
-  Future<List<StartedGuidedProgram>> startedPrograms();
+abstract class GuidedProgramReader {
   Future<List<GuidedProgramCategory>> categories();
   Future<GuidedCatalogPage> catalog({
     String query = '',
@@ -93,6 +91,11 @@ abstract class GuidedProgramRepository {
     String? categoryId,
   });
   Future<GuidedProgramDetail> detail(String id);
+}
+
+abstract class GuidedProgramRepository implements GuidedProgramReader {
+  String? get currentUserId;
+  Future<List<StartedGuidedProgram>> startedPrograms();
   Future<void> follow(String id);
   Future<void> abandon(String followId);
   Future<void> setPaused(String followId, {required bool paused});

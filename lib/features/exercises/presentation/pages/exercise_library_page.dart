@@ -15,10 +15,14 @@ class ExerciseLibraryPage extends StatelessWidget {
   const ExerciseLibraryPage({
     this.initialPersonalTab = false,
     this.loadProAccess,
+    this.guestLibrary,
+    this.onGuestCreate,
     super.key,
   });
   final bool initialPersonalTab;
   final LoadProAccess? loadProAccess;
+  final String? guestLibrary;
+  final VoidCallback? onGuestCreate;
 
   Future<bool> _create(BuildContext tabContext) async {
     final created = await tabContext.push<String>('/library/exercises/new');
@@ -39,15 +43,26 @@ class ExerciseLibraryPage extends StatelessWidget {
           leading: IconButton(
             tooltip: 'Volver a Biblioteca',
             icon: const Icon(Icons.arrow_back_rounded),
-            onPressed: () =>
-                context.canPop() ? context.pop() : context.go('/library'),
+            onPressed: () => context.canPop()
+                ? context.pop()
+                : context.go(guestLibrary ?? '/library'),
           ),
-          bottom: const TabBar(
-            tabs: [
-              Tab(text: 'EntrenaOP'),
-              Tab(text: 'Mis ejercicios'),
-            ],
-          ),
+          actions: [
+            if (onGuestCreate case final create?)
+              IconButton(
+                tooltip: 'Crear ejercicio',
+                onPressed: create,
+                icon: const Icon(Icons.add_rounded),
+              ),
+          ],
+          bottom: guestLibrary == null
+              ? const TabBar(
+                  tabs: [
+                    Tab(text: 'EntrenaOP'),
+                    Tab(text: 'Mis ejercicios'),
+                  ],
+                )
+              : null,
         ),
         body: BlocBuilder<ExerciseLibraryCubit, ExerciseLibraryState>(
           builder: (context, state) {
@@ -61,13 +76,16 @@ class ExerciseLibraryPage extends StatelessWidget {
                 state.isEmpty) {
               return _LoadFailure(onRetry: load);
             }
+            final official = _ExerciseCollection(
+              state: state,
+              personal: false,
+              preview: guestLibrary != null,
+              onCreate: () => _create(tabContext),
+            );
+            if (guestLibrary != null) return official;
             return TabBarView(
               children: [
-                _ExerciseCollection(
-                  state: state,
-                  personal: false,
-                  onCreate: () => _create(tabContext),
-                ),
+                official,
                 _ExerciseCollection(
                   state: state,
                   personal: true,
@@ -89,11 +107,13 @@ class _ExerciseCollection extends StatefulWidget {
     required this.personal,
     required this.onCreate,
     this.loadProAccess,
+    this.preview = false,
   });
   final ExerciseLibraryState state;
   final bool personal;
   final Future<bool> Function() onCreate;
   final LoadProAccess? loadProAccess;
+  final bool preview;
   @override
   State<_ExerciseCollection> createState() => _ExerciseCollectionState();
 }
@@ -270,6 +290,7 @@ class _ExerciseCollectionState extends State<_ExerciseCollection>
                         child: _ExerciseTile(
                           exercise: exercise,
                           personal: personal,
+                          preview: widget.preview,
                         ),
                       ),
                     ),
@@ -284,9 +305,14 @@ class _ExerciseCollectionState extends State<_ExerciseCollection>
 }
 
 class _ExerciseTile extends StatelessWidget {
-  const _ExerciseTile({required this.exercise, required this.personal});
+  const _ExerciseTile({
+    required this.exercise,
+    required this.personal,
+    required this.preview,
+  });
   final ExerciseEntity exercise;
   final bool personal;
+  final bool preview;
 
   @override
   Widget build(BuildContext context) => EntrenaCard(
@@ -301,7 +327,9 @@ class _ExerciseTile extends StatelessWidget {
           name: exercise.name,
           description: exercise.description,
           imageUrl: exercise.thumbnailUrl,
-          videoUrl: exercise.videoUrl,
+          videoUrl: preview ? null : exercise.videoUrl,
+          videoRequiresAccount:
+              preview && exercise.videoUrl?.trim().isNotEmpty == true,
           subtitle: exercise.origin == ExerciseOrigin.system
               ? 'EntrenaOP'
               : 'Tu ejercicio personal',
