@@ -13,7 +13,9 @@ acceso con cuenta.
 
 «Entrena» muestra directamente las preparaciones habilitadas, con las
 portadas de tarjeta cargadas en ADMIN y una semana de ejemplo que permite ver
-un ajuste según el esfuerzo declarado. La consulta y el ejemplo son abiertos.
+un ajuste según el esfuerzo declarado. La pantalla y su carga de catálogo se
+comparten con el recorrido con cuenta. El modo invitado carga solo el
+catálogo y el ejemplo es el mismo que se muestra en «Descubre Pro».
 Seguir un plan adaptativo requiere EntrenaOP Pro. «Ver acceso Pro» explica
 el requisito y abre la oferta correspondiente después de iniciar sesión.
 Inicio explica que la cuenta gratuita permite seguir un programa guiado

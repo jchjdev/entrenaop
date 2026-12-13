@@ -82,6 +82,27 @@ void main() {
     });
     expect(repository.saveCount, 2);
   });
+
+  test(
+    'la vista previa conserva el catálogo y omite objetivos personales',
+    () async {
+      final repository = _PreparationGoalRepository([goal], [program]);
+      final cubit = PreparationGoalCubit.preview(repository: repository);
+      addTearDown(cubit.close);
+
+      await cubit.load();
+      expect(cubit.state.status, PreparationGoalStatus.ready);
+      expect(cubit.state.programs, [program]);
+      expect(cubit.state.goals, isEmpty);
+      expect(repository.goalReads, 0);
+
+      await cubit.add(program);
+      await cubit.updateTargetDate(goal, null);
+      await cubit.archive(goal);
+      expect(repository.saveCount, 0);
+      expect(repository.goals, [goal]);
+    },
+  );
 }
 
 class _PreparationGoalRepository implements PreparationGoalRepository {
@@ -90,9 +111,13 @@ class _PreparationGoalRepository implements PreparationGoalRepository {
   List<PreparationGoal> goals;
   final List<PreparationProgram> programs;
   int saveCount = 0;
+  int goalReads = 0;
 
   @override
-  Future<List<PreparationGoal>> getActiveGoals() async => goals;
+  Future<List<PreparationGoal>> getActiveGoals() async {
+    goalReads++;
+    return goals;
+  }
 
   @override
   Future<List<PreparationProgram>> getAvailablePrograms() async => programs;

@@ -12,9 +12,10 @@ import 'package:entrenaop/features/guided_programs/presentation/guided_program_c
 import 'package:entrenaop/features/guided_programs/presentation/guided_program_page.dart';
 import 'package:entrenaop/features/library/presentation/library_hub_page.dart';
 import 'package:entrenaop/features/physical_assessment/presentation/pages/fas_periodic_calculator_page.dart';
-import 'package:entrenaop/features/preparation_goal/domain/repositories/preparation_goal_repository.dart';
+import 'package:entrenaop/features/preparation_goal/presentation/bloc/preparation_goal_cubit.dart';
 import 'package:entrenaop/features/preparation_goal/presentation/pages/preparation_goal_page.dart';
 import 'package:entrenaop/features/pro/domain/pro_offer.dart';
+import 'package:entrenaop/features/pro/presentation/widgets/adaptive_preparation_example.dart';
 import 'package:entrenaop/features/running_tools/presentation/pages/running_pace_calculator_page.dart';
 import 'package:entrenaop/features/workouts/domain/services/workout_cue_service.dart';
 import 'package:entrenaop/features/workouts/domain/usecases/get_starter_workout_usecase.dart';
@@ -134,16 +135,19 @@ List<RouteBase> guestRoutes(
           routes: [
             materialAppRoute(
               path: _training,
-              builder: (_, _) => PublicPreparationCatalogPage(
-                load: () =>
-                    sl<PreparationGoalRepository>().getAvailablePrograms(),
-                onSeePro: (context, program) => account.show(
-                  context,
-                  message: 'Seguir esta preparación con un plan adaptativo requiere EntrenaOP Pro. Entra con tu cuenta para ver las opciones de acceso.',
-                  returnLocation: ProOfferContext(preparationName: program.name)
-                      .location(),
+              builder: (_, _) => BlocProvider(
+                create: (_) =>
+                    PreparationGoalCubit.preview(repository: sl())..load(),
+                child: PreparationGoalPage.preview(
+                  onSeePro: (context, program) => account.show(
+                    context,
+                    message: 'Seguir esta preparación con un plan adaptativo requiere EntrenaOP Pro. Entra con tu cuenta para ver las opciones de acceso.',
+                    returnLocation: ProOfferContext(
+                      preparationName: program.name,
+                    ).location(),
+                  ),
+                  example: const AdaptivePreparationExample(),
                 ),
-                example: const GuestAdaptivePlanExample(),
               ),
             ),
           ],

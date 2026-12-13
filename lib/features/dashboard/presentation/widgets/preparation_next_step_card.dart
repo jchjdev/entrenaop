@@ -14,12 +14,22 @@ class PreparationNextStepCard extends StatelessWidget {
     this.program,
     this.savedGoalCount = 1,
     super.key,
-  });
+  }) : _onExplore = null;
+
+  const PreparationNextStepCard.preview({
+    required VoidCallback onExplore,
+    super.key,
+  }) : nextStep = PreparationNextStep.preparationGoal,
+       goalNeedingAssessment = null,
+       program = null,
+       savedGoalCount = 0,
+       _onExplore = onExplore;
 
   final PreparationNextStep nextStep;
   final PreparationGoal? goalNeedingAssessment;
   final AdaptiveProgramProgress? program;
   final int savedGoalCount;
+  final VoidCallback? _onExplore;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +37,8 @@ class PreparationNextStepCard extends StatelessWidget {
       _ when program?.proRequired == true => (
         icon: Icons.bookmark_outline_rounded,
         title: 'Tu plan guardado',
-        description: 'Consulta tus entrenamientos y tus resultados cuando quieras.',
+        description:
+            'Consulta tus entrenamientos y tus resultados cuando quieras.',
         action: 'Consultar mi plan',
         route: '/plan/goal/${program!.goalId}/plan',
       ),
@@ -64,8 +75,9 @@ class PreparationNextStepCard extends StatelessWidget {
       PreparationNextStep.preparationGoal => (
         icon: Icons.flag_outlined,
         title: 'Define qué pruebas estás preparando',
-        description:
-            'Añade una o varias preparaciones del catálogo oficial verificado.',
+        description: _onExplore == null
+            ? 'Añade una o varias preparaciones del catálogo oficial verificado.'
+            : 'Con EntrenaOP Pro, el plan se ajusta a tus marcas, a los días que puedes entrenar y a tu progreso.',
         action: 'Explorar preparaciones',
         route: '/plan/goal',
       ),
@@ -130,7 +142,7 @@ class PreparationNextStepCard extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           FilledButton(
-            onPressed: () => context.push(route),
+            onPressed: _onExplore ?? () => context.push(route),
             child: Text(action),
           ),
         ],

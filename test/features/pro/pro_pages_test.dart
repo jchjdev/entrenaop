@@ -208,6 +208,11 @@ void main() {
         findsOneWidget,
       );
       await capturePro(tester, 'pro-ejemplo');
+      final recovery = find.text('Me costó acabar');
+      await show(tester, recovery);
+      await tester.tap(recovery);
+      await tester.pumpAndSettle();
+      expect(find.text('Rodaje fácil para recuperar'), findsOneWidget);
       await show(tester, find.text('Ver modalidades de Pro'));
       await tester.tap(find.text('Ver modalidades de Pro'));
       await tester.pumpAndSettle();

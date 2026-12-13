@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../domain/pro_offer.dart';
+import '../widgets/adaptive_preparation_example.dart';
 import '../widgets/pro_brand_title.dart';
 import '../widgets/pro_access_widgets.dart';
 import '../../domain/pro_access.dart';
@@ -314,6 +315,8 @@ class ProExamplePage extends StatelessWidget {
               ],
             ),
           ),
+        const AdaptivePreparationExample(),
+        const SizedBox(height: 24),
         FilledButton(
           onPressed: () => context.push(offerContext.location()),
           child: const Text('Ver modalidades de Pro'),

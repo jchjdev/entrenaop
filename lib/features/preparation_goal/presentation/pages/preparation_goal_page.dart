@@ -16,22 +16,40 @@ typedef PreparationProCallback = void Function(
 );
 
 class PreparationGoalPage extends StatelessWidget {
-  const PreparationGoalPage({this.trainingWeek, super.key});
+  const PreparationGoalPage({this.trainingWeek, super.key})
+    : onSeePro = null,
+      example = null;
+
+  const PreparationGoalPage.preview({
+    required PreparationProCallback this.onSeePro,
+    required Widget this.example,
+    super.key,
+  }) : trainingWeek = null;
+
   final DateTime? trainingWeek;
+  final PreparationProCallback? onSeePro;
+  final Widget? example;
 
   @override
   Widget build(BuildContext context) {
+    final guest = onSeePro != null;
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        leading: IconButton(
-          tooltip: 'Volver',
-          onPressed: context.pop,
-          icon: const Icon(Icons.arrow_back_rounded),
-        ),
-        title: const Text('Explorar preparaciones'),
+        automaticallyImplyLeading: !guest,
+        backgroundColor: guest ? null : Colors.transparent,
+        leading: guest
+            ? null
+            : IconButton(
+                tooltip: 'Volver',
+                onPressed: context.pop,
+                icon: const Icon(Icons.arrow_back_rounded),
+              ),
+        title: guest
+            ? const EntrenaWordmark(width: 148)
+            : const Text('Explorar preparaciones'),
       ),
       body: BlocConsumer<PreparationGoalCubit, PreparationGoalState>(
+        listenWhen: (_, _) => !guest,
         listener: (context, state) {
           if (state.status == PreparationGoalStatus.saved) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -46,57 +64,26 @@ class PreparationGoalPage extends StatelessWidget {
           }
         },
         builder: (context, state) {
-          if (state.status == PreparationGoalStatus.initial ||
-              state.status == PreparationGoalStatus.loading) {
+          final loading =
+              state.status == PreparationGoalStatus.initial ||
+              state.status == PreparationGoalStatus.loading;
+          if (!guest && loading) {
             return const Center(child: CircularProgressIndicator());
           }
-          return _CatalogContent(state: state, trainingWeek: trainingWeek);
+          return _CatalogContent(
+            state: state,
+            trainingWeek: trainingWeek,
+            onSeePro: onSeePro,
+            example: example,
+            loading: loading,
+            onRetry: guest && state.status == PreparationGoalStatus.failure
+                ? context.read<PreparationGoalCubit>().load
+                : null,
+          );
         },
       ),
     );
   }
-}
-
-class PublicPreparationCatalogPage extends StatefulWidget {
-  const PublicPreparationCatalogPage({
-    required this.load,
-    required this.onSeePro,
-    required this.example,
-    super.key,
-  });
-
-  final Future<List<PreparationProgram>> Function() load;
-  final PreparationProCallback onSeePro;
-  final Widget example;
-
-  @override
-  State<PublicPreparationCatalogPage> createState() =>
-      _PublicPreparationCatalogPageState();
-}
-
-class _PublicPreparationCatalogPageState
-    extends State<PublicPreparationCatalogPage> {
-  late Future<List<PreparationProgram>> _programs = widget.load();
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      automaticallyImplyLeading: false,
-      title: const EntrenaWordmark(width: 148),
-    ),
-    body: FutureBuilder<List<PreparationProgram>>(
-      future: _programs,
-      builder: (context, snapshot) => _CatalogContent(
-        state: PreparationGoalState(programs: snapshot.data ?? const []),
-        onSeePro: widget.onSeePro,
-        example: widget.example,
-        loading: snapshot.connectionState != ConnectionState.done,
-        onRetry: snapshot.hasError
-            ? () => setState(() => _programs = widget.load())
-            : null,
-      ),
-    ),
-  );
 }
 
 class _CatalogContent extends StatelessWidget {

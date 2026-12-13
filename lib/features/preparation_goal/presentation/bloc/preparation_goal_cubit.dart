@@ -7,9 +7,16 @@ import 'package:entrenaop/features/preparation_goal/presentation/bloc/preparatio
 class PreparationGoalCubit extends Cubit<PreparationGoalState> {
   PreparationGoalCubit({required PreparationGoalRepository repository})
     : _repository = repository,
+      _isPreview = false,
+      super(const PreparationGoalState());
+
+  PreparationGoalCubit.preview({required PreparationGoalRepository repository})
+    : _repository = repository,
+      _isPreview = true,
       super(const PreparationGoalState());
 
   final PreparationGoalRepository _repository;
+  final bool _isPreview;
   int _loadVersion = 0;
   bool _mutationBusy = false;
 
@@ -28,7 +35,9 @@ class PreparationGoalCubit extends Cubit<PreparationGoalState> {
       // Ambas respuestas se observan también si una falla. No debe quedar
       // un error asíncrono sin recoger al cerrar o recargar el catálogo.
       final result = await Future.wait<Object>([
-        _repository.getActiveGoals(),
+        _isPreview
+            ? Future.value(const <PreparationGoal>[])
+            : _repository.getActiveGoals(),
         _repository.getAvailablePrograms(),
       ], eagerError: true);
       if (isClosed || version != _loadVersion) return;
@@ -69,7 +78,7 @@ class PreparationGoalCubit extends Cubit<PreparationGoalState> {
 
   Future<void> archive(PreparationGoal goal) async {
     final goalId = goal.id;
-    if (goalId == null || isClosed || _mutationBusy) return;
+    if (_isPreview || goalId == null || isClosed || _mutationBusy) return;
     _mutationBusy = true;
     final version = ++_loadVersion;
     final previous = state;
@@ -106,7 +115,7 @@ class PreparationGoalCubit extends Cubit<PreparationGoalState> {
   }
 
   Future<void> _save(PreparationGoal goal) async {
-    if (isClosed || _mutationBusy) return;
+    if (_isPreview || isClosed || _mutationBusy) return;
     _mutationBusy = true;
     final version = ++_loadVersion;
     final previous = state;

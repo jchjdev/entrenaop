@@ -98,6 +98,9 @@ void main() {
     ]) {
       final tool = find.text(label);
       await tester.scrollUntilVisible(tool, 100);
+      await Scrollable.ensureVisible(tester.element(tool), alignment: 0.45);
+      await tester.pumpAndSettle();
+      expect(tool.hitTestable(), findsOneWidget, reason: label);
       await tester.tap(tool.hitTestable());
       // La ruta se prueba sin esperar la lectura asíncrona del baremo.
       await tester.pump();

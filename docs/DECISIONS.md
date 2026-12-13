@@ -1,5 +1,11 @@
 # Registro de decisiones vigentes
 
+**Preparaciones compartidas con invitados · 13/12/2026.** Javier pide
+reutilizar los recorridos existentes. Invitados y deportistas usan la misma
+pantalla y el mismo controlador de Preparaciones. La variante invitada
+consulta el catálogo. Se comparte la tarjeta de entrada desde Inicio y la
+demostración adaptativa de Pro. [Producto](PRODUCT.md#explorar-sin-cuenta).
+
 **Bienvenida y Preparaciones de invitado · 13/12/2026.** Javier pide que
 «Entrena» muestre directamente el catálogo con las mismas portadas de
 tarjeta. El acceso a un plan adaptativo se identifica como Pro antes de pedir
