@@ -65,6 +65,7 @@ class ActiveWorkoutPage extends StatefulWidget {
 class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
   final _phonePanel = GlobalKey<PhoneRunPanelState>();
   late bool _usingPhone = widget.startWithPhone;
+  late bool _followHybrid = widget.startWithPhone;
   late final AppLifecycleListener _lifecycle;
   late final ActiveWorkoutCubit _cubit;
   late final StreamSubscription<ActiveWorkoutState> _workoutStates;
@@ -289,12 +290,11 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
         context.select(
           (ActiveWorkoutCubit cubit) => _strengthSet(cubit.state) != null,
         );
-    final phoneMode =
-        _usingPhone &&
-        context.select(
-          (ActiveWorkoutCubit cubit) =>
-              _phoneSteps(cubit.state.execution).isNotEmpty,
-        );
+    final phoneMode = context.select(
+      (ActiveWorkoutCubit cubit) =>
+          _wantsPhone(cubit.state) &&
+          _phoneSteps(cubit.state.execution).isNotEmpty,
+    );
     return Scaffold(
       // AMRAP introduce datos en su propio panel, que gestiona el teclado.
       // Reducir también el circuito de fondo puede colapsarlo en móviles bajos.
@@ -313,7 +313,9 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
           icon: const Icon(Icons.arrow_back_rounded),
         ),
         title: BlocBuilder<ActiveWorkoutCubit, ActiveWorkoutState>(
-          buildWhen: (previous, current) => previous.status != current.status,
+          buildWhen: (previous, current) =>
+              previous.status != current.status ||
+              previous.execution?.sessionType != current.execution?.sessionType,
           builder: (context, state) => Text(switch (state.status) {
             ActiveWorkoutStatus.completed =>
               state.execution?.completedWithoutFullRecording == true
@@ -321,6 +323,7 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
                   : 'Sesión completada',
             ActiveWorkoutStatus.abandoned => 'Sesión cerrada',
             ActiveWorkoutStatus.discarded => 'Sesión descartada',
+            _ when _isHybrid(state.execution) => 'Entrenamiento híbrido',
             _
                 when state.execution?.sets.any(
                       (set) => set.blockFormat == WorkoutBlockFormat.running,
@@ -455,15 +458,21 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
           }
           final phoneSteps = _phoneSteps(execution);
           final phoneSet = execution.currentSet;
-          if (_usingPhone && phoneSteps.isNotEmpty && phoneSet != null) {
+          if (_wantsPhone(state) && phoneSteps.isNotEmpty && phoneSet != null) {
             final cubit = context.read<ActiveWorkoutCubit>();
             final guided = continuousPhoneRunSet(execution) == null;
+            final hybrid = _isHybrid(execution);
+            final next = hybrid && phoneSteps.isNotEmpty
+                ? _nextPendingAfter(execution, phoneSteps.last.setId)
+                : null;
             return SafeArea(
               child: PhoneRunPanel(
                 key: _phonePanel,
                 createRecorder: () => widget.createPhoneRun!(execution.id),
                 set: phoneSet,
                 steps: guided ? phoneSteps : const [],
+                nextExercise: next?.exerciseName,
+                autoStart: hybrid && _followHybrid,
                 onGuidedResults: guided
                     ? (laps, partial) =>
                           _useGuidedResults(cubit, phoneSteps, laps, partial)
@@ -488,7 +497,10 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
               cueService: widget.cueService,
               onStartPhoneRun: phoneSteps.isEmpty
                   ? null
-                  : () => setState(() => _usingPhone = true),
+                  : () => setState(() {
+                      _usingPhone = true;
+                      _followHybrid = _isHybrid(execution);
+                    }),
               guidedPhoneRun:
                   phoneSteps.isNotEmpty &&
                   continuousPhoneRunSet(execution) == null,
@@ -498,6 +510,10 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
       ),
     );
   }
+
+  bool _wantsPhone(ActiveWorkoutState state) =>
+      state.status != ActiveWorkoutStatus.resting &&
+      (_usingPhone || (_followHybrid && _isHybrid(state.execution)));
 
   Future<void> _forgetPhoneRecording(String executionId) async {
     await _phonePanel.currentState?.pause();
@@ -532,7 +548,12 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
         },
       );
     }
-    if (mounted) setState(() => _usingPhone = false);
+    if (mounted) {
+      setState(() {
+        _usingPhone = false;
+        _followHybrid = false;
+      });
+    }
   }
 
   Future<bool> _useGuidedResults(
@@ -571,10 +592,28 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
       );
     }
     final saved = await cubit.importPhoneRunDrafts(drafts);
-    if (saved && mounted) setState(() => _usingPhone = false);
+    if (saved && mounted) {
+      setState(() {
+        _usingPhone = false;
+        if (partial != null || laps.length < steps.length) {
+          _followHybrid = false;
+        }
+      });
+    }
     return saved;
   }
 }
+
+bool _isHybrid(WorkoutExecution? execution) =>
+    execution != null &&
+    isHybridWorkout(execution.sets.map((set) => set.blockFormat));
+
+WorkoutExecutionSet? _nextPendingAfter(WorkoutExecution execution, String id) =>
+    execution.sets
+        .skipWhile((set) => set.id != id)
+        .skip(1)
+        .where((set) => set.status == WorkoutSetStatus.pending)
+        .firstOrNull;
 
 class _ActiveContent extends StatefulWidget {
   const _ActiveContent({
@@ -617,6 +656,9 @@ class _ActiveContentState extends State<_ActiveContent> {
     final state = widget.state;
     final execution = state.execution!;
     final current = execution.currentSet;
+    final nextHybrid = current != null && _isHybrid(execution)
+        ? _nextPendingAfter(execution, current.id)
+        : null;
     final pendingRecord = state.latestUnconfirmedSet;
     final saving =
         state.status == ActiveWorkoutStatus.saving || state.draftBusy;
@@ -835,6 +877,8 @@ class _ActiveContentState extends State<_ActiveContent> {
                         '${state.pendingSyncCount} cambios pendientes de sincronizar',
                         style: const TextStyle(fontSize: 12),
                       ),
+                    if (nextHybrid != null)
+                      Text('Después · ${nextHybrid.exerciseName}'),
                     if (state.errorMessage != null &&
                         current?.blockFormat != WorkoutBlockFormat.amrap)
                       Padding(

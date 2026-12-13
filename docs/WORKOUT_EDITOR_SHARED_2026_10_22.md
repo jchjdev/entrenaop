@@ -26,22 +26,37 @@ La entrada personal de carrera/fuerza mantiene su modalidad. ADMIN y Trainer
 conservan el selector existente. Una mejora del formulario común llega a las
 tres aplicaciones; sus servicios, catálogos, cuotas y permisos siguen separados.
 
-## Entrenamiento híbrido en estudio
+## Entrenamiento híbrido
 
-La propuesta de producto es una tercera modalidad del creador común para
-combinar y repetir bloques de carrera y fuerza. «Entrenamiento híbrido» es
-el nombre propuesto y «Híbrido» encaja como rótulo corto del selector. El
-icono propuesto reúne un corredor y una mancuerna con el estilo del selector.
+«Híbrido» es una modalidad del creador común para combinar y repetir bloques
+de carrera y fuerza. En el selector del deportista, el icono reúne un corredor
+y una mancuerna. Cada bloque se abre con su editor existente. La secuencia se
+guarda en orden en una sola receta, con sus recuperaciones y formatos. Una
+secuencia repetida se guarda como bloques individuales para poder editar cada
+ocurrencia. El servidor aplica las validaciones de carrera y fuerza y mantiene
+las autoridades de guardado y revisión de cada consumidor.
+
+En el móvil se puede iniciar el GPS desde el primer tramo de carrera. Al
+completar el bloque con GPS pasan los parciales a la revisión y se abre la
+estación de fuerza. Después de la fuerza y de cualquier descanso pautado,
+se vuelve a abrir el GPS en el siguiente tramo. La indicación «Después» muestra
+el ejercicio que sigue. La ejecución y los resultados pertenecen a la misma
+sesión.
 
 El primer ensayo prioriza el Garmin fēnix y el envío nativo. Una pauta corta
 de dos rondas debe mostrar el ritmo del tramo de carrera, pasar al circuito
 al detectar que se alcanza la distancia y permitir adelantar el cambio con
 el botón de vuelta. Las estaciones de fuerza muestran el objetivo y se
 cierran de forma manual, aunque el reloj pueda sugerir las repeticiones.
-La revisión debe permitir corregir las repeticiones registradas. El ensayo
-debe comprobar si pueden editarse en el reloj, qué datos devuelve Garmin y
-cómo llegan los parciales a EntrenaOP. Con ese resultado se decidirá si
-conviene ampliar la app de Connect IQ.
+El envío inicial de sesiones pautadas por el preparador admite series y
+circuitos o superseries de una vuelta sin descanso adicional de bloque.
+Los bloques que necesitan otra traducción, como EMOM y AMRAP, se ejecutan
+en la app. La vista previa del envío avisa si la sesión completa es
+incompatible.
+
+La prueba física debe confirmar qué muestra el reloj al pasar de la última
+estación a carrera y qué resultados trae Garmin. La corrección e importación
+de repeticiones desde Garmin sigue pendiente de ese ensayo.
 
 ## Borradores y regresiones corregidas
 

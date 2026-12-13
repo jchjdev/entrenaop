@@ -1,7 +1,7 @@
 import {runningTrainingCompatibility} from "./capabilities.ts";
 import type {RunningTrainingCapabilities} from "./capabilities.ts";
 import {TrainingError} from "./prescription.ts";
-import {trainingPrescription,isStrength} from './strength.ts';
+import {trainingPrescription,isStrength,isHybrid} from './strength.ts';
 import type {TrainingPrescription} from './strength.ts';
 type Json=Record<string,unknown>;
 export type DeliveryActor={actor:string;owner:string;session:string|null};
@@ -10,6 +10,7 @@ export interface TrainingDeliveryStore {command(action:string,who:DeliveryActor,
 export interface TrainingGateway {
   readonly capabilities:RunningTrainingCapabilities;
   supportsStrength?(prescription:TrainingPrescription):boolean;
+  supportsHybrid?(prescription:TrainingPrescription):boolean;
   create(token:string,prescription:TrainingPrescription):Promise<number>;
   schedule(token:string,workout:number,date:string):Promise<void>;
   confirmSchedule(token:string,workout:number,date:string):Promise<number>;
@@ -37,7 +38,9 @@ export class TrainingDeliveryService {
   async preview(who:DeliveryActor,scheduled:string) {
     const source=await this.store.command("preview",who,{scheduled_id:scheduled});
     const prescription=trainingPrescription(source.snapshot);
-    if(isStrength(prescription)?!this.gateway.supportsStrength?.(prescription):runningTrainingCompatibility(prescription,this.gateway.capabilities).length) throw new TrainingError('unsupported_prescription');
+    if(isHybrid(prescription)?!this.gateway.supportsHybrid?.(prescription):
+       isStrength(prescription)?!this.gateway.supportsStrength?.(prescription):
+       runningTrainingCompatibility(prescription,this.gateway.capabilities).length) throw new TrainingError('unsupported_prescription');
     return {revision:source.revision,prescription};
   }
   async send(who:DeliveryActor,scheduled:string,revision:string):Promise<Json> {

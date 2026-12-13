@@ -57,6 +57,8 @@ class WorkoutEditorPage extends StatefulWidget {
     this.workBinding,
     this.initialEditorState,
     this.fixedRunningMode,
+    this.fixedHybridMode = false,
+    this.onSectionSaved,
     this.saveLocalDraft,
     this.onClose,
   });
@@ -74,6 +76,8 @@ class WorkoutEditorPage extends StatefulWidget {
 
   /// El acceso de carrera/fuerza del deportista conserva su modalidad.
   final bool? fixedRunningMode;
+  final bool fixedHybridMode;
+  final ValueChanged<Map<String, dynamic>>? onSectionSaved;
 
   /// Persistencia local aportada por el consumidor, sin SDK ni cuentas aquí.
   final Future<void> Function(Map<String, dynamic>)? saveLocalDraft;
@@ -116,6 +120,8 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
   String? _libraryLabel;
   bool _preferencesRebuildQueued = false;
   bool _running = true;
+  bool _hybrid = false;
+  final _hybridSections = <Map<String, dynamic>>[];
   bool _busy = false;
   bool _creatingExercise = false;
   bool _loadingWarmups = false;
@@ -139,46 +145,46 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
     'descriptionText': _description.text,
     'durationText': _duration.text,
     'running': _running,
+    if (_hybrid) 'hybridSections': _hybridSections.toList(),
     if (_warmupTemplateId != null) ...{
       'warmupTemplateId': _warmupTemplateId,
       'warmupName': _warmupName,
       'warmupCanBeSkipped': _warmupCanBeSkipped,
     },
     'segments': [for (final v in _segments) v.raw],
-    'blocks': [
-      for (final b in _blocks)
+    'blocks': [for (final block in _blocks) _rawStrengthBlock(block)],
+  };
+
+  Map<String, dynamic> _rawStrengthBlock(_StrengthBlock b) => {
+    'nameText': b.name.text,
+    'format': b.format.name,
+    'roundsText': b.rounds.text,
+    'restText': b.rest.text,
+    'capText': b.cap.text,
+    'exercises': [
+      for (final e in b.exercises)
         {
-          'nameText': b.name.text,
-          'format': b.format.name,
-          'roundsText': b.rounds.text,
-          'restText': b.rest.text,
-          'capText': b.cap.text,
-          'exercises': [
-            for (final e in b.exercises)
-              {
-                'exerciseId': e.exerciseId,
-                'targetType': e.type.name,
-                'automaticSlot': e.automaticSlot,
-                'customSets': e.customSets,
-                'countText': e.count.text,
-                'targetText': e.target.text,
-                'restText': e.rest.text,
-                'loadText': e.load.text,
-                'rirText': e.rir.text,
-                'amrapRepetitionsText': e.amrapRepetitions.text,
-                'amrapRirText': e.amrapRir.text,
-                'variations': [
-                  for (final v in e.variations.entries)
-                    if (v.value.hasValues)
-                      {
-                        'setIndex': v.key,
-                        'targetText': v.value.target.text,
-                        'restText': v.value.rest.text,
-                        'loadText': v.value.load.text,
-                        'rirText': v.value.rir.text,
-                      },
-                ],
-              },
+          'exerciseId': e.exerciseId,
+          'targetType': e.type.name,
+          'automaticSlot': e.automaticSlot,
+          'customSets': e.customSets,
+          'countText': e.count.text,
+          'targetText': e.target.text,
+          'restText': e.rest.text,
+          'loadText': e.load.text,
+          'rirText': e.rir.text,
+          'amrapRepetitionsText': e.amrapRepetitions.text,
+          'amrapRirText': e.amrapRir.text,
+          'variations': [
+            for (final v in e.variations.entries)
+              if (v.value.hasValues)
+                {
+                  'setIndex': v.key,
+                  'targetText': v.value.target.text,
+                  'restText': v.value.rest.text,
+                  'loadText': v.value.load.text,
+                  'rirText': v.value.rir.text,
+                },
           ],
         },
     ],
@@ -197,6 +203,14 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
     _description.text = raw['descriptionText'] as String;
     _duration.text = raw['durationText'] as String;
     _running = raw['running'] as bool;
+    _hybrid = raw.containsKey('hybridSections');
+    _hybridSections
+      ..clear()
+      ..addAll(
+        (raw['hybridSections'] as List? ?? const []).map(
+          (section) => Map<String, dynamic>.from(section as Map),
+        ),
+      );
     _warmupTemplateId = raw['warmupTemplateId'] as String?;
     _warmupName = raw['warmupName'] as String?;
     _warmupCanBeSkipped = raw['warmupCanBeSkipped'] != false;
@@ -431,6 +445,8 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
     _description.text,
     _duration.text,
     _running,
+    _hybrid,
+    if (_hybrid) _hybridSections,
     _warmupTemplateId,
     _warmupCanBeSkipped,
     widget.additionalStateStamp,
@@ -485,13 +501,18 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _running = widget.fixedRunningMode ?? true;
+    if (widget.fixedHybridMode) {
+      _hybrid = true;
+      _running = false;
+    }
     _exercisePreferences = widget.exercisePreferences == null
         ? null
         : ExercisePreferencesController(widget.exercisePreferences!);
     _connectExercisePreferences();
     if (widget.originalTemplate case final original?) _populate(original);
     if (widget.initialEditorState case final raw?) _restoreRaw(raw);
-    if (widget.fixedRunningMode != null &&
+    if (!_hybrid &&
+        widget.fixedRunningMode != null &&
         _running != widget.fixedRunningMode) {
       _workLoadError =
           'El borrador pertenece a otra modalidad. Se conserva sin modificar.';
@@ -539,35 +560,36 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
     if (widget.saveLocalDraft != null) {
       _observedWork = canonicalEditorState(_rawSnapshot());
     }
-    widget
-        .loadExercises()
-        .then((items) {
-          if (mounted) {
-            setState(
-              () => _catalog = {
-                // Los consumidores que solo aportan catálogo activo conservan
-                // los nombres ya autorizados por la receta original.
-                for (final block
-                    in widget.originalTemplate?.blocks ?? <WorkoutBlock>[])
-                  for (final item in block.items)
-                    item.exerciseId: WorkoutEditorExercise(
-                      id: item.exerciseId,
-                      name: item.exerciseName,
-                      selectable: false,
-                    ),
-                for (final item in items) item.id: item,
-                for (final item in _catalog) item.id: item,
-              }.values.toList(),
-            );
-          }
-        })
-        .catchError((Object _) {
-          if (mounted) {
-            setState(() => _error = 'No se pudo cargar el catálogo.');
-          }
-        });
+    unawaited(_loadCatalog());
   }
 
+  Future<void> _loadCatalog() => widget
+      .loadExercises()
+      .then((items) {
+        if (mounted) {
+          setState(
+            () => _catalog = {
+              // Los consumidores que solo aportan catálogo activo conservan
+              // los nombres ya autorizados por la receta original.
+              for (final block
+                  in widget.originalTemplate?.blocks ?? <WorkoutBlock>[])
+                for (final item in block.items)
+                  item.exerciseId: WorkoutEditorExercise(
+                    id: item.exerciseId,
+                    name: item.exerciseName,
+                    selectable: false,
+                  ),
+              for (final item in _catalog) item.id: item,
+              for (final item in items) item.id: item,
+            }.values.toList(),
+          );
+        }
+      })
+      .catchError((Object _) {
+        if (mounted) {
+          setState(() => _error = 'No se pudo cargar el catálogo.');
+        }
+      });
   @override
   void didUpdateWidget(covariant WorkoutEditorPage oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -620,6 +642,32 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
     _warmupName = template.warmupName;
     _warmupCanBeSkipped = template.warmupCanBeSkipped;
     final mainBlocks = template.blocks.where((b) => !b.attachedWarmup).toList();
+    _hybrid = isHybridWorkout(mainBlocks.map((block) => block.format));
+    if (_hybrid) {
+      _running = false;
+      _hybridSections.clear();
+      for (final block in mainBlocks) {
+        final running = block.format == WorkoutBlockFormat.running;
+        final segments = running
+            ? block.items.single.sets.map(_Segment.fromSet).toList()
+            : <_Segment>[];
+        final strength = running ? null : _StrengthBlock.fromBlock(block);
+        _hybridSections.add({
+          'schema': 1,
+          'running': running,
+          'nameText': block.name,
+          'descriptionText': '',
+          'durationText': '',
+          'segments': [for (final segment in segments) segment.raw],
+          'blocks': [if (strength != null) _rawStrengthBlock(strength)],
+        });
+        for (final segment in segments) {
+          segment.dispose();
+        }
+        strength?.dispose();
+      }
+      return;
+    }
     _running =
         mainBlocks.length == 1 &&
         mainBlocks.single.format == WorkoutBlockFormat.running;
@@ -697,10 +745,12 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
             .where(
               (exercise) =>
                   !exercise.selectable &&
-                  _blocks.any(
-                    (block) => block.exercises.any(
-                      (item) => item.exerciseId == exercise.id,
-                    ),
+                  input.blocks.any(
+                    (block) =>
+                        block.format != WorkoutBlockFormat.running &&
+                        block.exercises.any(
+                          (item) => item.exerciseId == exercise.id,
+                        ),
                   ),
             )
             .toList();
@@ -709,6 +759,11 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
             'Hay ejercicios retirados en este entrenamiento: ${retained.take(3).map((e) => e.name).join(', ')}. Sustitúyelos o recupéralos desde su biblioteca antes de guardar.',
           );
         }
+      }
+      if (widget.onSectionSaved case final onSectionSaved?) {
+        _savedStamp = _draftStamp;
+        onSectionSaved(_rawSnapshot());
+        return;
       }
       setState(() {
         _busy = true;
@@ -1099,15 +1154,19 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
           ),
         );
 
-  Widget _modeSelector() => SegmentedButton<bool>(
+  Widget _modeSelector() => SegmentedButton<String>(
+    key: const ValueKey('workout-mode-selector'),
     showSelectedIcon: false,
     segments: const [
-      ButtonSegment(value: true, label: Text('Carrera')),
-      ButtonSegment(value: false, label: Text('Fuerza')),
+      ButtonSegment(value: 'running', label: Text('Carrera')),
+      ButtonSegment(value: 'strength', label: Text('Fuerza')),
+      ButtonSegment(value: 'hybrid', label: Text('Híbrido')),
     ],
-    selected: {_running},
-    onSelectionChanged: (selection) =>
-        setState(() => _running = selection.first),
+    selected: {_hybrid ? 'hybrid' : (_running ? 'running' : 'strength')},
+    onSelectionChanged: (selection) => setState(() {
+      _hybrid = selection.first == 'hybrid';
+      _running = selection.first == 'running';
+    }),
   );
 
   Widget _saveButton() => FilledButton.icon(
@@ -1116,9 +1175,141 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
     label: Text(_busy ? 'Guardando…' : widget.saveLabel),
   );
 
+  Future<void> _editHybridSection({required bool running, int? index}) async {
+    final title = running ? 'Bloque de carrera' : 'Bloque de fuerza';
+    final section = await Navigator.of(context, rootNavigator: true)
+        .push<Map<String, dynamic>>(
+          MaterialPageRoute(
+            builder: (context) => WorkoutEditorPage(
+              loadExercises: () async => _catalog,
+              onCreateExercise: widget.onCreateExercise,
+              exercisePreferences: widget.exercisePreferences,
+              fixedRunningMode: running,
+              initialEditorState: index == null ? null : _hybridSections[index],
+              title: title,
+              heading: title,
+              instructions:
+                  'Este bloque forma parte de tu entrenamiento híbrido.',
+              saveLabel: 'Aplicar al entrenamiento',
+              onClose: () => Navigator.of(context).pop(),
+              onSectionSaved: (raw) => Navigator.of(context).pop(raw),
+              onSave: (_) =>
+                  throw StateError('El bloque se guarda con la sesión.'),
+              onSaved: (_) {},
+            ),
+          ),
+        );
+    if (!mounted || section == null) return;
+    setState(() {
+      _error = null;
+      if (index == null) {
+        _hybridSections.add(section);
+      } else {
+        _hybridSections[index] = section;
+      }
+    });
+    if (widget.onCreateExercise != null) unawaited(_loadCatalog());
+  }
+
+  Future<void> _repeatHybridSequence() async {
+    final original = List.of(_hybridSections);
+    final count = await showDialog<int>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: const Text('Repetir secuencia'),
+        children: [
+          for (
+            var rounds = 2;
+            rounds <= 20 && original.length * rounds <= 40;
+            rounds++
+          )
+            SimpleDialogOption(
+              onPressed: () => Navigator.of(context).pop(rounds),
+              child: Text('$rounds rondas'),
+            ),
+        ],
+      ),
+    );
+    if (!mounted || count == null) return;
+    setState(
+      () => _hybridSections.addAll([
+        for (var round = 1; round < count; round++) ...original,
+      ]),
+    );
+  }
+
+  Widget _hybridEditor() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(
+        'Orden del entrenamiento',
+        style: Theme.of(context).textTheme.titleLarge,
+      ),
+      const SizedBox(height: 8),
+      for (final (index, section) in _hybridSections.indexed)
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: Icon(
+            section['running'] == true
+                ? Icons.directions_run_rounded
+                : Icons.fitness_center_rounded,
+          ),
+          title: Text('${index + 1}. ${section['nameText']}'),
+          onTap: _busy
+              ? null
+              : () => _editHybridSection(
+                  running: section['running'] == true,
+                  index: index,
+                ),
+          trailing: PopupMenuButton<int>(
+            tooltip: 'Opciones del bloque ${index + 1}',
+            enabled: !_busy,
+            onSelected: (position) => setState(() {
+              final moved = _hybridSections.removeAt(index);
+              if (position >= 0) _hybridSections.insert(position, moved);
+            }),
+            itemBuilder: (context) => [
+              if (index > 0)
+                PopupMenuItem(value: index - 1, child: const Text('Subir')),
+              if (index + 1 < _hybridSections.length)
+                PopupMenuItem(value: index + 1, child: const Text('Bajar')),
+              const PopupMenuItem(value: -1, child: Text('Quitar bloque')),
+            ],
+          ),
+        ),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          OutlinedButton.icon(
+            onPressed: _busy || _hybridSections.length >= 40
+                ? null
+                : () => _editHybridSection(running: true),
+            icon: const Icon(Icons.directions_run_rounded),
+            label: const Text('Añadir carrera'),
+          ),
+          OutlinedButton.icon(
+            onPressed: _busy || _hybridSections.length >= 40
+                ? null
+                : () => _editHybridSection(running: false),
+            icon: const Icon(Icons.fitness_center_rounded),
+            label: const Text('Añadir fuerza'),
+          ),
+          if (_hybridSections.length >= 2 && _hybridSections.length <= 20)
+            TextButton.icon(
+              onPressed: _busy ? null : _repeatHybridSequence,
+              icon: const Icon(Icons.repeat_rounded),
+              label: const Text('Repetir secuencia'),
+            ),
+        ],
+      ),
+    ],
+  );
+
   Widget _editorContent() => LayoutBuilder(
     builder: (context, constraints) {
       final desktop =
+          !_hybrid &&
           ProfessionalWorkspaceScope.isDesktop(context) &&
           constraints.hasBoundedHeight;
       final properties = ProfessionalEditorWorkspace.hasInspector(
@@ -1178,7 +1369,9 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
           ),
           const SizedBox(height: 12),
         ],
-        if (!widget.warmup && widget.fixedRunningMode == null) ...[
+        if (!widget.warmup &&
+            widget.fixedRunningMode == null &&
+            !widget.fixedHybridMode) ...[
           if (desktop) const SizedBox(height: 8),
           if (desktop)
             Align(alignment: Alignment.centerLeft, child: _modeSelector())
@@ -1234,7 +1427,9 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
           ],
         ],
         const SizedBox(height: 20),
-        if (_running)
+        if (_hybrid)
+          _hybridEditor()
+        else if (_running)
           _catalogDrop<RunningStepKind>(
             _runningEditor(properties: properties),
             (_) => _runningCount < 40,
@@ -1278,6 +1473,8 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage>
         ),
       );
       return embeddedFlow
+          ? content
+          : _hybrid
           ? content
           : ProfessionalEditorWorkspace(
               library: _running ? _runningLibrary() : _exerciseLibrary(),

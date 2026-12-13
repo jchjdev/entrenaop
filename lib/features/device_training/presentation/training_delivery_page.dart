@@ -217,11 +217,11 @@ class _TrainingDeliveryPageState extends State<TrainingDeliveryPage> {
                               'Ritmo: ${pace(step.fast!)}–${pace(step.slow!)} min/km',
                             ),
                     ),
-                  Text(
-                    preview.sport == 'strength'
-                        ? 'Se envían series, repeticiones o tiempo, carga indicada y descansos. RIR y esfuerzo orientativos se muestran como instrucciones.'
-                        : 'Andar, trotar y el esfuerzo orientativo se muestran como instrucciones. Los ritmos se envían como objetivos cuando están prescritos.',
-                  ),
+                  Text(switch (preview.sport) {
+                    'hybrid' => 'Los tramos de carrera conservan el ritmo pautado. En las estaciones por repeticiones, pulsa Lap al acabar para ir al siguiente ejercicio o volver a correr.',
+                    'strength' => 'Se envían series, repeticiones o tiempo, carga indicada y descansos. RIR y esfuerzo orientativos se muestran como instrucciones.',
+                    _ => 'Andar, trotar y el esfuerzo orientativo se muestran como instrucciones. Los ritmos se envían como objetivos cuando están prescritos.',
+                  }),
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
                     title: const Text('He revisado la fecha y los pasos.'),

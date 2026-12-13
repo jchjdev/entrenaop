@@ -323,6 +323,81 @@ void main() {
     },
   );
 
+  testWidgets(
+    'el híbrido pasa del GPS a fuerza y vuelve al GPS en la misma sesión',
+    (tester) async {
+      final location = _RunLocation();
+      addTearDown(location.events.close);
+      final repository = _Repository()
+        ..execution = _execution(templateName: 'Híbrido de prueba').copyWith(
+          sets: [
+            _phoneRunSet,
+            const WorkoutExecutionSet(
+              id: 'push-ups',
+              blockOrder: 1,
+              blockName: 'Circuito',
+              blockFormat: WorkoutBlockFormat.straightSets,
+              itemOrder: 0,
+              exerciseId: 'flexiones',
+              exerciseName: 'Flexiones',
+              setOrder: 0,
+              targetReps: 25,
+              restAfterSeconds: 0,
+              status: WorkoutSetStatus.pending,
+            ),
+            const WorkoutExecutionSet(
+              id: 'run-2',
+              blockOrder: 2,
+              blockName: 'Carrera',
+              blockFormat: WorkoutBlockFormat.running,
+              itemOrder: 0,
+              exerciseId: runningExerciseId,
+              exerciseName: 'Carrera',
+              setOrder: 0,
+              targetDistanceMeters: 400,
+              restAfterSeconds: 0,
+              status: WorkoutSetStatus.pending,
+            ),
+          ],
+        );
+      final checkpoints = _MemoryRunCheckpoints();
+      final (active, _) = await _mountSession(
+        tester,
+        repository,
+        createPhoneRun: (id) => PhoneRunCubit(
+          executionId: id,
+          location: location,
+          checkpoints: checkpoints,
+          now: tester.binding.clock.now,
+        ),
+      );
+      await tester.tap(find.text('Entrenar con el móvil'));
+      await tester.pumpAndSettle();
+      expect(find.text('Después · Flexiones'), findsOneWidget);
+      location.fix(tester.binding.clock.now(), 0);
+      await tester.pump(const Duration(seconds: 8));
+      location.fix(tester.binding.clock.now(), 0.0003);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Siguiente tramo'));
+      await tester.pumpAndSettle();
+      expect(active.state.execution?.currentSet?.id, 'push-ups');
+      expect(
+        active.state.drafts[_phoneRunSet.id]?.result.actualDistanceMeters,
+        closeTo(33, 1),
+      );
+      expect(find.text('Después · Carrera'), findsOneWidget);
+
+      await active.completeCurrentSet(
+        const WorkoutSetResultInput(resultId: 'push-ups', actualReps: 23),
+      );
+      await tester.pumpAndSettle();
+      expect(active.state.execution?.currentSet?.id, 'run-2');
+      expect(find.byType(PhoneRunPanel), findsOneWidget);
+      expect(location.starts, hasLength(2));
+      expect(location.stops, hasLength(1));
+    },
+  );
+
   for (final (size, textScale) in [
     (const Size(390, 844), 1.0),
     (const Size(320, 480), 2.0),

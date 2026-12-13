@@ -5,6 +5,60 @@ import 'package:workout_editor_ui/workout_editor_initial_state.dart';
 import 'package:workout_editor_ui/workout_editor_snapshot.dart';
 
 void main() {
+  test('el híbrido conserva el orden y las reglas de carrera y fuerza', () {
+    const run = WorkoutBlockDraft(
+      name: '600 metros a ritmo',
+      format: WorkoutBlockFormat.running,
+      exercises: [
+        WorkoutExerciseDraft(
+          exerciseId: runningExerciseId,
+          sets: [
+            WorkoutSetDraft(
+              targetType: WorkoutTargetType.distance,
+              targetValue: 600,
+              targetPaceMinSecondsPerKm: 260,
+              targetPaceMaxSecondsPerKm: 270,
+              recoveryType: RunningRecoveryType.passive,
+              recoveryDurationSeconds: 30,
+              restAfterSeconds: 0,
+              runningStep: RunningStepMetadata(
+                kind: RunningStepKind.run,
+                completion: RunningStepCompletion.distance,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+    const exercise = WorkoutExerciseDraft(
+      exerciseId: 'flexiones',
+      sets: [
+        WorkoutSetDraft(
+          targetType: WorkoutTargetType.repetitions,
+          targetValue: 25,
+          targetRir: 2,
+          restAfterSeconds: 0,
+        ),
+      ],
+    );
+    const circuit = WorkoutBlockDraft(
+      name: 'Circuito con tiempo',
+      format: WorkoutBlockFormat.amrap,
+      timeCapSeconds: 240,
+      exercises: [exercise],
+    );
+    const workout = CreatePersonalWorkoutInput(
+      name: 'Rondas híbridas',
+      description: '',
+      blocks: [run, circuit, run, circuit],
+    );
+
+    final snapshot = workoutEditorStateFromInput(workout);
+    final restored = projectWorkoutEditorSnapshot(snapshot);
+    expect(restored, workout);
+    validateWorkoutDraft(restored);
+  });
+
   test(
     'recupera carrera agrupada sin perder rangos, medidas o recuperación final',
     () {

@@ -105,6 +105,80 @@ Widget _app({
   ),
 );
 
+void _hybridRevisionTest() {
+  testWidgets('una revisión híbrida abre los editores de sus bloques', (
+    tester,
+  ) async {
+    final template = WorkoutTemplate(
+      id: _original.id,
+      name: 'Rondas híbridas',
+      description: _original.description,
+      estimatedDurationMinutes: _original.estimatedDurationMinutes,
+      version: _original.version,
+      blocks: [
+        const WorkoutBlock(
+          id: 'run',
+          name: 'Serie de 600 m',
+          format: WorkoutBlockFormat.running,
+          rounds: 1,
+          restAfterSeconds: 0,
+          items: [
+            WorkoutItem(
+              id: 'run-item',
+              exerciseId: runningExerciseId,
+              exerciseName: 'Carrera',
+              sets: [
+                WorkoutSet(
+                  id: 'run-set',
+                  order: 0,
+                  targetDistanceMeters: 600,
+                  restAfterSeconds: 0,
+                ),
+              ],
+            ),
+          ],
+        ),
+        ..._original.blocks,
+      ],
+    );
+    CreatePersonalWorkoutInput? saved;
+    await tester.pumpWidget(
+      _app(
+        original: template,
+        save: (input) async {
+          saved = input;
+          return 'revision';
+        },
+        saved: (_) {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    final run = find.text('1. Serie de 600 m');
+    await tester.ensureVisible(run);
+    await tester.tap(run);
+    await tester.pumpAndSettle();
+    final apply = find.text('Aplicar al entrenamiento');
+    await tester.scrollUntilVisible(
+      apply,
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(apply);
+    await tester.pumpAndSettle();
+    await _save(tester);
+    expect(
+      saved?.blocks.map((block) => block.name),
+      ['Serie de 600 m', 'Bloque principal'],
+      reason: tester
+          .widgetList<Text>(find.byType(Text))
+          .map((text) => text.data)
+          .join(' | '),
+    );
+    expect(saved?.blocks.first.exercises.single.sets.single.targetValue, 600);
+    expect(saved?.blocks.last.exercises.single.sets.last.targetLoadKg, 15);
+  });
+}
+
 Future<void> _save(WidgetTester tester) async {
   final button = find.text('Guardar privado');
   await tester.scrollUntilVisible(
@@ -157,6 +231,7 @@ Future<void> _setField(WidgetTester tester, Finder field, String text) async {
 }
 
 void main() {
+  _hybridRevisionTest();
   testWidgets(
     'metadatos de sesión conservan texto y se restauran sin colisión de scroll',
     (tester) async {
@@ -292,7 +367,9 @@ void main() {
         );
         await t.pumpAndSettle();
 
-        final selector = t.getRect(find.byType(SegmentedButton<bool>));
+        final selector = t.getRect(
+          find.byKey(const ValueKey('workout-mode-selector')),
+        );
         final warmup = t.getRect(
           find.ancestor(
             of: find.text('Elegir calentamiento'),
@@ -600,7 +677,11 @@ void main() {
       );
       await tester.pumpAndSettle();
       final choose = find.textContaining('Cambiar ejercicio ·');
-      await tester.ensureVisible(choose);
+      await tester.scrollUntilVisible(
+        choose,
+        180,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.pumpAndSettle();
       await tester.tap(choose);
       await tester.pumpAndSettle();
@@ -642,7 +723,11 @@ void main() {
     );
     await tester.pumpAndSettle();
     final choose = find.textContaining('Cambiar ejercicio ·');
-    await tester.ensureVisible(choose);
+    await tester.scrollUntilVisible(
+      choose,
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(choose);
     await tester.pumpAndSettle();

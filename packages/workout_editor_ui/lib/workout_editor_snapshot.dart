@@ -42,6 +42,7 @@ class WorkoutEditorSnapshot {
       'warmupTemplateId',
       'warmupName',
       'warmupCanBeSkipped',
+      'hybridSections',
       'segments',
       'blocks',
     ]);
@@ -50,6 +51,13 @@ class WorkoutEditorSnapshot {
     if (value.containsKey('warmupTemplateId')) {
       texts(value, ['warmupTemplateId', 'warmupName']);
       require(value['warmupCanBeSkipped'] is bool);
+    }
+    if (value.containsKey('hybridSections')) {
+      require(value['running'] == false);
+      for (final section in rows(value, 'hybridSections', 40)) {
+        require(!section.containsKey('hybridSections'));
+        _validate(Map<String, dynamic>.from(section));
+      }
     }
     for (final s in rows(value, 'segments', 40)) {
       shape(s, [
@@ -148,14 +156,41 @@ class WorkoutEditorSnapshot {
 }
 
 CreatePersonalWorkoutInput projectWorkoutEditorSnapshot(
-  WorkoutEditorSnapshot snapshot,
-) {
+  WorkoutEditorSnapshot snapshot, {
+  bool nameRunningBlock = false,
+}) {
   final running = snapshot.value['running'] as bool;
   final name = snapshot.value['nameText'] as String;
   final description = snapshot.value['descriptionText'] as String;
   final durationText = snapshot.value['durationText'] as String;
   final warmupTemplateId = snapshot.value['warmupTemplateId'] as String?;
   final warmupCanBeSkipped = snapshot.value['warmupCanBeSkipped'] != false;
+  if (snapshot.value['hybridSections'] case final List sections) {
+    final blocks = [
+      for (final section in sections.cast<Map>())
+        ...projectWorkoutEditorSnapshot(
+          WorkoutEditorSnapshot(Map<String, dynamic>.from(section)),
+          nameRunningBlock: true,
+        ).blocks,
+    ];
+    if (!isHybridWorkout(blocks.map((block) => block.format))) {
+      throw const FormatException(
+        'Añade carrera y fuerza al entrenamiento híbrido.',
+      );
+    }
+    final duration = durationText.trim();
+    if (duration.isNotEmpty && int.tryParse(duration) == null) {
+      throw const FormatException('Revisa la duración estimada.');
+    }
+    return CreatePersonalWorkoutInput(
+      name: name.trim(),
+      description: description.trim(),
+      estimatedDurationMinutes: int.tryParse(duration),
+      warmupTemplateId: warmupTemplateId,
+      warmupCanBeSkipped: warmupCanBeSkipped,
+      blocks: blocks,
+    );
+  }
   final segments = (snapshot.value['segments'] as List).map(
     (r) => _RawSegment(r as Map),
   );
@@ -235,7 +270,7 @@ CreatePersonalWorkoutInput projectWorkoutEditorSnapshot(
           : null,
       blocks: [
         WorkoutBlockDraft(
-          name: 'Carrera',
+          name: nameRunningBlock ? name.trim() : 'Carrera',
           format: WorkoutBlockFormat.running,
           exercises: [
             WorkoutExerciseDraft(exerciseId: runningExerciseId, sets: sets),

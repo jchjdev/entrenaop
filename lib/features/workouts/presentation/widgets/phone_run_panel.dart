@@ -26,6 +26,8 @@ class PhoneRunPanel extends StatefulWidget {
     required this.onManual,
     this.steps = const [],
     this.onGuidedResults,
+    this.nextExercise,
+    this.autoStart = false,
     super.key,
   });
 
@@ -35,6 +37,8 @@ class PhoneRunPanel extends StatefulWidget {
   final Future<void> Function(PhoneRunTotals) onManual;
   final List<PhoneRunStep> steps;
   final Future<bool> Function(List<PhoneRunLap>, PhoneRunLap?)? onGuidedResults;
+  final String? nextExercise;
+  final bool autoStart;
 
   @override
   State<PhoneRunPanel> createState() => PhoneRunPanelState();
@@ -45,18 +49,25 @@ class PhoneRunPanelState extends State<PhoneRunPanel> {
   bool _saving = false;
   String? _saveError;
 
+  Future<void> _open() async {
+    await _recorder.open(
+      steps: widget.steps,
+      softGoalSeconds: widget.set.targetDurationSeconds,
+    );
+    if (mounted &&
+        widget.autoStart &&
+        _recorder.state.phase == PhoneRunPhase.idle) {
+      await _recorder.start();
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     _recorder = widget.createRecorder();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        unawaited(
-          _recorder.open(
-            steps: widget.steps,
-            softGoalSeconds: widget.set.targetDurationSeconds,
-          ),
-        );
+        unawaited(_open());
       }
     });
   }
@@ -119,8 +130,14 @@ class PhoneRunPanelState extends State<PhoneRunPanel> {
   @override
   Widget build(
     BuildContext context,
-  ) => BlocBuilder<PhoneRunCubit, PhoneRunState>(
+  ) => BlocConsumer<PhoneRunCubit, PhoneRunState>(
     bloc: _recorder,
+    listenWhen: (previous, current) =>
+        widget.nextExercise != null &&
+        previous.phase != current.phase &&
+        current.phase == PhoneRunPhase.review &&
+        _recorder.laps.length == widget.steps.length,
+    listener: (_, _) => unawaited(_manual()),
     builder: (context, state) {
       final totals = state.totals;
       final review = state.phase == PhoneRunPhase.review;
@@ -137,7 +154,9 @@ class PhoneRunPanelState extends State<PhoneRunPanel> {
           ? step
           : null;
       final hasNextStep = state.nextStep != null;
-      final advanceLabel = hasNextStep ? 'Siguiente tramo' : 'Terminar tramo';
+      final advanceLabel = hasNextStep || widget.nextExercise != null
+          ? 'Siguiente tramo'
+          : 'Terminar tramo';
       final busy = state.busy || _saving;
       final theme = Theme.of(context);
       final distance =
@@ -201,7 +220,9 @@ class PhoneRunPanelState extends State<PhoneRunPanel> {
             }),
             if (targetPace != null) Text('Ritmo objetivo · $targetPace'),
             if (state.nextStep case final next?)
-              Text('Después · ${next.kind.label}'),
+              Text('Después · ${next.kind.label}')
+            else if (widget.nextExercise case final next?)
+              Text('Después · $next'),
           ],
           if (!guided && targetPace != null)
             Text('Ritmo orientativo · $targetPace'),

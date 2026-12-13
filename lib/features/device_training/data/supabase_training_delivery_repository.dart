@@ -121,6 +121,8 @@ class SupabaseTrainingDeliveryRepository
 
 TrainingPreview decodeTrainingPreview(Map<String, dynamic> json) {
   final p = json['prescription'] as Map;
+  final sport = p['sport'] as String? ?? 'running';
+  final hasStrength = sport == 'strength' || sport == 'hybrid';
   final revision = json['revision'] as String;
   if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(revision)) {
     throw const FormatException('Revisión inválida');
@@ -135,7 +137,7 @@ TrainingPreview decodeTrainingPreview(Map<String, dynamic> json) {
               'seconds',
               'meters',
               'manual',
-              if (p['sport'] == 'strength') 'reps',
+              if (hasStrength) 'reps',
             ].contains(v['measure']) ||
             ![
               'run',
@@ -145,7 +147,7 @@ TrainingPreview decodeTrainingPreview(Map<String, dynamic> json) {
               'rest',
               'walk',
               'jog',
-              if (p['sport'] == 'strength') 'strength',
+              if (hasStrength) 'strength',
             ].contains(v['kind'])) {
           throw const FormatException('Paso incompatible');
         }
@@ -172,7 +174,7 @@ TrainingPreview decodeTrainingPreview(Map<String, dynamic> json) {
         );
       })
       .toList(growable: false);
-  if (steps.isEmpty || steps.length > 100) {
+  if (steps.isEmpty || steps.length > (sport == 'hybrid' ? 250 : 100)) {
     throw const FormatException('Número de pasos inválido');
   }
   return TrainingPreview(
@@ -181,7 +183,7 @@ TrainingPreview decodeTrainingPreview(Map<String, dynamic> json) {
     p['date'] as String,
     steps,
     description: p['description'] as String? ?? '',
-    sport: p['sport'] as String? ?? 'running',
+    sport: sport,
   );
 }
 

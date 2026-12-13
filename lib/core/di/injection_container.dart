@@ -450,13 +450,18 @@ Future<void> initDependencies() async {
       createWorkout: sl(),
       getWorkoutTemplate: sl(),
       reviseWorkout: sl(),
-      templateId: request.isEmpty || request == ':running'
+      templateId:
+          request.isEmpty || request == ':running' || request == ':hybrid'
           ? null
           : request.startsWith('running:')
           ? request.substring('running:'.length)
           : request,
       runningEditor: request == ':running' || request.startsWith('running:'),
-      draftId: request == ':running' ? 'new-running' : null,
+      draftId: switch (request) {
+        ':running' => 'new-running',
+        ':hybrid' => 'new-hybrid',
+        _ => null,
+      },
     )..load(),
   );
   sl.registerFactoryParam<ActiveWorkoutCubit, String, void>(

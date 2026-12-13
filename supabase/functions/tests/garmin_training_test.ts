@@ -6,6 +6,7 @@ import {TrainingDeliveryService,DeliveryFailure} from "../_shared/device_trainin
 import type {TrainingDeliveryStore,DeliveryActor,AccessGrant,TrainingGateway} from "../_shared/device_training/delivery.ts";
 import {garminRunningWorkout,GarminTrainingClient,garminRunningCapabilities} from "../_shared/garmin/training.ts";
 import {handleGarminTraining} from "../_shared/garmin/training_http.ts";
+import {trainingPrescription} from "../_shared/device_training/strength.ts";
 const owner="10000000-0000-4000-8000-000000000001",session="20000000-0000-4000-8000-000000000001";
 const scheduled="30000000-0000-4000-8000-000000000001",revision="a".repeat(64);
 const who:DeliveryActor={actor:owner,owner,session};
@@ -19,6 +20,47 @@ function source(){return {name:"Carrera prescrita",date:"2026-10-27",source:"coa
   items:[{order_index:0,exercise_id:"20000000-0000-4000-8000-000000000004",notes:"Ritmo cómodo",sets:[{order_index:0,target_duration_seconds:null,target_distance_meters:1000,
     target_pace_min_seconds_per_km:300,target_pace_max_seconds_per_km:360,rest_after_seconds:0,recovery_type:"walking",recovery_duration_seconds:30,recovery_distance_meters:null}]}]}]};}
 const grant:AccessGrant={accessToken:"PRIVATE_ACCESS",refreshToken:"PRIVATE_REFRESH",expiresInSeconds:3600,refreshExpiresInSeconds:7200,scope:"CONNECT_WRITE"};
+test("publica dos rondas nativas de carrera y fuerza, con cada estación cerrada por Lap",async()=>{
+ const raw=source();
+ const run=raw.blocks[0];
+ const firstSet=run.items[0].sets[0];
+ firstSet.target_distance_meters=600;
+ firstSet.target_pace_min_seconds_per_km=260;
+ firstSet.target_pace_max_seconds_per_km=270;
+ const station=(exercise_name:string,target_reps:number,order_index:number,exercise_code:string|null)=>({
+  order_index,exercise_name,exercise_code,sets:[{order_index:0,target_reps,rest_after_seconds:0}],
+ });
+ const strength={order_index:1,name:"Circuito",format:"circuit",rounds:1,rest_after_seconds:0,time_cap_seconds:null,
+  items:[station("Flexiones",25,0,"push_up_standard"),station("Sentadillas",20,1,null),
+   station("Dominadas",10,2,"pull_up_pronated")]};
+ const hybrid={...raw,sport:"hybrid",blocks:[run,strength,{...run,order_index:2},{...strength,order_index:3}]};
+ const fetchGarmin:typeof fetch=async (_url,request)=>{
+  const body=JSON.parse(String(request?.body));
+  assert.equal(body.sport,"MULTI_SPORT");
+  assert.equal(body.isSessionTransitionEnabled,false);
+  assert.deepEqual(body.segments.map((section:{sport:string})=>section.sport),
+   ["RUNNING","STRENGTH_TRAINING","RUNNING","STRENGTH_TRAINING"]);
+  const [first,circuit,second]=body.segments;
+  assert.equal(first.steps[0].durationType,"DISTANCE");
+  assert.equal(first.steps[0].durationValue,600);
+  assert.equal(first.steps[0].targetValueLow,1000/270);
+  assert.equal(first.steps[0].targetValueHigh,1000/260);
+  assert.equal(first.steps[1].durationValue,30);
+  assert.deepEqual(circuit.steps.map((item:{description:string})=>item.description),
+   ["25 repeticiones · Flexiones","20 repeticiones · Sentadillas","10 repeticiones · Dominadas"]);
+  assert.ok(circuit.steps.every((item:Record<string,unknown>)=>
+   item.durationType==="OPEN"&&!Object.hasOwn(item,"durationValue")));
+  assert.equal(second.steps[0].stepOrder,circuit.steps[2].stepOrder+1);
+  assert.equal(second.steps[0].durationValue,600);
+  return Response.json({workoutId:123});
+ };
+ const gateway=new GarminTrainingClient(fetchGarmin);
+ const prescription=trainingPrescription(hybrid);
+ assert.ok(gateway.supportsHybrid(prescription));
+ assert.equal(await gateway.create("token",prescription),123);
+ assert.throws(()=>trainingPrescription({...hybrid,blocks:[run,{...strength,format:"amrap"}]}),
+  {message:"unsupported_prescription"});
+});
 test("normaliza carrera, conserva recuperación final e invierte extremos al convertir ritmo a velocidad",()=>{
  const raw=source(),before=JSON.stringify(raw),p=runningPrescription(raw),out=garminRunningWorkout(p);
  assert.equal(JSON.stringify(raw),before);assert.equal(p.steps.length,2);assert.equal(p.steps[1].kind,"walk");

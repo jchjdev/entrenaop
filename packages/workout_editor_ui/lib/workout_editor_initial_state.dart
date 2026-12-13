@@ -13,6 +13,28 @@ WorkoutEditorSnapshot workoutEditorStateFromInput(
       : value == value.roundToDouble()
       ? value.toInt().toString()
       : value.toString();
+  if (isHybridWorkout(input.blocks.map((block) => block.format))) {
+    return WorkoutEditorSnapshot({
+      'schema': 1,
+      'running': false,
+      'nameText': input.name,
+      'descriptionText': input.description ?? '',
+      'durationText': number(input.estimatedDurationMinutes),
+      if (input.warmupTemplateId case final id?) ...{
+        'warmupTemplateId': id,
+        'warmupName': 'Calentamiento',
+        'warmupCanBeSkipped': input.warmupCanBeSkipped,
+      },
+      'segments': const [],
+      'blocks': const [],
+      'hybridSections': [
+        for (final block in input.blocks)
+          workoutEditorStateFromInput(
+            CreatePersonalWorkoutInput(name: block.name, blocks: [block]),
+          ).value,
+      ],
+    });
+  }
   final running =
       input.blocks.length == 1 &&
       input.blocks.single.format == WorkoutBlockFormat.running;

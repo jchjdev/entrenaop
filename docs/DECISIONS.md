@@ -1,10 +1,17 @@
 # Registro de decisiones vigentes
 
+**Autoría de entrenamiento híbrido · 13/12/2026.** Javier confirma
+«Entrenamiento híbrido», con acceso «Híbrido» y un icono que combina corredor
+y mancuerna. La receta reúne los formatos actuales de carrera y fuerza. En el
+reloj, Lap debe avanzar a la estación siguiente y, desde la última, volver a
+carrera cuando sea lo pautado.
+[Creador compartido](WORKOUT_EDITOR_SHARED_2026_10_22.md#entrenamiento-híbrido).
+
 **Ensayo de entrenamiento híbrido en Garmin · 13/12/2026.** Javier prioriza
 el reloj para las rondas que alternan carrera y fuerza. Se ensayará primero
 el envío nativo al fēnix. Cada estación de fuerza debe poder cerrarse de
 forma manual y las repeticiones podrán corregirse en la revisión.
-[Propuesta y criterios del ensayo](WORKOUT_EDITOR_SHARED_2026_10_22.md#entrenamiento-híbrido-en-estudio).
+[Criterios del ensayo](WORKOUT_EDITOR_SHARED_2026_10_22.md#entrenamiento-híbrido).
 
 **Avance manual en la carrera guiada · 13/12/2026.** Javier pide que el
 botón indique cómo pasar del calentamiento, un descanso o una serie al tramo

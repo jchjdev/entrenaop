@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:workout_editor_ui/hybrid_workout_icon.dart';
 
-/// Abre el selector común; ambos accesos reutilizan los editores existentes.
+/// Cada modalidad usa el mismo creador compartido.
 Future<String?> chooseSessionEditor(BuildContext context) =>
     showModalBottomSheet<String>(
       context: context,
@@ -27,6 +28,14 @@ Future<String?> chooseSessionEditor(BuildContext context) =>
                 title: const Text('Carrera'),
                 subtitle: const Text('Continua, series o pirámide por tramos'),
                 onTap: () => sheetContext.pop('/plan/library/new-running'),
+              ),
+              ListTile(
+                leading: const HybridWorkoutIcon(),
+                title: const Text('Híbrido'),
+                subtitle: const Text(
+                  'Combina tramos de carrera y ejercicios de fuerza',
+                ),
+                onTap: () => sheetContext.pop('/plan/library/new-hybrid'),
               ),
             ],
           ),

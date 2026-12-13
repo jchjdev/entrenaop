@@ -2,8 +2,8 @@ import {runningTrainingCompatibility} from "../device_training/capabilities.ts";
 import {TrainingError} from "../device_training/prescription.ts";
 import type {RunningPrescription} from "../device_training/prescription.ts";
 import {validatedRunningRepeats} from '../device_training/running_repeats.ts';
-import {isStrength} from '../device_training/strength.ts';
-import type {TrainingPrescription} from '../device_training/strength.ts';
+import {isHybrid,isStrength} from '../device_training/strength.ts';
+import type {HybridPrescription,TrainingPrescription} from '../device_training/strength.ts';
 import {garminStrengthWorkout,supportsGarminStrength} from './strength.ts';
 import {DeliveryFailure} from "../device_training/delivery.ts";
 import type {TrainingGateway} from "../device_training/delivery.ts";
@@ -39,12 +39,47 @@ export function garminRunningWorkout(p:RunningPrescription) {
   return {workoutName:p.name,description:p.description||"Sesión de carrera prescrita en EntrenaOP.",sport:"RUNNING",
     workoutProvider:"EntrenaOP",workoutSourceId:"EntrenaOP",segments:[{segmentOrder:1,sport:"RUNNING",steps}]};
 }
+export function garminHybridWorkout(p:HybridPrescription) {
+  // Training API V2 numera pasos y subpasos de forma global en multideporte.
+  let stepOrder=0;
+  const segments=p.segments.map((section,index)=>{
+    if(isStrength(section)){
+      const {steps}=garminStrengthWorkout(section).segments[0];
+      return {segmentOrder:index+1,sport:'STRENGTH_TRAINING',steps:steps.map(step=>{
+        const order=++stepOrder;
+        if(step.durationType!=='REPS')return {...step,stepOrder:order};
+        const {durationValue,...station}=step;
+        const description=`${durationValue} repeticiones · ${station.description}`;
+        if(description.length>512)throw new TrainingError('unsupported_prescription');
+        return {...station,stepOrder:order,description,durationType:'OPEN'};
+      })};
+    }
+    const {steps}=garminRunningWorkout(section).segments[0];
+    return {segmentOrder:index+1,sport:'RUNNING',steps:steps.map(step=>{
+      const order=++stepOrder;
+      return step.type==='WorkoutRepeatStep'
+        ? {...step,stepOrder:order,steps:step.steps.map(child=>({...child,stepOrder:++stepOrder}))}
+        : {...step,stepOrder:order};
+    })};
+  });
+  if(segments.length>25||stepOrder>250)throw new TrainingError('unsupported_prescription');
+  return {workoutName:p.name,description:p.description||'Entrenamiento híbrido pautado en EntrenaOP.',
+    sport:'MULTI_SPORT',workoutProvider:'EntrenaOP',workoutSourceId:'EntrenaOP',isSessionTransitionEnabled:false,segments};
+}
+function garminWorkout(p:TrainingPrescription){
+  if(isHybrid(p))return garminHybridWorkout(p);
+  return isStrength(p)?garminStrengthWorkout(p):garminRunningWorkout(p);
+}
 function id(value:unknown):number {
   if(typeof value!=="number"||!Number.isSafeInteger(value)||value<=0) throw new DeliveryFailure("invalid_provider_response",true);return value;
 }
 export class GarminTrainingClient implements TrainingGateway,TrainingLifecycleGateway {
   readonly capabilities=garminRunningCapabilities;
   supportsStrength(p:TrainingPrescription):boolean{return isStrength(p)&&supportsGarminStrength(p);}
+  supportsHybrid(p:TrainingPrescription):boolean{
+    if(!isHybrid(p))return false;
+    try {garminHybridWorkout(p);return true;}catch(error){if(error instanceof TrainingError)return false;throw error;}
+  }
   private readonly f:typeof fetch;
   constructor(f:typeof fetch=fetch){this.f=f;}
   private async request(path:string,token:string,body?:unknown,method=body===undefined?'GET':'POST'):Promise<unknown> {
@@ -74,7 +109,7 @@ export class GarminTrainingClient implements TrainingGateway,TrainingLifecycleGa
   }
   async create(token:string,p:TrainingPrescription):Promise<number> {
     // URL de creación especificada en Training API V2 2.0, p.18.
-    const result=await this.request("/workoutportal/workout/v2",token,isStrength(p)?garminStrengthWorkout(p):garminRunningWorkout(p));
+    const result=await this.request("/workoutportal/workout/v2",token,garminWorkout(p));
     return id(result&&typeof result==="object"?(result as Record<string,unknown>).workoutId:null);
   }
   async schedule(token:string,workout:number,date:string):Promise<void> {
@@ -89,7 +124,7 @@ export class GarminTrainingClient implements TrainingGateway,TrainingLifecycleGa
   }
   async update(token:string,workout:number,p:TrainingPrescription):Promise<void>{
     id(workout);
-    await this.request(`/training-api/workout/v2/${workout}`,token,{...(isStrength(p)?garminStrengthWorkout(p):garminRunningWorkout(p)),workoutId:workout},'PUT');
+    await this.request(`/training-api/workout/v2/${workout}`,token,{...garminWorkout(p),workoutId:workout},'PUT');
   }
   async updateSchedule(token:string,schedule:number,workout:number,date:string):Promise<void>{
     id(schedule);id(workout);

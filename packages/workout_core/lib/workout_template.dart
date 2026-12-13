@@ -17,6 +17,17 @@ enum WorkoutBlockFormat {
   coolDown,
 }
 
+bool isHybridWorkout(Iterable<WorkoutBlockFormat> formats) =>
+    formats.contains(WorkoutBlockFormat.running) &&
+    formats.any(
+      (format) => switch (format) {
+        WorkoutBlockFormat.running ||
+        WorkoutBlockFormat.warmUp ||
+        WorkoutBlockFormat.coolDown => false,
+        _ => true,
+      },
+    );
+
 enum WorkoutTemplateOrigin { system, user, coach, algorithm }
 
 enum WorkoutTargetType { repetitions, duration, distance, manual }

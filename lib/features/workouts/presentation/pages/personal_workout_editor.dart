@@ -21,8 +21,13 @@ import '../bloc/workout_editor_state.dart';
 /// Adaptador personal: catálogo, borrador por cuenta, permisos y guardado.
 /// El formulario y la proyección de carrera/fuerza pertenecen al paquete común.
 class PersonalWorkoutEditor extends StatefulWidget {
-  const PersonalWorkoutEditor({super.key, required this.running});
+  const PersonalWorkoutEditor({
+    super.key,
+    required this.running,
+    this.hybrid = false,
+  });
   final bool running;
+  final bool hybrid;
   @override
   State<PersonalWorkoutEditor> createState() => _PersonalWorkoutEditorState();
 }
@@ -36,6 +41,12 @@ class _PersonalWorkoutEditorState extends State<PersonalWorkoutEditor> {
     name: '',
     blocks: [],
   );
+
+  bool _isHybrid(WorkoutEditorState state) =>
+      widget.hybrid ||
+      isHybridWorkout(
+        state.originalTemplate?.blocks.map((block) => block.format) ?? const [],
+      );
 
   void _initialize(WorkoutEditorState state) {
     if (_resolving || _ready || state.status != WorkoutEditorStatus.ready) {
@@ -76,7 +87,9 @@ class _PersonalWorkoutEditorState extends State<PersonalWorkoutEditor> {
                 draft.editorState ??
                 workoutEditorStateFromInput(draft.input).value;
             WorkoutEditorSnapshot(_initial!);
-            if (_initial!['running'] != widget.running) {
+            final hybrid = _isHybrid(state);
+            if (_initial!.containsKey('hybridSections') != hybrid ||
+                (!hybrid && _initial!['running'] != widget.running)) {
               throw const FormatException(
                 'El borrador pertenece a otra modalidad.',
               );
@@ -197,11 +210,13 @@ class _PersonalWorkoutEditorState extends State<PersonalWorkoutEditor> {
           }
           final cubit = context.read<WorkoutEditorCubit>();
           final revision = state.originalTemplate != null;
+          final hybrid = _isHybrid(state);
           return shared.WorkoutEditorPage(
             key: ValueKey('personal-${widget.running}'),
             originalTemplate: state.originalTemplate,
             initialEditorState: _initial,
-            fixedRunningMode: widget.running,
+            fixedRunningMode: hybrid ? null : widget.running,
+            fixedHybridMode: hybrid,
             loadExercises: () async =>
                 cubit.state.exercises.map(_exercise).toList(),
             onCreateExercise: _createExercise,
@@ -226,7 +241,11 @@ class _PersonalWorkoutEditorState extends State<PersonalWorkoutEditor> {
             },
             onSaved: (_) {},
             onClose: () => context.pop(),
-            title: widget.running
+            title: hybrid
+                ? (revision
+                      ? 'Editar entrenamiento híbrido'
+                      : 'Nuevo entrenamiento híbrido')
+                : widget.running
                 ? revision
                       ? 'Editar carrera'
                       : 'Nueva carrera'

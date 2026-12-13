@@ -5,7 +5,12 @@ import type {RunningPrescription} from './prescription.ts';
 export type StrengthStep = {kind:'strength'|'rest'; measure:'reps'|'seconds'; value:number;
   description:string; exerciseCode:string|null; loadKg:number|null; block:number; item:number; set:number};
 export type StrengthPrescription = {sport:'strength';name:string;description:string;date:string;source:'coach'|'algorithm';steps:StrengthStep[]};
-export type TrainingPrescription = RunningPrescription | StrengthPrescription;
+export type HybridPrescription = Omit<RunningPrescription,'steps'|'repeatBlocks'> & {
+  sport: 'hybrid';
+  segments: (RunningPrescription | StrengthPrescription)[];
+  steps: (RunningPrescription['steps'][number] | StrengthStep)[];
+};
+export type TrainingPrescription = RunningPrescription | StrengthPrescription | HybridPrescription;
 type Json=Record<string,unknown>;
 const obj=(v:unknown):Json=>{if(!v||typeof v!=='object'||Array.isArray(v))throw new TrainingError('invalid_prescription');return v as Json;};
 function sequence(v:unknown):Json[]{
@@ -58,6 +63,33 @@ export function strengthPrescription(value:unknown):StrengthPrescription{
   return {sport:'strength',name,date,description,source:p.source,steps};
 }
 export function isStrength(p:TrainingPrescription):p is StrengthPrescription{return 'sport' in p&&p.sport==='strength';}
+export function isHybrid(p:TrainingPrescription):p is HybridPrescription{return 'sport' in p&&p.sport==='hybrid';}
+
+function hybridPrescription(p:Json):HybridPrescription {
+  if(p.source!=='coach') throw new TrainingError('source_not_allowed');
+  const stages:{running:boolean;blocks:Json[]}[]=[];
+  for(const block of sequence(p.blocks)){
+    const running=['running','warm_up','cool_down'].includes(String(block.format));
+    const stage=stages.at(-1);
+    if(!stage||stage.running!==running) stages.push({running,blocks:[]});
+    const blocks=stages.at(-1)!.blocks;
+    // Una vuelta sin descanso de bloque mantiene el mismo orden por estación.
+    const oneRoundCircuit=['circuit','superset'].includes(String(block.format))&&
+      block.rounds===1&&block.rest_after_seconds===0;
+    // Una sesión híbrida solo se envía si todas sus etapas son representables.
+    // EMOM y AMRAP se ejecutan con su temporizador en EntrenaOP.
+    blocks.push({...block,order_index:blocks.length,...(oneRoundCircuit?{format:'straight_sets'}:{})});
+  }
+  if(stages.length<2||stages.length>25) throw new TrainingError('unsupported_prescription');
+  const segments=stages.map(({running,blocks})=>
+    running?runningPrescription({...p,blocks}):strengthPrescription({...p,blocks}));
+  const steps=segments.flatMap(segment=>[...segment.steps] as HybridPrescription['steps']);
+  if(steps.length>250) throw new TrainingError('unsupported_prescription');
+  const {name,description,date,source}=segments[0];
+  return {sport:'hybrid',name,description,date,source,segments,steps};
+}
 export function trainingPrescription(value:unknown):TrainingPrescription{
-  const p=obj(value);return p.sport==='strength'?strengthPrescription(p):runningPrescription(p);
+  const p=obj(value);
+  if(p.sport==='hybrid')return hybridPrescription(p);
+  return p.sport==='strength'?strengthPrescription(p):runningPrescription(p);
 }

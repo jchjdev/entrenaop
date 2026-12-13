@@ -150,6 +150,7 @@ import 'package:entrenaop/features/workouts/presentation/pages/workout_history_d
 import 'package:entrenaop/features/workouts/presentation/pages/workout_history_page.dart';
 import 'package:entrenaop/features/workouts/presentation/pages/workout_editor_page.dart';
 import 'package:entrenaop/features/workouts/presentation/pages/running_workout_editor_page.dart';
+import 'package:entrenaop/features/workouts/presentation/pages/personal_workout_editor.dart';
 import 'package:entrenaop/features/workouts/presentation/pages/workout_library_page.dart';
 import 'package:entrenaop/features/workouts/presentation/pages/workout_preview_page.dart';
 import 'package:entrenaop/features/workouts/domain/usecases/get_starter_workout_usecase.dart';
@@ -1201,6 +1202,17 @@ class AppRouter {
                         create: (_) =>
                             sl<WorkoutEditorCubit>(param1: ':running'),
                         child: const RunningWorkoutEditorPage(),
+                      ),
+                    ),
+                    _workflowRoute(
+                      path: 'new-hybrid',
+                      builder: (context, state) => BlocProvider(
+                        create: (_) =>
+                            sl<WorkoutEditorCubit>(param1: ':hybrid'),
+                        child: const PersonalWorkoutEditor(
+                          running: false,
+                          hybrid: true,
+                        ),
                       ),
                     ),
                     materialAppRoute(

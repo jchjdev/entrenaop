@@ -18,8 +18,10 @@ void validateWorkoutDraft(CreatePersonalWorkoutInput input) {
       'La duración debe estar entre 1 y 600 minutos.',
     );
   }
-  if (input.blocks.isEmpty || input.blocks.length > 10) {
-    throw const FormatException('Añade entre 1 y 10 bloques.');
+  final hybrid = isHybridWorkout(input.blocks.map((block) => block.format));
+  final maximumBlocks = hybrid ? 40 : 10;
+  if (input.blocks.isEmpty || input.blocks.length > maximumBlocks) {
+    throw FormatException('Añade entre 1 y $maximumBlocks bloques.');
   }
   var exerciseCount = 0;
   for (final block in input.blocks) {
@@ -64,7 +66,7 @@ void validateWorkoutDraft(CreatePersonalWorkoutInput input) {
       );
     }
     if (block.format == WorkoutBlockFormat.running &&
-        (input.blocks.length != 1 ||
+        ((!hybrid && input.blocks.length != 1) ||
             block.exercises.length != 1 ||
             block.exercises.single.exerciseId != runningExerciseId ||
             block.rounds != 1 ||
