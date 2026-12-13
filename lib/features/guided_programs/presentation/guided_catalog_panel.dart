@@ -214,7 +214,7 @@ class _CatalogState extends State<_Catalog> with AutomaticKeepAliveClientMixin {
                         _search.text.trim().isEmpty &&
                         _filter == 'all' &&
                         cubit.categoryId == null
-                    ? 'Aún no hay programas publicados. En Entrena puedes ver cómo se adapta un plan.'
+                    ? 'Aún no hay programas publicados.'
                     : 'No hay programas con estos criterios.',
               ),
             ),

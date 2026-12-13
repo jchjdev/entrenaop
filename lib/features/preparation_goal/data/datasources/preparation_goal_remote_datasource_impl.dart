@@ -44,15 +44,20 @@ class PreparationGoalRemoteDataSourceImpl
   @override
   Future<List<PreparationProgram>> getAvailablePrograms() async {
     try {
-      final response = await supabaseClient
-          .from('preparation_programs')
-          .select('''
+      // La consulta pública solo necesita los campos del catálogo habilitado.
+      // Las portadas editoriales y las revisiones se consultan con cuenta.
+      final columns = supabaseClient.auth.currentUser == null
+          ? 'id, name, kind'
+          : '''
             id,
             name,
             kind,
             preparation_program_catalogs(catalog_version, is_current),
             preparation_program_covers(card_image_path, header_image_path, focal_x, focal_y, header_focal_x, header_focal_y)
-          ''')
+          ''';
+      final response = await supabaseClient
+          .from('preparation_programs')
+          .select(columns)
           .eq('enabled', true)
           .order('name');
       return response

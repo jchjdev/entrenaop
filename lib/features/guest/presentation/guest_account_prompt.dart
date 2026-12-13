@@ -17,6 +17,11 @@ class GuestAccountPrompt {
     context.push(tools ? '/explorar/herramientas' : '/explorar');
   }
 
+  void signIn(BuildContext context, {String? returnLocation}) {
+    _returnLocation = returnLocation;
+    context.go('/');
+  }
+
   Future<void> show(
     BuildContext context, {
     required String message,
@@ -73,7 +78,11 @@ class GuestAccountPrompt {
     );
     if (choice == null || !context.mounted) return;
     // Los destinos salen de las acciones de la app, nunca de la URL pública.
-    _returnLocation = returnLocation;
-    context.go(choice == _AccountChoice.signIn ? '/' : '/sign-up');
+    if (choice == _AccountChoice.signIn) {
+      signIn(context, returnLocation: returnLocation);
+    } else {
+      _returnLocation = returnLocation;
+      context.go('/sign-up');
+    }
   }
 }

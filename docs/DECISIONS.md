@@ -1,5 +1,11 @@
 # Registro de decisiones vigentes
 
+**Preparaciones y navegación de invitado · 13/12/2026.** El ejemplo del plan
+adaptativo lleva al catálogo de Preparaciones. Biblioteca conserva sus programas
+guiados. Inicio enlaza con Herramientas y con el acceso a la cuenta. El directorio
+ofrece búsqueda anónima cuando hay fichas públicas y enlaza al acceso con cuenta
+cuando solo hay fichas de la app. [Producto](PRODUCT.md#explorar-sin-cuenta).
+
 **El invitado entra en la app del deportista · 13/12/2026.** Javier confirma
 la navegación habitual, el catálogo editorial real y la demostración de un
 plan adaptativo. Entrenar, seguir un programa y crear piden cuenta en el

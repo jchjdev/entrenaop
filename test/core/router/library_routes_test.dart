@@ -22,6 +22,8 @@ import 'package:entrenaop/features/exercises/domain/usecases/get_exercises_useca
 import 'package:entrenaop/features/exercises/domain/usecases/get_exercise_by_id_usecase.dart';
 import 'package:entrenaop/features/exercises/domain/usecases/update_exercise_usecase.dart';
 import 'package:entrenaop/features/guest/presentation/guest_account_prompt.dart';
+import 'package:entrenaop/features/preparation_goal/domain/entities/preparation_program.dart';
+import 'package:entrenaop/features/preparation_goal/domain/repositories/preparation_goal_repository.dart';
 import 'package:entrenaop/features/workouts/domain/entities/workout_template.dart';
 import 'package:entrenaop/features/workouts/domain/repositories/workout_repository.dart';
 import 'package:entrenaop/features/workouts/domain/usecases/get_starter_workout_usecase.dart';
@@ -92,6 +94,7 @@ void main() {
     sl.registerSingleton(GetPublicWorkoutsUseCase(workouts));
     final guided = GuidedTestRepository()..followed = false;
     sl.registerSingleton<GuidedProgramReader>(guided);
+    sl.registerSingleton<PreparationGoalRepository>(_GuestPreparations());
     addTearDown(sl.reset);
     final login = AccountAuthFixture();
     final auth = login.cubit()..watchAuthState();
@@ -119,10 +122,35 @@ void main() {
     expect(find.byType(NavigationBar), findsNothing);
     await tap('Explorar EntrenaOP');
     expect(find.byType(NavigationBar), findsOneWidget);
+    final shell = find.ancestor(
+      of: find.byType(NavigationBar),
+      matching: find.byType(Scaffold),
+    );
+    expect(tester.widget<Scaffold>(shell).extendBody, isTrue);
+    await tap('Herramientas');
+    expect(find.text('Calculadora TGCF'), findsOneWidget);
+    await tap('Iniciar sesión');
+    expect(router.config.routeInformationProvider.value.uri.path, '/');
+    await tap('Explorar sin cuenta');
     await tap('Así se adapta tu plan');
+    expect(
+      router.config.routeInformationProvider.value.uri.path,
+      '/explorar/entrena/preparaciones',
+    );
+    expect(tester.widget<Scaffold>(shell).extendBody, isTrue);
+    expect(find.text('Evaluación TGCF 2027'), findsOneWidget);
+    await tap('Añadir preparación');
+    expect(
+      find.text(
+        'Entra con tu cuenta para añadir una preparación y guardar tus marcas.',
+      ),
+      findsOneWidget,
+    );
+    await tap('Seguir explorando');
     await tap('Me costó acabar');
     expect(find.text('Rodaje fácil para recuperar'), findsOneWidget);
     await tap('Biblioteca');
+    await tap('Programas');
     await tap('Hipertrofia básica');
     await tap('Seguir programa');
     expect(
@@ -643,6 +671,17 @@ class _SwitchableAuth extends Cubit<AuthState> implements AuthCubit {
   );
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _GuestPreparations extends Fake implements PreparationGoalRepository {
+  @override
+  Future<List<PreparationProgram>> getAvailablePrograms() async => const [
+    PreparationProgram(
+      id: 'fas_periodic_assessment',
+      name: 'Evaluación TGCF 2027',
+      kind: PreparationProgramKind.internalAssessment,
+    ),
+  ];
 }
 
 class _Workouts implements WorkoutRepository {

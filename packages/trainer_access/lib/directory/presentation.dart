@@ -100,6 +100,9 @@ class _TrainerDirectoryPageState extends State<TrainerDirectoryPage>
   List<DirectorySpecialty> _selectedSpecialties = [];
   bool _openingSpecialties = false;
   bool _favorites = false, _busy = false, _action = false;
+  bool? _hasPublicProfiles;
+
+  bool get _guest => widget.onSignIn != null && !widget.repository.signedIn;
   String? _error, _next;
   List<DirectoryProfile> _items = [];
   DirectoryProfile? _profile;
@@ -118,6 +121,7 @@ class _TrainerDirectoryPageState extends State<TrainerDirectoryPage>
         widget.profileId != oldWidget.profileId) {
       _items = [];
       _profile = null;
+      _hasPublicProfiles = null;
       _load();
     }
   }
@@ -138,6 +142,13 @@ class _TrainerDirectoryPageState extends State<TrainerDirectoryPage>
 
   Future<void> _load({bool more = false}) async {
     final generation = ++_generation;
+    final checkingPublicCatalog =
+        _guest &&
+        !more &&
+        _query.text.trim().isEmpty &&
+        _city.text.trim().isEmpty &&
+        _mode == null &&
+        _specialtyIds.isEmpty;
     setState(() {
       _busy = true;
       _error = null;
@@ -166,6 +177,9 @@ class _TrainerDirectoryPageState extends State<TrainerDirectoryPage>
           setState(() {
             _items = [if (more) ..._items, ...page.items];
             _next = page.next;
+            if (checkingPublicCatalog) {
+              _hasPublicProfiles = page.items.isNotEmpty;
+            }
           });
         }
       }
@@ -406,37 +420,54 @@ class _TrainerDirectoryPageState extends State<TrainerDirectoryPage>
           constraints: const BoxConstraints(maxWidth: 850),
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.fromLTRB(
+              16,
+              16,
+              16,
+              16 + MediaQuery.paddingOf(context).bottom,
+            ),
             children: [
-              const DirectoryPrivacyButton(),
+              if (!_guest || _hasPublicProfiles != false)
+                const DirectoryPrivacyButton(),
               if (widget.repository.signedIn && widget.onContacts != null)
                 TextButton.icon(
                   onPressed: widget.onContacts,
                   icon: const Icon(Icons.chat_bubble_outline),
                   label: const Text('Mis contactos y solicitudes'),
                 ),
-              if (widget.profileId == null) ...[
-                const SizedBox(height: 24),
+              if (widget.profileId == null &&
+                  (!_guest || _hasPublicProfiles == true)) ...[
+                SizedBox(height: _guest ? 16 : 24),
                 TextField(
                   controller: _query,
                   maxLength: 120,
-                  decoration: const InputDecoration(
-                    labelText: 'Nombre, preparación o especialidad',
+                  decoration: InputDecoration(
+                    labelText: _guest
+                        ? 'Nombre o especialidad'
+                        : 'Nombre, preparación o especialidad',
+                    counterText: _guest ? '' : null,
+                    floatingLabelBehavior: _guest
+                        ? FloatingLabelBehavior.auto
+                        : null,
                   ),
                   onSubmitted: (_) => _load(),
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: _guest ? 16 : 24),
                 TextField(
                   controller: _city,
                   maxLength: 80,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: 'Provincia, isla o localidad',
-                    helperText: 'Puedes buscar solo por provincia o por parte del nombre.',
+                    helperText: _guest ? null : 'Puedes buscar solo por provincia o por parte del nombre.',
                     helperMaxLines: 6,
+                    counterText: _guest ? '' : null,
+                    floatingLabelBehavior: _guest
+                        ? FloatingLabelBehavior.auto
+                        : null,
                   ),
                   onSubmitted: (_) => _load(),
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: _guest ? 16 : 24),
                 DropdownButtonFormField<DirectoryMode?>(
                   isExpanded: true,
                   itemHeight: null,
@@ -467,6 +498,7 @@ class _TrainerDirectoryPageState extends State<TrainerDirectoryPage>
                             _load();
                           },
                   ),
+                const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
@@ -509,20 +541,29 @@ class _TrainerDirectoryPageState extends State<TrainerDirectoryPage>
                   _error == null &&
                   _items.isEmpty &&
                   _profile == null)
-                Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24),
-                  child: switch (widget.onSignIn) {
-                    final signIn? => OutlinedButton(
-                      onPressed: signIn,
-                      child: const Text(
-                        'Inicia sesión para ver los preparadores disponibles',
-                      ),
+                if (_guest &&
+                    widget.profileId == null &&
+                    _hasPublicProfiles == false) ...[
+                  const Text(
+                    'Ahora mismo no hay fichas públicas. Con tu cuenta y el correo confirmado puedes ver las fichas disponibles dentro de EntrenaOP.',
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    onPressed: widget.onSignIn,
+                    child: const Text(
+                      'Iniciar sesión para ver preparadores',
+                      textAlign: TextAlign.center,
                     ),
-                    null => const Text(
+                  ),
+                  const SizedBox(height: 12),
+                  const DirectoryPrivacyButton(),
+                ] else
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 24),
+                    child: Text(
                       'No hay preparadores disponibles con estos criterios. Prueba otra búsqueda.',
                     ),
-                  },
-                ),
+                  ),
               if (_profile case final p?) _tile(p),
               for (final p in _items) _tile(p),
               if (_next != null)

@@ -12,6 +12,8 @@ import 'package:entrenaop/features/guided_programs/presentation/guided_program_c
 import 'package:entrenaop/features/guided_programs/presentation/guided_program_page.dart';
 import 'package:entrenaop/features/library/presentation/library_hub_page.dart';
 import 'package:entrenaop/features/physical_assessment/presentation/pages/fas_periodic_calculator_page.dart';
+import 'package:entrenaop/features/preparation_goal/domain/repositories/preparation_goal_repository.dart';
+import 'package:entrenaop/features/preparation_goal/presentation/pages/preparation_goal_page.dart';
 import 'package:entrenaop/features/running_tools/presentation/pages/running_pace_calculator_page.dart';
 import 'package:entrenaop/features/workouts/domain/services/workout_cue_service.dart';
 import 'package:entrenaop/features/workouts/domain/usecases/get_starter_workout_usecase.dart';
@@ -33,6 +35,7 @@ import 'material_app_route.dart';
 
 const guestRoot = '/explorar';
 const _training = '$guestRoot/entrena';
+const _preparations = '$_training/preparaciones';
 const _library = '$guestRoot/biblioteca';
 const _profile = '$guestRoot/perfil';
 const _directory = '$guestRoot/preparadores';
@@ -67,6 +70,7 @@ List<RouteBase> guestRoutes(GuestAccountPrompt account) {
             _profile,
             _directory,
           },
+          overlayPages: const {_preparations},
         ),
       ),
       branches: [
@@ -75,9 +79,10 @@ List<RouteBase> guestRoutes(GuestAccountPrompt account) {
             materialAppRoute(
               path: guestRoot,
               builder: (context, _) => GuestHomePage(
-                toolsBase: _tools,
                 onExploreLibrary: () => context.go(_library),
-                onSeePlan: () => context.go(_training),
+                onSeePlan: () => context.go(_preparations),
+                onOpenTools: () => context.push(_tools),
+                onSignIn: () => account.signIn(context),
               ),
             ),
           ],
@@ -86,14 +91,33 @@ List<RouteBase> guestRoutes(GuestAccountPrompt account) {
           routes: [
             materialAppRoute(
               path: _training,
-              builder: (context, _) => GuestTrainingPage(
-                onCreatePlan: (context) => account.show(
-                  context,
-                  message: 'Crea una cuenta para configurar tu preparación con tu objetivo, tus marcas y los días que puedes entrenar.',
-                  returnLocation: '/plan/preparations',
-                ),
-                onBrowsePrograms: () => context.go('$_library?tab=programs'),
+              builder: (context, _) => GuestPage(
+                title: 'Entrena',
+                children: [
+                  const Text(
+                    'Elige qué prueba quieres preparar y descubre cómo se ajusta el plan a tus entrenamientos.',
+                  ),
+                  FilledButton(
+                    onPressed: () => context.push(_preparations),
+                    child: const Text('Ver preparaciones'),
+                  ),
+                ],
               ),
+              routes: [
+                materialAppRoute(
+                  path: 'preparaciones',
+                  builder: (_, _) => PublicPreparationCatalogPage(
+                    load: () =>
+                        sl<PreparationGoalRepository>().getAvailablePrograms(),
+                    onAdd: (context) => account.show(
+                      context,
+                      message: 'Entra con tu cuenta para añadir una preparación y guardar tus marcas.',
+                      returnLocation: '/plan/goal',
+                    ),
+                    example: const GuestAdaptivePlanExample(),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -103,7 +127,7 @@ List<RouteBase> guestRoutes(GuestAccountPrompt account) {
               path: _library,
               builder: (_, state) => Builder(
                 builder: (context) => LibraryHubPage(
-                  initialTab: state.uri.queryParameters['tab'] ?? 'programs',
+                  initialTab: state.uri.queryParameters['tab'] ?? 'sessions',
                   guided: sl<GuidedProgramReader>(),
                   guestLibrary: _library,
                   onGuestCreateExercise: () => createExercise(context),
@@ -224,7 +248,8 @@ List<RouteBase> guestRoutes(GuestAccountPrompt account) {
                     child: const Text('Crear cuenta gratis'),
                   ),
                   OutlinedButton(
-                    onPressed: () => context.push('/'),
+                    onPressed: () =>
+                        account.signIn(context, returnLocation: '/profile'),
                     child: const Text('Iniciar sesión'),
                   ),
                 ],
@@ -261,6 +286,10 @@ List<RouteBase> guestRoutes(GuestAccountPrompt account) {
           OutlinedButton(
             onPressed: () => context.go(guestRoot),
             child: const Text('Explorar EntrenaOP'),
+          ),
+          TextButton(
+            onPressed: () => account.signIn(context),
+            child: const Text('Iniciar sesión'),
           ),
         ],
       ),
@@ -406,11 +435,8 @@ class _GuestDirectoryState extends State<_GuestDirectory> {
       message: 'Entra con tu cuenta para contactar con este preparador desde EntrenaOP.',
       returnLocation: '/directory/${Uri.encodeComponent(id)}',
     ),
-    onSignIn: () => widget.account.show(
+    onSignIn: () => widget.account.signIn(
       context,
-      message: widget.profileId == null
-          ? 'Entra con tu cuenta y confirma tu correo para ver los preparadores disponibles dentro de la app.'
-          : 'Entra con tu cuenta para guardar esta ficha en tus favoritos.',
       returnLocation: switch (widget.profileId) {
         final id? => '/directory/${Uri.encodeComponent(id)}',
         null => '/directory',

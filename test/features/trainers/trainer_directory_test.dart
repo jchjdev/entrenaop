@@ -62,7 +62,7 @@ class FakeDirectory implements DirectoryRepository {
     return DirectoryPage(
       empty || (favorites && !saved)
           ? []
-          : [sampleDirectoryProfile(favorite: saved)],
+          : [sampleDirectoryProfile(favorite: saved, visibility: visibility)],
       null,
     );
   }
@@ -130,14 +130,52 @@ void main() {
     var requests = 0;
     await tester.pumpWidget(directory(repository, onSignIn: () => requests++));
     await tester.pumpAndSettle();
-    final entry = find.text(
-      'Inicia sesión para ver los preparadores disponibles',
-    );
+    final entry = find.text('Iniciar sesión para ver preparadores');
+    expect(find.byType(TextField), findsNothing);
     await tester.ensureVisible(entry);
     await tester.tap(entry);
     expect(requests, 1);
     expect(repository.saved, isFalse);
     expect(repository.reportsSent, 0);
+  });
+  testWidgets('las fichas públicas admiten búsqueda con letra ampliada', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 680));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final repository = FakeDirectory()
+      ..signedIn = false
+      ..visibility = DirectoryVisibility.web;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: EntrenaTheme.dark,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(2)),
+          child: child!,
+        ),
+        home: TrainerDirectoryPage(
+          repository: repository,
+          loadPhoto: (_) async => Uint8List(0),
+          onOpen: (_) {},
+          onContact: (_) async => true,
+          onSignIn: () {},
+          publicBase: trainerDirectoryPublicBase,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNWidgets(2));
+    await tester.enterText(find.byType(TextField).first, 'Natación');
+    repository.empty = true;
+    final search = find.text('Buscar');
+    await tester.ensureVisible(search);
+    await tester.pumpAndSettle();
+    await tester.tap(search);
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNWidgets(2));
+    expect(find.text('Iniciar sesión para ver preparadores'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
   testWidgets('filtra por varias especialidades del mismo catálogo', (
     tester,

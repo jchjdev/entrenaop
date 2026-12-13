@@ -10,14 +10,16 @@ sigue protegiendo borradores, datos personales, seguimiento y ejecución.
 Las fichas de ejercicios enseñan descripción y foto. El vídeo conserva el
 acceso con cuenta.
 
-Entrena muestra una semana de ejemplo con un ajuste según el esfuerzo declarado.
-La demostración es orientativa y no genera una pauta. «Herramientas sin cuenta»
-abre Reloj, Ritmos y Calculadora TGCF directamente desde el acceso. Las mismas
-herramientas están en Inicio. TGCF usa el baremo incluido y conserva las marcas
-en la pantalla mientras se consulta.
+«Así se adapta tu plan» abre Preparaciones, con el catálogo habilitado y una
+semana de ejemplo que permite ver un ajuste según el esfuerzo declarado. La
+demostración es orientativa y añadir una preparación pide cuenta.
+«Herramientas sin cuenta» abre Reloj, Ritmos y Calculadora TGCF desde el acceso.
+Inicio enlaza con el mismo menú y permite volver a iniciar sesión. TGCF usa el
+baremo incluido y conserva las marcas en la pantalla mientras se consulta.
 
-«Buscar preparador» utiliza la lectura pública del directorio. Entrar permite
-consultar las fichas autorizadas solo para la app tras confirmar el correo.
+«Buscar preparador» muestra el buscador cuando hay fichas públicas. Si el
+catálogo público está vacío, ofrece un acceso directo al directorio con cuenta.
+Las fichas autorizadas solo para la app requieren correo confirmado.
 El aviso aparece al entrenar, seguir un programa, crear o pedir una función
 personal de cuenta. Permite continuar explorando. Tras entrar se abre el
 destino de la acción si la app sigue en ejecución. El usuario confirma el

@@ -51,18 +51,75 @@ class PreparationGoalPage extends StatelessWidget {
   }
 }
 
+class PublicPreparationCatalogPage extends StatefulWidget {
+  const PublicPreparationCatalogPage({
+    required this.load,
+    required this.onAdd,
+    required this.example,
+    super.key,
+  });
+
+  final Future<List<PreparationProgram>> Function() load;
+  final ValueChanged<BuildContext> onAdd;
+  final Widget example;
+
+  @override
+  State<PublicPreparationCatalogPage> createState() =>
+      _PublicPreparationCatalogPageState();
+}
+
+class _PublicPreparationCatalogPageState
+    extends State<PublicPreparationCatalogPage> {
+  late Future<List<PreparationProgram>> _programs = widget.load();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Preparaciones')),
+    body: FutureBuilder<List<PreparationProgram>>(
+      future: _programs,
+      builder: (context, snapshot) => _CatalogContent(
+        state: PreparationGoalState(programs: snapshot.data ?? const []),
+        onPreviewAdd: widget.onAdd,
+        example: widget.example,
+        loading: snapshot.connectionState != ConnectionState.done,
+        onRetry: snapshot.hasError
+            ? () => setState(() => _programs = widget.load())
+            : null,
+      ),
+    ),
+  );
+}
+
 class _CatalogContent extends StatelessWidget {
-  const _CatalogContent({required this.state, this.trainingWeek});
+  const _CatalogContent({
+    required this.state,
+    this.trainingWeek,
+    this.onPreviewAdd,
+    this.example,
+    this.loading = false,
+    this.onRetry,
+  });
 
   final PreparationGoalState state;
   final DateTime? trainingWeek;
+  final ValueChanged<BuildContext>? onPreviewAdd;
+  final Widget? example;
+  final bool loading;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
     final saving = state.status == PreparationGoalStatus.saving;
     return SafeArea(
+      bottom: onPreviewAdd == null,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        padding: EdgeInsets.fromLTRB(
+          20,
+          8,
+          20,
+          32 +
+              (onPreviewAdd == null ? 0 : MediaQuery.paddingOf(context).bottom),
+        ),
         children: [
           Center(
             child: ConstrainedBox(
@@ -80,12 +137,21 @@ class _CatalogContent extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Puedes seguir varias preparaciones al mismo tiempo. Solo publicaremos programas con pruebas y baremos verificados.',
-                    style: TextStyle(color: Colors.white60, height: 1.45),
+                  Text(
+                    onPreviewAdd == null
+                        ? 'Puedes seguir varias preparaciones al mismo tiempo. Solo publicaremos programas con pruebas y baremos verificados.'
+                        : 'Elige una prueba y prepara tu objetivo con tus marcas y los días que puedes entrenar.',
+                    style: const TextStyle(color: Colors.white60, height: 1.45),
                   ),
                   const SizedBox(height: 22),
-                  if (state.programs.isEmpty)
+                  if (loading)
+                    const LinearProgressIndicator()
+                  else if (onRetry case final retry?)
+                    OutlinedButton(
+                      onPressed: retry,
+                      child: const Text('Reintentar cargar las preparaciones'),
+                    )
+                  else if (state.programs.isEmpty)
                     const _EmptyCatalog()
                   else
                     for (final program in state.programs) ...[
@@ -94,9 +160,14 @@ class _CatalogContent extends StatelessWidget {
                         activeGoal: _goalFor(program, state.goals),
                         saving: saving,
                         trainingWeek: trainingWeek,
+                        onPreviewAdd: onPreviewAdd,
                       ),
                       const SizedBox(height: 12),
                     ],
+                  if (example case final demo?) ...[
+                    const SizedBox(height: 12),
+                    demo,
+                  ],
                 ],
               ),
             ),
@@ -123,12 +194,14 @@ class _ProgramCard extends StatelessWidget {
     required this.activeGoal,
     required this.saving,
     this.trainingWeek,
+    this.onPreviewAdd,
   });
 
   final PreparationProgram program;
   final PreparationGoal? activeGoal;
   final bool saving;
   final DateTime? trainingWeek;
+  final ValueChanged<BuildContext>? onPreviewAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -184,7 +257,13 @@ class _ProgramCard extends StatelessWidget {
             FilledButton.icon(
               onPressed: saving
                   ? null
-                  : () => context.read<PreparationGoalCubit>().add(program),
+                  : () {
+                      if (onPreviewAdd case final previewAdd?) {
+                        previewAdd(context);
+                      } else {
+                        context.read<PreparationGoalCubit>().add(program);
+                      }
+                    },
               icon: const Icon(Icons.add_rounded),
               label: const Text('Añadir preparación'),
             )

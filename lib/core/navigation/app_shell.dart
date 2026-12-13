@@ -11,10 +11,16 @@ import 'workspace_navigation_scope.dart';
 import 'section_navigation_controller.dart';
 
 class AppShell extends StatefulWidget {
-  const AppShell({required this.navigationShell, this.sectionRoots, super.key});
+  const AppShell({
+    required this.navigationShell,
+    this.sectionRoots,
+    this.overlayPages = const {},
+    super.key,
+  });
 
   final StatefulNavigationShell navigationShell;
   final Set<String>? sectionRoots;
+  final Set<String> overlayPages;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -167,13 +173,16 @@ class _AppShellState extends State<AppShell> {
           );
         }
 
+        final location = GoRouterState.of(context).uri.path;
         return frame(
           Scaffold(
             // Las portadas reservan el espacio de Pulso dentro del scroll.
             // Los detalles pueden tener acciones fijas al pie de la pantalla.
-            extendBody: _pulsoOverlayRoutes.contains(
-              GoRouterState.of(context).uri.path,
-            ),
+            extendBody:
+                (widget.sectionRoots ?? _pulsoOverlayRoutes).contains(
+                  location,
+                ) ||
+                widget.overlayPages.contains(location),
             body: navigationShell,
             bottomNavigationBar: _PulsoNavigationBar(
               selectedIndex: mobileIndices.indexOf(

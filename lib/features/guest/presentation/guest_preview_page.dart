@@ -1,18 +1,18 @@
 import 'package:entrenaop/core/presentation/widgets/entrena_card.dart';
 import 'package:entrenaop/core/presentation/widgets/entrena_wordmark.dart';
-import 'package:entrenaop/features/dashboard/presentation/widgets/home_tools_section.dart';
 import 'package:flutter/material.dart';
 
 class GuestHomePage extends StatelessWidget {
   const GuestHomePage({
-    required this.toolsBase,
     required this.onExploreLibrary,
     required this.onSeePlan,
+    required this.onOpenTools,
+    required this.onSignIn,
     super.key,
   });
 
-  final String toolsBase;
   final VoidCallback onExploreLibrary, onSeePlan;
+  final VoidCallback onOpenTools, onSignIn;
 
   @override
   Widget build(BuildContext context) => GuestPage(
@@ -44,99 +44,82 @@ class GuestHomePage extends StatelessWidget {
         icon: const Icon(Icons.library_books_outlined),
         label: const Text('Explorar Biblioteca'),
       ),
-      HomeToolsSection(guestBase: toolsBase),
+      OutlinedButton.icon(
+        onPressed: onOpenTools,
+        icon: const Icon(Icons.av_timer_outlined),
+        label: const Text('Herramientas'),
+      ),
+      TextButton(onPressed: onSignIn, child: const Text('Iniciar sesión')),
     ],
   );
 }
 
-class GuestTrainingPage extends StatefulWidget {
-  const GuestTrainingPage({
-    required this.onCreatePlan,
-    required this.onBrowsePrograms,
-    super.key,
-  });
-
-  final ValueChanged<BuildContext> onCreatePlan;
-  final VoidCallback onBrowsePrograms;
+class GuestAdaptivePlanExample extends StatefulWidget {
+  const GuestAdaptivePlanExample({super.key});
 
   @override
-  State<GuestTrainingPage> createState() => _GuestTrainingPageState();
+  State<GuestAdaptivePlanExample> createState() =>
+      _GuestAdaptivePlanExampleState();
 }
 
-class _GuestTrainingPageState extends State<GuestTrainingPage> {
+class _GuestAdaptivePlanExampleState extends State<GuestAdaptivePlanExample> {
   bool _neededRecovery = false;
 
   @override
-  Widget build(BuildContext context) => GuestPage(
-    title: 'Entrena',
-    children: [
-      EntrenaCard(
-        tone: EntrenaCardTone.accent,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) => EntrenaCard(
+    tone: EntrenaCardTone.accent,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Así se adapta tu plan',
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Ejemplo de una preparación de carrera con tres días disponibles. El plan parte de tu objetivo, tus marcas y tu disponibilidad.',
+        ),
+        const SizedBox(height: 16),
+        Text(
+          '¿Cómo te fueron las series?',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
           children: [
-            Text(
-              'Así se adapta tu plan',
-              style: Theme.of(context).textTheme.headlineSmall,
+            ChoiceChip(
+              label: const Text('Bien'),
+              selected: !_neededRecovery,
+              onSelected: (_) => setState(() => _neededRecovery = false),
             ),
-            const SizedBox(height: 8),
-            const Text(
-              'Ejemplo de una preparación de carrera con tres días disponibles. El plan parte de tu objetivo, tus marcas y tu disponibilidad.',
-            ),
-            const SizedBox(height: 16),
-            Text(
-              '¿Cómo te fueron las series?',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                ChoiceChip(
-                  label: const Text('Bien'),
-                  selected: !_neededRecovery,
-                  onSelected: (_) => setState(() => _neededRecovery = false),
-                ),
-                ChoiceChip(
-                  label: const Text('Me costó acabar'),
-                  selected: _neededRecovery,
-                  onSelected: (_) => setState(() => _neededRecovery = true),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'La semana siguiente',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8),
-            const _TrainingDay('Lunes', 'Rodaje suave'),
-            _TrainingDay(
-              'Miércoles',
-              _neededRecovery
-                  ? 'Rodaje fácil para recuperar'
-                  : 'Series de carrera',
-            ),
-            const _TrainingDay('Sábado', 'Rodaje suave'),
-            const SizedBox(height: 8),
-            Text(
-              _neededRecovery
-                  ? 'En este ejemplo baja la intensidad para darte margen de recuperación.'
-                  : 'En este ejemplo mantienes el día de series porque has asimilado el esfuerzo.',
-            ),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: () => widget.onCreatePlan(context),
-              child: const Text('Crear mi plan'),
+            ChoiceChip(
+              label: const Text('Me costó acabar'),
+              selected: _neededRecovery,
+              onSelected: (_) => setState(() => _neededRecovery = true),
             ),
           ],
         ),
-      ),
-      OutlinedButton(
-        onPressed: widget.onBrowsePrograms,
-        child: const Text('Ver programas EntrenaOP'),
-      ),
-    ],
+        const SizedBox(height: 8),
+        Text(
+          'La semana siguiente',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: 8),
+        const _TrainingDay('Lunes', 'Rodaje suave'),
+        _TrainingDay(
+          'Miércoles',
+          _neededRecovery ? 'Rodaje fácil para recuperar' : 'Series de carrera',
+        ),
+        const _TrainingDay('Sábado', 'Rodaje suave'),
+        const SizedBox(height: 8),
+        Text(
+          _neededRecovery
+              ? 'En este ejemplo baja la intensidad para darte margen de recuperación.'
+              : 'En este ejemplo mantienes el día de series porque has asimilado el esfuerzo.',
+        ),
+      ],
+    ),
   );
 }
 
@@ -173,11 +156,17 @@ class GuestPage extends StatelessWidget {
       automaticallyImplyLeading: showBack,
       title: const EntrenaWordmark(width: 148),
     ),
-    body: Center(
+    body: Align(
+      alignment: Alignment.topCenter,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 760),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          padding: EdgeInsets.fromLTRB(
+            20,
+            8,
+            20,
+            24 + MediaQuery.paddingOf(context).bottom,
+          ),
           children: [
             Text(title, style: Theme.of(context).textTheme.headlineMedium),
             const SizedBox(height: 16),
