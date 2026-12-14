@@ -1,9 +1,11 @@
 import 'trainer_message_inbox_scope.dart';
 import 'trainer_guide_steps.dart';
+import 'trainer_operations_repository.dart';
 
 import 'dart:async';
 
 import 'package:trainer_access/trainer_messages.dart';
+import 'package:trainer_access/trainer_technique_inbox.dart';
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -16,11 +18,15 @@ class TrainerShell extends StatefulWidget {
     required this.location,
     required this.child,
     this.loadInbox,
+    this.loadReviews,
+    this.loadTechnique,
     this.messageChanges,
     this.guide,
   });
   final ProfessionalGuideController? guide;
   final Future<TrainerMessageInbox> Function()? loadInbox;
+  final Future<List<TrainerReviewItem>> Function()? loadReviews;
+  final Future<List<TrainerTechniquePending>> Function()? loadTechnique;
   final Listenable? messageChanges;
   final String location;
   final Widget child;
@@ -53,8 +59,19 @@ class _TrainerShellState extends State<TrainerShell>
     with WidgetsBindingObserver {
   TrainerMessageInbox? _inbox;
   bool _checking = false, _checkFailed = false;
+  bool _checkingFollowUp = false, _followUpFailed = false;
+  List<TrainerReviewItem> _reviews = [];
+  List<TrainerTechniquePending> _technique = [];
   Timer? _timer;
   int get _unread => (_inbox?.totalUnread ?? 0) + (_inbox?.contactUnread ?? 0);
+  int get _pending => _reviews.length + _technique.length;
+  int get _noticeCount => _unread + _pending;
+  bool get _hasContactRequests => (_inbox?.contactPending ?? 0) > 0;
+  bool get _hasNotice =>
+      _noticeCount > 0 ||
+      _hasContactRequests ||
+      _checkFailed ||
+      _followUpFailed;
   bool get _foreground =>
       WidgetsBinding.instance.lifecycleState == null ||
       WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
@@ -63,10 +80,12 @@ class _TrainerShellState extends State<TrainerShell>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     widget.messageChanges?.addListener(_refreshInbox);
-    if (widget.loadInbox != null) {
-      _refreshInbox();
+    if (widget.loadInbox != null ||
+        widget.loadReviews != null ||
+        widget.loadTechnique != null) {
+      _refreshNotices();
       _timer = Timer.periodic(const Duration(seconds: 30), (_) {
-        if (_foreground) _refreshInbox();
+        _refreshNotices();
       });
     }
   }
@@ -78,12 +97,12 @@ class _TrainerShellState extends State<TrainerShell>
       oldWidget.messageChanges?.removeListener(_refreshInbox);
       widget.messageChanges?.addListener(_refreshInbox);
     }
-    if (oldWidget.location != widget.location && _foreground) _refreshInbox();
+    if (oldWidget.location != widget.location) _refreshNotices();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _refreshInbox();
+    if (state == AppLifecycleState.resumed) _refreshNotices();
   }
 
   @override
@@ -112,6 +131,41 @@ class _TrainerShellState extends State<TrainerShell>
     }
   }
 
+  void _refreshNotices() {
+    if (!_foreground) return;
+    unawaited(_refreshInbox());
+    unawaited(_refreshFollowUp());
+  }
+
+  Future<void> _refreshFollowUp() async {
+    if (_checkingFollowUp ||
+        (widget.loadReviews == null && widget.loadTechnique == null)) {
+      return;
+    }
+    _checkingFollowUp = true;
+    var failed = false;
+    Future<List<T>?> read<T>(Future<List<T>> Function()? load) async {
+      try {
+        return await load?.call();
+      } catch (_) {
+        failed = true;
+        return null;
+      }
+    }
+
+    final (reviews, technique) = await (
+      read(widget.loadReviews),
+      read(widget.loadTechnique),
+    ).wait;
+    _checkingFollowUp = false;
+    if (!mounted) return;
+    setState(() {
+      _reviews = reviews ?? [];
+      _technique = technique ?? [];
+      _followUpFailed = failed;
+    });
+  }
+
   Widget _messageIcon(IconData icon) => Badge.count(
     count: _unread,
     isLabelVisible: _unread > 0,
@@ -131,7 +185,63 @@ class _TrainerShellState extends State<TrainerShell>
           child: ListView(
             shrinkWrap: true,
             children: [
-              const ListTile(title: Text('Mensajes sin leer')),
+              ListTile(
+                title: Text(
+                  widget.loadTechnique == null && widget.loadReviews == null
+                      ? 'Mensajes sin leer'
+                      : 'Avisos de alumnos',
+                ),
+              ),
+              if (_reviews.isNotEmpty) ...[
+                ListTile(
+                  leading: const Icon(Icons.fact_check_outlined),
+                  title: Text(
+                    'Resultados por revisar · ${_reviews.length}${_reviews.length == 100 ? '+' : ''}',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.pop(sheetContext, '/reviews'),
+                ),
+                for (final item in _reviews.take(5))
+                  ListTile(
+                    title: Text(item.clientName),
+                    subtitle: Text(item.assignment.name),
+                    onTap: () => Navigator.pop(
+                      sheetContext,
+                      '/clients/${Uri.encodeComponent(item.clientId)}/workouts/${Uri.encodeComponent(item.assignment.id)}/result',
+                    ),
+                  ),
+              ],
+              if (_technique.isNotEmpty)
+                ExpansionTile(
+                  leading: const Icon(Icons.video_library_outlined),
+                  initiallyExpanded: _technique.length <= 3,
+                  title: Text(
+                    'Vídeos de técnica por corregir · ${_technique.length}${_technique.length == TrainerTechniquePending.pageSize ? '+' : ''}',
+                  ),
+                  children: [
+                    for (final item in _technique)
+                      ListTile(
+                        title: Text(item.clientName),
+                        subtitle: Text(item.name),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => Navigator.pop(
+                          sheetContext,
+                          Uri(
+                            path: '/assignments/${item.assignmentId}/technique',
+                            queryParameters: {'video': item.id},
+                          ).toString(),
+                        ),
+                      ),
+                    if (_technique.length == TrainerTechniquePending.pageSize)
+                      TextButton(
+                        onPressed: () => Navigator.pop(
+                          sheetContext,
+                          '/clients?view=technique',
+                        ),
+                        child: const Text('Consultar técnica por alumno'),
+                      ),
+                  ],
+                ),
               if ((_inbox?.contactPending ?? 0) > 0 ||
                   (_inbox?.contactUnread ?? 0) > 0)
                 ListTile(
@@ -146,6 +256,19 @@ class _TrainerShellState extends State<TrainerShell>
                 const ListTile(
                   title: Text(
                     'No se pudo actualizar el contador. Vuelve a comprobarlo.',
+                  ),
+                ),
+              if (_followUpFailed)
+                ListTile(
+                  title: const Text(
+                    'No se pudo actualizar todo el seguimiento.',
+                  ),
+                  trailing: TextButton(
+                    onPressed: () {
+                      Navigator.pop(sheetContext);
+                      _refreshNotices();
+                    },
+                    child: const Text('Reintentar'),
                   ),
                 ),
               for (final item
@@ -176,6 +299,10 @@ class _TrainerShellState extends State<TrainerShell>
       ),
     );
     if (!mounted || relationId == null) return;
+    if (relationId.startsWith('/')) {
+      if (relationId != location) context.push(relationId);
+      return;
+    }
     context.go(
       relationId == '@contacts'
           ? '/messages?tab=contacts'
@@ -187,12 +314,26 @@ class _TrainerShellState extends State<TrainerShell>
 
   Widget _noticeButton() => IconButton(
     key: const ValueKey('trainer-message-notices'),
-    tooltip: _checkFailed
+    tooltip: _pending > 0
+        ? 'Avisos de alumnos · $_noticeCount pendientes'
+        : _unread == 0 && _hasContactRequests
+        ? 'Contactos del directorio pendientes'
+        : _checkFailed
         ? 'No se pudieron comprobar los mensajes. Reintentar'
+        : _followUpFailed
+        ? 'Avisos de alumnos · actualización incompleta'
         : '$_unread mensajes sin leer',
-    onPressed: _checkFailed ? _refreshInbox : _openInbox,
-    icon: _messageIcon(
-      _checkFailed ? Icons.sync_problem_outlined : Icons.notifications_outlined,
+    onPressed:
+        _checkFailed &&
+            _noticeCount == 0 &&
+            !_hasContactRequests &&
+            !_followUpFailed
+        ? _refreshNotices
+        : _openInbox,
+    icon: Badge.count(
+      count: _noticeCount,
+      isLabelVisible: _noticeCount > 0,
+      child: const Icon(Icons.notifications_outlined),
     ),
   );
 
@@ -388,7 +529,7 @@ class _TrainerShellState extends State<TrainerShell>
                 style: Theme.of(context).textTheme.titleSmall,
               ),
               actions: [
-                if (_unread > 0 || _checkFailed) _noticeButton(),
+                if (_hasNotice) _noticeButton(),
                 const ProfessionalThemeButton(),
                 const ProfessionalToolsButton(iconOnly: true),
                 const SizedBox(width: 12),
@@ -402,7 +543,7 @@ class _TrainerShellState extends State<TrainerShell>
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              if (_unread > 0 || _checkFailed) _noticeButton(),
+              if (_hasNotice) _noticeButton(),
               for (var i = 0; i < 5; i++)
                 Expanded(
                   child: TextButton(

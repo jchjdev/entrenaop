@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:trainer_access/authenticated_rpc.dart';
 import 'package:trainer_access/trainer_access.dart';
 import 'package:trainer_access/trainer_messages.dart';
+import 'package:trainer_access/trainer_technique_inbox.dart';
 import 'package:workout_core/professional_opposition_goal.dart';
 import 'package:workout_core/workout_template.dart';
 import 'package:workout_core/workout_template_model.dart';
@@ -59,24 +60,7 @@ class SupabaseCoachWorkspaceRepository implements CoachWorkspaceRepository {
   @override
   Future<List<CoachTechniquePending>> pendingTechnique({
     CoachTechniquePending? before,
-  }) async =>
-      _rows(
-            await _rpc('list_trainer_technique_inbox', {
-              'p_expected_owner': owner,
-              'p_before_at': before?.createdAt.toUtc().toIso8601String(),
-              'p_before_id': before?.id,
-            }),
-          )
-          .map(
-            (r) => CoachTechniquePending(
-              id: r['id'] as String,
-              assignmentId: r['assignment_id'] as String,
-              clientName: r['client_name'] as String,
-              name: r['template_name'] as String,
-              createdAt: DateTime.parse(r['created_at'] as String),
-            ),
-          )
-          .toList();
+  }) => SupabaseTrainerTechniqueInbox(_client, owner).load(before: before);
   @override
   Future<CoachAccount> account() async {
     final row = await _rpc('get_my_trainer_account_status', {

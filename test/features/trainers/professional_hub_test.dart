@@ -4,9 +4,12 @@ import 'package:entrenaop/features/trainers/domain/student_notice_repository.dar
 import 'package:entrenaop/features/trainers/presentation/pages/professional_hub_page.dart';
 import 'package:entrenaop/features/trainers/presentation/widgets/home_professional_hub.dart';
 import 'package:entrenaop/features/trainers/presentation/student_navigation.dart';
+import 'package:entrenaop/features/notifications/push_notifications_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+
+import '../notifications/push_notifications_test.dart' as push_fixtures;
 
 const allResources = StudentNoticeResources(
   hasForms: true,
@@ -139,7 +142,8 @@ void main() {
     addTearDown(router.dispose);
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
     await tester.pumpAndSettle();
-    await press(tester, 'Resumen');
+    await tester.tap(find.byTooltip('Volver al resumen del preparador'));
+    await tester.pumpAndSettle();
     expect(router.state.uri.queryParameters['view'], isNull);
     expect(find.text('Formulario recibido a'), findsNothing);
     router.go('/my-trainer?view=notices');
@@ -158,9 +162,8 @@ void main() {
             repository: repository,
             userId: 'owner',
             focusNotices: state.uri.queryParameters['view'] == 'notices',
-            initialNoticeKind: StudentNoticeKind.values.asNameMap()[state
-                .uri
-                .queryParameters['kind']],
+            initialNoticeKind: StudentNoticeKind.values
+                .asNameMap()[state.uri.queryParameters['kind']],
           ),
         ),
       ],
@@ -201,10 +204,43 @@ void main() {
       expect(find.text('No hay avisos en esta categoría.'), findsNothing);
       await press(tester, 'Vínculo e historial con mi preparador');
       expect(opened, ['/profile/trainer']);
-      await press(tester, 'Avisos');
+      await tester.tap(find.byTooltip('Avisos'));
+      await tester.pumpAndSettle();
       expect(find.text('No hay avisos en esta categoría.'), findsOneWidget);
     },
   );
+
+  testWidgets('la campana refleja el ajuste local y conserva los avisos', (
+    tester,
+  ) async {
+    final push = push_fixtures.Fixture();
+    addTearDown(push.coordinator.dispose);
+    await push.coordinator.setAccount(push_fixtures.a);
+    final repository = NoticeFixture()
+      ..data = snapshot(items: [notice('a')], unread: 1);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PushNotificationsScope(
+          coordinator: push.coordinator,
+          child: ProfessionalHubPage(repository: repository, userId: 'owner'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(StudentPushSettings), findsNothing);
+    expect(find.byIcon(Icons.notifications_off_outlined), findsOneWidget);
+    await tester.tap(find.byTooltip('Avisos · 1 sin leer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Formulario recibido a'), findsOneWidget);
+    await press(tester, 'Ajustes de avisos');
+    final toggle = find.widgetWithText(SwitchListTile, 'Avisos del preparador');
+    expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.notifications_active_outlined), findsOneWidget);
+    expect(find.text('1 sin leer'), findsOneWidget);
+    expect(repository.acknowledgements, isEmpty);
+  });
 
   testWidgets(
     'sin recursos ofrece búsqueda y conserva invitaciones e historial',
@@ -264,7 +300,7 @@ void main() {
     expect(find.text('Tu espacio con el preparador'), findsNothing);
     await press(tester, 'Conversación con Isabel');
     expect(opened, ['/my-trainer/conversations/relation']);
-    expect(find.text('Avisos · 1'), findsOneWidget);
+    expect(find.byTooltip('Avisos · 1 sin leer'), findsOneWidget);
     expect(repository.acknowledgements, isEmpty);
   });
 

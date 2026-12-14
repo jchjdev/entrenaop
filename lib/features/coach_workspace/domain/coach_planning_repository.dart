@@ -1,6 +1,7 @@
 import 'coach_workspace_repository.dart';
 
 import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/trainer_assignment_changes.dart';
 import 'package:trainer_access/trainer_appointments.dart';
 import 'package:trainer_access/trainer_followup.dart';
 import 'package:trainer_access/trainer_followup_codec.dart';
@@ -74,6 +75,16 @@ abstract interface class CoachPlanningRepository {
   Future<List<Map<String, dynamic>>> schedule(String clientId, DateTime day);
   Future<void> withdraw(String assignmentId);
   Future<void> move(String operationId, CoachAssignment previous, DateTime day);
+  Future<TrainerAssignmentChangeReview> previewAdaptation(
+    CoachAssignment assignment,
+    CreatePersonalWorkoutInput recipe,
+  );
+  Future<void> adapt(
+    String operationId,
+    CoachAssignment assignment,
+    CreatePersonalWorkoutInput recipe,
+    String fingerprint,
+  );
   Future<CoachPrivateNotes> notes(String clientId);
   Future<void> saveNotes(
     String operationId,

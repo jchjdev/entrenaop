@@ -1,5 +1,31 @@
 # Consulta profesional en la app · TRN-036 · 28/10/2026
 
+## Avisos y adaptaciones desde el móvil · 14/12/2026
+
+En el espacio profesional, «Resumen» muestra una insignia con las revisiones
+pendientes de resultados y los vídeos compartidos listos para corregir. En
+Trainer web, la campana de la cabecera reúne estos pendientes con las
+conversaciones y los contactos del directorio. Ambos consultan las colas
+autorizadas del preparador en primer plano, también si tiene desactivados
+los avisos del teléfono. Un vídeo sigue pendiente de corrección hasta que
+se comparte la primera devolución. Un resultado sale de su cola al marcar
+su revisión vigente. Los listados reutilizan los límites del servidor.
+
+La barra profesional añade «Sesiones» como acceso a «Biblioteca de sesiones»;
+la cabecera de Agenda recupera ese espacio. «Adaptar pauta» aparece en la
+ficha y en la agenda sobre las pautas propias, pendientes y sin ejecución.
+Carga la receta pautada en el creador compartido y usa la misma revisión y
+confirmación que la web. Guarda una variante solo para esa entrega y
+conserva su fecha e indicaciones. Los registros recibidos de otro preparador
+siguen siendo de consulta. Si la respuesta se pierde, el reintento conserva
+la operación confirmada. La edición móvil conserva su borrador en pantalla
+y protege la salida con el guard del creador.
+
+En el espacio personal, la campana de «Preparador» abre los avisos y sus
+ajustes. Naranja indica avisos activados en ese móvil y gris indica que
+están apagados. La insignia cuenta los avisos sin leer de esa bandeja,
+incluso si el deportista desactiva los avisos del teléfono.
+
 **Volver arriba desde la barra · 05/11/2026.** Repetir Resumen, Agenda,
 Alumnos o Mensajes lleva al principio su portada con una animación breve.
 Cambiar de sección recupera su posición. Repetir el destino desde una ficha
@@ -25,8 +51,8 @@ normal conserva sus cuatro destinos y el quinto «Preparador» cuando correspond
 no necesita Pro para que se compruebe su condición profesional.
 
 El modo personal conserva las pilas existentes y «Preparador» sigue siendo el
-servicio que recibe el usuario. El profesional incorpora cuatro pilas:
-Resumen, Agenda, Alumnos y Mensajes. Cambiar de espacio conserva la pantalla y
+servicio que recibe el usuario. El profesional incorpora cinco pilas:
+Resumen, Agenda, Alumnos, Mensajes y Sesiones. Cambiar de espacio conserva la pantalla y
 el borrador del chat. Perfil mantiene su ruta del navegador raíz. TRN-048 añade
 planificación ligera; los creadores y la gestión completa permanecen en Trainer web.
 
@@ -65,7 +91,7 @@ por teléfono; APNs sigue pendiente de la configuración/aceptación de Apple.
   pantallas de consulta y navegación propia. No importa `trainer_app/` ni
   `admin_app/`.
 - `core/router/coach_workspace_routes.dart`: sexta rama del shell existente,
-  con cuatro ramas profesionales internas. `go_router` conserva los contextos
+  con cinco ramas profesionales internas. `go_router` conserva los contextos
   independientes. La conversación usa el guardia de salida compartido.
 - `trainer_access` conserva acceso, seguridad, relaciones, calendario y mensajes;
   expone un puerto de bandeja/lectura para inyectarlo sin atar la UI al cliente.

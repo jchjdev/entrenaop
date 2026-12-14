@@ -1,4 +1,5 @@
 import 'package:entrenaop/core/theme/entrena_theme.dart';
+import 'package:entrenaop/features/coach_workspace/domain/coach_workspace_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +8,58 @@ import 'package:workout_core/workout_template.dart';
 import '../../support/coach_mobile_fixture.dart';
 import '../../support/coach_planning_fixture.dart';
 import '../../support/coach_workspace_fixture.dart';
+
+class _AdaptCoach extends CoachMobileFixture {
+  @override
+  Future<CoachAssignment> assignment(String id) async => CoachAssignment(
+    id: id,
+    name: 'Serie de 600 m',
+    date: DateTime(2026, 12, 14),
+    createdAt: DateTime(2026, 12, 12),
+    clientId: 'isabel',
+    clientName: 'Isabel',
+    status: 'planned',
+    relationId: 'relation',
+    planningRevision: 4,
+    templateId: 'template',
+    note: 'Sin cambiar la indicación',
+  );
+}
+
+class _AdaptPlanning extends FakeCoachPlanning {
+  @override
+  Future<WorkoutTemplate> template(String id) async => WorkoutTemplate(
+    id: id,
+    name: 'Serie de 600 m',
+    description: null,
+    estimatedDurationMinutes: 45,
+    version: 2,
+    blocks: const [
+      WorkoutBlock(
+        id: 'running',
+        name: 'Carrera',
+        format: WorkoutBlockFormat.running,
+        rounds: 1,
+        restAfterSeconds: 0,
+        items: [
+          WorkoutItem(
+            id: 'run',
+            exerciseId: runningExerciseId,
+            exerciseName: 'Carrera',
+            sets: [
+              WorkoutSet(
+                id: 'step',
+                order: 1,
+                restAfterSeconds: 0,
+                targetDistanceMeters: 600,
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+}
 
 Future<GoRouter> mount(
   WidgetTester t,
@@ -47,6 +100,62 @@ Future<void> tapText(WidgetTester t, String text) async {
 }
 
 void main() {
+  testWidgets('Sesiones es un destino profesional junto a Agenda', (t) async {
+    final router = await mount(t, FakeCoachPlanning(), '/coach/agenda');
+    final tab = find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.text('Sesiones'),
+    );
+    expect(find.byTooltip('Mis sesiones'), findsNothing);
+    await t.tap(tab);
+    await t.pumpAndSettle();
+    expect(router.state.uri.path, '/coach/library');
+    expect(find.text('Biblioteca de sesiones'), findsOneWidget);
+  });
+
+  testWidgets('adapta solo la pauta pendiente y confirma las coincidencias', (
+    t,
+  ) async {
+    t.view.physicalSize = const Size(390, 1050);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final p = _AdaptPlanning();
+    final router = await mount(
+      t,
+      p,
+      '/coach/assignment/carrera',
+      coach: _AdaptCoach(),
+    );
+    await tapText(t, 'Adaptar pauta');
+    expect(router.state.uri.path, '/coach/adapt/carrera');
+    final step = find.byKey(const ValueKey('running-step-header-0'));
+    await t.ensureVisible(step);
+    await t.pumpAndSettle();
+    await t.tap(step);
+    await t.pumpAndSettle();
+    final distance = find.widgetWithText(TextField, 'Distancia (m)');
+    await t.ensureVisible(distance);
+    await t.enterText(distance, '650');
+    await tapText(t, 'Guardar adaptación');
+    expect(p.adaptations, isEmpty);
+    expect(find.text('Coincidencia en la agenda'), findsOneWidget);
+    await t.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Guardar adaptación'),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(router.state.uri.path, '/coach/assignment/carrera');
+    expect(p.createdSessions, isEmpty);
+    final (_, previous, recipe, fingerprint) = p.adaptations.single;
+    expect(previous.id, 'carrera');
+    expect(previous.planningRevision, 4);
+    expect(previous.note, 'Sin cambiar la indicación');
+    expect(fingerprint, 'review');
+    expect(recipe.blocks.single.exercises.single.sets.single.targetValue, 650);
+  });
+
   testWidgets('crea desde Mis sesiones y abre la asignación existente', (
     t,
   ) async {

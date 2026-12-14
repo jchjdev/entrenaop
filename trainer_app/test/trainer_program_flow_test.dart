@@ -208,6 +208,41 @@ Future<void> openProgramDialog(
 
 void main() {
   testWidgets(
+    'volver al programa cierra la vista previa y mantiene el programa',
+    (tester) async {
+      final router = GoRouter(
+        initialLocation: '/program',
+        routes: [
+          ShellRoute(
+            builder: (_, state, child) =>
+                TrainerShell(location: state.uri.path, child: child),
+            routes: [
+              GoRoute(
+                path: '/program',
+                builder: (_, _) => TrainerProgramDetailPage(
+                  repository: ProgramFixture(),
+                  workouts: WorkoutFixture(),
+                  programId: 'program',
+                ),
+              ),
+            ],
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpAndSettle();
+      await visibleTap(tester, find.text('Fuerza A').first);
+      expect(find.byType(Dialog), findsOneWidget);
+      await tester.tap(find.text('Volver al programa'));
+      await tester.pumpAndSettle();
+      expect(find.byType(Dialog), findsNothing);
+      expect(find.text('Preparación de dominadas'), findsOneWidget);
+      expect(router.state.uri.path, '/program');
+    },
+  );
+
+  testWidgets(
     'cambiar un programa ya elegido carga su biblioteca bajo demanda',
     (tester) async {
       final repo = ProgramFixture();

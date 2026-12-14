@@ -11,10 +11,12 @@ class TrainerTechniquePage extends StatefulWidget {
     super.key,
     required this.repository,
     required this.assignmentId,
+    this.initialVideoId,
     this.onVideoRead,
   });
   final TrainerMediaRepository repository;
   final String assignmentId;
+  final String? initialVideoId;
   final Future<void> Function(String)? onVideoRead;
   @override
   State<TrainerTechniquePage> createState() => _TrainerTechniquePageState();
@@ -189,6 +191,12 @@ class _TrainerTechniquePageState extends State<TrainerTechniquePage> {
           );
         }
         final clips = snapshot.data!;
+        final ordered = widget.initialVideoId == null
+            ? clips
+            : [
+                ...clips.where((clip) => clip['id'] == widget.initialVideoId),
+                ...clips.where((clip) => clip['id'] != widget.initialVideoId),
+              ];
         return ListView(
           padding: const EdgeInsets.all(20),
           children: [
@@ -202,7 +210,7 @@ class _TrainerTechniquePageState extends State<TrainerTechniquePage> {
                   'Todavía no hay vídeos compartidos de esta sesión.',
                 ),
               ),
-            for (final clip in clips)
+            for (final clip in ordered)
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(20),

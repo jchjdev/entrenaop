@@ -1,10 +1,8 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:trainer_access/authenticated_rpc.dart';
-import 'package:workout_core/workout_draft_codec.dart';
-import 'package:workout_core/workout_draft_validator.dart';
+import 'package:trainer_access/trainer_assignment_changes.dart';
 import 'package:workout_core/workout_template.dart';
 
-import 'trainer_calendar_date.dart';
 import 'trainer_workout_repository.dart';
 
 class TrainerAssignmentContext {
@@ -108,16 +106,15 @@ class SupabaseTrainerOperationsRepository
     String? note,
     CreatePersonalWorkoutInput? recipe,
   }) async {
-    if (recipe != null) validateWorkoutDraft(recipe);
-    await _rpc('change_trainer_assignment_reviewed', {
-      'p_fingerprint': fingerprint,
-      'p_operation_id': operationId,
-      'p_id': assignment.id,
-      'p_expected_revision': assignment.revision,
-      'p_date': trainerCalendarDate(date),
-      'p_note': note,
-      'p_recipe': recipe == null ? null : workoutDraftToJson(recipe),
-    });
+    await SupabaseTrainerAssignmentChanges(client, userId).apply(
+      operationId: operationId,
+      id: assignment.id,
+      revision: assignment.revision,
+      date: date,
+      fingerprint: fingerprint,
+      note: note,
+      recipe: recipe,
+    );
   }
 
   @override
@@ -127,19 +124,17 @@ class SupabaseTrainerOperationsRepository
     String? note,
     CreatePersonalWorkoutInput? recipe,
   }) async {
-    if (recipe != null) validateWorkoutDraft(recipe);
-    final data = WorkoutJson.from(
-      await _rpc('preview_trainer_assignment_change', {
-        'p_id': assignment.id,
-        'p_expected_revision': assignment.revision,
-        'p_date': trainerCalendarDate(date),
-        'p_note': note,
-        'p_recipe': recipe == null ? null : workoutDraftToJson(recipe),
-      }) as Map,
-    );
+    final review = await SupabaseTrainerAssignmentChanges(client, userId)
+        .preview(
+          id: assignment.id,
+          revision: assignment.revision,
+          date: date,
+          note: note,
+          recipe: recipe,
+        );
     return TrainerAssignmentChangePreview(
-      fingerprint: data['fingerprint'] as String,
-      hasDateCoincidence: data['has_date_coincidence'] as bool,
+      fingerprint: review.fingerprint,
+      hasDateCoincidence: review.hasDateCoincidence,
     );
   }
 

@@ -26,23 +26,27 @@ StatefulShellBranch coachWorkspaceBranch(WorkflowExitRegistry exits) {
       ),
     ),
   );
-  GoRoute planning(String path, Widget Function(GoRouterState) page) =>
-      materialAppRoute(
-        path: path,
-        onExit: (_, state) => exits.requestExit(state.pageKey),
-        builder: (context, state) => WorkflowExitScope(
-          controller: exits.controller(state.pageKey),
-          child: CoachWorkspaceScope.of(context).planning == null
-              ? const Scaffold(
-                  body: Center(
-                    child: Text(
-                      'No se ha podido abrir la planificación. Vuelve al resumen e inténtalo de nuevo.',
-                    ),
-                  ),
-                )
-              : page(state),
-        ),
-      );
+  GoRoute planning(
+    String path,
+    Widget Function(GoRouterState) page, {
+    List<RouteBase> routes = const [],
+  }) => materialAppRoute(
+    path: path,
+    routes: routes,
+    onExit: (_, state) => exits.requestExit(state.pageKey),
+    builder: (context, state) => WorkflowExitScope(
+      controller: exits.controller(state.pageKey),
+      child: CoachWorkspaceScope.of(context).planning == null
+          ? const Scaffold(
+              body: Center(
+                child: Text(
+                  'No se ha podido abrir la planificación. Vuelve al resumen e inténtalo de nuevo.',
+                ),
+              ),
+            )
+          : page(state),
+    ),
+  );
   DateTime? day(GoRouterState state) {
     final raw = state.uri.queryParameters['day'],
         d = DateTime.tryParse(state.uri.queryParameters['day'] ?? '');
@@ -70,23 +74,6 @@ StatefulShellBranch coachWorkspaceBranch(WorkflowExitRegistry exits) {
                   planning(
                     'exercises',
                     (_) => const CoachExerciseLibraryPage(),
-                  ),
-                  planning(
-                    'library',
-                    (state) => CoachLibraryPage(
-                      pick: state.uri.queryParameters['pick'] == '1',
-                    ),
-                  ),
-                  planning(
-                    'library/new',
-                    (_) => const CoachSessionEditorPage(),
-                  ),
-                  planning(
-                    'library/:sessionId',
-                    (state) => CoachSessionPreviewPage(
-                      id: state.pathParameters['sessionId']!,
-                      pick: state.uri.queryParameters['pick'] == '1',
-                    ),
                   ),
                   planning(
                     'choose-client',
@@ -145,6 +132,12 @@ StatefulShellBranch coachWorkspaceBranch(WorkflowExitRegistry exits) {
                     ),
                   ),
                   planning(
+                    'adapt/:id',
+                    (state) => CoachAdaptAssignmentPage(
+                      assignmentId: state.pathParameters['id']!,
+                    ),
+                  ),
+                  planning(
                     'withdraw/:id',
                     (state) => CoachScheduleActionPage(
                       id: state.pathParameters['id']!,
@@ -185,6 +178,7 @@ StatefulShellBranch coachWorkspaceBranch(WorkflowExitRegistry exits) {
                     builder: (_, state) => CoachTechniquePage(
                       key: ValueKey(state.pathParameters['assignmentId']),
                       assignmentId: state.pathParameters['assignmentId']!,
+                      initialVideoId: state.uri.queryParameters['video'],
                     ),
                   ),
                 ],
@@ -230,6 +224,27 @@ StatefulShellBranch coachWorkspaceBranch(WorkflowExitRegistry exits) {
                 path: '/coach/messages',
                 builder: (_, _) => const CoachClientsPage(messages: true),
                 routes: [conversation(':relationId')],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              planning(
+                '/coach/library',
+                (state) => CoachLibraryPage(
+                  key: ValueKey(state.uri.queryParameters['pick']),
+                  pick: state.uri.queryParameters['pick'] == '1',
+                ),
+                routes: [
+                  planning('new', (_) => const CoachSessionEditorPage()),
+                  planning(
+                    ':sessionId',
+                    (state) => CoachSessionPreviewPage(
+                      id: state.pathParameters['sessionId']!,
+                      pick: state.uri.queryParameters['pick'] == '1',
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

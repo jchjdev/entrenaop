@@ -19,13 +19,16 @@ class _CoachShellState extends State<CoachShell> {
       '/coach/agenda',
       '/coach/clients',
       '/coach/messages',
+      '/coach/library',
     },
     navigationShell: () => widget.navigationShell,
   );
 
   @override
   Widget build(BuildContext context) {
-    final unread = CoachWorkspaceScope.of(context).controller.unread;
+    final controller = CoachWorkspaceScope.of(context).controller;
+    final unread = controller.unread;
+    final pending = controller.pendingFollowUp;
     return NotificationListener<Notification>(
       onNotification: (notification) =>
           _sectionNavigation.observeScroll(context, notification),
@@ -36,8 +39,12 @@ class _CoachShellState extends State<CoachShell> {
           onDestinationSelected: (index) =>
               _sectionNavigation.selectDestination(context, index),
           destinations: [
-            const NavigationDestination(
-              icon: Icon(Icons.dashboard_outlined),
+            NavigationDestination(
+              icon: Badge.count(
+                count: pending,
+                isLabelVisible: pending > 0,
+                child: const Icon(Icons.dashboard_outlined),
+              ),
               label: 'Resumen',
             ),
             const NavigationDestination(
@@ -55,6 +62,10 @@ class _CoachShellState extends State<CoachShell> {
                 child: const Icon(Icons.chat_bubble_outline),
               ),
               label: 'Mensajes',
+            ),
+            const NavigationDestination(
+              icon: Icon(Icons.library_books_outlined),
+              label: 'Sesiones',
             ),
           ],
         ),

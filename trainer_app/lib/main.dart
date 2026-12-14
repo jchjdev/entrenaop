@@ -12,6 +12,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:trainer_access/trainer_invitation_link.dart';
 import 'package:trainer_access/trainer_notifications.dart';
+import 'package:trainer_access/trainer_technique_inbox.dart';
 import 'package:trainer_access/trainer_appointments.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -545,6 +546,10 @@ class _TrainerAppState extends State<TrainerApp> {
             key: ValueKey('trainer-shell-$identity'),
             guide: guide,
             loadInbox: identity == null ? null : messages.inbox,
+            loadReviews: identity == null ? null : operations().reviews,
+            loadTechnique: identity == null
+                ? null
+                : SupabaseTrainerTechniqueInbox(widget.client, identity).load,
             messageChanges: _messageChanges,
             location: state.uri.path.startsWith('/clients/$identity')
                 ? '/self'
@@ -737,6 +742,7 @@ class _TrainerAppState extends State<TrainerApp> {
                 ),
                 repository: media(),
                 assignmentId: state.pathParameters['id']!,
+                initialVideoId: state.uri.queryParameters['video'],
                 onVideoRead: SupabaseCoachNotificationRepository(
                   widget.client,
                   identity!,

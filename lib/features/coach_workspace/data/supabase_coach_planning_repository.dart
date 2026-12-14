@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:trainer_access/authenticated_rpc.dart';
 import 'package:trainer_access/published_warmup_catalog.dart';
 import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/trainer_assignment_changes.dart';
 import 'package:trainer_access/trainer_appointments.dart';
 import 'package:trainer_access/trainer_followup.dart';
 import 'package:trainer_access/trainer_followup_codec.dart';
@@ -168,6 +169,47 @@ class SupabaseCoachPlanningRepository implements CoachPlanningRepository {
       'p_note': previous.note,
       'p_recipe': null,
     });
+  }
+
+  @override
+  Future<TrainerAssignmentChangeReview> previewAdaptation(
+    CoachAssignment assignment,
+    CreatePersonalWorkoutInput recipe,
+  ) {
+    final revision = _adaptableRevision(assignment);
+    return SupabaseTrainerAssignmentChanges(client, owner).preview(
+      id: assignment.id,
+      revision: revision,
+      date: assignment.date,
+      note: assignment.note,
+      recipe: recipe,
+    );
+  }
+
+  @override
+  Future<void> adapt(
+    String operationId,
+    CoachAssignment assignment,
+    CreatePersonalWorkoutInput recipe,
+    String fingerprint,
+  ) {
+    final revision = _adaptableRevision(assignment);
+    return SupabaseTrainerAssignmentChanges(client, owner).apply(
+      operationId: operationId,
+      id: assignment.id,
+      revision: revision,
+      date: assignment.date,
+      note: assignment.note,
+      recipe: recipe,
+      fingerprint: fingerprint,
+    );
+  }
+
+  int _adaptableRevision(CoachAssignment assignment) {
+    if (!assignment.canAdapt) {
+      throw StateError('Solo puedes adaptar una pauta pendiente sin iniciar.');
+    }
+    return assignment.planningRevision!;
   }
 
   @override

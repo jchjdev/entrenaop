@@ -264,15 +264,9 @@ class _CoachPlanningAgendaPageState extends State<CoachPlanningAgendaPage> {
         : [_day];
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Agenda de alumnos'),
+        title: const Text('Agenda'),
         actions: [
           const WorkspaceReturnAction(),
-          if (planning != null)
-            IconButton(
-              tooltip: 'Mis sesiones',
-              icon: const Icon(Icons.library_books_outlined),
-              onPressed: () => context.push('/coach/library'),
-            ),
           IconButton(
             tooltip: 'Filtros',
             icon: const Icon(Icons.filter_list),

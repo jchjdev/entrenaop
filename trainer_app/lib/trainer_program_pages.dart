@@ -55,7 +55,7 @@ class _TrainerProgramDetailPageState extends State<TrainerProgramDetailPage> {
       if (template == null) throw StateError('Sesión no disponible');
       await showDialog<void>(
         context: context,
-        builder: (_) => Dialog(
+        builder: (dialog) => Dialog(
           insetPadding: const EdgeInsets.all(12),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 900, maxHeight: 800),
@@ -65,7 +65,7 @@ class _TrainerProgramDetailPageState extends State<TrainerProgramDetailPage> {
               children: [
                 WorkoutTemplateContent(template: template),
                 TextButton(
-                  onPressed: () => Navigator.pop(context),
+                  onPressed: () => Navigator.pop(dialog),
                   child: const Text('Volver al programa'),
                 ),
               ],

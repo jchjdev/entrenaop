@@ -36,6 +36,11 @@ class CoachAssignmentActions extends StatelessWidget {
         tooltip: 'Opciones de la sesión',
         onSelected: open,
         itemBuilder: (_) => [
+          if (assignment.canAdapt)
+            PopupMenuItem(
+              value: '/coach/adapt/${Uri.encodeComponent(assignment.id)}',
+              child: const Text('Adaptar pauta'),
+            ),
           if (assignment.templateId != null)
             PopupMenuItem(
               value: coachPlanningRoute(
@@ -63,6 +68,13 @@ class CoachAssignmentActions extends StatelessWidget {
       spacing: 8,
       runSpacing: 8,
       children: [
+        if (assignment.canAdapt)
+          OutlinedButton.icon(
+            icon: const Icon(Icons.tune),
+            label: const Text('Adaptar pauta'),
+            onPressed: () =>
+                open('/coach/adapt/${Uri.encodeComponent(assignment.id)}'),
+          ),
         if (assignment.templateId != null)
           OutlinedButton.icon(
             icon: const Icon(Icons.repeat),

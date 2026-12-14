@@ -13,6 +13,11 @@ import 'package:workout_editor_ui/workout_template_content.dart';
 
 import '../../../core/navigation/workflow_exit_guard.dart';
 import '../domain/coach_planning_repository.dart';
+import '../domain/coach_workspace_repository.dart';
+
+import 'package:workout_core/workout_draft_codec.dart';
+import 'package:workout_editor_ui/editor_work_checkpoint.dart';
+
 import 'coach_mobile_style.dart';
 import 'coach_pages.dart';
 import 'coach_workspace_scope.dart';
@@ -176,7 +181,7 @@ class _CoachLibraryPageState extends State<CoachLibraryPage> {
     final repo = CoachWorkspaceScope.of(context).planning!;
     return CoachPagedList<CoachLibrarySession>(
       key: ValueKey(_revision),
-      title: 'Mis sesiones',
+      title: widget.pick ? 'Elegir sesión' : 'Biblioteca de sesiones',
       pageSize: 50,
       load: (before) => repo.sessions(before: before),
       filter: (s, q) => s.name.toLowerCase().contains(q),
@@ -213,7 +218,11 @@ class _CoachLibraryPageState extends State<CoachLibraryPage> {
 }
 
 class CoachSessionEditorPage extends StatefulWidget {
-  const CoachSessionEditorPage({super.key});
+  const CoachSessionEditorPage({super.key, this.assignment, this.original})
+    : assert((assignment == null) == (original == null));
+
+  final CoachAssignment? assignment;
+  final WorkoutTemplate? original;
 
   @override
   State<CoachSessionEditorPage> createState() => _CoachSessionEditorPageState();
@@ -221,11 +230,55 @@ class CoachSessionEditorPage extends StatefulWidget {
 
 class _CoachSessionEditorPageState extends State<CoachSessionEditorPage> {
   final _operationId = trainerMessageOperationId();
+  String? _pendingRecipe;
+  String? _fingerprint;
+
+  Future<String> _save(
+    CoachPlanningRepository repo,
+    CreatePersonalWorkoutInput recipe,
+  ) async {
+    final assignment = widget.assignment;
+    if (assignment == null) return repo.createSession(_operationId, recipe);
+
+    final stamp = canonicalEditorState(workoutDraftToJson(recipe));
+    if (_pendingRecipe != null && _pendingRecipe != stamp) {
+      throw const FormatException(
+        'Hay un guardado sin confirmar. Reintenta con los mismos cambios o vuelve a abrir la pauta.',
+      );
+    }
+    if (_fingerprint == null) {
+      final review = await repo.previewAdaptation(assignment, recipe);
+      if (!mounted) throw StateError('La edición se ha cerrado.');
+      if (review.hasDateCoincidence) {
+        final confirmed = await coachConfirm(
+          context,
+          'Coincidencia en la agenda',
+          'Ese día hay otra sesión pautada. Al guardar se conservan ambas.',
+          action: 'Guardar adaptación',
+        );
+        if (!confirmed || !mounted) {
+          throw const FormatException('Adaptación sin guardar.');
+        }
+      }
+      // Si se pierde la respuesta, el reintento conserva receta, revisión e
+      // identificador. El servidor puede devolver la escritura ya aplicada.
+      _pendingRecipe = stamp;
+      _fingerprint = review.fingerprint;
+    }
+    await repo.adapt(_operationId, assignment, recipe, _fingerprint!);
+    return assignment.id;
+  }
 
   @override
   Widget build(BuildContext context) {
     final repo = CoachWorkspaceScope.of(context).planning!;
+    final assignment = widget.assignment;
+    final retained = {
+      for (final block in widget.original?.blocks ?? const <WorkoutBlock>[])
+        for (final item in block.items) item.exerciseId,
+    };
     return WorkoutEditorPage(
+      originalTemplate: widget.original,
       loadWarmups: repo.warmups,
       loadExercises: () async => [
         for (final catalog in await Future.wait([
@@ -233,7 +286,8 @@ class _CoachSessionEditorPageState extends State<CoachSessionEditorPage> {
           repo.exercises(official: false),
         ]))
           for (final exercise in catalog)
-            if (exercise.current && exercise.id != runningExerciseId)
+            if ((exercise.current || retained.contains(exercise.id)) &&
+                exercise.id != runningExerciseId)
               WorkoutEditorExercise(
                 id: exercise.id,
                 name: exercise.name,
@@ -242,15 +296,58 @@ class _CoachSessionEditorPageState extends State<CoachSessionEditorPage> {
                 muscleGroups: exerciseMuscleLabels(exercise.muscleGroups),
                 equipment: exercise.equipment,
                 catalogScope: exercise.official ? 'EntrenaOP' : 'Míos',
+                selectable: exercise.current,
               ),
       ],
-      onSave: (input) => repo.createSession(_operationId, input),
-      onSaved: (id) => context.pop(id),
-      title: 'Crear sesión privada',
-      heading: 'Diseña tu entrenamiento',
-      instructions: 'Guárdalo en Mis sesiones para asignarlo a tus alumnos.',
-      saveLabel: 'Guardar sesión',
-      saveErrorMessage: 'No se pudo confirmar el guardado. Reintenta con los mismos datos si falló la conexión.',
+      onSave: (input) => _save(repo, input),
+      onSaved: (id) => context.pop(assignment == null ? id : true),
+      title: assignment == null ? 'Crear sesión privada' : 'Adaptar pauta',
+      heading: assignment == null
+          ? 'Diseña tu entrenamiento'
+          : 'Entrenamiento de ${assignment.clientName}',
+      instructions: assignment == null
+          ? 'Guárdalo en tu biblioteca para asignarlo a tus alumnos.'
+          : 'Los cambios se aplican solo a esta pauta de la agenda.',
+      saveLabel: assignment == null ? 'Guardar sesión' : 'Guardar adaptación',
+      saveErrorMessage: assignment == null
+          ? 'No se pudo confirmar el guardado. Reintenta con los mismos datos si falló la conexión.'
+          : 'No se pudo guardar la adaptación. Reintenta con los mismos cambios o vuelve a abrir la pauta para comprobar su estado.',
+    );
+  }
+}
+
+class CoachAdaptAssignmentPage extends StatelessWidget {
+  const CoachAdaptAssignmentPage({super.key, required this.assignmentId});
+
+  final String assignmentId;
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = CoachWorkspaceScope.of(context);
+    return CoachLoad(
+      load: () async {
+        final assignment = await scope.controller.repository.assignment(
+          assignmentId,
+        );
+        final template = assignment.canAdapt
+            ? await scope.planning!.template(assignment.templateId!)
+            : null;
+        return (assignment, template);
+      },
+      builder: (context, data, _) => data.$2 == null
+          ? Scaffold(
+              appBar: AppBar(title: const Text('Adaptar pauta')),
+              body: const Center(
+                child: Text(
+                  'Solo se puede adaptar una pauta pendiente sin iniciar.',
+                ),
+              ),
+            )
+          : CoachSessionEditorPage(
+              key: ValueKey((data.$1.id, data.$1.planningRevision)),
+              assignment: data.$1,
+              original: data.$2,
+            ),
     );
   }
 }

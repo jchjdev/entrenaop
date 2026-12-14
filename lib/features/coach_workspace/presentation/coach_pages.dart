@@ -208,6 +208,8 @@ class CoachSummaryPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final scope = CoachWorkspaceScope.of(context);
     final repo = scope.controller.repository;
+    final reviews = scope.controller.reviews;
+    final technique = scope.controller.technique;
     final today = DateUtils.dateOnly(DateTime.now());
     return Scaffold(
       appBar: AppBar(
@@ -216,13 +218,12 @@ class CoachSummaryPage extends StatelessWidget {
       ),
       body: CoachLoad(
         key: ValueKey(today),
-        load: () => (
-          repo.agenda(today, today),
-          repo.reviews(),
-          repo.pendingTechnique(),
-        ).wait,
-        builder: (context, data, refresh) => RefreshIndicator(
-          onRefresh: () async => refresh(),
+        load: () => repo.agenda(today, today),
+        builder: (context, agenda, refresh) => RefreshIndicator(
+          onRefresh: () async {
+            refresh();
+            await scope.controller.refresh();
+          },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
@@ -231,6 +232,11 @@ class CoachSummaryPage extends StatelessWidget {
                 'Hoy · ${coachDate(today)}',
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
+              if (scope.controller.followUpFailed)
+                TextButton(
+                  onPressed: scope.controller.refresh,
+                  child: const Text('Reintentar avisos de alumnos'),
+                ),
               const SizedBox(height: 16),
               LayoutBuilder(
                 builder: (context, size) {
@@ -247,14 +253,14 @@ class CoachSummaryPage extends StatelessWidget {
                     ),
                     _CoachMetric(
                       label: 'Resultados',
-                      count: data.$2.length,
+                      count: reviews.length,
                       icon: Icons.fact_check_outlined,
                       stacked: stacked,
                       onTap: () => context.push('/coach/reviews'),
                     ),
                     _CoachMetric(
                       label: 'Vídeos',
-                      count: data.$3.length,
+                      count: technique.length,
                       icon: Icons.video_library_outlined,
                       stacked: stacked,
                       onTap: () => context.push('/coach/videos'),
@@ -286,34 +292,37 @@ class CoachSummaryPage extends StatelessWidget {
                 action: 'Ver agenda',
                 onAction: () => context.go('/coach/agenda'),
               ),
-              if (data.$1.isEmpty)
+              if (agenda.isEmpty)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 12),
                   child: Text('No tienes entrenamientos pautados para hoy.'),
                 ),
-              for (final item in data.$1.take(3))
+              for (final item in agenda.take(3))
                 CoachAssignmentTile(item: item),
-              if (data.$2.isNotEmpty) ...[
+              if (reviews.isNotEmpty) ...[
                 CoachSectionHeading(
                   title: 'Resultados por revisar',
                   action: 'Ver todos',
                   onAction: () => context.push('/coach/reviews'),
                 ),
-                for (final item in data.$2.take(2))
+                for (final item in reviews.take(2))
                   CoachAssignmentTile(item: item),
               ],
-              if (data.$3.isNotEmpty) ...[
+              if (technique.isNotEmpty) ...[
                 CoachSectionHeading(
                   title: 'Técnica por revisar',
                   action: 'Ver vídeos',
                   onAction: () => context.push('/coach/videos'),
                 ),
-                for (final clip in data.$3.take(2))
+                for (final clip in technique.take(2))
                   CoachTechniqueTile(item: clip),
               ],
               const SizedBox(height: 16),
               OutlinedButton.icon(
-                onPressed: refresh,
+                onPressed: () {
+                  refresh();
+                  scope.controller.refresh();
+                },
                 icon: const Icon(Icons.refresh),
                 label: const Text('Actualizar resumen'),
               ),
@@ -679,7 +688,10 @@ class CoachTechniqueTile extends StatelessWidget {
     subtitle: '${item.name} · ${coachDate(item.createdAt.toLocal())}',
     icon: Icons.video_library_outlined,
     onTap: () => context.push(
-      '/coach/technique/${Uri.encodeComponent(item.assignmentId)}',
+      Uri(
+        path: '/coach/technique/${item.assignmentId}',
+        queryParameters: {'video': item.id},
+      ).toString(),
     ),
   );
 }

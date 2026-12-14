@@ -1,6 +1,7 @@
 import 'package:entrenaop/features/coach_workspace/domain/coach_planning_repository.dart';
 import 'package:entrenaop/features/coach_workspace/domain/coach_workspace_repository.dart';
 import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/trainer_assignment_changes.dart';
 import 'package:trainer_access/trainer_appointments.dart';
 import 'package:trainer_access/trainer_followup.dart';
 import 'package:trainer_access/trainer_followup_codec.dart';
@@ -20,6 +21,8 @@ TrainerClient planningPerson([String id = 'isabel']) => TrainerClient.fromJson({
 class FakeCoachPlanning implements CoachPlanningRepository {
   int reads = 0;
   bool failAssignment = false;
+  final adaptations =
+      <(String, CoachAssignment, CreatePersonalWorkoutInput, String)>[];
   final createdSessions = <CreatePersonalWorkoutInput>[];
   final assigned = <Map<String, Object>>[],
       moved = <Map<String, Object>>[],
@@ -106,6 +109,22 @@ class FakeCoachPlanning implements CoachPlanningRepository {
       'revision': previous.planningRevision ?? 0,
       'date': appointmentDay(day),
     });
+  }
+
+  @override
+  Future<TrainerAssignmentChangeReview> previewAdaptation(
+    CoachAssignment assignment,
+    CreatePersonalWorkoutInput recipe,
+  ) async => (fingerprint: 'review', hasDateCoincidence: true);
+
+  @override
+  Future<void> adapt(
+    String operationId,
+    CoachAssignment assignment,
+    CreatePersonalWorkoutInput recipe,
+    String fingerprint,
+  ) async {
+    adaptations.add((operationId, assignment, recipe, fingerprint));
   }
 
   @override

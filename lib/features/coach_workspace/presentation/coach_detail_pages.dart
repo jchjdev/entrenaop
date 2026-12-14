@@ -264,8 +264,13 @@ Future<void> coachTextAction(
 }
 
 class CoachTechniquePage extends StatelessWidget {
-  const CoachTechniquePage({super.key, required this.assignmentId});
+  const CoachTechniquePage({
+    super.key,
+    required this.assignmentId,
+    this.initialVideoId,
+  });
   final String assignmentId;
+  final String? initialVideoId;
   @override
   Widget build(BuildContext context) {
     final scope = CoachWorkspaceScope.of(context);
@@ -290,7 +295,10 @@ class CoachTechniquePage extends StatelessWidget {
                 padding: EdgeInsets.all(24),
                 child: Text('Todavía no hay vídeos compartidos.'),
               ),
-            for (final clip in clips)
+            for (final clip in [
+              ...clips.where((clip) => clip['id'] == initialVideoId),
+              ...clips.where((clip) => clip['id'] != initialVideoId),
+            ])
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -369,7 +377,8 @@ class CoachTechniquePage extends StatelessWidget {
     double second,
     VoidCallback refresh,
   ) async {
-    final repo = CoachWorkspaceScope.of(context).controller.repository;
+    final controller = CoachWorkspaceScope.of(context).controller;
+    final repo = controller.repository;
     await coachTextAction(
       context,
       title: 'Corrección de técnica',
@@ -380,7 +389,10 @@ class CoachTechniquePage extends StatelessWidget {
       save: (operation, text, second) =>
           repo.feedback(operation, clip['id'] as String, second, text),
     );
-    if (context.mounted) refresh();
+    if (context.mounted) {
+      refresh();
+      await controller.refresh();
+    }
   }
 }
 

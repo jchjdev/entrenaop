@@ -1,6 +1,7 @@
 import 'package:trainer_access/trainer_calendar.dart';
 import 'package:trainer_access/trainer_access.dart';
 import 'package:trainer_access/trainer_messages.dart';
+import 'package:trainer_access/trainer_technique_inbox.dart';
 import 'package:workout_core/professional_opposition_goal.dart';
 import 'package:workout_core/workout_template.dart';
 
@@ -31,6 +32,11 @@ class CoachAssignment {
   final int? planningRevision;
   final DateTime date, createdAt;
   final DateTime? changedAt;
+  bool get canAdapt =>
+      status == 'planned' &&
+      executionId == null &&
+      planningRevision != null &&
+      templateId != null;
   String get statusLabel => switch (status) {
     'planned' => 'Pendiente',
     'in_progress' => 'En curso',
@@ -48,17 +54,7 @@ class CoachClientDetail {
   final ProfessionalOppositionGoal goal;
 }
 
-class CoachTechniquePending {
-  const CoachTechniquePending({
-    required this.id,
-    required this.assignmentId,
-    required this.createdAt,
-    required this.clientName,
-    required this.name,
-  });
-  final String id, assignmentId, clientName, name;
-  final DateTime createdAt;
-}
+typedef CoachTechniquePending = TrainerTechniquePending;
 
 abstract class CoachWorkspaceRepository {
   /// Identidad personal fijada al crear el repositorio autenticado.
