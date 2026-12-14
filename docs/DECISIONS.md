@@ -4,9 +4,15 @@
 avisos visuales cuando un alumno comparte técnica o termina un entrenamiento,
 adaptar pautas desde el móvil y dar a la biblioteca profesional un destino
 «Sesiones». En la vista del deportista confirma una campana interactiva con
-el color ligado a la activación de avisos en el dispositivo y un contador
-independiente para los avisos sin leer.
+el color ligado a la activación de avisos en el dispositivo y un contador de
+avisos sin leer en el selector de la bandeja.
 [Recorrido profesional](TRAINER_MOBILE_WORKSPACE.md#avisos-y-adaptaciones-desde-el-móvil--14122026).
+
+**Acceso directo a avisos y horarios · 14/12/2026.** Tras probar la 113 en el
+iPhone, Javier aclara que la campana debe abrir directamente el interruptor de
+avisos, los recordatorios y el horario de descanso. «Resumen» y «Avisos»
+siguen siendo el selector del seguimiento y la bandeja en Preparador.
+En el espacio profesional, «Sesiones» queda entre «Agenda» y «Alumnos».
 
 **Creación de sesiones desde Preparador en el móvil · 13/12/2026.** Javier
 confirma que el recorrido se dirige a todos los preparadores habilitados.

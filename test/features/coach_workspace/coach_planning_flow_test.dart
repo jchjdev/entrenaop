@@ -100,17 +100,28 @@ Future<void> tapText(WidgetTester t, String text) async {
 }
 
 void main() {
-  testWidgets('Sesiones es un destino profesional junto a Agenda', (t) async {
+  testWidgets('Sesiones ocupa el centro de la barra profesional', (t) async {
     final router = await mount(t, FakeCoachPlanning(), '/coach/agenda');
-    final tab = find.descendant(
-      of: find.byType(NavigationBar),
-      matching: find.text('Sesiones'),
+    final bar = find.byType(NavigationBar);
+    expect(
+      t
+          .widget<NavigationBar>(bar)
+          .destinations
+          .cast<NavigationDestination>()
+          .map((destination) => destination.label),
+      ['Resumen', 'Agenda', 'Sesiones', 'Alumnos', 'Mensajes'],
     );
     expect(find.byTooltip('Mis sesiones'), findsNothing);
-    await t.tap(tab);
-    await t.pumpAndSettle();
-    expect(router.state.uri.path, '/coach/library');
-    expect(find.text('Biblioteca de sesiones'), findsOneWidget);
+    for (final (label, route, index) in [
+      ('Sesiones', '/coach/library', 2),
+      ('Alumnos', '/coach/clients', 3),
+      ('Mensajes', '/coach/messages', 4),
+    ]) {
+      await t.tap(find.descendant(of: bar, matching: find.text(label)));
+      await t.pumpAndSettle();
+      expect(router.state.uri.path, route);
+      expect(t.widget<NavigationBar>(bar).selectedIndex, index);
+    }
   });
 
   testWidgets('adapta solo la pauta pendiente y confirma las coincidencias', (

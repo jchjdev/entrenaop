@@ -5,6 +5,9 @@ import 'package:entrenaop/features/trainers/presentation/pages/professional_hub_
 import 'package:entrenaop/features/trainers/presentation/widgets/home_professional_hub.dart';
 import 'package:entrenaop/features/trainers/presentation/student_navigation.dart';
 import 'package:entrenaop/features/notifications/push_notifications_scope.dart';
+import 'package:entrenaop/features/notifications/notice_preferences.dart';
+import 'package:entrenaop/features/notifications/push_notifications.dart';
+import 'package:entrenaop/features/profile/presentation/pages/profile_notifications_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -142,8 +145,7 @@ void main() {
     addTearDown(router.dispose);
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Volver al resumen del preparador'));
-    await tester.pumpAndSettle();
+    await press(tester, 'Resumen');
     expect(router.state.uri.queryParameters['view'], isNull);
     expect(find.text('Formulario recibido a'), findsNothing);
     router.go('/my-trainer?view=notices');
@@ -204,40 +206,82 @@ void main() {
       expect(find.text('No hay avisos en esta categoría.'), findsNothing);
       await press(tester, 'Vínculo e historial con mi preparador');
       expect(opened, ['/profile/trainer']);
-      await tester.tap(find.byTooltip('Avisos'));
-      await tester.pumpAndSettle();
+      await press(tester, 'Avisos');
       expect(find.text('No hay avisos en esta categoría.'), findsOneWidget);
     },
   );
 
-  testWidgets('la campana refleja el ajuste local y conserva los avisos', (
+  testWidgets('la campana abre los horarios y Avisos abre la bandeja', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(390, 950);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final push = push_fixtures.Fixture();
     addTearDown(push.coordinator.dispose);
+    push.backend.config = const PushConfiguration(
+      true,
+      'push-fixture',
+      preferences: NoticePreferences(
+        reminderMode: 'previousDay',
+        reminderMinute: 1080,
+      ),
+    );
     await push.coordinator.setAccount(push_fixtures.a);
     final repository = NoticeFixture()
       ..data = snapshot(items: [notice('a')], unread: 1);
-    await tester.pumpWidget(
-      MaterialApp(
-        home: PushNotificationsScope(
-          coordinator: push.coordinator,
-          child: ProfessionalHubPage(repository: repository, userId: 'owner'),
+    final router = GoRouter(
+      initialLocation: '/my-trainer',
+      routes: [
+        GoRoute(
+          path: '/my-trainer',
+          builder: (_, state) => ProfessionalHubPage(
+            repository: repository,
+            userId: 'owner',
+            focusNotices: state.uri.queryParameters['view'] == 'notices',
+          ),
+          routes: [
+            GoRoute(
+              path: 'notice-settings',
+              builder: (_, _) =>
+                  const ProfileNotificationsPage(fromTrainer: true),
+            ),
+          ],
         ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      PushNotificationsScope(
+        coordinator: push.coordinator,
+        child: MaterialApp.router(routerConfig: router),
       ),
     );
     await tester.pumpAndSettle();
     expect(find.byType(StudentPushSettings), findsNothing);
     expect(find.byIcon(Icons.notifications_off_outlined), findsOneWidget);
-    await tester.tap(find.byTooltip('Avisos · 1 sin leer'));
+    await tester.tap(find.byTooltip('Ajustes de avisos del preparador'));
     await tester.pumpAndSettle();
-    expect(find.text('Formulario recibido a'), findsOneWidget);
-    await press(tester, 'Ajustes de avisos');
+    expect(find.text('Avisos y horarios'), findsOneWidget);
+    expect(find.text('Formulario recibido a'), findsNothing);
+    expect(find.text('Cuándo recordarme el entrenamiento'), findsOneWidget);
+    expect(find.text('Hora del recordatorio'), findsOneWidget);
+    expect(find.text('Desde 22:00'), findsOneWidget);
+    expect(find.text('Hasta 08:00'), findsOneWidget);
     final toggle = find.widgetWithText(SwitchListTile, 'Avisos del preparador');
     expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
     await tester.tap(toggle);
     await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
+    await press(tester, 'Hora del recordatorio');
+    expect(find.byType(TimePickerDialog), findsOneWidget);
+    tester.state<NavigatorState>(find.byType(Navigator).last).pop();
+    await tester.pumpAndSettle();
+    router.pop();
+    await tester.pumpAndSettle();
     expect(find.byIcon(Icons.notifications_active_outlined), findsOneWidget);
+    await press(tester, 'Avisos · 1');
+    expect(find.text('Formulario recibido a'), findsOneWidget);
     expect(find.text('1 sin leer'), findsOneWidget);
     expect(repository.acknowledgements, isEmpty);
   });
@@ -300,7 +344,7 @@ void main() {
     expect(find.text('Tu espacio con el preparador'), findsNothing);
     await press(tester, 'Conversación con Isabel');
     expect(opened, ['/my-trainer/conversations/relation']);
-    expect(find.byTooltip('Avisos · 1 sin leer'), findsOneWidget);
+    expect(find.text('Avisos · 1'), findsOneWidget);
     expect(repository.acknowledgements, isEmpty);
   });
 

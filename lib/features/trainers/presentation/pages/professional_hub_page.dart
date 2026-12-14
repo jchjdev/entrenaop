@@ -286,7 +286,7 @@ class _ProfessionalHubPageState extends State<ProfessionalHubPage>
     onVisible: _load,
     child: Scaffold(
       appBar: AppBar(
-        title: Text(_showNotices ? 'Avisos del preparador' : 'Preparador'),
+        title: const Text('Preparador'),
         actions: [_noticeButton(context)],
       ),
       body: RefreshIndicator(
@@ -315,7 +315,26 @@ class _ProfessionalHubPageState extends State<ProfessionalHubPage>
                     child: const Text('Reintentar seguimiento'),
                   ),
                 ],
-                if (_showNotices) _noticeSettings(context),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    ChoiceChip(
+                      label: const Text('Resumen'),
+                      selected: !_showNotices,
+                      onSelected: (_) => _selectView(false),
+                    ),
+                    ChoiceChip(
+                      label: Text(
+                        (_data?.unreadCount ?? 0) > 0
+                            ? 'Avisos · ${_data!.unreadCount}'
+                            : 'Avisos',
+                      ),
+                      selected: _showNotices,
+                      onSelected: (_) => _selectView(true),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 16),
                 if (!_showNotices) ...[
                   if (_data case final data?)
@@ -427,38 +446,16 @@ class _ProfessionalHubPageState extends State<ProfessionalHubPage>
         push.serverAvailable &&
         push.enabled &&
         push.personalEnabled;
-    final count = _data?.unreadCount ?? 0;
     final colors = Theme.of(context).colorScheme;
     return IconButton(
-      tooltip: _showNotices
-          ? 'Volver al resumen del preparador'
-          : count > 0
-          ? 'Avisos · $count sin leer'
-          : 'Avisos',
-      onPressed: () => _selectView(!_showNotices),
-      icon: Badge.count(
-        count: count,
-        isLabelVisible: count > 0,
-        child: Icon(
-          enabled
-              ? Icons.notifications_active_outlined
-              : Icons.notifications_off_outlined,
-          color: enabled ? colors.primary : colors.onSurfaceVariant,
-        ),
+      tooltip: 'Ajustes de avisos del preparador',
+      onPressed: () => _openRoute('/my-trainer/notice-settings'),
+      icon: Icon(
+        enabled
+            ? Icons.notifications_active_outlined
+            : Icons.notifications_off_outlined,
+        color: enabled ? colors.primary : colors.onSurfaceVariant,
       ),
-    );
-  }
-
-  Widget _noticeSettings(BuildContext context) {
-    final push = PushNotificationsScope.maybeOf(context);
-    if (push == null || !push.available || !push.serverAvailable) {
-      return const SizedBox.shrink();
-    }
-    return ExpansionTile(
-      key: const PageStorageKey('student-professional-notice-settings'),
-      leading: const Icon(Icons.tune),
-      title: const Text('Ajustes de avisos'),
-      children: const [StudentPushSettings()],
     );
   }
 }

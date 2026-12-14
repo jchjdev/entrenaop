@@ -1,5 +1,11 @@
 # Desarrollo iOS en macOS
 
+## Canal habitual del iPhone de Javier
+
+Las versiones de ensayo que Javier recibe en su iPhone se distribuyen por
+TestFlight interno. La 113 se instaló directamente desde el Mac mini para
+verificarla y quedó sin enviar a Apple por indicación de Javier.
+
 ## Push en TestFlight interno
 
 El 12/12/2026 se comprueba que Push Notifications y HealthKit están activados

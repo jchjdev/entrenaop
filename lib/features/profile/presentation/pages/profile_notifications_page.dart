@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 class ProfileNotificationsPage extends StatelessWidget {
-  const ProfileNotificationsPage({super.key});
+  const ProfileNotificationsPage({super.key, this.fromTrainer = false});
+
+  final bool fromTrainer;
 
   @override
   Widget build(BuildContext context) {
@@ -12,11 +14,11 @@ class ProfileNotificationsPage extends StatelessWidget {
     final ready = push != null && push.available && push.serverAvailable;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notificaciones'),
+        title: Text(fromTrainer ? 'Avisos y horarios' : 'Notificaciones'),
         leading: BackButton(
           onPressed: () => context.canPop()
               ? context.pop()
-              : context.go('/profile/settings'),
+              : context.go(fromTrainer ? '/my-trainer' : '/profile/settings'),
         ),
       ),
       body: SafeArea(
@@ -29,31 +31,32 @@ class ProfileNotificationsPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    EntrenaCard(
-                      tone: EntrenaCardTone.quiet,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Icon(Icons.notifications_none_rounded),
-                          const SizedBox(height: 12),
-                          Text(
-                            'Tus avisos, a tu ritmo',
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
-                          const SizedBox(height: 8),
-                          const Text(
-                            'Gestiona los avisos del preparador, los recordatorios de entrenamiento y el horario de descanso.',
-                          ),
-                          const SizedBox(height: 8),
-                          const Text(
-                            'Las novedades del preparador siguen disponibles en Preparador, aunque no recibas avisos en el teléfono.',
-                          ),
-                        ],
+                    if (!fromTrainer)
+                      EntrenaCard(
+                        tone: EntrenaCardTone.quiet,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Icon(Icons.notifications_none_rounded),
+                            const SizedBox(height: 12),
+                            Text(
+                              'Tus avisos, a tu ritmo',
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                            const SizedBox(height: 8),
+                            const Text(
+                              'Gestiona los avisos del preparador, los recordatorios de entrenamiento y el horario de descanso.',
+                            ),
+                            const SizedBox(height: 8),
+                            const Text(
+                              'Las novedades del preparador siguen disponibles en Preparador, aunque no recibas avisos en el teléfono.',
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 18),
+                    if (!fromTrainer) const SizedBox(height: 18),
                     if (ready)
-                      const StudentPushSettings()
+                      StudentPushSettings(expandSchedule: fromTrainer)
                     else
                       EntrenaCard(
                         child: Column(

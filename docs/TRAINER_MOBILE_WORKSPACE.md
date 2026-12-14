@@ -21,10 +21,12 @@ siguen siendo de consulta. Si la respuesta se pierde, el reintento conserva
 la operación confirmada. La edición móvil conserva su borrador en pantalla
 y protege la salida con el guard del creador.
 
-En el espacio personal, la campana de «Preparador» abre los avisos y sus
-ajustes. Naranja indica avisos activados en ese móvil y gris indica que
-están apagados. La insignia cuenta los avisos sin leer de esa bandeja,
-incluso si el deportista desactiva los avisos del teléfono.
+En el espacio personal, la campana de «Preparador» abre «Avisos y horarios»,
+la pantalla de preferencias existente. Incluye el interruptor de avisos y
+muestra desplegados los recordatorios y el horario de descanso. Naranja
+indica avisos activados en ese móvil y gris indica que están apagados. El
+selector «Resumen / Avisos» mantiene el acceso a la bandeja y cuenta los
+avisos sin leer incluso si el deportista desactiva los avisos del teléfono.
 
 **Volver arriba desde la barra · 05/11/2026.** Repetir Resumen, Agenda,
 Alumnos o Mensajes lleva al principio su portada con una animación breve.
@@ -52,7 +54,7 @@ no necesita Pro para que se compruebe su condición profesional.
 
 El modo personal conserva las pilas existentes y «Preparador» sigue siendo el
 servicio que recibe el usuario. El profesional incorpora cinco pilas:
-Resumen, Agenda, Alumnos, Mensajes y Sesiones. Cambiar de espacio conserva la pantalla y
+Resumen, Agenda, Sesiones, Alumnos y Mensajes. Cambiar de espacio conserva la pantalla y
 el borrador del chat. Perfil mantiene su ruta del navegador raíz. TRN-048 añade
 planificación ligera; los creadores y la gestión completa permanecen en Trainer web.
 

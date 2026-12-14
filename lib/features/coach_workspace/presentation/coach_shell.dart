@@ -17,9 +17,9 @@ class _CoachShellState extends State<CoachShell> {
     rootLocations: const {
       '/coach',
       '/coach/agenda',
+      '/coach/library',
       '/coach/clients',
       '/coach/messages',
-      '/coach/library',
     },
     navigationShell: () => widget.navigationShell,
   );
@@ -52,6 +52,10 @@ class _CoachShellState extends State<CoachShell> {
               label: 'Agenda',
             ),
             const NavigationDestination(
+              icon: Icon(Icons.library_books_outlined),
+              label: 'Sesiones',
+            ),
+            const NavigationDestination(
               icon: Icon(Icons.people_outline),
               label: 'Alumnos',
             ),
@@ -62,10 +66,6 @@ class _CoachShellState extends State<CoachShell> {
                 child: const Icon(Icons.chat_bubble_outline),
               ),
               label: 'Mensajes',
-            ),
-            const NavigationDestination(
-              icon: Icon(Icons.library_books_outlined),
-              label: 'Sesiones',
             ),
           ],
         ),

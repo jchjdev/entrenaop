@@ -1692,6 +1692,11 @@ class AppRouter {
                 materialAppRoute(
                   path: '/my-trainer',
                   routes: [
+                    materialAppRoute(
+                      path: 'notice-settings',
+                      builder: (_, _) =>
+                          const ProfileNotificationsPage(fromTrainer: true),
+                    ),
                     _workflowRoute(
                       path: 'conversations/:id',
                       builder: (context, state) =>

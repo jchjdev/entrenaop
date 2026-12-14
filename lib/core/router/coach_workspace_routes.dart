@@ -203,6 +203,27 @@ StatefulShellBranch coachWorkspaceBranch(WorkflowExitRegistry exits) {
           ),
           StatefulShellBranch(
             routes: [
+              planning(
+                '/coach/library',
+                (state) => CoachLibraryPage(
+                  key: ValueKey(state.uri.queryParameters['pick']),
+                  pick: state.uri.queryParameters['pick'] == '1',
+                ),
+                routes: [
+                  planning('new', (_) => const CoachSessionEditorPage()),
+                  planning(
+                    ':sessionId',
+                    (state) => CoachSessionPreviewPage(
+                      id: state.pathParameters['sessionId']!,
+                      pick: state.uri.queryParameters['pick'] == '1',
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
               materialAppRoute(
                 path: '/coach/clients',
                 builder: (_, _) => const CoachClientsPage(),
@@ -224,27 +245,6 @@ StatefulShellBranch coachWorkspaceBranch(WorkflowExitRegistry exits) {
                 path: '/coach/messages',
                 builder: (_, _) => const CoachClientsPage(messages: true),
                 routes: [conversation(':relationId')],
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              planning(
-                '/coach/library',
-                (state) => CoachLibraryPage(
-                  key: ValueKey(state.uri.queryParameters['pick']),
-                  pick: state.uri.queryParameters['pick'] == '1',
-                ),
-                routes: [
-                  planning('new', (_) => const CoachSessionEditorPage()),
-                  planning(
-                    ':sessionId',
-                    (state) => CoachSessionPreviewPage(
-                      id: state.pathParameters['sessionId']!,
-                      pick: state.uri.queryParameters['pick'] == '1',
-                    ),
-                  ),
-                ],
               ),
             ],
           ),

@@ -18,8 +18,12 @@ class PushNotificationsScope
 }
 
 class StudentPushSettings extends StatefulWidget {
-  const StudentPushSettings({super.key, this.professional = false});
-  final bool professional;
+  const StudentPushSettings({
+    super.key,
+    this.professional = false,
+    this.expandSchedule = false,
+  });
+  final bool professional, expandSchedule;
   @override
   State<StudentPushSettings> createState() => _StudentPushSettingsState();
 }
@@ -149,6 +153,7 @@ class _StudentPushSettingsState extends State<StudentPushSettings> {
           if (push.busy) const LinearProgressIndicator(),
           ExpansionTile(
             key: PageStorageKey('push-quiet-hours-${widget.professional}'),
+            initiallyExpanded: widget.expandSchedule,
             tilePadding: EdgeInsets.zero,
             title: Text(
               widget.professional
