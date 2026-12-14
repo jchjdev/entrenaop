@@ -393,6 +393,15 @@ ADMIN `c647fa60` y Trainer `689117c0` publicados automáticamente y verificados
 por HTTPS contra Dev; comprobación visual del lateral realizada. La aceptación
 manual de los cambios comerciales continúa pendiente, sin activar dinero real.
 
+**Trainer · alta, pago y primera pauta · 14/12/2026:** comprobados desde el
+portal Dev el alta con correo, MFA, pago Básico de siete plazas en Stripe
+sandbox y la pauta de una sesión privada. La cuenta Free aceptó la invitación
+y leyó la sesión y su aviso por la API de la app. Los siete eventos históricos
+se cotejaron con el pedido actual y los tres eventos del nuevo pago se
+procesaron. Se corrigió el bloqueo al volver de MFA. El siguiente ensayo
+comercial cubre ampliación, reducción/anulación y pago pendiente.
+[Resultado y límites](TRAINER_COMMERCIAL_CONTRACT.md#alta-pago-y-primera-pauta-en-dev--14122026).
+
 ## Criterio rector del deportista · confirmado el 02/11/2026
 
 El recorrido principal es **preparación → plan adaptativo → entrenamientos y

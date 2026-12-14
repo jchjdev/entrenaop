@@ -1152,3 +1152,33 @@ Se comprueba en navegador el lateral gris de Trainer en claro/oscuro y ADMIN
 en claro, preservando el área de trabajo. Capturas locales ignoradas en
 `build/trainer-changes/`. El recorrido manual de cambios en Stripe sandbox
 sigue pendiente: la publicación y las pruebas simuladas no lo sustituyen.
+
+### Alta, pago y primera pauta en Dev · 14/12/2026
+
+Los siete webhooks pendientes del 02/11 corresponden a un único pedido de
+sandbox. Stripe confirma que caducó su ventana de reenvío. Se compararon los
+recursos actuales con el registro del pedido: la factura estaba pagada y tenía
+recibo, una fase quedó liberada y la otra se aplicó en la renovación. El periodo
+pagado coincide en Stripe y EntrenaOP. Los asientos históricos conservan su
+estado original.
+
+Ensayo con dos cuentas ficticias. Alta del preparador en Trainer Dev,
+confirmación por correo en el mismo navegador y MFA. Checkout de Stripe sandbox
+para Básico con siete plazas y 14,90 EUR al mes simulados. El retorno confirmó
+el pago, un recibo y siete plazas activas por suscripción. Los tres webhooks
+nuevos (`checkout.session.completed`, `customer.subscription.created`,
+`invoice.paid`) quedaron completados. La invitación ocupó una plaza solo al
+aceptarse desde la sesión autenticada del alumno. Desde la ficha en Trainer se
+creó y pautó «Rodaje QA · Trainer Dev», carrera de 600 m. La cuenta Free
+recuperó la pauta, su aviso y la vista previa sin requisito Pro mediante las
+consultas de la app del deportista. El ensayo del alumno fue de API, sin móvil
+conectado. Se comprobó el destino del enlace de alta en `website/next`, sin
+publicar la página comercial.
+
+El ensayo detectó una espera indefinida si el router sustituía la ruta de MFA
+al volver a la oferta. La corrección libera el estado de carga al abrir el
+autenticador y conserva el cupo, el complemento y la confirmación explícita de
+la compra. La prueba de regresión reproduce la sustitución de ruta.
+
+El siguiente ensayo comercial sigue siendo ampliación, reducción/anulación y
+pago pendiente con Stripe sandbox.

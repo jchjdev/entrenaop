@@ -540,7 +540,8 @@ void main() {
               body: TextButton(
                 onPressed: () {
                   repo.mfa = true;
-                  context.pop();
+                  // La renovación de la sesión puede reconstruir el historial.
+                  context.go('/subscription');
                 },
                 child: const Text('Autenticador verificado'),
               ),

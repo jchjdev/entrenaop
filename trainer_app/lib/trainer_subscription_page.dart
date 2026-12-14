@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -178,9 +180,9 @@ class _TrainerSubscriptionPageState extends State<TrainerSubscriptionPage> {
       final assured = await widget.repository.assured();
       if (!mounted) return;
       if (!assured) {
-        // Conservamos cupo, complemento y posición mientras se verifica el MFA.
-        // La vuelta solo permite revisar la oferta; no inicia el pago sola.
-        await context.push<void>('/security?next=subscription');
+        // Al renovar la sesión, el router puede retirar la ruta de MFA sin
+        // completar su navegación. La oferta debe volver a estar disponible.
+        unawaited(context.push<void>('/security?next=subscription'));
         return;
       }
       if (cancelChangeFirst != null) {
