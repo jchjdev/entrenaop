@@ -107,6 +107,9 @@ class TrainerSubscriptionPage extends StatefulWidget {
 }
 
 class _TrainerSubscriptionPageState extends State<TrainerSubscriptionPage> {
+  static const _scheduledNotice =
+      'Cambio programado para la renovación. Conservas las plazas actuales hasta esa fecha.';
+
   SubscriptionJson? _data;
   int? _capacity;
   bool _directoryAddon = false;
@@ -231,7 +234,7 @@ class _TrainerSubscriptionPageState extends State<TrainerSubscriptionPage> {
                 ? null
                 : trainerChangePaymentDestination(result['payment_url']);
             _notice = switch (result['state']) {
-              'scheduled' => 'Cambio programado para la renovación. Conservas las plazas actuales hasta esa fecha.',
+              'scheduled' => _scheduledNotice,
               'payment_pending' =>
                 'El cambio espera el pago. Conservas la cobertura ya pagada.',
               'canceled_change' =>
@@ -338,6 +341,9 @@ class _TrainerSubscriptionPageState extends State<TrainerSubscriptionPage> {
     final state = sub?['state'];
     final change = _data?['change'] as Map?;
     final changeState = change?['state'];
+    final notice = _notice == _scheduledNotice && changeState != 'scheduled'
+        ? null
+        : _notice;
     final openChange =
         change != null &&
         [
@@ -451,7 +457,7 @@ class _TrainerSubscriptionPageState extends State<TrainerSubscriptionPage> {
               _error!,
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
-          if (_notice != null && _data?['suspended'] != true) Text(_notice!),
+          if (notice != null && _data?['suspended'] != true) Text(notice),
           if (_changePayment != null)
             FilledButton.icon(
               onPressed: _busy

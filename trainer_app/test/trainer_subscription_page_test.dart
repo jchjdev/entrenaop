@@ -137,6 +137,7 @@ class PlanChangeFixture extends PlanCatalogueFixture {
   final operations = <String>[];
   Map<String, dynamic>? change;
   String kind = 'immediate';
+  int capacity = 5;
   @override
   Future<SubscriptionJson> status() async => {
     ...await super.status(),
@@ -144,8 +145,9 @@ class PlanChangeFixture extends PlanCatalogueFixture {
     'subscription': {
       'id': 'order',
       'state': 'active',
-      'offer_id': 'basic-5',
+      'offer_id': 'basic-$capacity',
       'title': 'Básico actual',
+      'capacity': capacity,
       'amount': 1500,
       'interval': 'month',
       'paid_until': '2099-11-30T12:00:00Z',
@@ -389,7 +391,11 @@ void main() {
       expect(repo.operations, ['cancel_change']);
     },
   );
-  Future<void> chooseChange(WidgetTester tester, PlanChangeFixture repo) async {
+  Future<void> chooseChange(
+    WidgetTester tester,
+    PlanChangeFixture repo, {
+    int capacity = 10,
+  }) async {
     await tester.pumpWidget(
       MaterialApp(home: TrainerSubscriptionPage(repository: repo)),
     );
@@ -398,11 +404,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const ValueKey('trainer-capacity')),
-      '10',
+      '$capacity',
     );
     await tester.pumpAndSettle();
     final card = find
-        .ancestor(of: find.text('basic 10'), matching: find.byType(Column))
+        .ancestor(
+          of: find.text('basic $capacity'),
+          matching: find.byType(Column),
+        )
         .first;
     final review = find.descendant(
       of: card,
@@ -462,6 +471,50 @@ void main() {
         'cancel_change',
       ]);
       expect(find.text('Cambio programado'), findsNothing);
+    },
+  );
+  testWidgets(
+    'actualizar conserva el aviso mientras la bajada siga programada y lo retira al aplicarse',
+    (tester) async {
+      final repo = PlanChangeFixture()
+        ..kind = 'renewal'
+        ..capacity = 10;
+      await chooseChange(tester, repo, capacity: 5);
+      final confirm = find.byKey(const ValueKey('confirm-subscription-change'));
+      await tester.ensureVisible(confirm);
+      await tester.pumpAndSettle();
+      await tester.tap(confirm);
+      await tester.pumpAndSettle();
+
+      final notice = find.textContaining(
+        'Cambio programado para la renovación.',
+      );
+      final update = find.text('Actualizar estado');
+      final heading = find.text('Tu espacio de preparador');
+      final list = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(update, 200, scrollable: list);
+      await tester.pumpAndSettle();
+      await tester.tap(update);
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(heading, -250, scrollable: list);
+      await tester.pumpAndSettle();
+      expect(notice, findsOneWidget);
+
+      repo.change = null;
+      repo.capacity = 5;
+      await tester.scrollUntilVisible(update, 200, scrollable: list);
+      await tester.tap(update);
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(heading, -300, scrollable: list);
+      await tester.pumpAndSettle();
+      expect(find.text('Cambio programado'), findsNothing);
+      expect(notice, findsNothing);
+      await tester.scrollUntilVisible(
+        find.text('Plan actual'),
+        200,
+        scrollable: list,
+      );
+      expect(repo.operations, ['quote_change', 'confirm_change']);
     },
   );
   test(
