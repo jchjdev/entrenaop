@@ -398,9 +398,15 @@ portal Dev el alta con correo, MFA, pago Básico de siete plazas en Stripe
 sandbox y la pauta de una sesión privada. La cuenta Free aceptó la invitación
 y leyó la sesión y su aviso por la API de la app. Los siete eventos históricos
 se cotejaron con el pedido actual y los tres eventos del nuevo pago se
-procesaron. Se corrigió el bloqueo al volver de MFA. El siguiente ensayo
-comercial cubre ampliación, reducción/anulación y pago pendiente.
+procesaron. Se corrigió el bloqueo al volver de MFA.
 [Resultado y límites](TRAINER_COMMERCIAL_CONTRACT.md#alta-pago-y-primera-pauta-en-dev--14122026).
+
+**Trainer · cambios de plazas · 14/12/2026.** Comprobados desde Trainer Dev con
+Stripe sandbox la ampliación de 7 a 10 tras pagar el prorrateo, el rechazo al
+pasar a 12 sin perder la cobertura pagada, y la bajada de 10 a 7 al cobrar la
+renovación. La activación se concilió automáticamente por webhook. Siguiente
+paso comercial, cerrar tarifas y fiscalidad antes de ofrecer cobros reales.
+[Resultado y límites](TRAINER_COMMERCIAL_CONTRACT.md#cambios-de-plazas-en-stripe-sandbox--14122026).
 
 ## Criterio rector del deportista · confirmado el 02/11/2026
 

@@ -1180,5 +1180,27 @@ al volver a la oferta. La corrección libera el estado de carga al abrir el
 autenticador y conserva el cupo, el complemento y la confirmación explícita de
 la compra. La prueba de regresión reproduce la sustitución de ruta.
 
-El siguiente ensayo comercial sigue siendo ampliación, reducción/anulación y
-pago pendiente con Stripe sandbox.
+### Cambios de plazas en Stripe sandbox · 14/12/2026
+
+Desde Trainer Dev se amplió la cuenta ficticia de 7 a 10 plazas. La revisión
+mantuvo el cupo original hasta que Stripe confirmó 2,99 EUR de prorrateo. La
+fecha de renovación quedó igual. En la ampliación siguiente, a 12 plazas, la
+tarjeta de prueba provocó un rechazo de 1,60 EUR. Trainer conservó las 10 plazas,
+el acceso y la cobertura ya pagada. La anulación en Trainer dejó la factura
+anulada en Stripe, con cero cobrado.
+
+La bajada de 10 a 7 plazas se programó en Trainer Dev a 0 EUR inmediatos. Un
+primer reloj adelantó la fecha de Stripe respecto a la de EntrenaOP y las guardas
+de vigencia conservaron el cupo anterior. Para comprobar la transición completa,
+se vinculó una cuenta ficticia nueva a un reloj de Stripe con un vencimiento que
+coincidía con la hora real. Se compró y programó la bajada desde Trainer. A las
+06:47, hora peninsular, quedaban 10 plazas. Tras el vencimiento de las 06:49,
+Stripe cobró 14,90 EUR simulados. El webhook de factura pagada se completó y el
+servidor aplicó las 7 plazas y el periodo hasta el 14/01/2027. Se comprobó el
+resultado en el portal tras actualizar. El mensaje anterior de cambio programado
+seguía visible en esa pestaña y desapareció al recargar.
+
+Pasaron las 53 pruebas del servidor y el contrato SQL de cambios contra Dev con
+ROLLBACK. Se reutilizaron el portal, el cobro y la conciliación existentes.
+El siguiente paso comercial es cerrar tarifas y fiscalidad antes de pasar a
+cobros reales.
