@@ -43,6 +43,11 @@ en el proyecto. [ActivityKit](https://developer.apple.com/documentation/activity
 
 ## TestFlight externo por invitación
 
+La compilación `1.51.2+116` utiliza el mismo código de la `1.51.2+115` interna,
+incluida la edición de sesiones antes de pautar desde el móvil. Se prepara
+con los servicios Dev y la opción de distribución externa activada para
+añadirla al grupo de pruebas de TestFlight.
+
 La compilación `1.39.2+88` prepara el mismo código de la beta `1.39.2+87`
 para un grupo externo de TestFlight. Se incrementa el número de compilación y
 se archiva Release con `APP_ENV=development`. En la exportación de App Store
