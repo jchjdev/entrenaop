@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:workout_editor_ui/video_read_button.dart';
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/material.dart';
@@ -5,6 +7,7 @@ import 'package:workout_editor_ui/exercise_video_preview.dart';
 
 import 'trainer_media_repository.dart';
 import 'trainer_workout_repository.dart' show trainerOperationId;
+import 'trainer_follow_up_scope.dart';
 
 class TrainerTechniquePage extends StatefulWidget {
   const TrainerTechniquePage({
@@ -24,14 +27,61 @@ class TrainerTechniquePage extends StatefulWidget {
 
 class _TrainerTechniquePageState extends State<TrainerTechniquePage> {
   late Future<List<TrainerMediaRow>> _future;
+  String? _readVideoId, _failedReadId;
+
   @override
   void initState() {
     super.initState();
-    _future = widget.repository.technique(widget.assignmentId);
+    _future = _load();
+  }
+
+  @override
+  void didUpdateWidget(TrainerTechniquePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialVideoId != widget.initialVideoId) _future = _load();
+  }
+
+  Future<void> Function(String)? get _markVideoRead =>
+      context
+          .getInheritedWidgetOfExactType<TrainerFollowUpScope>()
+          ?.readVideo ??
+      widget.onVideoRead;
+
+  Future<List<TrainerMediaRow>> _load() async {
+    final target = widget.initialVideoId;
+    final clips = await widget.repository.technique(widget.assignmentId);
+    if (mounted &&
+        target != null &&
+        target == widget.initialVideoId &&
+        target != _readVideoId &&
+        _markVideoRead != null &&
+        clips.any(
+          (clip) =>
+              clip['id'] == target &&
+              clip['status'] == 'ready' &&
+              clip['can_feedback'] == true,
+        )) {
+      unawaited(_readOpenedVideo(target));
+    }
+    return clips;
+  }
+
+  Future<void> _readOpenedVideo(String id) async {
+    try {
+      await _markVideoRead!(id);
+      if (mounted) {
+        setState(() {
+          _readVideoId = id;
+          _failedReadId = null;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _failedReadId = id);
+    }
   }
 
   void _refresh() => setState(() {
-    _future = widget.repository.technique(widget.assignmentId);
+    _future = _load();
   });
 
   bool _canReply(TrainerMediaRow clip) =>
@@ -136,6 +186,13 @@ class _TrainerTechniquePageState extends State<TrainerTechniquePage> {
                               submittedTime!,
                               submittedBody!,
                             );
+                            if (mounted) {
+                              this.context
+                                  .getInheritedWidgetOfExactType<
+                                    TrainerFollowUpScope
+                                  >()
+                                  ?.refresh();
+                            }
                             if (dialogContext.mounted) {
                               Navigator.pop(dialogContext);
                             }
@@ -268,13 +325,21 @@ class _TrainerTechniquePageState extends State<TrainerTechniquePage> {
                               'Este vídeo ha alcanzado el límite técnico de comentarios. Conservas las respuestas anteriores.',
                             ),
                         ],
-                        if (clip['can_feedback'] == true &&
-                            widget.onVideoRead != null)
+                        if (_readVideoId == clip['id'])
+                          const Text('Vídeo marcado como visto')
+                        else if (clip['can_feedback'] == true &&
+                            _markVideoRead != null)
                           VideoReadButton(
                             key: ValueKey('read-${clip['id']}'),
-                            markRead: () =>
-                                widget.onVideoRead!(clip['id'] as String),
+                            markRead: () async {
+                              await _markVideoRead!(clip['id'] as String);
+                              if (mounted && _failedReadId == clip['id']) {
+                                setState(() => _failedReadId = null);
+                              }
+                            },
                           ),
+                        if (_failedReadId == clip['id'])
+                          const Text('No se pudo marcar el aviso como leído.'),
                         if ((clip['feedback'] as List? ?? const []).isEmpty)
                           const Text(
                             'Todavía no hay correcciones compartidas.',

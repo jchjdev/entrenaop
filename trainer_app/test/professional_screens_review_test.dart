@@ -51,7 +51,6 @@ void main() {
         '/home': () => TrainerHomePage(
           access: access,
           agenda: agenda,
-          operations: operations,
           now: DateTime(2026, 10, 21),
         ),
         '/clients': () => TrainerClientsPage(repository: access),

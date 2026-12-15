@@ -7,9 +7,11 @@ import 'package:trainer_access/trainer_invitation_link.dart';
 
 import 'client_relation_history.dart';
 import 'trainer_client_card.dart';
+import 'trainer_follow_up_scope.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:trainer_access/trainer_access.dart';
 import 'package:trainer_access/profile_photo/presentation.dart';
@@ -402,6 +404,22 @@ class _TrainerClientsPageState extends State<TrainerClientsPage> {
                     : 'Abre la ficha de un alumno para planificar y revisar su evolución.',
               ),
             ],
+            if (TrainerFollowUpScope.of(context)?.alerts case final alerts?
+                when !widget.techniqueMode && alerts.count > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilledButton.tonalIcon(
+                    key: const ValueKey('trainer-client-list-alerts'),
+                    onPressed: () => context.go('/alerts'),
+                    icon: const Icon(Icons.notifications_outlined),
+                    label: Text(
+                      '${alerts.count}${alerts.partial ? '+' : ''} ${alerts.count == 1 ? 'aviso nuevo' : 'avisos nuevos'} de alumnos',
+                    ),
+                  ),
+                ),
+              ),
             const SizedBox(height: 24),
             if (_busy) const LinearProgressIndicator(),
             if (_error != null)

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 export 'package:workout_editor_ui/professional_workout_result.dart';
 import 'package:workout_editor_ui/professional_workout_result.dart';
 import 'package:entrena_ui/entrena_ui.dart';
@@ -10,6 +12,7 @@ import 'trainer_operations_repository.dart';
 import 'trainer_operations_pages.dart';
 import 'trainer_review_navigation.dart';
 import 'trainer_calendar_date.dart';
+import 'trainer_follow_up_scope.dart';
 
 /// Consulta sin controles de corrección: los resultados pertenecen al alumno.
 class TrainerWorkoutResultPage extends StatefulWidget {
@@ -35,6 +38,7 @@ class _TrainerWorkoutResultPageState extends State<TrainerWorkoutResultPage> {
   late Future<WorkoutJson?> _future;
   TrainerAssignmentContext? _detail;
   bool _acting = false, _moreReviews = false;
+  bool _alertReadFailed = false;
   String? _notice;
   TrainerReviewItem? _reviewCursor;
   int _generation = 0;
@@ -56,8 +60,31 @@ class _TrainerWorkoutResultPageState extends State<TrainerWorkoutResultPage> {
             row!['user_id'] != clientId) {
       throw StateError('La pauta no corresponde a este alumno.');
     }
-    if (mounted && generation == _generation) _detail = detail;
+    if (mounted && generation == _generation) {
+      _detail = detail;
+      if (row?['status'] == 'completed' || row?['status'] == 'abandoned') {
+        final revision = (row!['result_revision'] as num?)?.toInt();
+        final mark = context
+            .getInheritedWidgetOfExactType<TrainerFollowUpScope>()
+            ?.readResult;
+        if (revision != null && mark != null) {
+          unawaited(_readAlert(mark(id, revision), generation));
+        }
+      }
+    }
     return row;
+  }
+
+  Future<void> _readAlert(Future<void> write, int generation) async {
+    var failed = false;
+    try {
+      await write;
+    } catch (_) {
+      failed = true;
+    }
+    if (mounted && generation == _generation && _alertReadFailed != failed) {
+      setState(() => _alertReadFailed = failed);
+    }
   }
 
   @override
@@ -66,6 +93,7 @@ class _TrainerWorkoutResultPageState extends State<TrainerWorkoutResultPage> {
     if (old.assignmentId != widget.assignmentId ||
         old.clientId != widget.clientId) {
       _detail = null;
+      _alertReadFailed = false;
       _notice = null;
       _reviewCursor = null;
       _moreReviews = false;
@@ -99,6 +127,7 @@ class _TrainerWorkoutResultPageState extends State<TrainerWorkoutResultPage> {
             : 'Marcar revisado',
       );
       if (!saved || !mounted || widget.assignmentId != id) return;
+      context.getInheritedWidgetOfExactType<TrainerFollowUpScope>()?.refresh();
       final refreshed = _load();
       setState(() {
         _future = refreshed;
@@ -252,6 +281,13 @@ class _TrainerWorkoutResultPageState extends State<TrainerWorkoutResultPage> {
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: Text(_notice!),
+                      ),
+                    if (_alertReadFailed)
+                      TextButton(
+                        onPressed: _refresh,
+                        child: const Text(
+                          'No se pudo marcar el aviso como leído. Reintentar',
+                        ),
                       ),
                   ],
                 ),

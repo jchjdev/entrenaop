@@ -135,6 +135,18 @@ begin
  if jsonb_array_length(page)<>1 or page->0->>'id'<>assignment::text then raise exception 'Resultado no llega a revisión'; end if;
  seen:=(page->0->>'result_revision')::bigint;
  if seen<=after_set then raise exception 'Finalización no avanza revisión'; end if;
+ if (public.get_trainer_follow_up_alerts(trainer)->'reviews'->0->>'id') is distinct from assignment::text then
+  raise exception 'La finalización no genera aviso'; end if;
+ begin perform public.read_trainer_assignment_result(trainer,assignment,seen+1);
+  raise exception 'Permite leer una revisión futura'; exception when invalid_parameter_value then null; end;
+ begin perform public.get_trainer_follow_up_alerts(outsider);
+  raise exception 'Permite consultar avisos con otra identidad'; exception when insufficient_privilege then null; end;
+ perform public.read_trainer_assignment_result(trainer,assignment,seen);
+ perform public.read_trainer_assignment_result(trainer,assignment,seen);
+ perform public.read_trainer_assignment_result(trainer,assignment,seen-1);
+ if public.get_trainer_follow_up_alerts(trainer)->'reviews' <> '[]'::jsonb
+  or jsonb_array_length(public.list_trainer_review_queue()) <> 1 then
+  raise exception 'Leer el aviso no debe cerrar la revisión ni retroceder su lectura'; end if;
  perform public.mark_trainer_assignment_reviewed(review_operation,assignment,seen,'Nota interna del preparador');
  perform public.mark_trainer_assignment_reviewed(review_operation,assignment,seen,'Nota interna del preparador');
  if jsonb_array_length(public.list_trainer_review_queue())<>0 then raise exception 'La revisión no retira el resultado de la bandeja'; end if;
@@ -148,6 +160,9 @@ begin
  perform set_config('request.jwt.claim.sub',trainer::text,true);
  perform set_config('request.jwt.claims',jsonb_build_object('sub',trainer,'role','authenticated','aal','aal2')::text,true);
  if jsonb_array_length(public.list_trainer_review_queue())<>1 then raise exception 'La corrección no vuelve a revisión'; end if;
+ perform public.read_trainer_assignment_result(trainer,assignment,seen);
+ if (public.get_trainer_follow_up_alerts(trainer)->'reviews'->0->>'id') is distinct from assignment::text then
+  raise exception 'Un acuse anterior oculta una corrección nueva'; end if;
  begin perform public.mark_trainer_assignment_reviewed(gen_random_uuid(),assignment,seen,null);
   raise exception 'Se revisa un resultado que cambió'; exception when serialization_failure then null; end;
  -- Reintentar una revisión vieja acredita la orden vieja, no la nueva revisión.
@@ -183,12 +198,16 @@ begin
  perform set_config('request.jwt.claims',jsonb_build_object('sub',trainer,'role','authenticated','aal','aal1')::text,true);
  begin perform public.list_trainer_messages(relation); raise exception 'Preparador lee mensajes sin MFA'; exception when insufficient_privilege then null; end;
  begin perform public.list_trainer_review_queue(); raise exception 'Preparador revisa sin MFA'; exception when insufficient_privilege then null; end;
+ begin perform public.get_trainer_follow_up_alerts(trainer); raise exception 'Consulta avisos sin MFA'; exception when insufficient_privilege then null; end;
+ begin perform public.read_trainer_assignment_result(trainer,assignment,seen); raise exception 'Lee un aviso sin MFA'; exception when insufficient_privilege then null; end;
  begin perform public.get_trainer_assignment(assignment); raise exception 'Preparador lee detalle sin MFA'; exception when insufficient_privilege then null; end;
  begin perform public.preview_trainer_schedule(pupil,current_date,current_date); raise exception 'Previsualiza sin MFA'; exception when insufficient_privilege then null; end;
  begin perform public.send_trainer_message(gen_random_uuid(),relation,'Sin MFA'); raise exception 'Envía sin MFA'; exception when insufficient_privilege then null; end;
  perform set_config('request.jwt.claim.sub',outsider::text,true);
  perform set_config('request.jwt.claims',jsonb_build_object('sub',outsider,'role','authenticated','aal','aal2')::text,true);
  if jsonb_array_length(public.list_trainer_review_queue())<>0 then raise exception 'ADMIN ve revisión ajena'; end if;
+ begin perform public.read_trainer_assignment_result(outsider,assignment,seen);
+  raise exception 'ADMIN confirma una lectura ajena'; exception when insufficient_privilege then null; end;
  begin perform public.list_trainer_messages(relation); raise exception 'ADMIN lee conversación ajena'; exception when insufficient_privilege then null; end;
  begin perform public.get_trainer_conversation(relation); raise exception 'ADMIN lee contexto ajeno'; exception when insufficient_privilege then null; end;
  begin perform public.send_trainer_message(gen_random_uuid(),relation,'ADMIN intruso'); raise exception 'ADMIN escribe conversación ajena'; exception when insufficient_privilege then null; end;

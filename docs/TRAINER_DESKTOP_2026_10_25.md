@@ -1,5 +1,23 @@
 # Escritorio profesional · TRN-030 · 25/10/2026
 
+## Avisos de alumnos
+
+Trainer consulta una bandeja de avisos del preparador y muestra sus novedades
+arriba en Inicio, en Alumnos, en la tarjeta y ficha de cada alumno y en la
+entrada «Avisos de alumnos» del menú lateral. La campana conserva el acceso
+rápido junto a conversaciones y contactos del directorio. Cada aviso abre su
+resultado o vídeo. Los avisos se identifican por la cuenta del alumno y siguen
+los límites de las colas autorizadas.
+
+Al cargar un resultado final o un vídeo seleccionado, el servidor confirma la
+lectura y desaparece el aviso de todos los accesos. Se reutiliza el acuse de
+vídeo y se guarda la revisión del resultado que se abrió. Si se registra una
+corrección posterior, la revisión nueva genera otro aviso. El resultado leído
+permanece en Revisiones hasta que se revisa. El vídeo leído sigue disponible
+para corrección en Técnica. El estado de lectura se guarda por preparador y
+persiste al recargar. El portal actualiza los avisos al navegar, volver al primer
+plano o cada 30 segundos mientras está abierto y visible.
+
 ## Cuenta y facturación
 
 Las rutas de acceso inicial a la cuenta y contratación de Trainer tienen

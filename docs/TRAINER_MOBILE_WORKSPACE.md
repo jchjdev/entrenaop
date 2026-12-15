@@ -20,6 +20,8 @@ autorizadas del preparador en primer plano, también si tiene desactivados
 los avisos del teléfono. Un vídeo sigue pendiente de corrección hasta que
 se comparte la primera devolución. Un resultado sale de su cola al marcar
 su revisión vigente. Los listados reutilizan los límites del servidor.
+La visibilidad y la lectura en la web evolucionan en
+[Avisos de alumnos](TRAINER_DESKTOP_2026_10_25.md#avisos-de-alumnos).
 
 La barra profesional añade «Sesiones» como acceso a «Biblioteca de sesiones»;
 la cabecera de Agenda recupera ese espacio. «Adaptar pauta» aparece en la

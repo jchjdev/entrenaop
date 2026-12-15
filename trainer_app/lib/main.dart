@@ -12,7 +12,6 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:trainer_access/trainer_invitation_link.dart';
 import 'package:trainer_access/trainer_notifications.dart';
-import 'package:trainer_access/trainer_technique_inbox.dart';
 import 'package:trainer_access/trainer_appointments.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -69,6 +68,8 @@ import 'trainer_video_repository.dart';
 import 'trainer_operations_repository.dart';
 import 'trainer_operations_pages.dart';
 import 'trainer_home_page.dart';
+import 'trainer_follow_up_page.dart';
+import 'trainer_follow_up_repository.dart';
 import 'trainer_form_repository.dart';
 import 'trainer_form_pages.dart';
 import 'trainer_groups_repository.dart';
@@ -546,10 +547,24 @@ class _TrainerAppState extends State<TrainerApp> {
             key: ValueKey('trainer-shell-$identity'),
             guide: guide,
             loadInbox: identity == null ? null : messages.inbox,
-            loadReviews: identity == null ? null : operations().reviews,
-            loadTechnique: identity == null
+            loadFollowUp: identity == null
                 ? null
-                : SupabaseTrainerTechniqueInbox(widget.client, identity).load,
+                : SupabaseTrainerFollowUpRepository(
+                    widget.client,
+                    identity,
+                  ).load,
+            readResult: identity == null
+                ? null
+                : SupabaseTrainerFollowUpRepository(
+                    widget.client,
+                    identity,
+                  ).readResult,
+            readVideo: identity == null
+                ? null
+                : SupabaseCoachNotificationRepository(
+                    widget.client,
+                    identity,
+                  ).videoRead,
             messageChanges: _messageChanges,
             location: state.uri.path.startsWith('/clients/$identity')
                 ? '/self'
@@ -743,10 +758,6 @@ class _TrainerAppState extends State<TrainerApp> {
                 repository: media(),
                 assignmentId: state.pathParameters['id']!,
                 initialVideoId: state.uri.queryParameters['video'],
-                onVideoRead: SupabaseCoachNotificationRepository(
-                  widget.client,
-                  identity!,
-                ).videoRead,
               ),
             ),
             GoRoute(
@@ -925,8 +936,14 @@ class _TrainerAppState extends State<TrainerApp> {
               builder: (_, _) => TrainerHomePage(
                 access: access(),
                 agenda: agenda(),
-                operations: operations(),
                 specialtySuggestions: directory(),
+              ),
+            ),
+            GoRoute(
+              path: '/alerts',
+              builder: (_, state) => TrainerFollowUpPage(
+                clientId: state.uri.queryParameters['client'],
+                kind: state.uri.queryParameters['kind'],
               ),
             ),
             GoRoute(

@@ -15,7 +15,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../packages/trainer_access/test_support/fake_trainer_repository.dart';
 import '../test/trainer_client_workspace_test.dart' show WorkspaceFixture;
-import '../test/trainer_operations_flow_test.dart' show OperationsFixture;
 import '../test/trainer_program_flow_test.dart' show AgendaFixture;
 
 void main() {
@@ -41,12 +40,10 @@ void main() {
         });
         final boundary = GlobalKey();
         final agenda = AgendaFixture();
-        final operations = OperationsFixture()..fail = false;
         final child = switch (screen) {
           'inicio' => TrainerHomePage(
             access: FakeTrainerRepository(),
             agenda: agenda,
-            operations: operations,
             now: DateTime(2026, 10, 21),
           ),
           'agenda' => TrainerAgendaPage(

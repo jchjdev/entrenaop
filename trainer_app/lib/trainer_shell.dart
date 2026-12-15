@@ -1,6 +1,8 @@
 import 'trainer_message_inbox_scope.dart';
 import 'trainer_guide_steps.dart';
-import 'trainer_operations_repository.dart';
+import 'trainer_follow_up_repository.dart';
+import 'trainer_follow_up_scope.dart';
+import 'trainer_operations_repository.dart' show TrainerReviewItem;
 
 import 'dart:async';
 
@@ -18,20 +20,23 @@ class TrainerShell extends StatefulWidget {
     required this.location,
     required this.child,
     this.loadInbox,
-    this.loadReviews,
-    this.loadTechnique,
+    this.loadFollowUp,
+    this.readResult,
+    this.readVideo,
     this.messageChanges,
     this.guide,
   });
   final ProfessionalGuideController? guide;
   final Future<TrainerMessageInbox> Function()? loadInbox;
-  final Future<List<TrainerReviewItem>> Function()? loadReviews;
-  final Future<List<TrainerTechniquePending>> Function()? loadTechnique;
+  final Future<TrainerFollowUpAlerts> Function()? loadFollowUp;
+  final Future<void> Function(String, int)? readResult;
+  final Future<void> Function(String)? readVideo;
   final Listenable? messageChanges;
   final String location;
   final Widget child;
   static const destinations = [
     ('/home', 'Inicio', Icons.home_outlined),
+    ('/alerts', 'Avisos de alumnos', Icons.notifications_outlined),
     ('/clients', 'Alumnos', Icons.people_outline),
     ('/self', 'Para mí', Icons.person_outline),
     ('/agenda', 'Agenda', Icons.calendar_month_outlined),
@@ -60,11 +65,15 @@ class _TrainerShellState extends State<TrainerShell>
   TrainerMessageInbox? _inbox;
   bool _checking = false, _checkFailed = false;
   bool _checkingFollowUp = false, _followUpFailed = false;
-  List<TrainerReviewItem> _reviews = [];
-  List<TrainerTechniquePending> _technique = [];
+  TrainerFollowUpAlerts? _alerts;
+  int _followUpVersion = 0;
+  TrainerFollowUpAlerts get _current =>
+      _alerts ?? const TrainerFollowUpAlerts();
+  List<TrainerReviewItem> get _reviews => _current.reviews;
+  List<TrainerTechniquePending> get _technique => _current.videos;
   Timer? _timer;
   int get _unread => (_inbox?.totalUnread ?? 0) + (_inbox?.contactUnread ?? 0);
-  int get _pending => _reviews.length + _technique.length;
+  int get _pending => _current.count;
   int get _noticeCount => _unread + _pending;
   bool get _hasContactRequests => (_inbox?.contactPending ?? 0) > 0;
   bool get _hasNotice =>
@@ -80,9 +89,7 @@ class _TrainerShellState extends State<TrainerShell>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     widget.messageChanges?.addListener(_refreshInbox);
-    if (widget.loadInbox != null ||
-        widget.loadReviews != null ||
-        widget.loadTechnique != null) {
+    if (widget.loadInbox != null || widget.loadFollowUp != null) {
       _refreshNotices();
       _timer = Timer.periodic(const Duration(seconds: 30), (_) {
         _refreshNotices();
@@ -138,32 +145,61 @@ class _TrainerShellState extends State<TrainerShell>
   }
 
   Future<void> _refreshFollowUp() async {
-    if (_checkingFollowUp ||
-        (widget.loadReviews == null && widget.loadTechnique == null)) {
-      return;
-    }
+    final load = widget.loadFollowUp;
+    if (_checkingFollowUp || load == null || !_foreground) return;
     _checkingFollowUp = true;
-    var failed = false;
-    Future<List<T>?> read<T>(Future<List<T>> Function()? load) async {
-      try {
-        return await load?.call();
-      } catch (_) {
-        failed = true;
-        return null;
+    final version = _followUpVersion;
+    try {
+      final alerts = await load();
+      if (mounted && version == _followUpVersion) {
+        setState(() {
+          _alerts = alerts;
+          _followUpFailed = false;
+        });
       }
+    } catch (_) {
+      if (mounted && version == _followUpVersion) {
+        setState(() => _followUpFailed = true);
+      }
+    } finally {
+      _checkingFollowUp = false;
+      // Una respuesta iniciada antes de leer el aviso no debe resucitarlo.
+      if (mounted && version != _followUpVersion) unawaited(_refreshFollowUp());
     }
+  }
 
-    final (reviews, technique) = await (
-      read(widget.loadReviews),
-      read(widget.loadTechnique),
-    ).wait;
-    _checkingFollowUp = false;
+  Future<void> _readResult(String assignmentId, int revision) async {
+    await widget.readResult!(assignmentId, revision);
     if (!mounted) return;
-    setState(() {
-      _reviews = reviews ?? [];
-      _technique = technique ?? [];
-      _followUpFailed = failed;
-    });
+    _updateAfterRead(
+      TrainerFollowUpAlerts(
+        reviews: _reviews
+            .where(
+              (item) =>
+                  item.assignment.id != assignmentId ||
+                  item.assignment.resultRevision > revision,
+            )
+            .toList(),
+        videos: _technique,
+      ),
+    );
+  }
+
+  Future<void> _readVideo(String videoId) async {
+    await widget.readVideo!(videoId);
+    if (!mounted) return;
+    _updateAfterRead(
+      TrainerFollowUpAlerts(
+        reviews: _reviews,
+        videos: _technique.where((item) => item.id != videoId).toList(),
+      ),
+    );
+  }
+
+  void _updateAfterRead(TrainerFollowUpAlerts alerts) {
+    _followUpVersion++;
+    setState(() => _alerts = alerts);
+    unawaited(_refreshFollowUp());
   }
 
   Widget _messageIcon(IconData icon) => Badge.count(
@@ -187,7 +223,7 @@ class _TrainerShellState extends State<TrainerShell>
             children: [
               ListTile(
                 title: Text(
-                  widget.loadTechnique == null && widget.loadReviews == null
+                  widget.loadFollowUp == null
                       ? 'Mensajes sin leer'
                       : 'Avisos de alumnos',
                 ),
@@ -196,10 +232,11 @@ class _TrainerShellState extends State<TrainerShell>
                 ListTile(
                   leading: const Icon(Icons.fact_check_outlined),
                   title: Text(
-                    'Resultados por revisar · ${_reviews.length}${_reviews.length == 100 ? '+' : ''}',
+                    'Resultados nuevos · ${_reviews.length}${_reviews.length == TrainerFollowUpAlerts.reviewLimit ? '+' : ''}',
                   ),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.pop(sheetContext, '/reviews'),
+                  onTap: () =>
+                      Navigator.pop(sheetContext, '/alerts?kind=result'),
                 ),
                 for (final item in _reviews.take(5))
                   ListTile(
@@ -207,7 +244,7 @@ class _TrainerShellState extends State<TrainerShell>
                     subtitle: Text(item.assignment.name),
                     onTap: () => Navigator.pop(
                       sheetContext,
-                      '/clients/${Uri.encodeComponent(item.clientId)}/workouts/${Uri.encodeComponent(item.assignment.id)}/result',
+                      trainerPendingResultPath(item),
                     ),
                   ),
               ],
@@ -216,7 +253,7 @@ class _TrainerShellState extends State<TrainerShell>
                   leading: const Icon(Icons.video_library_outlined),
                   initiallyExpanded: _technique.length <= 3,
                   title: Text(
-                    'Vídeos de técnica por corregir · ${_technique.length}${_technique.length == TrainerTechniquePending.pageSize ? '+' : ''}',
+                    'Vídeos de técnica nuevos · ${_technique.length}${_technique.length == TrainerTechniquePending.pageSize ? '+' : ''}',
                   ),
                   children: [
                     for (final item in _technique)
@@ -226,10 +263,7 @@ class _TrainerShellState extends State<TrainerShell>
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => Navigator.pop(
                           sheetContext,
-                          Uri(
-                            path: '/assignments/${item.assignmentId}/technique',
-                            queryParameters: {'video': item.id},
-                          ).toString(),
+                          trainerPendingVideoPath(item),
                         ),
                       ),
                     if (_technique.length == TrainerTechniquePending.pageSize)
@@ -354,19 +388,26 @@ class _TrainerShellState extends State<TrainerShell>
   };
 
   @override
-  Widget build(BuildContext context) => TrainerMessageInboxScope(
-    inbox: _inbox,
-    child: ProfessionalToolsWorkspace(
-      child: widget.guide == null
-          ? Builder(builder: _buildShell)
-          : ProfessionalGuideHost(
-              controller: widget.guide!,
-              offerOnEntry: location == '/home',
-              currentPath: location,
-              steps: trainerGuideSteps,
-              onNavigate: (path) => context.go(path),
-              child: Builder(builder: _buildShell),
-            ),
+  Widget build(BuildContext context) => TrainerFollowUpScope(
+    alerts: _alerts,
+    failed: _followUpFailed,
+    refresh: _refreshFollowUp,
+    readResult: widget.readResult == null ? null : _readResult,
+    readVideo: widget.readVideo == null ? null : _readVideo,
+    child: TrainerMessageInboxScope(
+      inbox: _inbox,
+      child: ProfessionalToolsWorkspace(
+        child: widget.guide == null
+            ? Builder(builder: _buildShell)
+            : ProfessionalGuideHost(
+                controller: widget.guide!,
+                offerOnEntry: location == '/home',
+                currentPath: location,
+                steps: trainerGuideSteps,
+                onNavigate: (path) => context.go(path),
+                child: Builder(builder: _buildShell),
+              ),
+      ),
     ),
   );
 
@@ -428,6 +469,9 @@ class _TrainerShellState extends State<TrainerShell>
                         ? _messageIcon(destination.$3)
                         : Icon(destination.$3),
                     title: Text(destination.$2),
+                    trailing: destination.$1 == '/alerts'
+                        ? _followUpBadge()
+                        : null,
                     selected: selected == i,
                     onTap: () => Navigator.pop(sheetContext, i),
                   ),
@@ -505,6 +549,9 @@ class _TrainerShellState extends State<TrainerShell>
                             ? _messageIcon(destinations[i].$3)
                             : Icon(destinations[i].$3, size: 18),
                         title: Text(destinations[i].$2),
+                        trailing: destinations[i].$1 == '/alerts'
+                            ? _followUpBadge()
+                            : null,
                         onTap: () => go(i),
                       ),
                     ],
@@ -591,4 +638,11 @@ class _TrainerShellState extends State<TrainerShell>
       child: child,
     );
   }
+
+  Widget? _followUpBadge() => _pending == 0
+      ? null
+      : Badge(
+          key: const ValueKey('trainer-nav-alert-count'),
+          label: Text('$_pending${_current.partial ? '+' : ''}'),
+        );
 }

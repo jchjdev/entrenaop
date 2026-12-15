@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:go_router/go_router.dart';
 
+import 'trainer_follow_up_page.dart';
+
 /// Mantiene visibles las áreas del alumno sin montar todos sus datos a la vez.
 class TrainerClientNavigation extends StatelessWidget {
   const TrainerClientNavigation({
@@ -77,6 +79,14 @@ class TrainerClientNavigation extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(child: child),
+        if (!isSelf)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: TrainerStudentAlertActions(clientId: id),
+            ),
+          ),
         const Divider(height: 1),
         Material(
           color: Theme.of(context).colorScheme.surfaceContainerLow,

@@ -1,4 +1,5 @@
 import 'trainer_message_inbox_scope.dart';
+import 'trainer_follow_up_page.dart';
 
 import 'package:flutter/material.dart';
 import 'package:trainer_access/trainer_access.dart';
@@ -86,6 +87,10 @@ class TrainerClientCard extends StatelessWidget {
                       ],
                     ),
                 ],
+              ),
+              TrainerStudentAlertActions(
+                clientId: client.personId,
+                enabled: !busy,
               ),
               const SizedBox(height: 14),
               Wrap(

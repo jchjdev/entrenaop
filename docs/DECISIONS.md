@@ -1,5 +1,11 @@
 # Registro de decisiones vigentes
 
+**Avisos visibles y lectura compartida en Trainer · 15/12/2026.** Javier pide
+descubrir la actividad de alumnos desde Inicio, Alumnos y su ficha. La
+navegación incluye una bandeja con contador. Al abrir el detalle se retira el
+aviso de todos los accesos, mientras la tarea sigue disponible para revisión o
+devolución. [Avisos de alumnos](TRAINER_DESKTOP_2026_10_25.md#avisos-de-alumnos).
+
 **Cuenta y facturación de Trainer en escritorio · 15/12/2026.** Javier pide
 que las pantallas de cuenta y suscripción tengan una composición de portal.
 Se aplica el aspecto profesional, se agrupan el acceso y la facturación, y

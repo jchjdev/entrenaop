@@ -69,6 +69,13 @@ begin
   or public.list_trainer_technique_inbox(trainer)->0->>'assignment_id'<>scheduled::text
   or public.list_trainer_technique_inbox(trainer)->0 ? 'playback_url'
  then raise exception 'Bandeja técnica incompleta o expone URL'; end if;
+ if (public.get_trainer_follow_up_alerts(trainer)->'videos'->0->>'client_id') is distinct from pupil::text then
+  raise exception 'El aviso de vídeo no pertenece a la ficha del alumno'; end if;
+ perform public.read_my_coach_video(trainer,clip);
+ perform public.read_my_coach_video(trainer,clip);
+ if public.get_trainer_follow_up_alerts(trainer)->'videos' <> '[]'::jsonb
+  or jsonb_array_length(public.list_trainer_technique_inbox(trainer)) <> 1 then
+  raise exception 'Leer el aviso no debe ocultar el vídeo por corregir'; end if;
  begin perform public.list_trainer_technique_inbox(other); raise exception 'Consulta bandeja de otra cuenta'; exception when insufficient_privilege then null; end;
  begin perform public.list_trainer_technique_inbox(trainer,now(),null); raise exception 'Cursor parcial'; exception when invalid_parameter_value then null; end;
  if public.list_trainer_technique_inbox(trainer,(public.list_trainer_technique_inbox(trainer)->0->>'created_at')::timestamptz,clip)<>'[]'::jsonb then raise exception 'Repite límite del cursor'; end if;
