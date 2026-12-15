@@ -3,8 +3,9 @@
 ## Avisos de alumnos
 
 Trainer consulta una bandeja de avisos del preparador y muestra sus novedades
-arriba en Inicio, en Alumnos, en la tarjeta y ficha de cada alumno y en la
-entrada «Avisos de alumnos» del menú lateral. La campana conserva el acceso
+arriba en Inicio, en Alumnos y en la tarjeta y ficha de cada alumno. El
+contador del menú lateral va junto a «Alumnos». Con cero avisos desaparecen
+el contador y el resumen de Inicio. La campana conserva el acceso
 rápido junto a conversaciones y contactos del directorio. Cada aviso abre su
 resultado o vídeo. Los avisos se identifican por la cuenta del alumno y siguen
 los límites de las colas autorizadas.

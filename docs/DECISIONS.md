@@ -1,8 +1,9 @@
 # Registro de decisiones vigentes
 
 **Avisos visibles y lectura compartida en Trainer · 15/12/2026.** Javier pide
-descubrir la actividad de alumnos desde Inicio, Alumnos y su ficha. La
-navegación incluye una bandeja con contador. Al abrir el detalle se retira el
+descubrir la actividad de alumnos desde Inicio, Alumnos y su ficha. El
+contador va junto a «Alumnos» y el resumen de Inicio se oculta al quedar
+sin avisos. Al abrir el detalle se retira el
 aviso de todos los accesos, mientras la tarea sigue disponible para revisión o
 devolución. [Avisos de alumnos](TRAINER_DESKTOP_2026_10_25.md#avisos-de-alumnos).
 

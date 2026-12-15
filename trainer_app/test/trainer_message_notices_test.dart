@@ -115,7 +115,7 @@ void main() {
         ],
       );
       addTearDown(router.dispose);
-      const navKey = ValueKey('trainer-nav-/alerts');
+      const clientsNavKey = ValueKey('trainer-nav-/clients');
       const badgeKey = ValueKey('trainer-nav-alert-count');
       const reviewKey = ValueKey('trainer-alert-results-ana');
       const videoKey = ValueKey('trainer-alert-video-ana');
@@ -124,10 +124,17 @@ void main() {
 
       await t.pumpWidget(MaterialApp.router(routerConfig: router));
       await t.pumpAndSettle();
-      expect(badgeText('2'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(clientsNavKey),
+          matching: badgeText('2'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('trainer-nav-/alerts')), findsNothing);
       expect(find.text('1 resultado nuevo'), findsOneWidget);
       expect(find.text('1 vídeo de técnica nuevo'), findsOneWidget);
-      await t.tap(find.byKey(navKey));
+      await t.tap(find.text('Ver todos los avisos'));
       await t.pumpAndSettle();
       expect(find.text('Entrenamiento first'), findsOneWidget);
       expect(find.text('Entrenamiento con vídeo'), findsOneWidget);
@@ -185,7 +192,13 @@ void main() {
         find.byKey(const ValueKey('trainer-client-list-alerts')),
         findsNothing,
       );
-      await t.tap(find.byKey(navKey));
+      router.go('/home');
+      await t.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('trainer-follow-up-panel')),
+        findsNothing,
+      );
+      router.go('/alerts');
       await t.pumpAndSettle();
       expect(find.text('No hay avisos nuevos.'), findsOneWidget);
       await t.pumpWidget(const SizedBox());

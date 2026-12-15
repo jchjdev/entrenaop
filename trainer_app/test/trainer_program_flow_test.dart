@@ -802,14 +802,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Programas'), findsOneWidget);
       expect(find.text('Ejercicios'), findsOneWidget);
-      await tester.scrollUntilVisible(
-        find.text('Formularios'),
-        180,
-        scrollable: find.descendant(
-          of: find.byType(BottomSheet),
-          matching: find.byType(Scrollable),
-        ),
-      );
       expect(find.text('Formularios'), findsOneWidget);
     },
   );

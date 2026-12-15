@@ -36,7 +36,6 @@ class TrainerShell extends StatefulWidget {
   final Widget child;
   static const destinations = [
     ('/home', 'Inicio', Icons.home_outlined),
-    ('/alerts', 'Avisos de alumnos', Icons.notifications_outlined),
     ('/clients', 'Alumnos', Icons.people_outline),
     ('/self', 'Para mí', Icons.person_outline),
     ('/agenda', 'Agenda', Icons.calendar_month_outlined),
@@ -412,7 +411,8 @@ class _TrainerShellState extends State<TrainerShell>
   );
 
   Widget _buildShell(BuildContext context) {
-    final index = destinations.indexWhere((d) => location.startsWith(d.$1));
+    final section = location == '/alerts' ? '/clients' : location;
+    final index = destinations.indexWhere((d) => section.startsWith(d.$1));
     final selected = index >= 0
         ? index
         : destinations.indexWhere(
@@ -469,9 +469,6 @@ class _TrainerShellState extends State<TrainerShell>
                         ? _messageIcon(destination.$3)
                         : Icon(destination.$3),
                     title: Text(destination.$2),
-                    trailing: destination.$1 == '/alerts'
-                        ? _followUpBadge()
-                        : null,
                     selected: selected == i,
                     onTap: () => Navigator.pop(sheetContext, i),
                   ),
@@ -549,7 +546,7 @@ class _TrainerShellState extends State<TrainerShell>
                             ? _messageIcon(destinations[i].$3)
                             : Icon(destinations[i].$3, size: 18),
                         title: Text(destinations[i].$2),
-                        trailing: destinations[i].$1 == '/alerts'
+                        trailing: destinations[i].$1 == '/clients'
                             ? _followUpBadge()
                             : null,
                         onTap: () => go(i),
@@ -610,11 +607,7 @@ class _TrainerShellState extends State<TrainerShell>
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          i == 4
-                              ? Icons.more_horiz
-                              : destinations[compactDestinations[i]].$3,
-                        ),
+                        _compactIcon(i),
                         const SizedBox(height: 4),
                         SizedBox(
                           width: double.infinity,
@@ -639,10 +632,25 @@ class _TrainerShellState extends State<TrainerShell>
     );
   }
 
-  Widget? _followUpBadge() => _pending == 0
-      ? null
-      : Badge(
-          key: const ValueKey('trainer-nav-alert-count'),
-          label: Text('$_pending${_current.partial ? '+' : ''}'),
-        );
+  Widget _compactIcon(int index) {
+    if (index == compactDestinations.length) {
+      return const Icon(Icons.more_horiz);
+    }
+    final destination = destinations[compactDestinations[index]];
+    final icon = Icon(destination.$3);
+    return destination.$1 == '/clients' ? _followUpBadge(icon) ?? icon : icon;
+  }
+
+  Widget? _followUpBadge([Widget? child]) {
+    if (_pending == 0) return null;
+    final count = '$_pending${_current.partial ? '+' : ''}';
+    return Tooltip(
+      message: '$count ${_pending == 1 ? 'aviso nuevo' : 'avisos nuevos'}',
+      child: Badge(
+        key: const ValueKey('trainer-nav-alert-count'),
+        label: Text(count),
+        child: child,
+      ),
+    );
+  }
 }

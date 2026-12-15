@@ -92,7 +92,8 @@ class _TrainerHomePageState extends State<TrainerHomePage> {
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
-            if (TrainerFollowUpScope.of(context) != null) ...[
+            if (TrainerFollowUpScope.of(context) case final followUp?
+                when (followUp.alerts?.count ?? 0) > 0 || followUp.failed) ...[
               const TrainerFollowUpPanel(preview: true),
               const SizedBox(height: 24),
             ],
