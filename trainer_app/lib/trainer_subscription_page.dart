@@ -9,6 +9,7 @@ import 'package:trainer_access/trainer_security.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'trainer_capacity_picker.dart';
+import 'trainer_settings_frame.dart';
 
 typedef SubscriptionJson = Map<String, dynamic>;
 
@@ -433,342 +434,394 @@ class _TrainerSubscriptionPageState extends State<TrainerSubscriptionPage> {
         : ((withDirectory['amount'] as num) -
                   (withoutDirectory['amount'] as num)) /
               100;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Suscripción profesional'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go('/account'),
+    final showConfiguration =
+        _data?['suspended'] != true &&
+        canChoose &&
+        pendingOffer == null &&
+        catalogue.isNotEmpty;
+    final showOffers =
+        _data?['suspended'] != true && canChoose && visibleOffers.isNotEmpty;
+    return TrainerSettingsFrame(
+      controller: _scroll,
+      onBack: () => context.go('/account'),
+      sections: (context) => [
+        const ProfessionalSectionHeader(
+          title: 'Plan y facturación',
+          subtitle:
+              'Contratación en pruebas · sin movimientos reales de dinero',
         ),
-      ),
-      body: ListView(
-        controller: _scroll,
-        padding: const EdgeInsets.all(24),
-        children: [
-          const ProfessionalSectionHeader(
-            title: 'Tu espacio de preparador',
-            subtitle:
-                'Contratación en pruebas · sin movimientos reales de dinero',
+        const SizedBox(height: 24),
+        if (_busy) const LinearProgressIndicator(),
+        if (_error != null)
+          Text(
+            _error!,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
-          const SizedBox(height: 20),
-          if (_busy) const LinearProgressIndicator(),
-          if (_error != null)
-            Text(
-              _error!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+        if (notice != null && _data?['suspended'] != true) Text(notice),
+        if (_changePayment != null)
+          FilledButton.icon(
+            onPressed: _busy
+                ? null
+                : () async {
+                    await (widget.openPayment?.call(_changePayment!) ??
+                        launchUrl(
+                          _changePayment!,
+                          webOnlyWindowName: '_blank',
+                        ));
+                  },
+            icon: const Icon(Icons.open_in_new),
+            label: const Text('Pagar diferencia en Stripe'),
+          ),
+        if (_data?['suspended'] == true)
+          const EntrenaCard(
+            child: Text(
+              'Acceso profesional suspendido por EntrenaOP. Tu historial se conserva y tu cuenta de deportista sigue disponible. La suspensión no cancela los cobros: puedes gestionar tu suscripción desde aquí. Contacta con EntrenaOP para revisar el acceso.',
             ),
-          if (notice != null && _data?['suspended'] != true) Text(notice),
-          if (_changePayment != null)
-            FilledButton.icon(
-              onPressed: _busy
-                  ? null
-                  : () async {
-                      await (widget.openPayment?.call(_changePayment!) ??
-                          launchUrl(
-                            _changePayment!,
-                            webOnlyWindowName: '_blank',
-                          ));
-                    },
-              icon: const Icon(Icons.open_in_new),
-              label: const Text('Pagar diferencia en Stripe'),
+          ),
+        if (_data != null && _data!['enabled'] != true)
+          const EntrenaCard(
+            child: Text(
+              'Estamos preparando la contratación de prueba. La cuenta y los accesos concedidos por EntrenaOP se conservan.',
             ),
-          if (_data?['suspended'] == true)
-            const EntrenaCard(
-              child: Text(
-                'Acceso profesional suspendido por EntrenaOP. Tu historial se conserva y tu cuenta de deportista sigue disponible. La suspensión no cancela los cobros: puedes gestionar tu suscripción desde aquí. Contacta con EntrenaOP para revisar el acceso.',
-              ),
-            ),
-          if (_data != null && _data!['enabled'] != true)
-            const EntrenaCard(
-              child: Text(
-                'Estamos preparando la contratación de prueba. La cuenta y los accesos concedidos por EntrenaOP se conservan.',
-              ),
-            ),
-          if (sub != null) ...[
-            EntrenaCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(switch (state) {
-                    'active' => 'Suscripción activa',
-                    'past_due' => 'Pago pendiente de resolver',
-                    'canceled' => 'Suscripción cancelada',
-                    'expired' => 'Intento de contratación caducado',
-                    _ => 'Contratación pendiente',
-                  }, style: Theme.of(context).textTheme.titleLarge),
-                  if (sub['title'] case final String title) Text(title),
-                  if (sub['amount'] case final num amount)
+          ),
+        if (openChange) ...[
+          Align(
+            alignment: Alignment.centerLeft,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 720),
+              child: EntrenaCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      '${(amount / 100).toStringAsFixed(2)} € / ${sub['interval'] == 'year' ? 'año' : 'mes'}',
+                      changeState == 'scheduled'
+                          ? 'Cambio programado'
+                          : changeState == 'payment_pending'
+                          ? 'Cambio pendiente de pago'
+                          : 'Revisar cambio de plan',
+                      style: Theme.of(context).textTheme.titleLarge,
                     ),
-                  if (pendingOffer != null)
-                    const Text(
-                      'Continúa esta contratación. No se cambia de plan mientras el pago esté pendiente.',
+                    Text(
+                      '${(change['offer'] as Map)['title']} · ${(change['offer'] as Map)['capacity']} plazas',
                     ),
-                  if (sub['paid_until'] != null)
-                    Text('Periodo pagado hasta ${_date(sub['paid_until'])}'),
-                  if (sub['cancel_at_period_end'] == true)
-                    const Text(
-                      'La cancelación está programada para el final del periodo pagado.',
+                    Text(
+                      'Nueva cuota: ${_money((change['offer'] as Map)['amount'])} / mes',
                     ),
-                  const Text(
-                    'Los accesos de regalo de ADMIN se conservan por separado.',
-                  ),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 12,
-                    children: [
-                      OutlinedButton(
-                        onPressed: _busy ? null : () => _act('refresh'),
-                        child: const Text('Comprobar pago'),
+                    if (change['amount'] != null)
+                      Text(
+                        'Importe ahora: ${_money(change['amount'])} (pruebas)',
                       ),
-                      if (['active', 'past_due', 'canceled'].contains(state))
-                        OutlinedButton(
-                          onPressed: _busy ? null : () => _act('portal'),
-                          child: const Text('Gestionar suscripción'),
-                        ),
-                      if (state == 'active' && _data?['suspended'] != true)
-                        FilledButton(
-                          onPressed: () => context.go('/home'),
-                          child: const Text('Entrar al panel'),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-          ],
-          if (openChange) ...[
-            EntrenaCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    changeState == 'scheduled'
-                        ? 'Cambio programado'
-                        : changeState == 'payment_pending'
-                        ? 'Cambio pendiente de pago'
-                        : 'Revisar cambio de plan',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  Text(
-                    '${(change['offer'] as Map)['title']} · ${(change['offer'] as Map)['capacity']} plazas',
-                  ),
-                  Text(
-                    'Nueva cuota: ${_money((change['offer'] as Map)['amount'])} / mes',
-                  ),
-                  if (change['amount'] != null)
-                    Text(
-                      'Importe ahora: ${_money(change['amount'])} (pruebas)',
-                    ),
-                  if (changeState == 'quoted')
-                    const Text(
-                      'La revisión vale durante 10 minutos. Si caduca, pulsa de nuevo «Revisar cambio» para actualizarla.',
-                    ),
-                  Text(
-                    change['kind'] == 'renewal'
-                        ? 'Se aplicará al renovar: ${_date(change['effective_at'] ?? '')}.'
-                        : 'Se aplicará cuando Stripe confirme el pago de la diferencia. Mantienes la fecha de renovación.',
-                  ),
-                  if (change['kind'] == 'renewal') ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      'No hay nada que pagar ahora por este cambio. Hasta renovar conservas ${sub?['capacity'] ?? 'las'} plazas de tu plan actual.',
-                    ),
-                    if (moreSeatsAtRenewal)
+                    if (changeState == 'quoted')
                       const Text(
-                        'Aumentan las plazas, pero el cambio reduce el nivel, alguna prestación o la cuota. Por eso se aplaza el cambio completo; las plazas nuevas aún no están disponibles.',
+                        'La revisión vale durante 10 minutos. Si caduca, pulsa de nuevo «Revisar cambio» para actualizarla.',
                       ),
-                    if (changeState == 'scheduled' &&
-                        expansionOffer != null &&
-                        _data?['suspended'] != true) ...[
+                    Text(
+                      change['kind'] == 'renewal'
+                          ? 'Se aplicará al renovar: ${_date(change['effective_at'] ?? '')}.'
+                          : 'Se aplicará cuando Stripe confirme el pago de la diferencia. Mantienes la fecha de renovación.',
+                    ),
+                    if (change['kind'] == 'renewal') ...[
                       const SizedBox(height: 12),
                       Text(
-                        'Para ampliar hoy manteniendo tu nivel: ${expansionOffer['title']} · ${_money(expansionOffer['amount'])} / mes.',
+                        'No hay nada que pagar ahora por este cambio. Hasta renovar conservas ${sub?['capacity'] ?? 'las'} plazas de tu plan actual.',
                       ),
-                      const SizedBox(height: 8),
-                      FilledButton.icon(
-                        onPressed: _busy
-                            ? null
-                            : () => _reviewExpansion(
-                                change,
-                                expansionOffer,
-                                sub!['offer_id'] as String,
-                              ),
-                        key: const ValueKey('expand-current-plan'),
-                        icon: const Icon(Icons.group_add_outlined),
-                        label: const Text('Ampliar plazas ahora'),
+                      if (moreSeatsAtRenewal)
+                        const Text(
+                          'Aumentan las plazas, pero el cambio reduce el nivel, alguna prestación o la cuota. Por eso se aplaza el cambio completo; las plazas nuevas aún no están disponibles.',
+                        ),
+                      if (changeState == 'scheduled' &&
+                          expansionOffer != null &&
+                          _data?['suspended'] != true) ...[
+                        const SizedBox(height: 12),
+                        Text(
+                          'Para ampliar hoy manteniendo tu nivel: ${expansionOffer['title']} · ${_money(expansionOffer['amount'])} / mes.',
+                        ),
+                        const SizedBox(height: 8),
+                        FilledButton.icon(
+                          onPressed: _busy
+                              ? null
+                              : () => _reviewExpansion(
+                                  change,
+                                  expansionOffer,
+                                  sub!['offer_id'] as String,
+                                ),
+                          key: const ValueKey('expand-current-plan'),
+                          icon: const Icon(Icons.group_add_outlined),
+                          label: const Text('Ampliar plazas ahora'),
+                        ),
+                      ],
+                    ],
+                    const Text(
+                      'Ningún alumno se elimina automáticamente. Si superas el nuevo cupo, podrás seguir trabajando con ellos; no podrás incorporar más hasta liberar plazas o ampliar.',
+                    ),
+                    const Text(
+                      'Los regalos de ADMIN se conservan por separado. El cambio modifica el acceso profesional y el cupo; no concede coberturas Pro nuevas.',
+                    ),
+                    if (change['kind'] == 'immediate' &&
+                        changeState == 'quoted') ...[
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Al confirmar, Stripe intentará cobrar la diferencia con el método de pago guardado. Si necesita tu intervención, podrás completar el pago en Stripe.',
                       ),
                     ],
-                  ],
-                  const Text(
-                    'Ningún alumno se elimina automáticamente. Si superas el nuevo cupo, podrás seguir trabajando con ellos; no podrás incorporar más hasta liberar plazas o ampliar.',
-                  ),
-                  const Text(
-                    'Los regalos de ADMIN se conservan por separado. El cambio modifica el acceso profesional y el cupo; no concede coberturas Pro nuevas.',
-                  ),
-                  if (change['kind'] == 'immediate' &&
-                      changeState == 'quoted') ...[
                     const SizedBox(height: 12),
-                    const Text(
-                      'Al confirmar, Stripe intentará cobrar la diferencia con el método de pago guardado. Si necesita tu intervención, podrás completar el pago en Stripe.',
-                    ),
-                  ],
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 12,
-                    children: [
-                      if (['quoted', 'processing'].contains(changeState))
-                        FilledButton(
-                          key: const ValueKey('confirm-subscription-change'),
-                          onPressed: _busy || _data?['suspended'] == true
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 12,
+                      children: [
+                        if (['quoted', 'processing'].contains(changeState))
+                          FilledButton(
+                            key: const ValueKey('confirm-subscription-change'),
+                            onPressed: _busy || _data?['suspended'] == true
+                                ? null
+                                : () => _act(
+                                    'confirm_change',
+                                    changeId: change['id'] as String,
+                                  ),
+                            child: Text(
+                              changeState == 'processing'
+                                  ? 'Reintentar el mismo cambio'
+                                  : change['kind'] == 'renewal'
+                                  ? 'Programar para la renovación'
+                                  : 'Confirmar y pagar diferencia (pruebas)',
+                            ),
+                          ),
+                        if (changeState == 'payment_pending')
+                          OutlinedButton(
+                            onPressed: _busy ? null : () => _act('refresh'),
+                            child: const Text('Comprobar pago del cambio'),
+                          ),
+                        OutlinedButton(
+                          onPressed: _busy
                               ? null
                               : () => _act(
-                                  'confirm_change',
+                                  'cancel_change',
                                   changeId: change['id'] as String,
                                 ),
-                          child: Text(
-                            changeState == 'processing'
-                                ? 'Reintentar el mismo cambio'
-                                : change['kind'] == 'renewal'
-                                ? 'Programar para la renovación'
-                                : 'Confirmar y pagar diferencia (pruebas)',
+                          child: const Text('Anular cambio'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+        ],
+        if (sub != null || showConfiguration) ...[
+          ProfessionalCatalogGrid(
+            maxColumns: 2,
+            minCardWidth: 360,
+            uniformHeight: false,
+            children: [
+              if (sub != null)
+                EntrenaCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(switch (state) {
+                        'active' => 'Suscripción activa',
+                        'past_due' => 'Pago pendiente de resolver',
+                        'canceled' => 'Suscripción cancelada',
+                        'expired' => 'Intento de contratación caducado',
+                        _ => 'Contratación pendiente',
+                      }, style: Theme.of(context).textTheme.titleLarge),
+                      const SizedBox(height: 10),
+                      if (sub['title'] case final String title) Text(title),
+                      if (sub['amount'] case final num amount)
+                        Text(
+                          '${(amount / 100).toStringAsFixed(2)} € / ${sub['interval'] == 'year' ? 'año' : 'mes'}',
+                        ),
+                      if (pendingOffer != null)
+                        const Text(
+                          'Continúa esta contratación. No se cambia de plan mientras el pago esté pendiente.',
+                        ),
+                      if (sub['paid_until'] != null)
+                        Text(
+                          'Periodo pagado hasta ${_date(sub['paid_until'])}',
+                        ),
+                      if (sub['cancel_at_period_end'] == true)
+                        const Text(
+                          'La cancelación está programada para el final del periodo pagado.',
+                        ),
+                      const Text(
+                        'Los accesos de regalo de ADMIN se conservan por separado.',
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: [
+                          OutlinedButton(
+                            onPressed: _busy ? null : () => _act('refresh'),
+                            child: const Text('Comprobar pago'),
                           ),
-                        ),
-                      if (changeState == 'payment_pending')
-                        OutlinedButton(
-                          onPressed: _busy ? null : () => _act('refresh'),
-                          child: const Text('Comprobar pago del cambio'),
-                        ),
-                      OutlinedButton(
-                        onPressed: _busy
-                            ? null
-                            : () => _act(
-                                'cancel_change',
-                                changeId: change['id'] as String,
-                              ),
-                        child: const Text('Anular cambio'),
+                          if ([
+                            'active',
+                            'past_due',
+                            'canceled',
+                          ].contains(state))
+                            OutlinedButton(
+                              onPressed: _busy ? null : () => _act('portal'),
+                              child: const Text('Gestionar suscripción'),
+                            ),
+                          if (state == 'active' && _data?['suspended'] != true)
+                            FilledButton(
+                              onPressed: () => context.go('/home'),
+                              child: const Text('Entrar al panel'),
+                            ),
+                        ],
                       ),
                     ],
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-          ],
-          if (_data?['suspended'] != true &&
-              canChoose &&
-              pendingOffer == null &&
-              catalogue.isNotEmpty) ...[
-            TrainerCapacityPicker(
-              value: selected!,
-              capacities: capacities,
-              enabled: !_busy,
-              onChanged: (value) => setState(() {
-                _capacityValid = value != null;
-                if (value != null) _capacity = value;
-              }),
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final capacity in [5, 10, 20, 35, 50, 75, 100])
-                  if (capacities.contains(capacity))
-                    ActionChip(
-                      label: Text('$capacity'),
-                      onPressed: _busy
-                          ? null
-                          : () {
-                              FocusScope.of(context).unfocus();
-                              setState(() {
-                                _capacity = capacity;
-                                _capacityValid = true;
-                              });
-                            },
-                    ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Precio total mensual. Los alumnos adicionales cuestan menos por tramos; los anteriores no se vuelven a tarifar.',
-            ),
-            if (addon != null)
-              SwitchListTile.adaptive(
-                title: Text(
-                  'Aparecer como preparador en la app (+${addon.toStringAsFixed(2)} €/mes)',
                 ),
-                subtitle: Text(
-                  directoryAvailable
-                      ? 'Para que posibles alumnos encuentren tu perfil y contacten contigo. Tú decides si publicas tu ficha. Esta opción está incluida en Profesional y Completo.'
-                      : 'Para que posibles alumnos encuentren tu perfil y contacten contigo. Tú decides si publicas tu ficha. En estas pruebas, contratarlo aún no activa tu visibilidad.',
-                ),
-                value: _directoryAddon,
-                onChanged: _busy
-                    ? null
-                    : (value) => setState(() => _directoryAddon = value),
-              ),
-            Text(
-              directoryAvailable
-                  ? 'Contratación en pruebas. El plan pagado permite publicar tu ficha si incluye esta prestación; requiere foto y aceptación. Las inclusiones Pro siguen pendientes.'
-                  : 'Ensayo de acceso y cupo. Las inclusiones Pro y la opción de mostrar tu perfil en la app siguen pendientes de activar por suscripción.',
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Herramientas comunes en todos los niveles: ejercicios, sesiones y programas; agenda y citas; asignación, resultados, técnica, formularios y conversación. Para mí e inactivos no ocupan plaza. El alumno realiza lo pautado sin comprar Pro.',
-            ),
-            const SizedBox(height: 16),
-          ],
-          if (_data?['suspended'] != true && canChoose)
-            ProfessionalCatalogGrid(
-              children: [
-                for (final offer in visibleOffers)
-                  EntrenaCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          offer['title'] as String,
-                          style: Theme.of(context).textTheme.titleLarge,
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          '${(offer['amount'] / 100).toStringAsFixed(2)} € / ${offer['interval'] == 'year' ? 'año' : 'mes'}',
-                        ),
-                        Text('${offer['capacity']} plazas de alumnos'),
-                        Text(
-                          '${((offer['amount'] as num) / 100 / (offer['capacity'] as num)).toStringAsFixed(2)} € por plaza contratada al mes',
-                        ),
-                        const SizedBox(height: 12),
-                        if ([
-                          'basic',
-                          'professional',
-                          'complete',
-                        ].contains(offer['plan_key']))
-                          Text(switch (offer['plan_key']) {
-                            'professional' => 'Oferta objetivo: perfil en la app para que nuevos alumnos te encuentren y contacten contigo, Pro personal y asistencia del algoritmo para preparar propuestas revisadas por ti.',
-                            'complete' => 'Oferta objetivo: perfil en la app para que nuevos alumnos te encuentren y contacten contigo, Pro personal, asistencia del algoritmo y Pro autónomo para tus alumnos activos.',
-                            _ => 'Planificación manual con las herramientas comunes. Como extra, mostrar tu perfil en la app para que nuevos alumnos te encuentren y contacten contigo.',
-                          }),
-                        if ([
-                              'professional',
-                              'complete',
-                            ].contains(offer['plan_key']) ||
-                            offer['directory_option'] == true)
-                          Text(
-                            offer['directory_enabled'] == true
-                                ? 'Este plan permite publicar tu ficha de preparador. Las inclusiones Pro y el asistente profesional siguen pendientes.'
-                                : 'Las inclusiones Pro, la visibilidad de tu perfil por suscripción y el asistente profesional están pendientes. El ensayo activa herramientas y cupo.',
+              if (showConfiguration)
+                EntrenaCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Configurar plazas',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 12),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 280),
+                          child: TrainerCapacityPicker(
+                            value: selected!,
+                            capacities: capacities,
+                            enabled: !_busy,
+                            onChanged: (value) => setState(() {
+                              _capacityValid = value != null;
+                              if (value != null) _capacity = value;
+                            }),
                           ),
-                        const Text(
-                          'Importe simulado para probar el recorrido. No es una tarifa comercial.',
                         ),
-                        const SizedBox(height: 16),
-                        FilledButton(
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final capacity in [5, 10, 20, 35, 50, 75, 100])
+                            if (capacities.contains(capacity))
+                              ActionChip(
+                                label: Text('$capacity'),
+                                backgroundColor: capacity == selected
+                                    ? Theme.of(context)
+                                          .colorScheme
+                                          .secondaryContainer
+                                    : null,
+                                onPressed: _busy
+                                    ? null
+                                    : () {
+                                        FocusScope.of(context).unfocus();
+                                        setState(() {
+                                          _capacity = capacity;
+                                          _capacityValid = true;
+                                        });
+                                      },
+                              ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'El precio mensual se calcula por tramos. Cada tramo adicional tiene un precio por plaza menor.',
+                      ),
+                      if (addon != null)
+                        SwitchListTile.adaptive(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(
+                            'Aparecer como preparador en la app (+${addon.toStringAsFixed(2)} €/mes)',
+                          ),
+                          subtitle: Text(
+                            directoryAvailable
+                                ? 'Publicar la ficha es opcional. Incluido en Profesional y Completo.'
+                                : 'En estas pruebas, contratarlo aún no activa tu visibilidad.',
+                          ),
+                          value: _directoryAddon,
+                          onChanged: _busy
+                              ? null
+                              : (value) =>
+                                    setState(() => _directoryAddon = value),
+                        ),
+                      Text(
+                        directoryAvailable
+                            ? 'Para publicar tu ficha necesitas una foto y aceptar las condiciones. Las inclusiones Pro siguen pendientes.'
+                            : 'La visibilidad por suscripción y las inclusiones Pro siguen pendientes.',
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 24),
+        ],
+        if (showOffers) ...[
+          Text(
+            pendingOffer == null ? 'Planes disponibles' : 'Tu contratación',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 12),
+          ProfessionalCatalogGrid(
+            minCardWidth: 295,
+            maxColumns: 3,
+            children: [
+              for (final offer in visibleOffers)
+                EntrenaCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            offer['title'] as String,
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            '${(offer['amount'] / 100).toStringAsFixed(2)} € / ${offer['interval'] == 'year' ? 'año' : 'mes'}',
+                            style: Theme.of(context).textTheme.headlineSmall,
+                          ),
+                          Text('${offer['capacity']} plazas de alumnos'),
+                          Text(
+                            '${((offer['amount'] as num) / 100 / (offer['capacity'] as num)).toStringAsFixed(2)} € por plaza contratada al mes',
+                          ),
+                          const SizedBox(height: 12),
+                          if ([
+                            'basic',
+                            'professional',
+                            'complete',
+                          ].contains(offer['plan_key']))
+                            Text(switch (offer['plan_key']) {
+                              'professional' => 'Planificación manual y perfil incluido. Previsto: Pro personal y asistencia para preparar propuestas.',
+                              'complete' => 'Planificación manual y perfil incluido. Previsto: Pro personal, asistencia y Pro autónomo para tus alumnos activos.',
+                              _ => 'Planificación manual. Puedes añadir el perfil en la app como complemento.',
+                            }),
+                          if ([
+                                'professional',
+                                'complete',
+                              ].contains(offer['plan_key']) ||
+                              offer['directory_option'] == true)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Text(
+                                offer['directory_enabled'] == true
+                                    ? 'Puedes publicar tu ficha con este plan.'
+                                    : 'Visibilidad de la ficha pendiente de activación.',
+                              ),
+                            ),
+                        ],
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 16),
+                        child: FilledButton(
                           key: ValueKey('trainer-offer-${offer['id']}'),
                           onPressed:
                               _busy ||
@@ -795,24 +848,31 @@ class _TrainerSubscriptionPageState extends State<TrainerSubscriptionPage> {
                                 : 'Contratar en pruebas',
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-              ],
-            ),
-          const SizedBox(height: 20),
-          const Text(
-            'Esta suscripción es para tus herramientas profesionales. Las inclusiones Pro de la oferta objetivo siguen pendientes. El pago de tus alumnos por tus servicios se gestiona en un circuito separado.',
-          ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(
-              onPressed: _busy ? null : _load,
-              child: const Text('Actualizar estado'),
-            ),
+                ),
+            ],
           ),
         ],
-      ),
+        const SizedBox(height: 20),
+        if (showConfiguration) ...[
+          const Text(
+            'Herramientas comunes en todos los niveles: ejercicios, sesiones y programas; agenda y citas; asignación, resultados, técnica, formularios y conversación. Para mí e inactivos no ocupan plaza. El alumno realiza lo pautado sin comprar Pro.',
+          ),
+          const SizedBox(height: 16),
+        ],
+        const Text(
+          'Esta suscripción es para tus herramientas profesionales. Las inclusiones Pro de la oferta objetivo siguen pendientes. El pago de tus alumnos por tus servicios se gestiona en un circuito separado.',
+        ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            onPressed: _busy ? null : _load,
+            child: const Text('Actualizar estado'),
+          ),
+        ),
+      ],
     );
   }
 

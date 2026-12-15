@@ -1,5 +1,11 @@
 # Registro de decisiones vigentes
 
+**Cuenta y facturación de Trainer en escritorio · 15/12/2026.** Javier pide
+que las pantallas de cuenta y suscripción tengan una composición de portal.
+Se aplica el aspecto profesional, se agrupan el acceso y la facturación, y
+se muestran las opciones de plazas y planes con anchos adaptados a su
+contenido. [Diseño de escritorio](TRAINER_DESKTOP_2026_10_25.md#cuenta-y-facturación).
+
 **Revisar sesiones antes de pautar desde el móvil · 15/12/2026.** Javier
 confirma que en el espacio del entrenador también debe poder editar una sesión
 existente antes de asignarla, como en Trainer web. El editor común guarda

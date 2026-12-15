@@ -58,6 +58,33 @@ class AccountFixture implements TrainerAccountAccess {
 }
 
 void main() {
+  testWidgets('la cuenta de escritorio abre arriba y agrupa accesos y plan', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1024, 768);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TrainerAccountPendingPage(
+          accounts: AccountFixture()
+            ..professional = true
+            ..enabled = true,
+          onSignOut: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final title = tester.getTopLeft(find.text('Tu cuenta de EntrenaOP'));
+    final access = tester.getTopLeft(find.text('Acceso profesional'));
+    final billing = tester.getTopLeft(find.text('Plan y facturación'));
+    expect(title.dy, lessThan(150));
+    expect(access.dy, billing.dy);
+    expect(access.dx, lessThan(billing.dx));
+    expect(find.text('Continuar al panel'), findsOneWidget);
+    expect(find.text('Ir a plan y facturación'), findsOneWidget);
+  });
+
   for (final width in [360.0, 1200.0]) {
     testWidgets('registro web valida y confirma envío sin pedir APK a $width', (
       t,

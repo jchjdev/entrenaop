@@ -249,6 +249,29 @@ class MixedPlanChangeFixture extends PlanChangeFixture {
 }
 
 void main() {
+  testWidgets('escritorio mantiene el cupo compacto y compara tres planes', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1600, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repo = PlanCatalogueFixture()..directoryEnabled = true;
+    await tester.pumpWidget(
+      MaterialApp(home: TrainerSubscriptionPage(repository: repo)),
+    );
+    await tester.pumpAndSettle();
+    final capacity = find.byKey(const ValueKey('trainer-capacity'));
+    expect(tester.getSize(capacity).width, lessThan(250));
+    final basic = tester.getTopLeft(find.text('basic 5'));
+    final professional = tester.getTopLeft(find.text('professional 5'));
+    final complete = tester.getTopLeft(find.text('complete 5'));
+    expect(basic.dy, professional.dy);
+    expect(professional.dy, complete.dy);
+    expect(basic.dx, lessThan(professional.dx));
+    expect(professional.dx, lessThan(complete.dx));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('explica la ficha habilitada sin prometer inclusiones Pro', (
     t,
   ) async {
@@ -260,9 +283,7 @@ void main() {
     await t.ensureVisible(find.byType(SwitchListTile));
     await t.pumpAndSettle();
     expect(
-      find.textContaining(
-        'Esta opción está incluida en Profesional y Completo',
-      ),
+      find.textContaining('Incluido en Profesional y Completo'),
       findsOneWidget,
     );
     expect(
@@ -407,17 +428,12 @@ void main() {
       '$capacity',
     );
     await tester.pumpAndSettle();
-    final card = find
-        .ancestor(
-          of: find.text('basic $capacity'),
-          matching: find.byType(Column),
-        )
-        .first;
-    final review = find.descendant(
-      of: card,
-      matching: find.text('Revisar cambio'),
+    final review = find.byKey(ValueKey('trainer-offer-basic-$capacity'));
+    await tester.scrollUntilVisible(
+      review,
+      200,
+      scrollable: find.byType(Scrollable).first,
     );
-    await tester.ensureVisible(review);
     await tester.pumpAndSettle();
     await tester.tap(review);
     await tester.pumpAndSettle();
@@ -490,7 +506,7 @@ void main() {
         'Cambio programado para la renovación.',
       );
       final update = find.text('Actualizar estado');
-      final heading = find.text('Tu espacio de preparador');
+      final heading = find.text('Plan y facturación');
       final list = find.byType(Scrollable).first;
       await tester.scrollUntilVisible(update, 200, scrollable: list);
       await tester.pumpAndSettle();
@@ -611,17 +627,14 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(find.byType(SwitchListTile));
       await t.pumpAndSettle();
-      final card = find
-          .ancestor(
-            of: find.text('Básico con directorio 10'),
-            matching: find.byType(Column),
-          )
-          .first;
-      final pay = find.descendant(
-        of: card,
-        matching: find.text('Contratar en pruebas'),
+      final pay = find.byKey(
+        const ValueKey('trainer-offer-basic-directory-10'),
       );
-      await t.ensureVisible(pay);
+      await t.scrollUntilVisible(
+        pay,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await t.pumpAndSettle();
       await t.tap(pay);
       await t.pumpAndSettle();
@@ -755,15 +768,14 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(toggle);
       await t.pumpAndSettle();
-      final name = find.text('Básico con directorio 10');
-      await t.ensureVisible(name);
-      await t.pumpAndSettle();
-      final card = find.ancestor(of: name, matching: find.byType(Column)).first;
-      final button = find.descendant(
-        of: card,
-        matching: find.text('Contratar en pruebas'),
+      final button = find.byKey(
+        const ValueKey('trainer-offer-basic-directory-10'),
       );
-      await t.ensureVisible(button);
+      await t.scrollUntilVisible(
+        button,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await t.pumpAndSettle();
       await t.tap(button);
       await t.pumpAndSettle();
@@ -901,7 +913,10 @@ void main() {
       find.widgetWithText(FilledButton, 'Contratar en pruebas'),
     );
     expect(button.onPressed, isNull);
-    expect(find.textContaining('No es una tarifa comercial'), findsOneWidget);
+    expect(
+      find.text('Contratación en pruebas · sin movimientos reales de dinero'),
+      findsOneWidget,
+    );
     expect(repo.actions, isEmpty);
   });
   testWidgets('pago abre Checkout sin fingir que la cuenta está activada', (

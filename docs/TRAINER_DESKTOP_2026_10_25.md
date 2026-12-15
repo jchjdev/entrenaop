@@ -1,5 +1,16 @@
 # Escritorio profesional · TRN-030 · 25/10/2026
 
+## Cuenta y facturación
+
+Las rutas de acceso inicial a la cuenta y contratación de Trainer tienen
+cabecera de portal, contenido alineado arriba y anchura de lectura acotada.
+En escritorio, la cuenta muestra acceso y facturación en paralelo. La
+suscripción agrupa estado y configuración, mantiene compacto el selector de
+plazas y permite comparar los planes en columnas. Los cambios que esperan
+confirmación aparecen antes de la comparación. En ventanas estrechas los
+paneles se apilan. Se reutilizan las rutas, revisiones y acciones de pago
+existentes.
+
 ## Portátiles, densidad y columnas ajustables · 31/10/2026
 
 Tras revisar el vídeo de Javier, se sustituye el ancho fijo de los paneles del

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'trainer_account_access.dart';
+import 'trainer_settings_frame.dart';
 
 enum TrainerAccountForm { register, recover, confirm }
 
@@ -388,44 +389,85 @@ class _TrainerAccountPendingPageState extends State<TrainerAccountPendingPage> {
   }
 
   @override
-  Widget build(BuildContext context) => TrainerAccountFrame(
-    title: 'Tu cuenta de EntrenaOP',
-    back: false,
-    children: [
-      Text(widget.accounts.email ?? ''),
-      const SizedBox(height: 16),
-      if (_busy) const LinearProgressIndicator(),
-      if (_error != null) Text(_error!),
-      if (_status != null) ...[
-        Text(
-          _status!.enabled
-              ? 'Tu acceso profesional está habilitado.'
-              : _status!.professionalAccount
-              ? 'Tu acceso profesional está inactivo. Puedes entrar para consultar tu servicio anterior.'
-              : 'Tu cuenta ya está creada. El acceso profesional está pendiente de habilitación por EntrenaOP.',
-        ),
-        const SizedBox(height: 16),
-        const Text(
-          'No necesitas instalar la app del deportista para acceder como preparador. La misma cuenta te servirá también allí.',
-        ),
-        if (_status!.professionalAccount)
-          FilledButton(
-            onPressed: _busy ? null : () => context.go('/home'),
-            child: const Text('Continuar al panel'),
-          ),
-      ],
-      const SizedBox(height: 16),
-      OutlinedButton(
-        onPressed: _busy ? null : _load,
-        child: const Text('Comprobar acceso'),
-      ),
-      OutlinedButton(
-        onPressed: _busy ? null : () => context.go('/subscription'),
-        child: const Text('Suscripción profesional · pruebas'),
-      ),
-      TextButton(
+  Widget build(BuildContext context) => TrainerSettingsFrame(
+    headerActions: [
+      IconButton(
+        tooltip: 'Cerrar sesión',
         onPressed: _busy ? null : widget.onSignOut,
-        child: const Text('Cerrar sesión'),
+        icon: const Icon(Icons.logout),
+      ),
+    ],
+    sections: (context) => [
+      ProfessionalSectionHeader(
+        title: 'Tu cuenta de EntrenaOP',
+        subtitle: widget.accounts.email,
+      ),
+      const SizedBox(height: 24),
+      ProfessionalCatalogGrid(
+        maxColumns: 2,
+        minCardWidth: 350,
+        uniformHeight: false,
+        children: [
+          EntrenaCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Acceso profesional',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 10),
+                if (_busy) const LinearProgressIndicator(),
+                if (_error != null) Text(_error!),
+                if (_status case final status?)
+                  Text(
+                    status.enabled
+                        ? 'Tu acceso profesional está habilitado.'
+                        : status.professionalAccount
+                        ? 'Tu acceso profesional está inactivo. Puedes consultar tu servicio anterior.'
+                        : 'Tu cuenta está creada. El acceso profesional está pendiente de habilitación.',
+                  ),
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    if (_status?.professionalAccount == true)
+                      FilledButton(
+                        onPressed: _busy ? null : () => context.go('/home'),
+                        child: const Text('Continuar al panel'),
+                      ),
+                    OutlinedButton(
+                      onPressed: _busy ? null : _load,
+                      child: const Text('Comprobar acceso'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          EntrenaCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Plan y facturación',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 10),
+                const Text(
+                  'Consulta los planes de prueba, las plazas y el estado de tu suscripción.',
+                ),
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed: _busy ? null : () => context.go('/subscription'),
+                  icon: const Icon(Icons.credit_card_outlined),
+                  label: const Text('Ir a plan y facturación'),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     ],
   );
