@@ -24,6 +24,7 @@ class FakeCoachPlanning implements CoachPlanningRepository {
   final adaptations =
       <(String, CoachAssignment, CreatePersonalWorkoutInput, String)>[];
   final createdSessions = <CreatePersonalWorkoutInput>[];
+  final revisedSessions = <(String, CreatePersonalWorkoutInput)>[];
   final assigned = <Map<String, Object>>[],
       moved = <Map<String, Object>>[],
       noteWrites = <Map<String, Object>>[],
@@ -32,11 +33,16 @@ class FakeCoachPlanning implements CoachPlanningRepository {
   @override
   final FakeCoachAppointments appointments = FakeCoachAppointments();
   @override
-  Future<String> createSession(
+  Future<String> saveSession(
     String operationId,
-    CreatePersonalWorkoutInput input,
-  ) async {
-    createdSessions.add(input);
+    CreatePersonalWorkoutInput input, {
+    String? previousId,
+  }) async {
+    if (previousId == null) {
+      createdSessions.add(input);
+    } else {
+      revisedSessions.add((previousId, input));
+    }
     return 'new-template';
   }
 
@@ -62,7 +68,10 @@ class FakeCoachPlanning implements CoachPlanningRepository {
   }
 
   @override
-  Future<WorkoutTemplate> template(String id) async => WorkoutTemplate(
+  Future<WorkoutTemplate> template(
+    String id, {
+    bool includeArchived = false,
+  }) async => WorkoutTemplate(
     id: id,
     name: 'Fuerza de piernas',
     description: null,

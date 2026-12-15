@@ -58,12 +58,13 @@ class CoachExerciseReference {
 abstract interface class CoachPlanningRepository {
   Future<List<CoachExerciseReference>> exercises({required bool official});
   Future<List<WorkoutTemplate>> warmups();
-  Future<String> createSession(
+  Future<String> saveSession(
     String operationId,
-    CreatePersonalWorkoutInput input,
-  );
+    CreatePersonalWorkoutInput input, {
+    String? previousId,
+  });
   Future<List<CoachLibrarySession>> sessions({CoachLibrarySession? before});
-  Future<WorkoutTemplate> template(String id);
+  Future<WorkoutTemplate> template(String id, {bool includeArchived = false});
   Future<TrainerClient> self();
   Future<void> assign({
     required String operationId,

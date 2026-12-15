@@ -1,5 +1,15 @@
 # Consulta profesional en la app · TRN-036 · 28/10/2026
 
+## Editar una sesión antes de pautar · 15/12/2026
+
+«Crear nueva versión» abre el editor existente desde la vista previa de la
+biblioteca y desde «Asignar sesión», una vez elegida la sesión. Guarda mediante
+el mismo contrato de Trainer web y conserva la versión de las pautas anteriores.
+Al volver al formulario, la nueva versión queda seleccionada y se conservan
+el alumno, la fecha y las indicaciones. La pauta se crea al confirmar el
+formulario. Desde una pauta propia pendiente sigue disponible «Adaptar pauta»,
+también si la versión vinculada ya se archivó al publicar otra.
+
 ## Avisos y adaptaciones desde el móvil · 14/12/2026
 
 En el espacio profesional, «Resumen» muestra una insignia con las revisiones

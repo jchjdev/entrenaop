@@ -27,38 +27,51 @@ class _AdaptCoach extends CoachMobileFixture {
 }
 
 class _AdaptPlanning extends FakeCoachPlanning {
+  bool failRevisedRead = false;
+
   @override
-  Future<WorkoutTemplate> template(String id) async => WorkoutTemplate(
-    id: id,
-    name: 'Serie de 600 m',
-    description: null,
-    estimatedDurationMinutes: 45,
-    version: 2,
-    blocks: const [
-      WorkoutBlock(
-        id: 'running',
-        name: 'Carrera',
-        format: WorkoutBlockFormat.running,
-        rounds: 1,
-        restAfterSeconds: 0,
-        items: [
-          WorkoutItem(
-            id: 'run',
-            exerciseId: runningExerciseId,
-            exerciseName: 'Carrera',
-            sets: [
-              WorkoutSet(
-                id: 'step',
-                order: 1,
-                restAfterSeconds: 0,
-                targetDistanceMeters: 600,
-              ),
-            ],
-          ),
-        ],
-      ),
-    ],
-  );
+  Future<WorkoutTemplate> template(
+    String id, {
+    bool includeArchived = false,
+  }) async {
+    if (id == 'new-template' && failRevisedRead) {
+      failRevisedRead = false;
+      throw StateError('Error de conexión');
+    }
+    return WorkoutTemplate(
+      id: id,
+      name: id == 'new-template'
+          ? revisedSessions.single.$2.name
+          : 'Serie de 600 m',
+      description: null,
+      estimatedDurationMinutes: 45,
+      version: id == 'new-template' ? 3 : 2,
+      blocks: const [
+        WorkoutBlock(
+          id: 'running',
+          name: 'Carrera',
+          format: WorkoutBlockFormat.running,
+          rounds: 1,
+          restAfterSeconds: 0,
+          items: [
+            WorkoutItem(
+              id: 'run',
+              exerciseId: runningExerciseId,
+              exerciseName: 'Carrera',
+              sets: [
+                WorkoutSet(
+                  id: 'step',
+                  order: 1,
+                  restAfterSeconds: 0,
+                  targetDistanceMeters: 600,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
 Future<GoRouter> mount(
@@ -201,6 +214,48 @@ void main() {
     expect(p.assigned.single['relation'], 'relation');
   });
 
+  testWidgets(
+    'edita una sesión existente antes de asignar y usa la versión guardada',
+    (t) async {
+      final p = _AdaptPlanning()..failRevisedRead = true;
+      final router = await mount(
+        t,
+        p,
+        '/coach/assign?client=isabel&session=template&day=2026-12-15',
+      );
+      await t.enterText(find.byType(TextField), 'Nota para el alumno');
+      await tapText(t, 'Crear nueva versión');
+      expect(router.state.uri.path, '/coach/library/template/revise');
+      expect(find.text('Serie de 600 m'), findsOneWidget);
+      await t.enterText(
+        find.widgetWithText(TextField, 'Nombre de la sesión'),
+        'Series ajustadas',
+      );
+      await tapText(t, 'Guardar nueva versión');
+      expect(router.state.uri.path, '/coach/assign');
+      expect(
+        t
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, 'Confirmar asignación'),
+            )
+            .onPressed,
+        isNull,
+      );
+      await tapText(t, 'Volver a cargar la nueva versión');
+      expect(find.text('Series ajustadas'), findsOneWidget);
+      expect(find.text('Versión 3'), findsOneWidget);
+      expect(p.assigned, isEmpty);
+      expect(p.createdSessions, isEmpty);
+      expect(p.adaptations, isEmpty);
+      expect(p.revisedSessions.single.$1, 'template');
+      expect(p.revisedSessions.single.$2.name, 'Series ajustadas');
+      await tapText(t, 'Confirmar asignación');
+      expect(p.assigned.single, containsPair('template', 'new-template'));
+      expect(p.assigned.single['relation'], 'relation');
+      expect(p.assigned.single['date'], '2026-12-15');
+      expect(p.assigned.single['note'], 'Nota para el alumno');
+    },
+  );
   testWidgets(
     'asignación preseleccionada conserva identidad y datos tras respuesta incierta',
     (t) async {

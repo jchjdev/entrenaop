@@ -22,9 +22,15 @@ class CoachWorkspaceController extends ChangeNotifier {
   // Perfil sirve de puerta al espacio profesional; visitarlo no sustituye la
   // última sección de entrenamiento. Sin una visita previa se vuelve a Perfil.
   int? athleteIndex;
+  int libraryRevision = 0;
   bool get canRead => enabled && assured && !loading && error == null;
   int get unread => inbox?.totalUnread ?? 0;
   int get pendingFollowUp => reviews.length + technique.length;
+
+  void sessionSaved() {
+    libraryRevision++;
+    notifyListeners();
+  }
 
   Future<void> refresh() async {
     if (_disposed) return;

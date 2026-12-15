@@ -36,6 +36,9 @@ String coachPlanningRoute(
   },
 ).toString();
 
+String _reviseSessionRoute(String id) =>
+    '/coach/library/${Uri.encodeComponent(id)}/revise';
+
 Future<DateTime?> coachPickDay(BuildContext context, DateTime day) =>
     showDatePicker(
       context: context,
@@ -150,8 +153,6 @@ class CoachLibraryPage extends StatefulWidget {
 }
 
 class _CoachLibraryPageState extends State<CoachLibraryPage> {
-  int _revision = 0;
-
   Future<void> _open(CoachLibrarySession session) async {
     final accepted = await context.push<bool>(
       '/coach/library/${Uri.encodeComponent(session.id)}${widget.pick ? '?pick=1' : ''}',
@@ -170,7 +171,6 @@ class _CoachLibraryPageState extends State<CoachLibraryPage> {
   Future<void> _create() async {
     final id = await context.push<String>('/coach/library/new');
     if (!mounted || id == null) return;
-    setState(() => _revision++);
     if (!widget.pick) {
       await context.push<bool>('/coach/library/${Uri.encodeComponent(id)}');
     }
@@ -178,9 +178,10 @@ class _CoachLibraryPageState extends State<CoachLibraryPage> {
 
   @override
   Widget build(BuildContext context) {
-    final repo = CoachWorkspaceScope.of(context).planning!;
+    final scope = CoachWorkspaceScope.of(context);
+    final repo = scope.planning!;
     return CoachPagedList<CoachLibrarySession>(
-      key: ValueKey(_revision),
+      key: ValueKey(scope.controller.libraryRevision),
       title: widget.pick ? 'Elegir sesión' : 'Biblioteca de sesiones',
       pageSize: 50,
       load: (before) => repo.sessions(before: before),
@@ -219,7 +220,7 @@ class _CoachLibraryPageState extends State<CoachLibraryPage> {
 
 class CoachSessionEditorPage extends StatefulWidget {
   const CoachSessionEditorPage({super.key, this.assignment, this.original})
-    : assert((assignment == null) == (original == null));
+    : assert(assignment == null || original != null);
 
   final CoachAssignment? assignment;
   final WorkoutTemplate? original;
@@ -238,7 +239,13 @@ class _CoachSessionEditorPageState extends State<CoachSessionEditorPage> {
     CreatePersonalWorkoutInput recipe,
   ) async {
     final assignment = widget.assignment;
-    if (assignment == null) return repo.createSession(_operationId, recipe);
+    if (assignment == null) {
+      return repo.saveSession(
+        _operationId,
+        recipe,
+        previousId: widget.original?.id,
+      );
+    }
 
     final stamp = canonicalEditorState(workoutDraftToJson(recipe));
     if (_pendingRecipe != null && _pendingRecipe != stamp) {
@@ -271,8 +278,10 @@ class _CoachSessionEditorPageState extends State<CoachSessionEditorPage> {
 
   @override
   Widget build(BuildContext context) {
-    final repo = CoachWorkspaceScope.of(context).planning!;
+    final scope = CoachWorkspaceScope.of(context);
+    final repo = scope.planning!;
     final assignment = widget.assignment;
+    final revising = assignment == null && widget.original != null;
     final retained = {
       for (final block in widget.original?.blocks ?? const <WorkoutBlock>[])
         for (final item in block.items) item.exerciseId,
@@ -300,20 +309,51 @@ class _CoachSessionEditorPageState extends State<CoachSessionEditorPage> {
               ),
       ],
       onSave: (input) => _save(repo, input),
-      onSaved: (id) => context.pop(assignment == null ? id : true),
-      title: assignment == null ? 'Crear sesión privada' : 'Adaptar pauta',
+      onSaved: (id) {
+        if (assignment == null) scope.controller.sessionSaved();
+        context.pop(assignment == null ? id : true);
+      },
+      title: assignment != null
+          ? 'Adaptar pauta'
+          : revising
+          ? 'Revisar sesión privada'
+          : 'Crear sesión privada',
       heading: assignment == null
           ? 'Diseña tu entrenamiento'
           : 'Entrenamiento de ${assignment.clientName}',
       instructions: assignment == null
-          ? 'Guárdalo en tu biblioteca para asignarlo a tus alumnos.'
+          ? revising
+                ? 'La nueva versión queda en tu biblioteca. Las pautas anteriores conservan la versión que recibieron.'
+                : 'Guárdalo en tu biblioteca para asignarlo a tus alumnos.'
           : 'Los cambios se aplican solo a esta pauta de la agenda.',
-      saveLabel: assignment == null ? 'Guardar sesión' : 'Guardar adaptación',
+      saveLabel: assignment != null
+          ? 'Guardar adaptación'
+          : revising
+          ? 'Guardar nueva versión'
+          : 'Guardar sesión',
       saveErrorMessage: assignment == null
           ? 'No se pudo confirmar el guardado. Reintenta con los mismos datos si falló la conexión.'
           : 'No se pudo guardar la adaptación. Reintenta con los mismos cambios o vuelve a abrir la pauta para comprobar su estado.',
     );
   }
+}
+
+class CoachReviseSessionPage extends StatelessWidget {
+  const CoachReviseSessionPage({super.key, required this.id});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context) => CoachLoad(
+    key: ValueKey(id),
+    load: () async {
+      final template = await CoachWorkspaceScope.of(context).planning!
+          .template(id);
+      if (template.isPrivateWarmup) throw StateError('Sesión no disponible.');
+      return template;
+    },
+    builder: (_, template, _) => CoachSessionEditorPage(original: template),
+  );
 }
 
 class CoachAdaptAssignmentPage extends StatelessWidget {
@@ -330,7 +370,10 @@ class CoachAdaptAssignmentPage extends StatelessWidget {
           assignmentId,
         );
         final template = assignment.canAdapt
-            ? await scope.planning!.template(assignment.templateId!)
+            ? await scope.planning!.template(
+                assignment.templateId!,
+                includeArchived: true,
+              )
             : null;
         return (assignment, template);
       },
@@ -391,6 +434,19 @@ class CoachSessionPreviewPage extends StatelessWidget {
               }
             },
           ),
+          if (!pick)
+            OutlinedButton.icon(
+              icon: const Icon(Icons.edit_outlined),
+              label: const Text('Crear nueva versión'),
+              onPressed: () async {
+                final revisedId = await context.push<String>(
+                  _reviseSessionRoute(template.id),
+                );
+                if (revisedId != null && context.mounted) {
+                  context.pop();
+                }
+              },
+            ),
           const SizedBox(height: 16),
           WorkoutTemplateContent(template: template),
         ],
@@ -449,6 +505,7 @@ class _CoachAssignPageState extends State<CoachAssignPage>
     with CoachWriteState<CoachAssignPage> {
   TrainerClient? _client;
   CoachLibrarySession? _session;
+  String? _revisedSessionId;
   late DateTime _day = DateUtils.dateOnly(widget.day ?? DateTime.now());
   final _note = TextEditingController();
   bool _initialized = false, _loading = true, _initialError = false;
@@ -489,19 +546,7 @@ class _CoachAssignPageState extends State<CoachAssignPage>
       setState(() {
         _client = person;
         if (template != null) {
-          _session = CoachLibrarySession(
-            id: template.id,
-            name: template.name,
-            version: template.version,
-            isRunning: template.blocks.any(
-              (b) => b.items.any(
-                (i) =>
-                    i.exerciseId == runningExerciseId ||
-                    i.sets.any((s) => s.runningStep != null),
-              ),
-            ),
-            createdAt: DateTime.now(),
-          );
+          _session = _sessionFromTemplate(template);
         }
         _loading = false;
       });
@@ -514,6 +559,57 @@ class _CoachAssignPageState extends State<CoachAssignPage>
           _loading = false;
         });
       }
+    }
+  }
+
+  CoachLibrarySession _sessionFromTemplate(WorkoutTemplate template) =>
+      CoachLibrarySession(
+        id: template.id,
+        name: template.name,
+        version: template.version,
+        isRunning: template.blocks.any(
+          (block) => block.items.any(
+            (item) =>
+                item.exerciseId == runningExerciseId ||
+                item.sets.any((set) => set.runningStep != null),
+          ),
+        ),
+        createdAt: DateTime.now(),
+      );
+
+  Future<void> _reviseSelectedSession() async {
+    final id = await context.push<String>(_reviseSessionRoute(_session!.id));
+    if (!mounted || id == null) return;
+    setState(() {
+      _session = null;
+      _revisedSessionId = id;
+      dirty = true;
+    });
+    await _loadRevisedSession();
+  }
+
+  Future<void> _loadRevisedSession() async {
+    final id = _revisedSessionId!;
+    setState(() {
+      _loading = true;
+      error = null;
+    });
+    try {
+      final template = await CoachWorkspaceScope.of(context).planning!
+          .template(id);
+      if (!mounted) return;
+      setState(() {
+        _session = _sessionFromTemplate(template);
+        _revisedSessionId = null;
+      });
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          error = 'Se guardó la nueva versión. ${trainerError(e)}';
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
     }
   }
 
@@ -586,12 +682,24 @@ class _CoachAssignPageState extends State<CoachAssignPage>
                 if (v != null && mounted) {
                   setState(() {
                     _session = v;
+                    _revisedSessionId = null;
                     dirty = true;
                     error = null;
                   });
                 }
               },
       ),
+      if (_session != null)
+        OutlinedButton.icon(
+          onPressed: frozen || _loading ? null : _reviseSelectedSession,
+          icon: const Icon(Icons.edit_outlined),
+          label: const Text('Crear nueva versión'),
+        ),
+      if (_revisedSessionId != null && !_loading)
+        TextButton(
+          onPressed: _loadRevisedSession,
+          child: const Text('Volver a cargar la nueva versión'),
+        ),
       OutlinedButton.icon(
         icon: const Icon(Icons.calendar_today),
         label: Text(coachDate(_day)),

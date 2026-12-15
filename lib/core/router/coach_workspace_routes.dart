@@ -212,6 +212,12 @@ StatefulShellBranch coachWorkspaceBranch(WorkflowExitRegistry exits) {
                 routes: [
                   planning('new', (_) => const CoachSessionEditorPage()),
                   planning(
+                    ':sessionId/revise',
+                    (state) => CoachReviseSessionPage(
+                      id: state.pathParameters['sessionId']!,
+                    ),
+                  ),
+                  planning(
                     ':sessionId',
                     (state) => CoachSessionPreviewPage(
                       id: state.pathParameters['sessionId']!,

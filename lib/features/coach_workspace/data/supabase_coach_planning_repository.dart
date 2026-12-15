@@ -30,14 +30,16 @@ class SupabaseCoachPlanningRepository implements CoachPlanningRepository {
   }
 
   @override
-  Future<String> createSession(
+  Future<String> saveSession(
     String operationId,
-    CreatePersonalWorkoutInput input,
-  ) async {
+    CreatePersonalWorkoutInput input, {
+    String? previousId,
+  }) async {
     validateWorkoutDraft(input);
     return await _rpc('save_trainer_workout', {
       'p_operation_id': operationId,
       'p_payload': workoutDraftToJson(input),
+      'p_previous_id': previousId,
     }) as String;
   }
 
@@ -83,7 +85,10 @@ class SupabaseCoachPlanningRepository implements CoachPlanningRepository {
           )
           .toList();
   @override
-  Future<WorkoutTemplate> template(String id) async {
+  Future<WorkoutTemplate> template(
+    String id, {
+    bool includeArchived = false,
+  }) async {
     // La fachada autoriza la biblioteca; la lectura completa sigue sometida a
     // RLS y se restringe expresamente al contenido privado de esta cuenta.
     final status = _row(
@@ -99,7 +104,7 @@ class SupabaseCoachPlanningRepository implements CoachPlanningRepository {
         .eq('id', id)
         .eq('owner_user_id', owner)
         .eq('origin', 'coach')
-        .eq('status', 'published')
+        .inFilter('status', ['published', if (includeArchived) 'archived'])
         .single();
     _identity();
     return WorkoutTemplateModel.fromJson(row);

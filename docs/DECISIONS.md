@@ -1,5 +1,11 @@
 # Registro de decisiones vigentes
 
+**Revisar sesiones antes de pautar desde el móvil · 15/12/2026.** Javier
+confirma que en el espacio del entrenador también debe poder editar una sesión
+existente antes de asignarla, como en Trainer web. El editor común guarda
+una nueva versión de biblioteca y el formulario selecciona esa versión.
+[Recorrido profesional](TRAINER_MOBILE_WORKSPACE.md#editar-una-sesión-antes-de-pautar--15122026).
+
 **Avisos y ajustes en el espacio del preparador · 14/12/2026.** Javier pide
 avisos visuales cuando un alumno comparte técnica o termina un entrenamiento,
 adaptar pautas desde el móvil y dar a la biblioteca profesional un destino
