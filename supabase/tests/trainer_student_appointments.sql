@@ -75,6 +75,21 @@ begin
  if job.id is null then raise exception 'No encola para app preparada y consentida';end if;
  select id into notice from trainer_private.student_notices where source_id=appointment and source_revision%2=1;
  if not trainer_private.appointment_notice_pushable(notice) then raise exception 'Recordatorio válido no se puede despachar';end if;
+ update push_private.notice_jobs
+ set claim_id=notice,lease_generation=generation,lease_until=clock_timestamp()+interval '60 seconds'
+ where id=job.id returning * into job;
+ set local role service_role;
+ if public.prepare_student_notice_job(job.id,notice,job.generation,binding)->>'notice_ref' is distinct from notice::text then
+   raise exception 'El aviso de cita no enlaza su detalle';
+ end if;
+ reset role;
+ update push_private.installations set appointment_binding=null where id=new_device;
+ set local role service_role;
+ if public.prepare_student_notice_job(job.id,notice,job.generation,binding) is not null then
+   raise exception 'Envía aviso tras revocar la suscripción de citas';
+ end if;
+ reset role;
+ update push_private.installations set appointment_binding=binding where id=new_device;
  update trainer_private.appointments set student_reminder=0 where id=appointment;
  if trainer_private.appointment_notice_pushable(notice) then raise exception 'Envía recordatorio desactivado';end if;
  update trainer_private.appointments set student_reminder=30 where id=appointment;

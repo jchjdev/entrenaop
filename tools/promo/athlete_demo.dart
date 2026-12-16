@@ -281,6 +281,7 @@ class DemoNotices extends StudentNoticeRepository {
   Future<StudentNoticeSnapshot> snapshot({
     StudentNotice? before,
     StudentNoticeKind? kind,
+    bool unreadOnly = false,
   }) async {
     final items = [
       StudentNotice(
@@ -300,10 +301,17 @@ class DemoNotices extends StudentNoticeRepository {
         readAt: read.contains('week') ? demoToday : null,
       ),
     ];
+    final unread = items.where((i) => i.readAt == null);
     return StudentNoticeSnapshot(
-      items: items.where((i) => kind == null || i.kind == kind).toList(),
+      items: (unreadOnly ? unread : items)
+          .where((i) => kind == null || i.kind == kind)
+          .toList(),
       hasMore: false,
-      unreadCount: items.where((i) => i.readAt == null).length,
+      unreadCount: unread.length,
+      unreadByKind: {
+        for (final kind in StudentNoticeKind.values)
+          kind: unread.where((i) => i.kind == kind).length,
+      },
       resources: const StudentNoticeResources(
         hasForms: true,
         hasAssessments: true,

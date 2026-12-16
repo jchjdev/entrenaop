@@ -7,9 +7,11 @@ class ProfessionalResources extends StatelessWidget {
     super.key,
     required this.resources,
     required this.onOpen,
+    this.unreadByKind = const {},
   });
   final StudentNoticeResources resources;
   final Future<void> Function(String) onOpen;
+  final Map<StudentNoticeKind, int> unreadByKind;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -21,6 +23,7 @@ class ProfessionalResources extends StatelessWidget {
           'Citas',
           'Fechas, lugares y tus recordatorios',
           '/my-trainer/appointments',
+          unread: unreadByKind[StudentNoticeKind.appointment] ?? 0,
         ),
       if (resources.hasAssignedWorkouts)
         _link(
@@ -28,6 +31,9 @@ class ProfessionalResources extends StatelessWidget {
           'Sesiones pautadas',
           'Consulta tus pautas en la agenda',
           '/plan/week',
+          unread: resources.hasAssignedPrograms
+              ? 0
+              : unreadByKind[StudentNoticeKind.assignment] ?? 0,
         ),
       if (resources.hasAssignedPrograms)
         _link(
@@ -35,6 +41,9 @@ class ProfessionalResources extends StatelessWidget {
           'Programas pautados',
           'Consulta las fases y tu progreso',
           '/my-trainer/programs',
+          unread: resources.hasAssignedWorkouts
+              ? 0
+              : unreadByKind[StudentNoticeKind.assignment] ?? 0,
         ),
       if (resources.hasForms)
         _link(
@@ -42,6 +51,7 @@ class ProfessionalResources extends StatelessWidget {
           'Formularios',
           'Revisiones recibidas y respuestas',
           '/my-trainer/forms',
+          unread: unreadByKind[StudentNoticeKind.form] ?? 0,
         ),
       if (resources.hasAssessments)
         _link(
@@ -49,6 +59,7 @@ class ProfessionalResources extends StatelessWidget {
           'Pruebas',
           'Protocolos y marcas de tu preparador',
           '/my-trainer/assessments',
+          unread: unreadByKind[StudentNoticeKind.assessment] ?? 0,
         ),
       for (final conversation in resources.conversations)
         _link(
@@ -59,6 +70,7 @@ class ProfessionalResources extends StatelessWidget {
           unread:
               resources.unreadMessagesByConversation[conversation.relationId] ??
               0,
+          messages: true,
         ),
       if (resources.hasConversations && resources.conversations.isEmpty)
         _link(
@@ -72,6 +84,7 @@ class ProfessionalResources extends StatelessWidget {
               resources.unreadMessagesByConversation[resources
                   .conversationRelationId] ??
               0,
+          messages: true,
         ),
       if (resources.hasTechnique)
         _link(
@@ -79,6 +92,7 @@ class ProfessionalResources extends StatelessWidget {
           'Técnica de mis sesiones',
           'Envía vídeos y consulta las respuestas',
           '/my-trainer/technique',
+          unread: unreadByKind[StudentNoticeKind.techniqueFeedback] ?? 0,
         ),
     ],
   );
@@ -89,13 +103,18 @@ class ProfessionalResources extends StatelessWidget {
     String subtitle,
     String route, {
     int unread = 0,
+    bool messages = false,
   }) => Card(
     child: ListTile(
       leading: unread > 0
           ? Semantics(
-              label: unread == 1
-                  ? '1 mensaje sin leer'
-                  : '$unread mensajes sin leer',
+              label: messages
+                  ? unread == 1
+                        ? '1 mensaje sin leer'
+                        : '$unread mensajes sin leer'
+                  : unread == 1
+                  ? '1 aviso sin leer'
+                  : '$unread avisos sin leer',
               excludeSemantics: true,
               child: Badge.count(count: unread, child: Icon(icon)),
             )

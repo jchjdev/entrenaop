@@ -201,4 +201,7 @@ test('mensajes y vídeos profesionales usan colapsos distintos sin datos persona
   assert.equal(payloads[3].apns.payload.aps.badge,0);
   await sender('fid','assignment',false,1,'https://other.invalid');
   assert.equal(payloads[4].data.notice_ref,undefined);
+  await sender('fid','other',false,1,noticeRef);
+  assert.equal(payloads[5].data.notice_ref,noticeRef);
+  assert.equal(payloads[5].data.notice_kind,'other');
 });

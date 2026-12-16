@@ -30,6 +30,10 @@ class FirebasePushTransport
         PushTransport,
         ProfessionalPushTransport,
         StudentPushOpenTransport {
+  FirebasePushTransport({this.links, this.initialLink});
+
+  final Stream<Uri>? links;
+  final Uri? initialLink;
   @override
   bool lastOpenWasReminder = false;
   @override
@@ -49,7 +53,9 @@ class FirebasePushTransport
             _ => null,
           }
         : null;
-    lastStudentNotice = studentKind != null
+    lastStudentNotice =
+        studentKind != null ||
+            (m.data['type'] == 'student_notices' && kind == 'other')
         ? StudentPushOpen(
             studentKind,
             ref is String &&
@@ -66,6 +72,20 @@ class FirebasePushTransport
             (kind == 'coachMessage' || kind == 'coachVideo')
         ? kind as String
         : null;
+  }
+
+  void _openInbox(Uri uri) {
+    if (uri.scheme != 'es.entrenaop' ||
+        uri.host != 'trainer-notices' ||
+        uri.path != '/' ||
+        uri.hasQuery ||
+        uri.hasFragment) {
+      return;
+    }
+    lastOpenWasReminder = false;
+    lastProfessionalKind = null;
+    lastStudentNotice = null;
+    _opens.add(null);
   }
 
   static const _enabled = bool.fromEnvironment('PUSH_ENABLED');
@@ -164,6 +184,9 @@ class FirebasePushTransport
         }
       }),
     );
+    if (links case final events?) {
+      _subscriptions.add(events.listen(_openInbox, onError: (Object _) {}));
+    }
     _subscriptions.add(
       messaging.onRegistered.listen(
         (fid) {
@@ -184,6 +207,8 @@ class FirebasePushTransport
     if (initial != null && _valid(initial)) {
       _opened(initial);
       _opens.add(null);
+    } else if (initialLink case final link?) {
+      _openInbox(link);
     }
   }
 

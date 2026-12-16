@@ -10,6 +10,19 @@ física específica sigue pendiente. Apple/APNs permanece pendiente.
 La descripción siguiente conserva el contrato original de eventos/recursos;
 el listado de la app utiliza ahora grupos y su contador cuenta grupos sin leer.
 
+## Pendientes y acceso desde notificaciones
+
+En Preparador, Avisos empieza en los grupos sin leer y permite cambiar a
+«Ver historial». Los filtros muestran el número de grupos pendientes de
+cada categoría. «Marcar como leído» aparece en la tarjeta pendiente y actualiza
+los contadores de la bandeja y del icono. El total y el desglose se calculan
+para toda la cuenta aunque la lista esté paginada o filtrada.
+
+Con un destino autorizado, el aviso abre el programa, la sesión exacta o el
+detalle correspondiente. Si se agrupó más de un destino, abre los pendientes
+de su categoría si esta se conoce. Abrir la bandeja o resolver el recurso
+conserva la lectura explícita. El chat sigue marcando los mensajes que muestra.
+
 ## Recorrido y límites
 
 En **Preparador → Resumen**, cada tarjeta de conversación muestra el número de

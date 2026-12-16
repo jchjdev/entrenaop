@@ -18,7 +18,7 @@ class NoticeServer {
   Completer<void>? hold;
   Completer<void>? started;
   final responses = <String, dynamic>{
-    'get_my_trainer_notice_groups_v2': {
+    'get_my_trainer_notice_groups_v3': {
       'items': [
         {
           'id': 'notice',
@@ -87,7 +87,7 @@ class NoticeServer {
       };
     } else {
       final name = request.url.pathSegments.last;
-      if (legacy && name == 'get_my_trainer_notice_groups_v2') {
+      if (legacy && name.startsWith('get_my_trainer_notice_groups_v')) {
         return http.Response(
           jsonEncode({'code': 'PGRST202', 'message': 'Function not found'}),
           404,
@@ -132,7 +132,7 @@ void main() {
     () async {
       server.legacy = true;
       server.responses['get_my_trainer_notice_groups'] =
-          server.responses['get_my_trainer_notice_groups_v2'];
+          server.responses['get_my_trainer_notice_groups_v3'];
       final snapshot = await repository.snapshot();
       expect(snapshot.items.single.kind, StudentNoticeKind.message);
       expect(snapshot.resources.hasAppointments, false);
@@ -144,7 +144,7 @@ void main() {
   );
 
   test('el grupo conserva generación y la envía al resolver y leer', () async {
-    final data = server.responses['get_my_trainer_notice_groups_v2'] as Map;
+    final data = server.responses['get_my_trainer_notice_groups_v3'] as Map;
     final row = (data['items'] as List).single as Map;
     row.addAll(<String, Object?>{
       'group_generation': 30,
@@ -179,8 +179,17 @@ void main() {
   });
 
   test('resumen conserva total servidor y no presenta texto privado', () async {
-    final result = await repository.snapshot(kind: StudentNoticeKind.message);
+    final data = server.responses['get_my_trainer_notice_groups_v3'] as Map;
+    data['unread_by_kind'] = {'message': 90, 'appointment': 9};
+    final result = await repository.snapshot(
+      kind: StudentNoticeKind.message,
+      unreadOnly: true,
+    );
     expect(result.unreadCount, 99);
+    expect(result.unreadByKind, {
+      StudentNoticeKind.message: 90,
+      StudentNoticeKind.appointment: 9,
+    });
     expect(result.items, hasLength(1));
     expect(result.items.single.title, 'Mensaje de tu preparador');
     expect(result.hasMore, isTrue);
@@ -189,6 +198,7 @@ void main() {
     final body = jsonDecode(server.requests.single.body) as Map;
     expect(body['p_expected_owner'], pupil);
     expect(body['p_kind'], 'message');
+    expect(body['p_unread_only'], isTrue);
     await repository.snapshot(before: result.items.single);
     final cursor = jsonDecode(server.requests.last.body) as Map;
     expect(cursor['p_before_id'], 'notice');
@@ -199,7 +209,7 @@ void main() {
   });
 
   test('el contador de conversación procede del resumen y admite servidores anteriores', () async {
-    final response = server.responses['get_my_trainer_notice_groups_v2'] as Map;
+    final response = server.responses['get_my_trainer_notice_groups_v3'] as Map;
     final resources = response['resources'] as Map;
     expect(
       (await repository.snapshot()).resources.unreadMessagesByConversation,

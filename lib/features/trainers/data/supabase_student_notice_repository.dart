@@ -56,6 +56,7 @@ class SupabaseStudentNoticeRepository implements StudentNoticeRepository {
   Future<StudentNoticeSnapshot> snapshot({
     StudentNotice? before,
     StudentNoticeKind? kind,
+    bool unreadOnly = false,
   }) async {
     final parameters = {
       'p_before_at': before?.createdAt.toUtc().toIso8601String(),
@@ -65,15 +66,23 @@ class SupabaseStudentNoticeRepository implements StudentNoticeRepository {
     dynamic response;
     var legacy = false;
     try {
-      response = await _rpc('get_my_trainer_notice_groups_v2', parameters);
+      response = await _rpc('get_my_trainer_notice_groups_v3', {
+        ...parameters,
+        'p_unread_only': unreadOnly,
+      });
     } on PostgrestException catch (error) {
       if (error.code != 'PGRST202') rethrow;
-      // Un despliegue del cliente anterior al servidor conserva los avisos conocidos.
-      legacy = true;
-      response = await _rpc('get_my_trainer_notice_groups', {
-        ...parameters,
-        'p_kind': kind == StudentNoticeKind.appointment ? null : kind?.name,
-      });
+      try {
+        response = await _rpc('get_my_trainer_notice_groups_v2', parameters);
+      } on PostgrestException catch (error) {
+        if (error.code != 'PGRST202') rethrow;
+        // El cursor de la página antigua se conserva aunque se oculte su histórico.
+        legacy = true;
+        response = await _rpc('get_my_trainer_notice_groups', {
+          ...parameters,
+          'p_kind': kind == StudentNoticeKind.appointment ? null : kind?.name,
+        });
+      }
     }
     final data = _row(response);
     final resources = _row(data['resources']);
@@ -109,6 +118,11 @@ class SupabaseStudentNoticeRepository implements StudentNoticeRepository {
               .toList(growable: false),
       hasMore: data['has_more'] as bool,
       unreadCount: data['unread_count'] as int,
+      unreadByKind: {
+        for (final kind in StudentNoticeKind.values)
+          if ((data['unread_by_kind'] as Map?)?[kind.name] case final num total)
+            kind: total.toInt(),
+      },
       resources: StudentNoticeResources(
         hasForms: resources['has_forms'] as bool,
         hasAssessments: resources['has_assessments'] as bool,

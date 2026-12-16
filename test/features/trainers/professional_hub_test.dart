@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:entrenaop/features/trainers/domain/student_notice_repository.dart';
 import 'package:entrenaop/features/trainers/presentation/pages/professional_hub_page.dart';
+import 'package:entrenaop/features/trainers/presentation/student_notice_routes.dart';
 import 'package:entrenaop/features/trainers/presentation/widgets/home_professional_hub.dart';
 import 'package:entrenaop/features/trainers/presentation/student_navigation.dart';
 import 'package:entrenaop/features/notifications/push_notifications_scope.dart';
@@ -36,10 +37,12 @@ StudentNoticeSnapshot snapshot({
   List<StudentNotice> items = const [],
   int unread = 120,
   bool more = false,
+  Map<StudentNoticeKind, int> unreadByKind = const {},
 }) => StudentNoticeSnapshot(
   items: items,
   hasMore: more,
   unreadCount: unread,
+  unreadByKind: unreadByKind,
   resources: resources,
 );
 
@@ -55,6 +58,7 @@ class NoticeFixture extends StudentNoticeRepository {
   final acknowledgements = <String>[];
   final cursors = <StudentNotice?>[];
   final kinds = <StudentNoticeKind?>[];
+  final pendingOnly = <bool>[];
   Future<StudentNoticeSnapshot> Function()? pending;
   StudentNoticeTarget? target = const StudentNoticeTarget(
     kind: StudentNoticeTargetKind.form,
@@ -65,10 +69,12 @@ class NoticeFixture extends StudentNoticeRepository {
   Future<StudentNoticeSnapshot> snapshot({
     StudentNotice? before,
     StudentNoticeKind? kind,
+    bool unreadOnly = false,
   }) async {
     loads++;
     cursors.add(before);
     kinds.add(kind);
+    pendingOnly.add(unreadOnly);
     if (fail) throw StateError('Sin conexión');
     return pending?.call() ?? data;
   }
@@ -207,7 +213,7 @@ void main() {
       await press(tester, 'Vínculo e historial con mi preparador');
       expect(opened, ['/profile/trainer']);
       await press(tester, 'Avisos');
-      expect(find.text('No hay avisos en esta categoría.'), findsOneWidget);
+      expect(find.text('Estás al día.'), findsOneWidget);
     },
   );
 
@@ -561,6 +567,50 @@ void main() {
     expect(repository.acknowledgements, ['a']);
   });
 
+  testWidgets('una cita pendiente se distingue sin buscar entre los filtros', (
+    tester,
+  ) async {
+    final oldForm = notice('anterior', readAt: DateTime(2026, 12, 16));
+    final appointment = StudentNotice(
+      id: 'cita-antigua',
+      kind: StudentNoticeKind.appointment,
+      title: 'Cita actualizada',
+      createdAt: DateTime(2026, 10, 28),
+    );
+    final repository = NoticeFixture()
+      ..data = snapshot(
+        unread: 1,
+        unreadByKind: {StudentNoticeKind.appointment: 1},
+        items: [oldForm, appointment],
+      );
+    await hub(tester, repository);
+    await tester.pumpAndSettle();
+    expect(repository.pendingOnly.last, isTrue);
+    final appointmentFilter = find.ancestor(
+      of: find.text('Citas'),
+      matching: find.byType(ChoiceChip),
+    );
+    expect(
+      find.descendant(of: appointmentFilter, matching: find.byType(Badge)),
+      findsOneWidget,
+    );
+    expect(find.text(oldForm.title), findsNothing);
+    await reveal(tester, find.text('Marcar como leído'));
+    expect(find.text(appointment.title), findsOneWidget);
+
+    repository.data = snapshot(items: [oldForm], unread: 0);
+    await press(tester, 'Marcar como leído');
+    expect(repository.acknowledgements, [appointment.id]);
+    expect(
+      find.descendant(of: appointmentFilter, matching: find.byType(Badge)),
+      findsNothing,
+    );
+    expect(find.text('Estás al día.'), findsOneWidget);
+    await press(tester, 'Ver historial');
+    expect(repository.pendingOnly.last, isFalse);
+    expect(find.text(oldForm.title), findsOneWidget);
+  });
+
   testWidgets('destino retirado conserva aviso y no marca leído', (
     tester,
   ) async {
@@ -630,7 +680,7 @@ void main() {
             scheduledDate: DateTime(2026, 10, 21),
           ),
         ),
-        '/plan/week?date=2026-10-21&session=schedule',
+        '/plan/week/session/schedule?date=2026-10-21',
       );
       expect(
         studentNoticeTargetRoute(

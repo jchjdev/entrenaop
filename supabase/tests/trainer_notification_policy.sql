@@ -157,6 +157,18 @@ begin
  select count(*) into count_before from push_private.notice_jobs where owner_id=pupil;
  perform push_private.enqueue_reminders(stamp+interval '1 day');
  if (select count(*) from push_private.notice_jobs where owner_id=pupil)<>count_before then raise exception 'Encola con recordatorios desactivados';end if;
+ update push_private.notice_jobs set delivered_generation=generation where id=mixed_job;
+ insert into trainer_private.student_notices(owner_id,relation_id,kind,source_id,source_revision)
+ values(pupil,rel,'assignment',scheduled,80),(pupil,rel,'assignment',scheduled,81);
+ update push_private.notice_jobs set lease_generation=generation,lease_until=clock_timestamp()+interval '60 seconds'
+ where id=mixed_job returning generation into mixed_generation;
+ set local role service_role;
+ payload:=public.prepare_student_notice_job(mixed_job,claim,mixed_generation,binding);
+ reset role;
+ if not exists(select 1 from trainer_private.student_notices n
+   where n.id=(payload->>'notice_ref')::uuid and n.source_id=scheduled and n.source_revision=81) then
+   raise exception 'Dos cambios de una misma sesión pierden su enlace';
+ end if;
  if has_function_privilege('authenticated','public.claim_student_notice_jobs(integer)','execute') or
     has_function_privilege('anon','public.save_my_trainer_notice_preferences(uuid,bigint,text,integer,text,boolean,integer,integer)','execute') then raise exception 'Amplía permisos';end if;
 end $$;

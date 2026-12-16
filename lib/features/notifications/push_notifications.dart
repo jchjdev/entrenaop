@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../trainers/domain/student_notice_repository.dart';
+import '../trainers/presentation/student_notice_routes.dart';
 import 'notice_preferences.dart';
 
 class PushAccount {
@@ -58,7 +59,7 @@ abstract interface class ProfessionalPushTransport {
 
 class StudentPushOpen {
   const StudentPushOpen(this.kind, this.noticeReference);
-  final StudentNoticeKind kind;
+  final StudentNoticeKind? kind;
   final String? noticeReference;
 }
 
@@ -471,20 +472,10 @@ class PushNotificationCoordinator extends ChangeNotifier {
         }
       }
       if (!_currentIdentity(identityVersion, account)) return null;
-      if (notice.kind == StudentNoticeKind.message) {
-        return target?.kind == StudentNoticeTargetKind.conversation
-            ? '/my-trainer/conversations/${Uri.encodeComponent(target!.targetId)}?view=notices&kind=message'
-            : '/my-trainer?view=notices&kind=message';
-      }
-      if (target?.kind == StudentNoticeTargetKind.workout) {
-        if (target!.programDeliveryId case final program?) {
-          return '/my-trainer/programs/${Uri.encodeComponent(program)}';
-        }
-        return _agendaRoute(target.scheduledDate);
-      }
-      return _agendaRoute(null);
+      return (target == null ? null : studentNoticeTargetRoute(target)) ??
+          studentNoticeInboxRoute(notice.kind);
     }
-    if (!_openWasReminder) return '/my-trainer?view=notices';
+    if (!_openWasReminder) return studentNoticeInboxRoute();
     DateTime? date;
     try {
       date = await backend.reminderDate(account);
@@ -492,14 +483,7 @@ class PushNotificationCoordinator extends ChangeNotifier {
       /* La agenda propia sigue disponible. */
     }
     if (!_currentIdentity(identityVersion, account)) return null;
-    return _agendaRoute(date);
-  }
-
-  String _agendaRoute(DateTime? date) {
-    if (date == null) return '/plan/week';
-    final day =
-        '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-    return '/plan/week?date=$day';
+    return studentNoticeAgendaRoute(date);
   }
 
   @override

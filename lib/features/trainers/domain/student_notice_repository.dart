@@ -93,11 +93,13 @@ class StudentNoticeSnapshot {
     required this.hasMore,
     required this.unreadCount,
     required this.resources,
+    this.unreadByKind = const {},
   });
   final List<StudentNotice> items;
   final bool hasMore;
   // El total procede del servidor; nunca se infiere de una página del feed.
   final int unreadCount;
+  final Map<StudentNoticeKind, int> unreadByKind;
   final StudentNoticeResources resources;
 }
 
@@ -123,6 +125,7 @@ abstract class StudentNoticeRepository {
   Future<StudentNoticeSnapshot> snapshot({
     StudentNotice? before,
     StudentNoticeKind? kind,
+    bool unreadOnly = false,
   });
   Future<void> ack(String noticeId, {int? generation});
   Future<StudentNoticeTarget?> resolve(String noticeId, {int? generation});

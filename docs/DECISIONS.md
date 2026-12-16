@@ -1,5 +1,13 @@
 # Registro de decisiones vigentes
 
+**Pendientes visibles y destino del aviso · 16/12/2026.** Javier pide
+encontrar el aviso sin recorrer las categorías y que tocar la notificación
+abra su contenido. Avisos muestra primero los pendientes y el contador de
+cada categoría. Una referencia autorizada abre la sesión, programa u otro
+recurso correspondiente. Los envíos agrupados sin destino único abren la
+bandeja de la categoría cuando se conoce.
+[Recorrido](TRAINER_STUDENT_NOTICES.md#pendientes-y-acceso-desde-notificaciones).
+
 **Avisos Android y cuenta atrás en el bloqueo · 16/12/2026.** Javier pide
 que los avisos se vean con el móvil bloqueado y que el icono indique que hay
 avisos pendientes. Se sincroniza el indicador con la bandeja y los avisos

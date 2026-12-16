@@ -44,15 +44,20 @@ Future<void> main() async {
   // Supabase se suscribe primero: su retorno de Auth no se consume aquí.
   final invitationEntry = TrainerInvitationEntry();
   final workoutSessionEntry = WorkoutSessionEntry();
+  Stream<Uri>? pushLinks;
+  Uri? initialPushLink;
   if (!kIsWeb) {
     final links = AppLinks();
-    invitationEntry.attach(links.uriLinkStream);
-    workoutSessionEntry.attach(links.uriLinkStream);
+    final linkStream = links.uriLinkStream;
+    invitationEntry.attach(linkStream);
+    workoutSessionEntry.attach(linkStream);
+    pushLinks = linkStream;
     try {
       final initial = await links.getInitialLink().timeout(
         const Duration(seconds: 3),
       );
       if (initial != null) {
+        initialPushLink = initial;
         invitationEntry.receive(initial);
         workoutSessionEntry.receive(initial);
       }
@@ -86,7 +91,10 @@ Future<void> main() async {
         wakeup: NativeAppleResultsWakeup(),
       ),
       push: PushNotificationCoordinator(
-        transport: FirebasePushTransport(),
+        transport: FirebasePushTransport(
+          links: pushLinks,
+          initialLink: initialPushLink,
+        ),
         backend: SupabasePushBackend(Supabase.instance.client),
         store: LocalPushStore(),
         newId: const Uuid().v4,

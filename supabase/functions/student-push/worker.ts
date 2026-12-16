@@ -94,7 +94,7 @@ export function createFcmSender(account: ServiceAccount, fetcher: typeof fetch =
     const professional = kind === 'coachMessage' || kind === 'coachVideo';
     const badge = !professional && unreadCount !== undefined &&
       Number.isSafeInteger(unreadCount) && unreadCount >= 0 ? Math.min(unreadCount, 9999) : undefined;
-    const noticeRef = (kind === 'message' || kind === 'assignment') &&
+    const noticeRef = (kind === 'message' || kind === 'assignment' || kind === 'other') &&
       typeof noticeReference === 'string' &&
       /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(noticeReference) ? noticeReference : undefined;
     const collapse = professional ? 'entrenaop_'+kind : 'entrenaop_notices';

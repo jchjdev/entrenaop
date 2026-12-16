@@ -10,28 +10,7 @@ import 'package:go_router/go_router.dart';
 import '../../domain/student_notice_repository.dart';
 import '../widgets/professional_resources.dart';
 import '../student_navigation.dart';
-
-String? studentNoticeTargetRoute(StudentNoticeTarget target) {
-  final id = Uri.encodeComponent(target.targetId);
-  return switch (target.kind) {
-    StudentNoticeTargetKind.conversation => '/my-trainer/conversations/$id',
-    StudentNoticeTargetKind.appointment => '/my-trainer/appointments/$id',
-    StudentNoticeTargetKind.form => '/my-trainer/forms/$id',
-    StudentNoticeTargetKind.assessment => '/my-trainer/assessments/$id',
-    StudentNoticeTargetKind.technique => '/my-trainer/technique/$id',
-    StudentNoticeTargetKind.workout =>
-      target.scheduledDate == null
-          ? null
-          : '/plan/week?date=${_day(target.scheduledDate!)}&session=$id',
-    StudentNoticeTargetKind.planning =>
-      target.scheduledDate == null
-          ? null
-          : '/plan/week?date=${_day(target.scheduledDate!)}',
-  };
-}
-
-String _day(DateTime date) =>
-    '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+import '../student_notice_routes.dart';
 
 class ProfessionalHubPage extends StatefulWidget {
   const ProfessionalHubPage({
@@ -60,6 +39,7 @@ class _ProfessionalHubPageState extends State<ProfessionalHubPage>
   List<StudentNotice> _items = [];
   late StudentNoticeKind? _kind = widget.initialNoticeKind;
   bool _busy = true;
+  bool _unreadOnly = true;
   String? _error, _action;
   int _request = 0;
   StreamSubscription<void>? _push;
@@ -114,16 +94,19 @@ class _ProfessionalHubPageState extends State<ProfessionalHubPage>
   void didUpdateWidget(covariant ProfessionalHubPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.noticeEvents != widget.noticeEvents) _listenPush();
+    final enterNotices = !oldWidget.focusNotices && widget.focusNotices;
+    final resetPending = enterNotices && !_unreadOnly;
     if (oldWidget.focusNotices != widget.focusNotices) {
       _showNotices = widget.focusNotices;
     }
+    if (enterNotices) _unreadOnly = true;
     final changedAccount =
         oldWidget.userId != widget.userId ||
         oldWidget.repository != widget.repository;
     final changedDestination =
         oldWidget.initialNoticeKind != widget.initialNoticeKind;
-    if (changedAccount || changedDestination) {
-      _data = null;
+    if (changedAccount || changedDestination || resetPending) {
+      if (oldWidget.userId != widget.userId) _data = null;
       _items = [];
       _kind = widget.initialNoticeKind;
       _action = null;
@@ -151,6 +134,7 @@ class _ProfessionalHubPageState extends State<ProfessionalHubPage>
       final data = await widget.repository.snapshot(
         before: more ? _items.last : null,
         kind: _kind,
+        unreadOnly: _unreadOnly,
       );
       if (!mounted || request != _request) return;
       StudentNavigationScope.maybeOf(context)?.acceptSnapshot(data);
@@ -185,10 +169,15 @@ class _ProfessionalHubPageState extends State<ProfessionalHubPage>
   }
 
   void _selectView(bool notices) {
-    setState(() => _showNotices = notices);
+    final resetPending = notices && !_showNotices && !_unreadOnly;
+    setState(() {
+      _showNotices = notices;
+      if (resetPending) _unreadOnly = true;
+    });
+    if (resetPending) unawaited(_load());
     // Un acceso contextual puede volver a abrir Avisos tras visitar Resumen.
     if (GoRouter.maybeOf(context)?.state.uri.path == '/my-trainer') {
-      context.go(notices ? '/my-trainer?view=notices' : '/my-trainer');
+      context.go(notices ? studentNoticeInboxRoute() : '/my-trainer');
     }
   }
 
@@ -196,15 +185,7 @@ class _ProfessionalHubPageState extends State<ProfessionalHubPage>
     if (_kind == kind) return;
     final router = GoRouter.maybeOf(context);
     if (router != null && router.state.uri.path == '/my-trainer') {
-      router.replace(
-        Uri(
-          path: '/my-trainer',
-          queryParameters: {
-            'view': 'notices',
-            if (kind != null) 'kind': kind.name,
-          },
-        ).toString(),
-      );
+      router.replace(studentNoticeInboxRoute(kind));
       return;
     }
     setState(() {
@@ -212,6 +193,14 @@ class _ProfessionalHubPageState extends State<ProfessionalHubPage>
       _items = [];
     });
     _load();
+  }
+
+  void _toggleHistory() {
+    setState(() {
+      _unreadOnly = !_unreadOnly;
+      _items = [];
+    });
+    unawaited(_load());
   }
 
   Future<void> _noticeAction(
@@ -341,6 +330,7 @@ class _ProfessionalHubPageState extends State<ProfessionalHubPage>
                     ProfessionalResources(
                       resources: data.resources,
                       onOpen: _openRoute,
+                      unreadByKind: data.unreadByKind,
                     ),
                   Align(
                     alignment: Alignment.centerLeft,
@@ -355,7 +345,21 @@ class _ProfessionalHubPageState extends State<ProfessionalHubPage>
                 ],
                 if (_showNotices)
                   if (_data case final data?) ...[
-                    Text('${data.unreadCount} sin leer'),
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text('${data.unreadCount} sin leer'),
+                        TextButton(
+                          onPressed: _busy || _action != null
+                              ? null
+                              : _toggleHistory,
+                          child: Text(
+                            _unreadOnly ? 'Ver historial' : 'Ver solo sin leer',
+                          ),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 12),
                     Wrap(
                       spacing: 8,
@@ -363,25 +367,51 @@ class _ProfessionalHubPageState extends State<ProfessionalHubPage>
                       children: [
                         for (final kind in [null, ...StudentNoticeKind.values])
                           ChoiceChip(
-                            label: Text(_kindLabel(kind)),
+                            label: _categoryLabel(kind, data),
                             selected: _kind == kind,
                             onSelected: _busy ? null : (_) => _selectKind(kind),
                           ),
                       ],
                     ),
                     const SizedBox(height: 12),
-                    if (!_busy && _items.isEmpty)
-                      const Text('No hay avisos en esta categoría.'),
-                    for (final item in _items)
+                    if (!_busy && _visibleItems.isEmpty)
+                      Text(
+                        _unreadOnly && _kind == null && data.unreadCount == 0
+                            ? 'Estás al día.'
+                            : _unreadOnly
+                            ? 'No hay avisos sin leer en esta categoría.'
+                            : 'No hay avisos en esta categoría.',
+                      ),
+                    for (final item in _visibleItems)
                       Card(
+                        key: ValueKey(item.id),
+                        shape: item.readAt == null
+                            ? RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                side: BorderSide(
+                                  color: Theme.of(context).colorScheme.primary,
+                                ),
+                              )
+                            : null,
                         child: Padding(
                           padding: const EdgeInsets.all(16),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Text(
-                                item.title,
-                                style: Theme.of(context).textTheme.titleMedium,
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 4,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  Text(
+                                    item.title,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium,
+                                  ),
+                                  if (item.readAt == null)
+                                    const Badge(label: Text('Nuevo')),
+                                ],
                               ),
                               if (item.trainerName case final name?) Text(name),
                               if (item.eventCount > 1)
@@ -409,7 +439,7 @@ class _ProfessionalHubPageState extends State<ProfessionalHubPage>
                                     child: const Text('Abrir contenido'),
                                   ),
                                   if (item.readAt == null)
-                                    TextButton(
+                                    OutlinedButton(
                                       onPressed: _action != null
                                           ? null
                                           : () => _noticeAction(
@@ -437,6 +467,29 @@ class _ProfessionalHubPageState extends State<ProfessionalHubPage>
       ),
     ),
   );
+
+  Iterable<StudentNotice> get _visibleItems =>
+      _unreadOnly ? _items.where((item) => item.readAt == null) : _items;
+
+  Widget _categoryLabel(StudentNoticeKind? kind, StudentNoticeSnapshot data) {
+    final count = kind == null
+        ? data.unreadCount
+        : data.unreadByKind[kind] ?? 0;
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 6,
+      runSpacing: 4,
+      children: [
+        Text(_kindLabel(kind)),
+        if (count > 0)
+          Semantics(
+            label: '$count sin leer',
+            excludeSemantics: true,
+            child: Badge.count(count: count),
+          ),
+      ],
+    );
+  }
 
   Widget _noticeButton(BuildContext context) {
     final push = PushNotificationsScope.maybeOf(context);

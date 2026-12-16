@@ -10,13 +10,15 @@ la notificación del alumno. La cuenta, el consentimiento y los permisos del
 teléfono siguen determinando qué se muestra. Según el lanzador, aparece un
 punto o un número.
 
-## Destino al tocar un aviso · 12/12/2026
+## Destino al tocar un aviso · 16/12/2026
 
 Un mensaje abre su conversación. Si falta su referencia o el destino ya
 no se puede resolver, abre Avisos filtrados por Mensajes. Una pauta abre
 el programa cuando todas las novedades del envío corresponden a un único
-programa pautado, o la fecha de agenda de una sesión suelta. Un lote con
-varios destinos abre la agenda.
+programa pautado, o la ficha de una sesión suelta, incluso si se actualizó
+varias veces en el lote. Un lote con varios destinos abre los avisos pendientes
+de Pautas. Las otras categorías abren su recurso cuando el lote identifica
+uno solo. El resumen silencioso de Android abre la bandeja de pendientes.
 
 El envío mantiene el texto genérico y solo añade una referencia opaca del
 aviso cuando se puede identificar el destino. La app resuelve esa referencia

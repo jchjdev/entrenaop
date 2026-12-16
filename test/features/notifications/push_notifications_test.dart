@@ -227,40 +227,71 @@ void main() {
     },
   );
 
-  test('una pauta abre la preparación, su fecha o la agenda general', () async {
-    final f = Fixture();
-    addTearDown(f.coordinator.dispose);
-    await f.coordinator.setAccount(a);
-    f.transport.lastStudentNotice = const StudentPushOpen(
-      StudentNoticeKind.assignment,
-      'notice',
-    );
-    f.transport.open.add(null);
-    await Future<void>.delayed(Duration.zero);
-    f.backend.studentTarget = StudentNoticeTarget(
-      kind: StudentNoticeTargetKind.workout,
-      targetId: 'workout',
-      scheduledDate: DateTime(2026, 12, 12),
-      programDeliveryId: 'program-delivery',
-    );
-    expect(
-      await f.coordinator.routeForOpen(),
-      '/my-trainer/programs/program-delivery',
-    );
-    f.backend.studentTarget = StudentNoticeTarget(
-      kind: StudentNoticeTargetKind.workout,
-      targetId: 'workout',
-      scheduledDate: DateTime(2026, 12, 12),
-    );
-    expect(await f.coordinator.routeForOpen(), '/plan/week?date=2026-12-12');
-    f.transport.lastStudentNotice = const StudentPushOpen(
-      StudentNoticeKind.assignment,
-      null,
-    );
-    f.transport.open.add(null);
-    await Future<void>.delayed(Duration.zero);
-    expect(await f.coordinator.routeForOpen(), '/plan/week');
-  });
+  test(
+    'una pauta abre la preparación, la sesión exacta o sus avisos',
+    () async {
+      final f = Fixture();
+      addTearDown(f.coordinator.dispose);
+      await f.coordinator.setAccount(a);
+      f.transport.lastStudentNotice = const StudentPushOpen(
+        StudentNoticeKind.assignment,
+        'notice',
+      );
+      f.transport.open.add(null);
+      await Future<void>.delayed(Duration.zero);
+      f.backend.studentTarget = StudentNoticeTarget(
+        kind: StudentNoticeTargetKind.workout,
+        targetId: 'workout',
+        scheduledDate: DateTime(2026, 12, 12),
+        programDeliveryId: 'program-delivery',
+      );
+      expect(
+        await f.coordinator.routeForOpen(),
+        '/my-trainer/programs/program-delivery',
+      );
+      f.backend.studentTarget = StudentNoticeTarget(
+        kind: StudentNoticeTargetKind.workout,
+        targetId: 'workout',
+        scheduledDate: DateTime(2026, 12, 12),
+      );
+      expect(
+        await f.coordinator.routeForOpen(),
+        '/plan/week/session/workout?date=2026-12-12',
+      );
+      f.transport.lastStudentNotice = const StudentPushOpen(
+        StudentNoticeKind.assignment,
+        null,
+      );
+      f.transport.open.add(null);
+      await Future<void>.delayed(Duration.zero);
+      expect(
+        await f.coordinator.routeForOpen(),
+        '/my-trainer?view=notices&kind=assignment',
+      );
+    },
+  );
+
+  test(
+    'un aviso general abre la cita si contiene una referencia autorizada',
+    () async {
+      final f = Fixture();
+      addTearDown(f.coordinator.dispose);
+      await f.coordinator.setAccount(a);
+      f.transport.lastStudentNotice = const StudentPushOpen(null, 'notice');
+      f.backend.studentTarget = const StudentNoticeTarget(
+        kind: StudentNoticeTargetKind.appointment,
+        targetId: 'appointment',
+      );
+      f.transport.open.add(null);
+      await Future<void>.delayed(Duration.zero);
+      expect(
+        await f.coordinator.routeForOpen(),
+        '/my-trainer/appointments/appointment',
+      );
+      f.backend.studentTarget = null;
+      expect(await f.coordinator.routeForOpen(), '/my-trainer?view=notices');
+    },
+  );
 
   for (final kind in ['coachMessage', 'coachVideo']) {
     test('mantiene la apertura de $kind al volver al primer plano', () async {
