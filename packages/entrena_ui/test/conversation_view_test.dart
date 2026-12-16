@@ -461,6 +461,59 @@ void main() {
       'Mi borrador',
     );
   });
+  testWidgets('en escritorio coloca cada interlocutor a un lado del hilo', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1400, 900);
+    addTearDown(tester.view.reset);
+    final date = DateTime(2026, 12, 16, 10);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: EntrenaTheme.dark,
+        home: ProfessionalWorkspaceScope(
+          desktop: true,
+          child: ConversationView(
+            header: () async =>
+                const ConversationHeader(title: 'Alumno', canSend: true),
+            load: (_) async => [
+              ConversationEntry(
+                id: 'sent',
+                body: 'Perfecto, gracias.',
+                createdAt: date.add(const Duration(minutes: 2)),
+                mine: true,
+              ),
+              ConversationEntry(
+                id: 'received',
+                body: 'Sesión terminada.',
+                createdAt: date,
+                mine: false,
+              ),
+            ],
+            send: (_, _) async {},
+            newOperationId: () => 'op',
+            errorLabel: (_) => 'Error',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final incoming = find.text('Sesión terminada.');
+    final outgoing = find.text('Perfecto, gracias.');
+    for (final width in [1400.0, 480.0]) {
+      tester.view.physicalSize = Size(width, 900);
+      await tester.pumpAndSettle();
+      final threadCenter = tester.getCenter(find.byType(ListView));
+      expect(tester.getCenter(incoming).dx, lessThan(threadCenter.dx));
+      expect(tester.getCenter(outgoing).dx, greaterThan(threadCenter.dx));
+      expect(
+        tester.getTopLeft(incoming).dy,
+        lessThan(tester.getTopLeft(outgoing).dy),
+      );
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets(
     'escritorio mantiene el mensaje y el envío visibles al recorrer el historial',
     (t) async {

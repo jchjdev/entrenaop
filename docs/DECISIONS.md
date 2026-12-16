@@ -3,8 +3,9 @@
 **Flujos de escritorio de Trainer · 16/12/2026.** Javier pide que los vídeos
 nuevos aparezcan donde se gestionan y que Conversaciones aproveche el
 escritorio. Vídeos y Revisiones muestran sus propios contadores. El directorio
-y el hilo conviven en Conversaciones y los listados de gestión comparten
-cabecera, acciones y ancho de trabajo. [Trainer en escritorio](TRAINER_DESKTOP_2026_10_25.md#vídeos-conversaciones-y-listados-de-gestión).
+y el hilo conviven en Conversaciones. Los mensajes enviados van a la derecha y
+los recibidos a la izquierda. Los listados de gestión comparten cabecera,
+acciones y ancho de trabajo. [Trainer en escritorio](TRAINER_DESKTOP_2026_10_25.md#vídeos-conversaciones-y-listados-de-gestión).
 
 **Avisos visibles y lectura compartida en Trainer · 15/12/2026.** Javier pide
 descubrir la actividad de alumnos desde Inicio, Alumnos y su ficha. El

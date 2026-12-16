@@ -10,10 +10,11 @@ al abrir un aviso. En Revisiones, «Nuevo» identifica la versión aún sin leer
 Conversaciones reúne la lista de Alumnos o Contactos y el hilo en dos paneles
 en escritorio. Cada hilo tiene su URL y la salida protege el borrador, también
 al elegir otro destinatario. En ventanas estrechas se abre el hilo completo
-con vuelta a la lista. Dentro de la ficha y en el panel de Escritorio, los
-mensajes se agrupan por fecha y el campo de respuesta queda junto al envío
-cuando el ancho lo permite. Se conserva el historial y los permisos de ambos
-tipos de conversación.
+con vuelta a la lista. Tanto desde la ficha como desde Conversaciones, los
+mensajes enviados aparecen a la derecha y los recibidos a la izquierda, con
+el nombre y la hora en cada burbuja y un separador por fecha. El campo de
+respuesta queda junto al envío cuando el ancho lo permite. Se conservan el
+historial y los permisos de ambos tipos de conversación.
 
 Formularios, Grupos, Series planificadas, Pruebas y Mi cuenta comparten
 cabecera, acciones y ancho de trabajo. Informes y Revisiones acotan el ancho

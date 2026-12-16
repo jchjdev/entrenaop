@@ -339,8 +339,9 @@ class _ConversationViewState extends State<ConversationView>
 
   Widget _desktopEntry(BuildContext context, ConversationEntry entry) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final style = theme.textTheme.labelMedium?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
+      color: colors.onSurfaceVariant,
     );
     final sender = entry.mine ? 'Tú' : _header?.title ?? 'Respuesta recibida';
     final local = entry.createdAt.toLocal();
@@ -350,44 +351,58 @@ class _ConversationViewState extends State<ConversationView>
     );
     return Padding(
       key: ValueKey(entry.id),
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CircleAvatar(
-            radius: 15,
-            backgroundColor: entry.mine
-                ? theme.colorScheme.primaryContainer
-                : theme.colorScheme.surfaceContainerHighest,
-            foregroundColor: entry.mine
-                ? theme.colorScheme.onPrimaryContainer
-                : theme.colorScheme.onSurfaceVariant,
-            child: Icon(
-              entry.mine ? Icons.person_outline : Icons.chat_bubble_outline,
-              size: 15,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Wrap(
-                  spacing: 10,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: LayoutBuilder(
+        builder: (context, constraints) => Align(
+          alignment: entry.mine ? Alignment.centerRight : Alignment.centerLeft,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.76),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: entry.mine
+                    ? colors.primaryContainer
+                    : colors.surfaceContainerHigh,
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(entry.mine ? 12 : 4),
+                  topRight: Radius.circular(entry.mine ? 4 : 12),
+                  bottomLeft: const Radius.circular(12),
+                  bottomRight: const Radius.circular(12),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 9,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(sender, style: theme.textTheme.titleSmall),
-                    Text(timestamp, style: style),
+                    Wrap(
+                      spacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          sender,
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: entry.mine
+                                ? colors.onPrimaryContainer
+                                : colors.onSurface,
+                          ),
+                        ),
+                        Text(timestamp, style: style),
+                      ],
+                    ),
+                    if (entry.contextLabel case final label?)
+                      Text(label, style: style),
+                    const SizedBox(height: 3),
+                    SelectableText(entry.body),
                   ],
                 ),
-                if (entry.contextLabel case final label?)
-                  Text(label, style: style),
-                const SizedBox(height: 3),
-                SelectableText(entry.body),
-              ],
+              ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }
