@@ -15,6 +15,7 @@ class MethodChannelPhoneRunFeedback implements PhoneRunFeedback {
     required String pace,
     required String distance,
     required int seconds,
+    DateTime? stepEndsAt,
   }) => _channel.invokeMethod<void>('publishProgress', {
     'token': token,
     'phase': phase,
@@ -22,6 +23,7 @@ class MethodChannelPhoneRunFeedback implements PhoneRunFeedback {
     'pace': pace,
     'distance': distance,
     'seconds': seconds,
+    if (stepEndsAt != null) 'stepEndsAt': stepEndsAt.millisecondsSinceEpoch,
   });
 
   @override

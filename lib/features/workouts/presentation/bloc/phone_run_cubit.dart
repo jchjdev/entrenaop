@@ -261,8 +261,9 @@ class PhoneRunCubit extends Cubit<PhoneRunState> {
     if (step != null) _countdown(step, totals);
     _announceSplit(totals, step, now);
     _checkPace(totals, step, now);
+    final acquired = state.phase == PhoneRunPhase.acquiring;
     _show(PhoneRunPhase.recording);
-    _publishDisplay(token, now);
+    _publishDisplay(token, now, force: acquired);
     final last = _lastCheckpoint;
     if (last == null || now.difference(last) >= const Duration(seconds: 5)) {
       _lastCheckpoint = now;
@@ -446,6 +447,9 @@ class PhoneRunCubit extends Cubit<PhoneRunState> {
               ? 'Buscando GPS'
               : step?.kind.label ?? 'Rodaje',
           progress: progress,
+          stepEndsAt: step?.completion == RunningStepCompletion.time
+              ? _track.stepEndsAt(step!.seconds!)
+              : null,
           pace: pace == null
               ? '— min/km'
               : '${pace ~/ 60}:${(pace % 60).toString().padLeft(2, '0')} min/km',

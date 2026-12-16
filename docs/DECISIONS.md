@@ -1,5 +1,12 @@
 # Registro de decisiones vigentes
 
+**Cuenta atrás de carrera en el iPhone bloqueado · 16/12/2026.** Javier
+confirma que el calentamiento visible baja de cuatro en cuatro segundos.
+La actividad en directo usa el temporizador nativo compartido con fuerza.
+Recibe la hora de fin al obtener señal, recalcula al reanudar y muestra el
+objetivo del tramo siguiente al cambiar de fase.
+[Carrera](SESSION_CONTROLS_2026_10_08.md#voz-y-ritmo-visible).
+
 **Pendientes visibles y destino del aviso · 16/12/2026.** Javier pide
 encontrar el aviso sin recorrer las categorías y que tocar la notificación
 abra su contenido. Avisos muestra primero los pendientes y el contador de

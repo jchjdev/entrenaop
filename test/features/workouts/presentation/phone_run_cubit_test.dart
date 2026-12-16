@@ -17,13 +17,55 @@ import '../../../helpers/performance_visual_review.dart';
 void main() {
   setUpAll(loadReviewFont);
 
-  test('el progreso nativo muestra minutos y segundos del tramo', () async {
+  test(
+    'la cuenta atrás nativa espera al GPS y conserva su hora de fin',
+    () async {
+      final location = _Location();
+      addTearDown(location.events.close);
+      final feedback = _Feedback();
+      var now = DateTime.utc(2026, 12, 16);
+      final cubit = PhoneRunCubit(
+        executionId: 'calentamiento',
+        location: location,
+        checkpoints: _Checkpoints(),
+        feedback: feedback,
+        now: () => now,
+      );
+      addTearDown(cubit.close);
+      await cubit.open(
+        steps: const [
+          PhoneRunStep(
+            setId: 'calentamiento',
+            kind: RunningStepKind.warmup,
+            completion: RunningStepCompletion.time,
+            seconds: 900,
+          ),
+        ],
+      );
+      await cubit.start();
+      expect(feedback.progressLabels, ['15:00 restantes']);
+      expect(feedback.stepDeadlines, [null]);
+
+      now = now.add(const Duration(seconds: 2, milliseconds: 345));
+      location.fix(now, 0);
+      final end = now.add(const Duration(minutes: 15));
+      expect(feedback.stepDeadlines, [null, end]);
+      for (var second = 1; second <= 4; second++) {
+        now = now.add(const Duration(seconds: 1));
+        location.fix(now, second * 3 / 111195);
+      }
+      expect(feedback.progressLabels.last, '14:56 restantes');
+      expect(feedback.stepDeadlines, [null, end, end]);
+    },
+  );
+
+  test('al reanudar se conserva el tiempo y al cambiar a distancia se quita la cuenta atrás', () async {
     final location = _Location();
     addTearDown(location.events.close);
     final feedback = _Feedback();
     var now = DateTime.utc(2026, 12, 16);
     final cubit = PhoneRunCubit(
-      executionId: 'calentamiento',
+      executionId: 'series',
       location: location,
       checkpoints: _Checkpoints(),
       feedback: feedback,
@@ -36,18 +78,44 @@ void main() {
           setId: 'calentamiento',
           kind: RunningStepKind.warmup,
           completion: RunningStepCompletion.time,
-          seconds: 900,
+          seconds: 10,
+        ),
+        PhoneRunStep(
+          setId: 'serie',
+          kind: RunningStepKind.run,
+          completion: RunningStepCompletion.distance,
+          meters: 200,
+        ),
+        PhoneRunStep(
+          setId: 'recuperación',
+          kind: RunningStepKind.recovery,
+          completion: RunningStepCompletion.time,
+          seconds: 30,
         ),
       ],
     );
     await cubit.start();
-    expect(feedback.progressLabels.last, '15:00 restantes');
     location.fix(now, 0);
-    for (var second = 1; second <= 4; second++) {
-      now = now.add(const Duration(seconds: 1));
-      location.fix(now, second * 3 / 111195);
-    }
-    expect(feedback.progressLabels.last, '14:56 restantes');
+    now = now.add(const Duration(milliseconds: 2750));
+    await cubit.pause();
+    expect(feedback.ended, hasLength(1));
+
+    now = now.add(const Duration(seconds: 16));
+    await cubit.start();
+    expect(feedback.stepDeadlines.last, isNull);
+    now = now.add(const Duration(seconds: 1));
+    location.fix(now, 0);
+    final end = now.add(const Duration(milliseconds: 7250));
+    expect(feedback.stepDeadlines.last, end);
+
+    now = end;
+    location.fix(now, 9 / 111195);
+    expect(feedback.stepDeadlines.last, isNull);
+    expect(feedback.progressLabels.last, '0 / 200 m');
+
+    now = now.add(const Duration(seconds: 1));
+    cubit.markLap(cubit.state.step!.id);
+    expect(feedback.stepDeadlines.last, now.add(const Duration(seconds: 30)));
   });
 
   for (final (width, scale) in [(390.0, 1.0), (320.0, 1.8)]) {
@@ -512,6 +580,8 @@ class _Feedback implements PhoneRunFeedback {
   final spoken = <String>[];
   final paces = <String>[];
   final progressLabels = <String>[];
+  final stepDeadlines = <DateTime?>[];
+  final ended = <String>[];
 
   @override
   Future<void> publish(
@@ -521,9 +591,11 @@ class _Feedback implements PhoneRunFeedback {
     required String pace,
     required String distance,
     required int seconds,
+    DateTime? stepEndsAt,
   }) async {
     paces.add(pace);
     progressLabels.add(progress);
+    stepDeadlines.add(stepEndsAt);
   }
 
   @override
@@ -533,7 +605,7 @@ class _Feedback implements PhoneRunFeedback {
   Future<void> silence() async {}
 
   @override
-  Future<void> end(String token) async {}
+  Future<void> end(String token) async => ended.add(token);
 }
 
 class _Checkpoints implements PhoneRunCheckpoints {

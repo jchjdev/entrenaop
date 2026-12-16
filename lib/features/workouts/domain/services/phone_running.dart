@@ -46,6 +46,7 @@ abstract interface class PhoneRunFeedback {
     required String pace,
     required String distance,
     required int seconds,
+    DateTime? stepEndsAt,
   });
   Future<void> end(String token);
   Future<void> speak(String text);
@@ -193,6 +194,12 @@ class PhoneRunTrack {
   final _samples = <(DateTime, double)>[];
 
   bool get hasFix => _legStartedAt != null;
+
+  DateTime? stepEndsAt(int targetSeconds) => _legStartedAt?.add(
+    Duration(
+      milliseconds: targetSeconds * 1000 - _previous.elapsedMilliseconds,
+    ),
+  );
 
   bool signalLostAt(DateTime now) {
     final latest = _latest;

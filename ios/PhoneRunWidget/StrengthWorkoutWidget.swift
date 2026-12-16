@@ -88,8 +88,7 @@ struct StrengthWorkoutWidget: Widget {
     _ context: ActivityViewContext<StrengthWorkoutActivityAttributes>, until end: Date
   ) -> some View {
     // WidgetKit cuenta de forma autónoma hasta el extremo del intervalo.
-    Text(timerInterval: context.state.publishedAt...end, countsDown: true, showsHours: false)
-      .monospacedDigit()
+    WorkoutCountdown(interval: context.state.publishedAt...end)
       .lineLimit(1)
       .minimumScaleFactor(0.65)
       .multilineTextAlignment(.trailing)

@@ -9,6 +9,7 @@ struct PhoneRunActivityAttributes: ActivityAttributes {
     let pace: String
     let distance: String
     let startedAt: Date
+    let stepCountdown: ClosedRange<Date>?
   }
 
   let session: String

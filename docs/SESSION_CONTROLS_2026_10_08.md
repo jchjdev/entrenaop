@@ -192,8 +192,11 @@ parciales del guiado entran como borradores editables antes del cierre.
   para iOS 16.2 o posterior y actualiza la notificación del servicio de carrera
   en Android. Ambas muestran tiempo, distancia y ritmo, y añaden el objetivo
   restante en la pauta por fases. Los tramos por tiempo muestran minutos y
-  segundos, por ejemplo «15:00 restantes». El ritmo encabeza la notificación de Android
-  y es la cifra de mayor tamaño en la actividad en directo de iOS. La
+  segundos, por ejemplo «15:00 restantes». En iOS, la cuenta atrás se mueve
+  segundo a segundo desde que se obtiene señal. WidgetKit usa la hora de fin
+  del tramo, que conserva su duración medida al reanudar. Al pasar a un tramo
+  por distancia o con avance manual, se muestra su objetivo. El ritmo encabeza
+  la notificación de Android y es la cifra de mayor tamaño en la actividad en directo de iOS. La
   visibilidad depende de los ajustes del
   dispositivo. La actualización y los avisos con el bloqueo activo todavía
   requieren una prueba física en ambos sistemas.

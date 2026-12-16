@@ -23,7 +23,7 @@ struct PhoneRunWidget: Widget {
             .minimumScaleFactor(0.8)
           Spacer()
           if !context.state.progress.isEmpty {
-            Text(context.state.progress)
+            progress(context)
               .lineLimit(1)
               .minimumScaleFactor(0.8)
               .foregroundStyle(.white.opacity(0.8))
@@ -82,8 +82,14 @@ struct PhoneRunWidget: Widget {
             .foregroundStyle(orange)
         }
         DynamicIslandExpandedRegion(.bottom) {
-          Text([context.state.distance, context.state.progress]
-            .filter { !$0.isEmpty }.joined(separator: " · "))
+          HStack(spacing: 5) {
+            Text(context.state.distance)
+            if !context.state.progress.isEmpty {
+              if !context.state.distance.isEmpty { Text("·") }
+              progress(context)
+            }
+          }
+          .lineLimit(1)
         }
       } compactLeading: {
         Image(systemName: "figure.run")
@@ -95,7 +101,30 @@ struct PhoneRunWidget: Widget {
     }
   }
 
+  @ViewBuilder
+  private func progress(_ context: ActivityViewContext<PhoneRunActivityAttributes>) -> some View {
+    if let interval = context.state.stepCountdown {
+      HStack(spacing: 4) {
+        WorkoutCountdown(interval: interval)
+          .fixedSize(horizontal: true, vertical: false)
+        Text("restantes")
+      }
+      .accessibilityElement(children: .combine)
+    } else {
+      Text(context.state.progress)
+    }
+  }
+
   private func paceValue(_ context: ActivityViewContext<PhoneRunActivityAttributes>) -> String {
     context.isStale ? "—" : String(context.state.pace.split(separator: " ").first ?? "—")
+  }
+}
+
+struct WorkoutCountdown: View {
+  let interval: ClosedRange<Date>
+
+  var body: some View {
+    Text(timerInterval: interval, pauseTime: interval.upperBound, countsDown: true, showsHours: false)
+      .monospacedDigit()
   }
 }
