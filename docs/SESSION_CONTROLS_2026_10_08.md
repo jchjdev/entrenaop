@@ -191,7 +191,8 @@ parciales del guiado entran como borradores editables antes del cierre.
 - **Pantalla bloqueada.** La compilación incluye una actividad en directo
   para iOS 16.2 o posterior y actualiza la notificación del servicio de carrera
   en Android. Ambas muestran tiempo, distancia y ritmo, y añaden el objetivo
-  restante en la pauta por fases. El ritmo encabeza la notificación de Android
+  restante en la pauta por fases. Los tramos por tiempo muestran minutos y
+  segundos, por ejemplo «15:00 restantes». El ritmo encabeza la notificación de Android
   y es la cifra de mayor tamaño en la actividad en directo de iOS. La
   visibilidad depende de los ajustes del
   dispositivo. La actualización y los avisos con el bloqueo activo todavía

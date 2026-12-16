@@ -188,7 +188,9 @@ test('mensajes y vídeos profesionales usan colapsos distintos sin datos persona
     assert.deepEqual(Object.keys(p.data).sort(),['notice_kind','type']);
     assert.equal(p.android.notification.tag,p.android.collapse_key);
     assert.equal(p.apns.headers['apns-collapse-id'],p.android.collapse_key);
-    assert.equal(p.android.priority,'NORMAL');
+    assert.equal(p.android.priority,'HIGH');
+    assert.equal(p.android.notification.channel_id,'entrenaop_alerts');
+    assert.equal(p.android.notification.visibility,'PRIVATE');
     assert.equal(p.apns.payload.aps.badge,undefined);
   }
   assert.equal(payloads[2].data.type,'student_notices');

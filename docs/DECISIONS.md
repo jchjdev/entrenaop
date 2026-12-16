@@ -1,5 +1,13 @@
 # Registro de decisiones vigentes
 
+**Avisos Android y cuenta atrás en el bloqueo · 16/12/2026.** Javier pide
+que los avisos se vean con el móvil bloqueado y que el icono indique que hay
+avisos pendientes. Se sincroniza el indicador con la bandeja y los avisos
+remotos de Android usan prioridad alta. El tiempo restante de un tramo se
+muestra en minutos y segundos en la tarjeta de carrera.
+[Avisos](TRAINER_PUSH_NOTIFICATIONS_2026_10_24.md#avisos-android--16122026) ·
+[Carrera](SESSION_CONTROLS_2026_10_08.md#voz-y-ritmo-visible).
+
 **Flujos de escritorio de Trainer · 16/12/2026.** Javier pide que los vídeos
 nuevos aparezcan donde se gestionan y que Conversaciones aproveche el
 escritorio. Vídeos y Revisiones muestran sus propios contadores. El directorio

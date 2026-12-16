@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 import 'package:uuid/uuid.dart';
+import 'package:workout_core/performance_time.dart';
 import 'package:workout_core/running_step.dart';
 
 import '../../domain/services/phone_run_plan.dart';
@@ -431,7 +432,7 @@ class PhoneRunCubit extends Cubit<PhoneRunState> {
     final pace = current.recentPace;
     final progress = switch (step?.completion) {
       RunningStepCompletion.time =>
-        '${(step!.seconds! - current.totals.seconds).clamp(0, step.seconds!)} s restantes',
+        '${formatPerformanceTime((step!.seconds! - current.totals.seconds).clamp(0, step.seconds!))} restantes',
       RunningStepCompletion.distance =>
         '${current.totals.distanceMeters.round()} / ${step!.meters!.round()} m',
       RunningStepCompletion.manual => 'Avance manual',

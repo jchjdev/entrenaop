@@ -112,7 +112,7 @@ class StudentNavigationEntry extends StatefulWidget {
   final Stream<void>? noticeReads;
   final Future<void> Function(int)? updateIconBadge;
   final Listenable? iconBadgePreference;
-  final bool Function()? canShowIconBadge;
+  final bool? Function()? canShowIconBadge;
 
   @override
   State<StudentNavigationEntry> createState() => _StudentNavigationEntryState();
@@ -141,12 +141,12 @@ class _StudentNavigationEntryState extends State<StudentNavigationEntry>
   }
 
   void _syncIconBadge() {
-    final snapshot = controller.snapshot;
-    if (snapshot == null) return;
-    final count = widget.canShowIconBadge?.call() == true
-        ? snapshot.unreadCount
-        : 0;
-    unawaited(widget.updateIconBadge?.call(count));
+    final visible = widget.canShowIconBadge?.call();
+    if (visible == false) {
+      unawaited(widget.updateIconBadge?.call(0));
+    } else if (controller.snapshot case final snapshot? when visible == true) {
+      unawaited(widget.updateIconBadge?.call(snapshot.unreadCount));
+    }
   }
 
   void _listenPush() {
@@ -181,9 +181,6 @@ class _StudentNavigationEntryState extends State<StudentNavigationEntry>
     final router = GoRouter.maybeOf(context);
     if (router == _router) return;
     _router?.routerDelegate.removeListener(_routeChanged);
-    widget.iconBadgePreference?.removeListener(_syncIconBadge);
-    controller.removeListener(_syncIconBadge);
-    unawaited(widget.updateIconBadge?.call(0));
     _router = router;
     _previousPath = router?.state.uri.path;
     router?.routerDelegate.addListener(_routeChanged);
@@ -209,6 +206,9 @@ class _StudentNavigationEntryState extends State<StudentNavigationEntry>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _router?.routerDelegate.removeListener(_routeChanged);
+    widget.iconBadgePreference?.removeListener(_syncIconBadge);
+    controller.removeListener(_syncIconBadge);
+    unawaited(widget.updateIconBadge?.call(0));
     controller.dispose();
     unawaited(_push?.cancel());
     unawaited(_reads?.cancel());

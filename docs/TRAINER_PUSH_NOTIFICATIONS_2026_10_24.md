@@ -1,5 +1,15 @@
 # Avisos push del alumno · TRN-029 · 24/10/2026
 
+## Avisos Android · 16/12/2026
+
+La app crea el canal de avisos al abrirse. Los mensajes visibles conservan su
+agrupación y usan prioridad alta para reducir el retraso cuando Android entra
+en reposo. El contador de la bandeja actualiza una notificación activa o crea
+un resumen silencioso si quedan avisos por leer. Al leer el último se retira
+la notificación del alumno. La cuenta, el consentimiento y los permisos del
+teléfono siguen determinando qué se muestra. Según el lanzador, aparece un
+punto o un número.
+
 ## Destino al tocar un aviso · 12/12/2026
 
 Un mensaje abre su conversación. Si falta su referencia o el destino ya

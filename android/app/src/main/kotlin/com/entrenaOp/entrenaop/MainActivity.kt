@@ -1,8 +1,6 @@
 package com.entrenaOp.entrenaop
 
 import android.Manifest
-import android.app.Notification
-import android.app.NotificationManager
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
@@ -29,6 +27,7 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         phoneRunLocation = PhoneRunLocationChannel(this, flutterEngine.dartExecutor.binaryMessenger)
+        val notices = StudentNoticeNotifications(this).also { it.createChannels() }
         badgeChannel = MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger, "es.entrenaop/notification_badge",
         ).also { channel ->
@@ -37,7 +36,7 @@ class MainActivity : FlutterActivity() {
                 if (call.method != "setCount" || count == null || count < 0) {
                     result.notImplemented()
                 } else {
-                    syncNoticeBadge(count)
+                    notices.syncBadge(count)
                     result.success(null)
                 }
             }
@@ -118,27 +117,6 @@ class MainActivity : FlutterActivity() {
                     }
                     result.error("vibration_failed", error.message, null)
                 }
-            }
-        }
-    }
-
-    private fun syncNoticeBadge(count: Int) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        val manager = getSystemService(NotificationManager::class.java)
-        val notice = manager.activeNotifications.firstOrNull { it.tag == "entrenaop_notices" }
-            ?: return
-        if (count == 0) {
-            manager.cancel(notice.tag, notice.id)
-        } else if (manager.areNotificationsEnabled() && notice.notification.number != count) {
-            // Conserva la notificación de FCM y su enlace sin volver a avisar.
-            val updated = Notification.Builder.recoverBuilder(this, notice.notification)
-                .setNumber(count)
-                .setOnlyAlertOnce(true)
-                .build()
-            try {
-                manager.notify(notice.tag, notice.id, updated)
-            } catch (_: SecurityException) {
-                // El usuario puede retirar el permiso entre la consulta y el envío.
             }
         }
     }

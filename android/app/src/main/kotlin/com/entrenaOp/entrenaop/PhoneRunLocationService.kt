@@ -24,7 +24,8 @@ class PhoneRunLocationService : Service(), LocationListener {
         super.onCreate()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             getSystemService(NotificationManager::class.java).createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "Carrera con el móvil", NotificationManager.IMPORTANCE_LOW),
+                NotificationChannel(CHANNEL_ID, "Carrera con el móvil", NotificationManager.IMPORTANCE_LOW)
+                    .apply { setShowBadge(false) },
             )
         }
     }

@@ -17,6 +17,39 @@ import '../../../helpers/performance_visual_review.dart';
 void main() {
   setUpAll(loadReviewFont);
 
+  test('el progreso nativo muestra minutos y segundos del tramo', () async {
+    final location = _Location();
+    addTearDown(location.events.close);
+    final feedback = _Feedback();
+    var now = DateTime.utc(2026, 12, 16);
+    final cubit = PhoneRunCubit(
+      executionId: 'calentamiento',
+      location: location,
+      checkpoints: _Checkpoints(),
+      feedback: feedback,
+      now: () => now,
+    );
+    addTearDown(cubit.close);
+    await cubit.open(
+      steps: const [
+        PhoneRunStep(
+          setId: 'calentamiento',
+          kind: RunningStepKind.warmup,
+          completion: RunningStepCompletion.time,
+          seconds: 900,
+        ),
+      ],
+    );
+    await cubit.start();
+    expect(feedback.progressLabels.last, '15:00 restantes');
+    location.fix(now, 0);
+    for (var second = 1; second <= 4; second++) {
+      now = now.add(const Duration(seconds: 1));
+      location.fix(now, second * 3 / 111195);
+    }
+    expect(feedback.progressLabels.last, '14:56 restantes');
+  });
+
   for (final (width, scale) in [(390.0, 1.0), (320.0, 1.8)]) {
     testWidgets('el ritmo se distingue del tiempo con escala $scale', (
       tester,
@@ -478,6 +511,7 @@ class _Cues extends Fake implements WorkoutCueService {
 class _Feedback implements PhoneRunFeedback {
   final spoken = <String>[];
   final paces = <String>[];
+  final progressLabels = <String>[];
 
   @override
   Future<void> publish(
@@ -487,7 +521,10 @@ class _Feedback implements PhoneRunFeedback {
     required String pace,
     required String distance,
     required int seconds,
-  }) async => paces.add(pace);
+  }) async {
+    paces.add(pace);
+    progressLabels.add(progress);
+  }
 
   @override
   Future<void> speak(String text) async => spoken.add(text);

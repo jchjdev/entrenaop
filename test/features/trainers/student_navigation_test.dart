@@ -4,6 +4,7 @@ import 'package:entrenaop/features/trainers/domain/student_notice_repository.dar
 import 'package:entrenaop/features/trainers/presentation/student_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 StudentNoticeSnapshot data(int unread) => StudentNoticeSnapshot(
   items: const [],
@@ -13,33 +14,52 @@ StudentNoticeSnapshot data(int unread) => StudentNoticeSnapshot(
 );
 
 void main() {
-  testWidgets('la lectura del chat actualiza y limpia el globo', (tester) async {
+  testWidgets('el globo sigue activo con router y se limpia al leer', (
+    tester,
+  ) async {
     final reads = StreamController<void>.broadcast();
     addTearDown(reads.close);
     final counts = <int>[];
     var pending = 3;
-    await tester.pumpWidget(
-      MaterialApp(
-        home: StudentNavigationEntry(
-          loadSnapshot: () async => data(pending),
-          loadHasRelationship: () async => true,
-          noticeReads: reads.stream,
-          canShowIconBadge: () => true,
-          updateIconBadge: (count) async => counts.add(count),
-          child: const SizedBox(),
+    final visible = ValueNotifier<bool?>(null);
+    addTearDown(visible.dispose);
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => StudentNavigationEntry(
+            loadSnapshot: () async => data(pending),
+            loadHasRelationship: () async => true,
+            noticeReads: reads.stream,
+            iconBadgePreference: visible,
+            canShowIconBadge: () => visible.value,
+            updateIconBadge: (count) async => counts.add(count),
+            child: const SizedBox(),
+          ),
         ),
-      ),
+      ],
     );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
     await tester.pumpAndSettle();
+    expect(counts, isEmpty);
+    visible.value = true;
     expect(counts, [3]);
+    visible.value = null;
+    expect(counts, [3]);
+    visible.value = true;
     pending = 2;
     reads.add(null);
     await tester.pumpAndSettle();
-    expect(counts, [3, 2]);
+    expect(counts.last, 2);
     pending = 0;
     reads.add(null);
     await tester.pumpAndSettle();
-    expect(counts, [3, 2, 0]);
+    expect(counts.last, 0);
+    await tester.pumpWidget(const SizedBox());
+    final updates = counts.length;
+    visible.value = false;
+    expect(counts, hasLength(updates));
   });
 
   test(

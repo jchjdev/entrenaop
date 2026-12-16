@@ -108,7 +108,9 @@ export function createFcmSender(account: ServiceAccount, fetcher: typeof fetch =
       method:'POST',headers:{Authorization:'Bearer '+await bearer(),'Content-Type':'application/json'},
       body:JSON.stringify({message:{fid:destination,
         notification:{title:'EntrenaOP',body},data:{type:professional ? 'coach_notices' : 'student_notices',notice_kind:kind,notice_ref:noticeRef},
-        android:{collapse_key:collapse,priority:'NORMAL',ttl:'3600s',notification:{tag:collapse,notification_count:badge}},
+        android:{collapse_key:collapse,priority:'HIGH',ttl:'3600s',notification:{
+          channel_id:'entrenaop_alerts',tag:collapse,visibility:'PRIVATE',notification_count:badge,
+        }},
         apns:{headers:{'apns-collapse-id':collapse,'apns-expiration':String(Math.floor(Date.now()/1000)+3600)},payload:{aps:{sound:'default',badge}}},
       }}),signal:AbortSignal.timeout(15000),
     });

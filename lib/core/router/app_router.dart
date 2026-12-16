@@ -467,9 +467,13 @@ class AppRouter {
                               final push = PushNotificationsScope.readOf(
                                 context,
                               );
-                              return push?.accountId == auth.user.id &&
-                                  push?.enabled == true &&
-                                  push?.personalEnabled == true;
+                              if (push == null ||
+                                  push.accountId != auth.user.id ||
+                                  push.busy ||
+                                  push.error != null) {
+                                return null;
+                              }
+                              return push.enabled && push.personalEnabled;
                             },
                             noticeEvents: PushNotificationsScope.readOf(context)
                                 ?.notices,
