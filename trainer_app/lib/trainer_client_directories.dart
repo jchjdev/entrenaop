@@ -37,9 +37,9 @@ class _TrainerClientConversationRouteState
       if (snapshot.hasError) {
         return Center(
           child: TextButton(
-            onPressed: () => setState(
-              () => _future = widget.repository.get(widget.clientId),
-            ),
+            onPressed: () => setState(() {
+              _future = widget.repository.get(widget.clientId);
+            }),
             child: Text('${trainerError(snapshot.error!)} Reintentar'),
           ),
         );
@@ -64,9 +64,15 @@ class TrainerClientDirectoryPage extends StatefulWidget {
     super.key,
     required this.repository,
     required this.reports,
+    this.embedded = false,
+    this.selectedClientId,
+    this.onOpenThread,
   });
   final TrainerRepository repository;
-  final bool reports;
+  final bool reports, embedded;
+  final String? selectedClientId;
+  final void Function(TrainerClient client, String? unreadRelationId)?
+  onOpenThread;
   @override
   State<TrainerClientDirectoryPage> createState() =>
       _TrainerClientDirectoryPageState();
@@ -108,124 +114,198 @@ class _TrainerClientDirectoryPageState
     }
   }
 
+  void _open(BuildContext context, TrainerClient client) {
+    final pending = widget.reports
+        ? null
+        : TrainerMessageInboxScope.client(context, client.personId);
+    final relation = pending != null && pending.unreadCount > 0
+        ? pending.relationId
+        : null;
+    if (widget.onOpenThread case final open?) {
+      open(client, relation);
+    } else {
+      context.go(
+        relation != null
+            ? '/conversations/$relation'
+            : '/clients/${client.personId}${widget.reports ? '?area=progress' : '/conversation'}',
+      );
+    }
+  }
+
+  Widget _compactRow(BuildContext context, TrainerClient client) {
+    final unread =
+        TrainerMessageInboxScope.client(
+          context,
+          client.personId,
+        )?.unreadCount ??
+        0;
+    return ListTile(
+      key: ValueKey('trainer-inbox-student-${client.personId}'),
+      selected: widget.selectedClientId == client.personId,
+      selectedTileColor: context.visuals.accentSoft,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      leading: const Icon(Icons.person_outline),
+      title: Text(client.name),
+      subtitle: client.active ? null : const Text('Historial de conversación'),
+      trailing: unread > 0
+          ? Badge.count(count: unread)
+          : const Icon(Icons.chevron_right, size: 18),
+      onTap: _busy ? null : () => _open(context, client),
+    );
+  }
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text(widget.reports ? 'Informes y evolución' : 'Conversaciones'),
-      actions: [
-        IconButton(
-          tooltip: 'Actualizar',
-          onPressed: _busy ? null : _load,
-          icon: const Icon(Icons.refresh),
-        ),
-      ],
-    ),
-    body: ListView(
-      padding: const EdgeInsets.all(24),
-      children: [
-        Text(
-          widget.reports
-              ? 'Elige un alumno para consultar su evolución y exportar su informe.'
-              : 'Elige un alumno para abrir la conversación de tu servicio.',
-        ),
-        const SizedBox(height: 16),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final state in TrainerClientState.values)
-              ChoiceChip(
-                label: Text(switch (state) {
-                  TrainerClientState.active => 'Activos',
-                  TrainerClientState.inactive => 'Inactivos',
-                  TrainerClientState.archived => 'Archivados',
-                }),
-                selected: _state == state,
-                onSelected: _busy
-                    ? null
-                    : (_) {
-                        setState(() {
-                          _state = state;
-                          _items = [];
-                        });
-                        _load();
-                      },
+  Widget build(BuildContext context) {
+    final desktop = ProfessionalWorkspaceScope.isDesktop(context);
+    final filtered = _items.where(
+      (c) => c.name.toLowerCase().contains(_search.toLowerCase()),
+    );
+    final refresh = IconButton(
+      tooltip: 'Actualizar alumnos',
+      onPressed: _busy ? null : _load,
+      icon: const Icon(Icons.refresh),
+    );
+    return Scaffold(
+      appBar: widget.embedded
+          ? null
+          : AppBar(
+              title: Text(
+                widget.reports ? 'Informes y evolución' : 'Conversaciones',
               ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
-            child: TextField(
-              decoration: const InputDecoration(
-                labelText: 'Buscar entre los alumnos cargados',
-                prefixIcon: Icon(Icons.search),
-              ),
-              onChanged: (value) => setState(() => _search = value),
+              actions: [
+                IconButton(
+                  tooltip: 'Actualizar',
+                  onPressed: _busy ? null : _load,
+                  icon: const Icon(Icons.refresh),
+                ),
+              ],
             ),
-          ),
-        ),
-        const SizedBox(height: 16),
-        if (_busy) const LinearProgressIndicator(),
-        if (_error != null)
-          TextButton(onPressed: _load, child: Text('$_error Reintentar')),
-        if (!_busy && _error == null && _items.isEmpty)
-          const Text('No hay alumnos en este estado.'),
-        ProfessionalCatalogGrid(
-          children: [
-            for (final client in _items.where(
-              (c) => c.name.toLowerCase().contains(_search.toLowerCase()),
-            ))
-              ProfessionalResourceCard(
-                leading: ProfessionalResourceIcon(
-                  widget.reports ? Icons.insights : Icons.chat_bubble_outline,
-                ),
-                title: Text(client.name),
-                subtitle: Text(
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1120),
+          child: ListView(
+            padding: EdgeInsets.all(widget.embedded ? 12 : 24),
+            children: [
+              if (!widget.embedded) ...[
+                Text(
                   widget.reports
-                      ? 'Evolución y exportación del servicio'
-                      : client.active
-                      ? 'Conversación activa'
-                      : 'Historial de conversación',
+                      ? 'Elige un alumno para consultar su evolución y exportar su informe.'
+                      : 'Elige un alumno para abrir la conversación de tu servicio.',
                 ),
-                trailing: widget.reports
-                    ? const Icon(Icons.chevron_right)
-                    : Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          TrainerClientMessageBadge(
-                            clientId: client.personId,
-                            enabled: !_busy,
-                          ),
-                          const Icon(Icons.chevron_right),
-                        ],
+                const SizedBox(height: 16),
+              ],
+              if (widget.embedded)
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        decoration: const InputDecoration(
+                          labelText: 'Buscar alumno',
+                          prefixIcon: Icon(Icons.search),
+                        ),
+                        onChanged: (value) => setState(() => _search = value),
                       ),
-                onTap: _busy
-                    ? null
-                    : () {
-                        final pending = widget.reports
-                            ? null
-                            : TrainerMessageInboxScope.client(
-                                context,
-                                client.personId,
-                              );
-                        context.go(
-                          pending != null && pending.unreadCount > 0
-                              ? '/conversations/${pending.relationId}'
-                              : '/clients/${client.personId}${widget.reports ? '?area=progress' : '/conversation'}',
-                        );
-                      },
+                    ),
+                    refresh,
+                  ],
+                ),
+              if (widget.embedded) const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final state in TrainerClientState.values)
+                    ChoiceChip(
+                      label: Text(switch (state) {
+                        TrainerClientState.active => 'Activos',
+                        TrainerClientState.inactive => 'Inactivos',
+                        TrainerClientState.archived => 'Archivados',
+                      }),
+                      selected: _state == state,
+                      onSelected: _busy
+                          ? null
+                          : (_) {
+                              setState(() {
+                                _state = state;
+                                _items = [];
+                              });
+                              _load();
+                            },
+                    ),
+                ],
               ),
-          ],
-        ),
-        if (_more)
-          TextButton(
-            onPressed: _busy ? null : () => _load(more: true),
-            child: const Text('Cargar más alumnos'),
+              if (!widget.embedded) ...[
+                const SizedBox(height: 16),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 640),
+                    child: TextField(
+                      decoration: const InputDecoration(
+                        labelText: 'Buscar entre los alumnos cargados',
+                        prefixIcon: Icon(Icons.search),
+                      ),
+                      onChanged: (value) => setState(() => _search = value),
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
+              if (_busy) const LinearProgressIndicator(),
+              if (_error != null)
+                TextButton(onPressed: _load, child: Text('$_error Reintentar')),
+              if (!_busy && _error == null && filtered.isEmpty)
+                Text(
+                  _search.trim().isEmpty
+                      ? 'No hay alumnos en este estado.'
+                      : 'No hay coincidencias entre los alumnos cargados.',
+                ),
+              if (widget.embedded)
+                for (final client in filtered) _compactRow(context, client)
+              else
+                ProfessionalCatalogGrid(
+                  maxColumns: desktop ? 2 : 3,
+                  children: [
+                    for (final client in filtered)
+                      ProfessionalResourceCard(
+                        leading: ProfessionalResourceIcon(
+                          widget.reports
+                              ? Icons.insights
+                              : Icons.chat_bubble_outline,
+                        ),
+                        title: Text(client.name),
+                        subtitle: Text(
+                          widget.reports
+                              ? 'Evolución y exportación del servicio'
+                              : client.active
+                              ? 'Conversación activa'
+                              : 'Historial de conversación',
+                        ),
+                        trailing: widget.reports
+                            ? const Icon(Icons.chevron_right)
+                            : Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  TrainerClientMessageBadge(
+                                    clientId: client.personId,
+                                    enabled: !_busy,
+                                  ),
+                                  const Icon(Icons.chevron_right),
+                                ],
+                              ),
+                        onTap: _busy ? null : () => _open(context, client),
+                      ),
+                  ],
+                ),
+              if (_more)
+                TextButton(
+                  onPressed: _busy ? null : () => _load(more: true),
+                  child: const Text('Cargar más alumnos'),
+                ),
+            ],
           ),
-      ],
-    ),
-  );
+        ),
+      ),
+    );
+  }
 }

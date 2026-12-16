@@ -8,6 +8,7 @@ import 'package:trainer_access/trainer_followup.dart';
 import 'package:trainer_access/trainer_followup_codec.dart';
 
 import 'trainer_form_repository.dart';
+import 'trainer_catalog_page.dart';
 import 'trainer_workout_repository.dart';
 
 String trainerFormError(Object error) =>
@@ -65,74 +66,53 @@ class _TrainerFormsPageState extends State<TrainerFormsPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Text('Mis formularios'),
-      actions: [
-        IconButton(
-          tooltip: 'Actualizar',
-          onPressed: _busy ? null : _load,
-          icon: const Icon(Icons.refresh),
-        ),
-      ],
-    ),
-    body: Center(
-      child: ConstrainedBox(
-        constraints: ProfessionalWorkspaceScope.pageConstraints(
-          context,
-          maxWidth: 900,
-        ),
-        child: ListView(
-          padding: const EdgeInsets.all(24),
-          children: [
-            const Text(
-              'Prepara cuestionarios privados de incorporación o revisión. Cada envío conserva su versión y admite una respuesta completa.',
-            ),
-            const SizedBox(height: 16),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: ProfessionalGuideTarget(
-                id: TrainerGuideTargets.form,
-                child: FilledButton.icon(
-                  onPressed: !_enabled || _busy ? null : () => _edit(),
-                  icon: const Icon(Icons.add),
-                  label: const Text('Crear formulario'),
-                ),
-              ),
-            ),
-            if (_busy) const LinearProgressIndicator(),
-            if (_error != null)
-              Text(
-                _error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            if (!_busy && _forms.isEmpty && _error == null)
-              const Padding(
-                padding: EdgeInsets.all(24),
-                child: Text('Todavía no has creado formularios.'),
-              ),
-            ProfessionalCatalogGrid(
-              children: [
-                for (final form in _forms)
-                  ProfessionalResourceCard(
-                    leading: const ProfessionalResourceIcon(
-                      Icons.assignment_outlined,
-                    ),
-                    title: Text(form.title),
-                    subtitle: Text(
-                      'Versión ${form.revision} · ${form.questions.length} preguntas',
-                    ),
-                    trailing: TextButton(
-                      onPressed: !_enabled ? null : () => _edit(form),
-                      child: const Text('Revisar'),
-                    ),
-                  ),
-              ],
-            ),
-          ],
+  Widget build(BuildContext context) => TrainerCatalogPage(
+    title: 'Mis formularios',
+    subtitle: 'Cuestionarios privados de incorporación y seguimiento.',
+    refresh: _busy ? null : _load,
+    actions: [
+      ProfessionalGuideTarget(
+        id: TrainerGuideTargets.form,
+        child: FilledButton.icon(
+          onPressed: !_enabled || _busy ? null : () => _edit(),
+          icon: const Icon(Icons.add),
+          label: const Text('Crear formulario'),
         ),
       ),
-    ),
+    ],
+    children: [
+      if (_busy) const LinearProgressIndicator(),
+      if (_error != null)
+        Text(
+          _error!,
+          style: TextStyle(color: Theme.of(context).colorScheme.error),
+        ),
+      if (!_busy && _forms.isEmpty && _error == null)
+        const Padding(
+          padding: EdgeInsets.all(24),
+          child: Text('Todavía no has creado formularios.'),
+        ),
+      ProfessionalCatalogGrid(
+        maxColumns: 2,
+        minCardWidth: 340,
+        children: [
+          for (final form in _forms)
+            ProfessionalResourceCard(
+              leading: const ProfessionalResourceIcon(
+                Icons.assignment_outlined,
+              ),
+              title: Text(form.title),
+              subtitle: Text(
+                'Versión ${form.revision} · ${form.questions.length} preguntas',
+              ),
+              trailing: TextButton(
+                onPressed: !_enabled ? null : () => _edit(form),
+                child: const Text('Revisar'),
+              ),
+            ),
+        ],
+      ),
+    ],
   );
 }
 

@@ -8,6 +8,7 @@ import 'package:workout_core/professional_assessment.dart';
 import 'package:workout_editor_ui/assessment_capture_fields.dart';
 
 import 'trainer_assessment_repository.dart';
+import 'trainer_catalog_page.dart';
 import 'trainer_workout_repository.dart';
 
 String _error(Object e) => e is FormatException ? e.message : trainerError(e);
@@ -69,91 +70,57 @@ class _TrainerAssessmentsPageState extends State<TrainerAssessmentsPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Text('Pruebas y simulacros'),
-      actions: [
-        IconButton(
-          tooltip: 'Actualizar',
-          onPressed: _busy ? null : _load,
-          icon: const Icon(Icons.refresh),
+  Widget build(BuildContext context) => TrainerCatalogPage(
+    title: 'Pruebas y simulacros',
+    subtitle: 'Baterías para comparar marcas de entrenamiento, sin puntuación ni aptitud oficial.',
+    refresh: _busy ? null : _load,
+    actions: [
+      ProfessionalGuideTarget(
+        id: TrainerGuideTargets.assessment,
+        child: FilledButton.icon(
+          onPressed: _busy || !_enabled ? null : () => _edit(),
+          icon: const Icon(Icons.add),
+          label: const Text('Crear batería'),
         ),
-      ],
-    ),
-    body: ListView(
-      padding: const EdgeInsets.all(24),
-      children: [
-        EntrenaCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Evalúa y compara marcas',
-                style: Theme.of(context).textTheme.titleLarge,
+      ),
+    ],
+    children: [
+      if (_busy) const LinearProgressIndicator(),
+      if (_message != null) Text(_message!),
+      ProfessionalCatalogGrid(
+        minCardWidth: 340,
+        maxColumns: 2,
+        children: [
+          for (final item in _items)
+            ProfessionalResourceCard(
+              leading: const ProfessionalResourceIcon(Icons.timer_outlined),
+              title: Text(item.title),
+              subtitle: Text(
+                '${item.tests.length} pruebas · versión ${item.version}',
               ),
-              const SizedBox(height: 8),
-              const Text(
-                'Una batería agrupa las pruebas de una evaluación o simulacro. Crea las instrucciones, asígnala a un alumno y consulta sus intentos y resultados.',
+              trailing: TextButton(
+                onPressed: !_enabled ? null : () => _edit(item),
+                child: const Text('Revisar'),
               ),
-              const SizedBox(height: 8),
-              const Text(
-                'Por ejemplo: dominadas en repeticiones, carrera de 1.000 m en tiempo y salto en metros.',
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Se registran marcas de entrenamiento; no se calculan puntos ni aptitud oficial.',
-              ),
-              ExpansionTile(
-                key: const PageStorageKey('trainer-assessment-help'),
-                tilePadding: EdgeInsets.zero,
-                title: const Text('Cómo usar las pruebas'),
-                children: const [
-                  Padding(
-                    padding: EdgeInsets.only(bottom: 12),
-                    child: Text(
-                      '1. Crea una batería con sus pruebas e instrucciones.\n2. Abre Alumnos → ficha del alumno → Pruebas y simulacros para asignarla.\n3. El alumno registra sus intentos en la app.\n4. Consulta sus marcas y compara entregas con las mismas condiciones.',
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: ProfessionalGuideTarget(
-            id: TrainerGuideTargets.assessment,
-            child: FilledButton.icon(
-              onPressed: _busy || !_enabled ? null : () => _edit(),
-              icon: const Icon(Icons.add),
-              label: const Text('Crear batería'),
             ),
+        ],
+      ),
+      if (!_busy && _items.isEmpty && _message == null)
+        const Text('Todavía no has creado baterías privadas.'),
+      const SizedBox(height: 16),
+      const ExpansionTile(
+        key: PageStorageKey('trainer-assessment-help'),
+        tilePadding: EdgeInsets.zero,
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        title: Text('Cómo usar las pruebas'),
+        children: [
+          Text(
+            'Crea una batería y asígnala desde Pruebas y simulacros en la ficha del alumno. El alumno registra sus intentos en la app y puedes comparar sus marcas bajo las mismas condiciones.',
           ),
-        ),
-        if (_busy) const LinearProgressIndicator(),
-        if (_message != null) Text(_message!),
-        ProfessionalCatalogGrid(
-          minCardWidth: 340,
-          children: [
-            for (final item in _items)
-              ProfessionalResourceCard(
-                leading: const ProfessionalResourceIcon(Icons.timer_outlined),
-                title: Text(item.title),
-                subtitle: Text(
-                  '${item.tests.length} pruebas · versión ${item.version}',
-                ),
-                trailing: TextButton(
-                  onPressed: !_enabled ? null : () => _edit(item),
-                  child: const Text('Revisar'),
-                ),
-              ),
-          ],
-        ),
-        if (!_busy && _items.isEmpty && _message == null)
-          const Text('Todavía no has creado baterías privadas.'),
-      ],
-    ),
+          SizedBox(height: 12),
+        ],
+      ),
+    ],
   );
 }
 

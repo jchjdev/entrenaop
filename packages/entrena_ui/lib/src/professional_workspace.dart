@@ -276,11 +276,13 @@ class ProfessionalSectionHeader extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.actions = const [],
+    this.alignActionsEnd = false,
   });
 
   final String title;
   final String? subtitle;
   final List<Widget> actions;
+  final bool alignActionsEnd;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -293,9 +295,18 @@ class ProfessionalSectionHeader extends StatelessWidget {
           if (subtitle != null) ...[const SizedBox(height: 6), Text(subtitle!)],
         ],
       );
-      final buttons = Wrap(spacing: 8, runSpacing: 8, children: actions);
-      if (constraints.maxWidth < 800 ||
-          MediaQuery.textScalerOf(context).scale(16) > 24) {
+      final compact =
+          constraints.maxWidth < 800 ||
+          MediaQuery.textScalerOf(context).scale(16) > 24;
+      final buttons = Wrap(
+        alignment: !compact && alignActionsEnd
+            ? WrapAlignment.end
+            : WrapAlignment.start,
+        spacing: 8,
+        runSpacing: 8,
+        children: actions,
+      );
+      if (compact) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -310,7 +321,11 @@ class ProfessionalSectionHeader extends StatelessWidget {
           Expanded(child: heading),
           if (actions.isNotEmpty) ...[
             const SizedBox(width: 24),
-            Flexible(child: buttons),
+            Flexible(
+              child: alignActionsEnd
+                  ? Align(alignment: Alignment.centerRight, child: buttons)
+                  : buttons,
+            ),
           ],
         ],
       );

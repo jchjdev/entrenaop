@@ -1,4 +1,5 @@
 import 'trainer_guide_steps.dart';
+import 'trainer_catalog_page.dart';
 
 import 'trainer_catalog_search.dart';
 
@@ -99,137 +100,116 @@ class _TrainerGroupsPageState extends State<TrainerGroupsPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Text('Grupos y envíos'),
-      actions: [
-        IconButton(
-          onPressed: _busy ? null : _load,
-          tooltip: 'Actualizar grupos',
-          icon: const Icon(Icons.refresh),
-        ),
-      ],
-    ),
-    body: Center(
-      child: ConstrainedBox(
-        constraints: ProfessionalWorkspaceScope.pageConstraints(
-          context,
-          maxWidth: 1000,
-        ),
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            const Text(
-              'Organiza tu cartera y prepara una entrega común con los destinatarios y las fechas a la vista. Cada alumno conserva su planificación personal.',
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                ProfessionalGuideTarget(
-                  id: TrainerGuideTargets.group,
-                  child: FilledButton.icon(
-                    onPressed: _busy || !_canWrite ? null : () => _edit(),
-                    icon: const Icon(Icons.group_add),
-                    label: const Text('Crear grupo'),
-                  ),
-                ),
-                OutlinedButton.icon(
-                  onPressed: _busy || !_canWrite ? null : () => _deliver(),
-                  icon: const Icon(Icons.send),
-                  label: const Text('Nuevo envío'),
-                ),
-              ],
-            ),
-            if (_busy) const LinearProgressIndicator(),
-            if (_error != null)
-              Text(
-                _error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            if (!_busy && !_canWrite)
-              const Text(
-                'Puedes consultar tus grupos. Para modificarlos o enviar pautas necesitas acceso profesional vigente.',
-              ),
-            if (!_busy && _groups.isEmpty && _error == null)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
-                child: Text(
-                  'Aún no tienes grupos. También puedes preparar un envío seleccionando alumnos directamente.',
-                ),
-              ),
-            ProfessionalCatalogGrid(
-              minCardWidth: 400,
-              children: [
-                for (final group in _groups)
-                  Card(
-                    key: ValueKey('trainer-group-${group.id}'),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(
-                            group.name,
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
-                          Text(
-                            '${group.members.length} alumnos · ${group.members.where((m) => m.active).length} con vínculo activo',
-                          ),
-                          Wrap(
-                            spacing: 6,
-                            runSpacing: 6,
-                            children: [
-                              for (final member in group.members)
-                                Chip(
-                                  label: Text(
-                                    '${member.name}${member.active ? '' : ' · inactivo'}',
-                                  ),
-                                ),
-                            ],
-                          ),
-                          if (group.members.any((m) => !m.active))
-                            const Text(
-                              'Este grupo contiene alumnos inactivos. Edita sus destinatarios antes de enviar al grupo, o usa Nuevo envío para elegir una selección activa.',
-                            ),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              TextButton(
-                                onPressed: _busy || !_canWrite
-                                    ? null
-                                    : () => _edit(group),
-                                child: const Text('Editar grupo'),
-                              ),
-                              FilledButton.tonal(
-                                onPressed:
-                                    _busy ||
-                                        !_canWrite ||
-                                        group.members.isEmpty ||
-                                        group.members.any((m) => !m.active)
-                                    ? null
-                                    : () => _deliver(group),
-                                child: const Text('Preparar envío al grupo'),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            if (_more)
-              OutlinedButton(
-                onPressed: _busy ? null : () => _load(more: true),
-                child: const Text('Cargar más grupos'),
-              ),
-          ],
+  Widget build(BuildContext context) => TrainerCatalogPage(
+    title: 'Grupos y envíos',
+    subtitle: 'Organiza tus grupos y pauta sesiones a varios alumnos.',
+    refresh: _busy ? null : _load,
+    refreshLabel: 'Actualizar grupos',
+    actions: [
+      ProfessionalGuideTarget(
+        id: TrainerGuideTargets.group,
+        child: FilledButton.icon(
+          onPressed: _busy || !_canWrite ? null : () => _edit(),
+          icon: const Icon(Icons.group_add),
+          label: const Text('Crear grupo'),
         ),
       ),
-    ),
+      OutlinedButton.icon(
+        onPressed: _busy || !_canWrite ? null : () => _deliver(),
+        icon: const Icon(Icons.send),
+        label: const Text('Nuevo envío'),
+      ),
+    ],
+    children: [
+      if (_busy) const LinearProgressIndicator(),
+      if (_error != null)
+        Text(
+          _error!,
+          style: TextStyle(color: Theme.of(context).colorScheme.error),
+        ),
+      if (!_busy && !_canWrite)
+        const Text(
+          'Puedes consultar tus grupos. Para modificarlos o enviar pautas necesitas acceso profesional vigente.',
+        ),
+      if (!_busy && _groups.isEmpty && _error == null)
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 24),
+          child: Text(
+            'Aún no tienes grupos. También puedes preparar un envío seleccionando alumnos directamente.',
+          ),
+        ),
+      ProfessionalCatalogGrid(
+        minCardWidth: 350,
+        maxColumns: 2,
+        uniformHeight: false,
+        children: [
+          for (final group in _groups)
+            Card(
+              key: ValueKey('trainer-group-${group.id}'),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      group.name,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    Text(
+                      '${group.members.length} alumnos · ${group.members.where((m) => m.active).length} con vínculo activo',
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (final member in group.members)
+                          Chip(
+                            label: Text(
+                              '${member.name}${member.active ? '' : ' · inactivo'}',
+                            ),
+                          ),
+                      ],
+                    ),
+                    if (group.members.any((m) => !m.active))
+                      const Text(
+                        'Hay alumnos inactivos. Edita el grupo o elige los destinatarios en Nuevo envío.',
+                      ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        TextButton(
+                          onPressed: _busy || !_canWrite
+                              ? null
+                              : () => _edit(group),
+                          child: const Text('Editar grupo'),
+                        ),
+                        FilledButton.tonal(
+                          onPressed:
+                              _busy ||
+                                  !_canWrite ||
+                                  group.members.isEmpty ||
+                                  group.members.any((m) => !m.active)
+                              ? null
+                              : () => _deliver(group),
+                          child: const Text('Preparar envío al grupo'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+      if (_more)
+        OutlinedButton(
+          onPressed: _busy ? null : () => _load(more: true),
+          child: const Text('Cargar más grupos'),
+        ),
+    ],
   );
 }
 

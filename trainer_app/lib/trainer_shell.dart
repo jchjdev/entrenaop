@@ -469,6 +469,7 @@ class _TrainerShellState extends State<TrainerShell>
                         ? _messageIcon(destination.$3)
                         : Icon(destination.$3),
                     title: Text(destination.$2),
+                    trailing: _followUpBadge(destination.$1),
                     selected: selected == i,
                     onTap: () => Navigator.pop(sheetContext, i),
                   ),
@@ -546,9 +547,7 @@ class _TrainerShellState extends State<TrainerShell>
                             ? _messageIcon(destinations[i].$3)
                             : Icon(destinations[i].$3, size: 18),
                         title: Text(destinations[i].$2),
-                        trailing: destinations[i].$1 == '/clients'
-                            ? _followUpBadge()
-                            : null,
+                        trailing: _followUpBadge(destinations[i].$1),
                         onTap: () => go(i),
                       ),
                     ],
@@ -638,16 +637,34 @@ class _TrainerShellState extends State<TrainerShell>
     }
     final destination = destinations[compactDestinations[index]];
     final icon = Icon(destination.$3);
-    return destination.$1 == '/clients' ? _followUpBadge(icon) ?? icon : icon;
+    return _followUpBadge(destination.$1, icon) ?? icon;
   }
 
-  Widget? _followUpBadge([Widget? child]) {
-    if (_pending == 0) return null;
-    final count = '$_pending${_current.partial ? '+' : ''}';
+  Widget? _followUpBadge(String destination, [Widget? child]) {
+    final (total, partial, title) = switch (destination) {
+      '/clients' => (_pending, _current.partial, 'avisos nuevos'),
+      '/media' => (
+        _technique.length,
+        _technique.length == TrainerTechniquePending.pageSize,
+        'vídeos nuevos',
+      ),
+      '/reviews' => (
+        _reviews.length,
+        _reviews.length == TrainerFollowUpAlerts.reviewLimit,
+        'resultados nuevos',
+      ),
+      _ => (0, false, ''),
+    };
+    if (total == 0) return null;
+    final count = '$total${partial ? '+' : ''}';
     return Tooltip(
-      message: '$count ${_pending == 1 ? 'aviso nuevo' : 'avisos nuevos'}',
+      message: '$title: $count',
       child: Badge(
-        key: const ValueKey('trainer-nav-alert-count'),
+        key: ValueKey(
+          destination == '/clients'
+              ? 'trainer-nav-alert-count'
+              : 'trainer-nav-alert-count-$destination',
+        ),
         label: Text(count),
         child: child,
       ),

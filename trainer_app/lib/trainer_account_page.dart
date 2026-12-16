@@ -1,4 +1,5 @@
 import 'trainer_guide_steps.dart';
+import 'trainer_catalog_page.dart';
 
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/material.dart';
@@ -47,112 +48,93 @@ class _TrainerAccountPageState extends State<TrainerAccountPage> {
     }
   }
 
+  void _refresh() => setState(() {
+    _future = _load();
+  });
+
+  Widget _section(BuildContext context, String title, List<Widget> children) =>
+      EntrenaCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 12),
+            ...children,
+          ],
+        ),
+      );
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Cuenta profesional')),
-    body: FutureBuilder<({TrainerAccess access, bool assured})>(
-      future: _future,
-      builder: (context, snapshot) => ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          ProfessionalSectionHeader(title: 'Mi cuenta', subtitle: widget.email),
-          const ProfessionalGuideButton(),
-          const SizedBox(height: 24),
-          EntrenaCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+  Widget build(
+    BuildContext context,
+  ) => FutureBuilder<({TrainerAccess access, bool assured})>(
+    future: _future,
+    builder: (context, snapshot) => TrainerCatalogPage(
+      title: 'Mi cuenta',
+      subtitle: widget.email,
+      refresh: _busy || snapshot.connectionState != ConnectionState.done
+          ? null
+          : _refresh,
+      actions: [
+        const ProfessionalGuideButton(),
+        OutlinedButton.icon(
+          onPressed: _busy ? null : _signOut,
+          icon: const Icon(Icons.logout),
+          label: const Text('Cerrar sesión'),
+        ),
+      ],
+      children: [
+        if (_error != null) Text(_error!),
+        if (snapshot.connectionState != ConnectionState.done)
+          const LinearProgressIndicator(),
+        if (snapshot.hasError)
+          TextButton(
+            onPressed: _refresh,
+            child: const Text('No se pudo comprobar la cuenta. Reintentar'),
+          ),
+        ProfessionalCatalogGrid(
+          minCardWidth: 315,
+          maxColumns: 3,
+          uniformHeight: false,
+          children: [
+            _section(context, 'Plan y facturación', [
+              const Text(
+                'Consulta tu plan, cambia plazas y gestiona pagos y facturas.',
+              ),
+              const SizedBox(height: 16),
+              ProfessionalGuideTarget(
+                id: TrainerGuideTargets.billing,
+                child: FilledButton.icon(
+                  onPressed: () => context.push('/subscription'),
+                  icon: const Icon(Icons.credit_card),
+                  label: const Text('Gestionar plan y facturación'),
+                ),
+              ),
+            ]),
+            if (snapshot.data case final account?) ...[
+              _section(context, 'Acceso profesional', [
+                Text(account.access.status),
                 Text(
-                  'Plan y facturación',
-                  style: Theme.of(context).textTheme.titleLarge,
+                  '${account.access.activeClients}/${account.access.limit} plazas ocupadas',
                 ),
-                const SizedBox(height: 8),
+                if (account.access.validUntil case final date?)
+                  Text('Vigente hasta ${trainerDate(date)}'),
+                const SizedBox(height: 12),
                 const Text(
-                  'Consulta tu plan, amplía plazas y gestiona pagos, facturas o cancelación.',
+                  'La suscripción personal Pro se gestiona por separado.',
                 ),
-                const SizedBox(height: 16),
-                ProfessionalGuideTarget(
-                  id: TrainerGuideTargets.billing,
-                  child: FilledButton.icon(
-                    onPressed: () => context.push('/subscription'),
-                    icon: const Icon(Icons.credit_card),
-                    label: const Text('Gestionar plan y facturación'),
-                  ),
+              ]),
+              _section(context, 'Seguridad', [
+                Text(
+                  account.assured
+                      ? 'Doble factor validado en esta sesión'
+                      : 'Es necesario verificar el autenticador',
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-          if (snapshot.connectionState != ConnectionState.done)
-            const LinearProgressIndicator(),
-          if (snapshot.hasError)
-            TextButton(
-              onPressed: () => setState(() => _future = _load()),
-              child: const Text('No se pudo comprobar la cuenta. Reintentar'),
-            ),
-          if (snapshot.data case final account?)
-            ProfessionalCatalogGrid(
-              uniformHeight: false,
-              children: [
-                EntrenaCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Acceso profesional',
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                      const SizedBox(height: 12),
-                      Text(account.access.status),
-                      Text(
-                        '${account.access.activeClients}/${account.access.limit} plazas ocupadas',
-                      ),
-                      if (account.access.validUntil != null)
-                        Text(
-                          'Vigente hasta ${trainerDate(account.access.validUntil!)}',
-                        ),
-                      const SizedBox(height: 12),
-                      const Text(
-                        'El acceso profesional y la suscripción personal Pro se gestionan por separado.',
-                      ),
-                    ],
-                  ),
-                ),
-                EntrenaCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Seguridad',
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        account.assured
-                            ? 'Doble factor validado en esta sesión'
-                            : 'Es necesario verificar el autenticador',
-                      ),
-                      const SizedBox(height: 12),
-                      const Text(
-                        'El autenticador pertenece a tu cuenta de EntrenaOP. Tus permisos dependen del portal y del servicio.',
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          const SizedBox(height: 24),
-          if (_error != null) Text(_error!),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: OutlinedButton.icon(
-              onPressed: _busy ? null : _signOut,
-              icon: const Icon(Icons.logout),
-              label: const Text('Cerrar sesión'),
-            ),
-          ),
-        ],
-      ),
+              ]),
+            ],
+          ],
+        ),
+      ],
     ),
   );
 }

@@ -15,7 +15,11 @@ class TrainerFollowUpPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Avisos de alumnos'),
+      title: Text(switch (kind) {
+        'video' => 'Vídeos nuevos de alumnos',
+        'result' => 'Resultados nuevos de alumnos',
+        _ => 'Avisos de alumnos',
+      }),
       actions: [
         IconButton(
           tooltip: 'Actualizar avisos',
@@ -74,6 +78,7 @@ class TrainerFollowUpPanel extends StatelessWidget {
         ? const <Never>[]
         : alerts?.videos ?? const [];
     final hasAlerts = reviews.isNotEmpty || videos.isNotEmpty;
+    final videoPreview = preview && kind == 'video';
     final theme = Theme.of(context);
     return EntrenaCard(
       key: const ValueKey('trainer-follow-up-panel'),
@@ -89,12 +94,28 @@ class TrainerFollowUpPanel extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               runSpacing: 4,
               children: [
-                Text('Avisos de alumnos', style: theme.textTheme.titleLarge),
+                Text(
+                  videoPreview
+                      ? switch (videos.length) {
+                          0 => 'Vídeos nuevos de alumnos',
+                          1 => '1 vídeo nuevo',
+                          final count =>
+                            '$count${count == TrainerTechniquePending.pageSize ? '+' : ''} vídeos nuevos',
+                        }
+                      : 'Avisos de alumnos',
+                  style: theme.textTheme.titleLarge,
+                ),
                 if (hasAlerts)
                   TextButton.icon(
-                    onPressed: () => context.go('/alerts'),
+                    onPressed: () => kind == 'video'
+                        ? context.push('/alerts?kind=video')
+                        : context.go('/alerts'),
                     icon: const Icon(Icons.arrow_forward),
-                    label: const Text('Ver todos los avisos'),
+                    label: Text(
+                      kind == 'video'
+                          ? 'Ver todos los vídeos nuevos'
+                          : 'Ver todos los avisos',
+                    ),
                   ),
               ],
             ),
@@ -121,7 +142,7 @@ class TrainerFollowUpPanel extends StatelessWidget {
             ProfessionalCatalogGrid(
               uniformHeight: false,
               minCardWidth: 310,
-              maxColumns: 2,
+              maxColumns: kind == null ? 2 : 1,
               children: [
                 if (reviews.isNotEmpty)
                   _AlertCategory(
@@ -139,6 +160,7 @@ class TrainerFollowUpPanel extends StatelessWidget {
                   ),
                 if (videos.isNotEmpty)
                   _AlertCategory(
+                    showHeading: !videoPreview,
                     title:
                         '${videos.length}${videos.length == TrainerTechniquePending.pageSize ? '+' : ''} ${videos.length == 1 ? 'vídeo de técnica nuevo' : 'vídeos de técnica nuevos'}',
                     icon: Icons.video_library_outlined,
@@ -172,21 +194,24 @@ class _AlertCategory extends StatelessWidget {
     required this.title,
     required this.icon,
     required this.rows,
+    this.showHeading = true,
   });
 
   final String title;
   final IconData icon;
   final List<(String, String, String)> rows;
+  final bool showHeading;
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      ListTile(
-        contentPadding: EdgeInsets.zero,
-        leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
-        title: Text(title, style: Theme.of(context).textTheme.titleMedium),
-      ),
+      if (showHeading)
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
+          title: Text(title, style: Theme.of(context).textTheme.titleMedium),
+        ),
       for (final (name, session, path) in rows)
         ListTile(
           title: Text(name),

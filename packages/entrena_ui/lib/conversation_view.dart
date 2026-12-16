@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'app_dates.dart';
 
 import 'src/professional_workspace.dart';
@@ -277,187 +278,316 @@ class _ConversationViewState extends State<ConversationView>
     }
   }
 
-  Widget _composer() => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      TextField(
-        controller: _body,
-        enabled: !_sending && _pending == null,
-        readOnly: _header?.canSend != true,
-        maxLength: 4000,
-        minLines: 1,
-        maxLines: 4,
-        onChanged: (_) => setState(() {}),
-        decoration: InputDecoration(
-          labelText: widget.messageLabel,
-          helperText: _header?.canSend != true && _pending == null
-              ? 'Puedes copiar tu borrador.'
-              : null,
-          helperMaxLines: 2,
-        ),
+  Widget _messageField({required bool desktop}) => TextField(
+    controller: _body,
+    enabled: !_sending && _pending == null,
+    readOnly: _header?.canSend != true,
+    maxLength: 4000,
+    minLines: 1,
+    maxLines: 4,
+    onChanged: (_) => setState(() {}),
+    decoration: InputDecoration(
+      labelText: widget.messageLabel,
+      counterText: desktop && _body.text.length < 3800 ? '' : null,
+      helperText: _header?.canSend != true && _pending == null
+          ? 'Puedes copiar tu borrador.'
+          : null,
+      helperMaxLines: 2,
+    ),
+  );
+
+  Widget _sendButton() => FilledButton.icon(
+    onPressed:
+        (_header?.canSend != true && _pending == null) ||
+            _busy ||
+            _sending ||
+            (_pending ?? _body.text.trim()).isEmpty
+        ? null
+        : _send,
+    icon: const Icon(Icons.send_outlined),
+    label: Text(
+      _pending == null ? 'Enviar mensaje' : 'Reintentar el mismo envío',
+    ),
+  );
+
+  Widget _composer(bool desktop) => LayoutBuilder(
+    builder: (context, constraints) {
+      final inline = desktop && constraints.maxWidth >= 540;
+      final field = _messageField(desktop: desktop);
+      final button = _sendButton();
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (inline)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: field),
+                const SizedBox(width: 12),
+                button,
+              ],
+            )
+          else
+            field,
+          if (_sendError != null) Text(_sendError!),
+          if (!inline) Align(alignment: Alignment.centerRight, child: button),
+        ],
+      );
+    },
+  );
+
+  Widget _desktopEntry(BuildContext context, ConversationEntry entry) {
+    final theme = Theme.of(context);
+    final style = theme.textTheme.labelMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    final sender = entry.mine ? 'Tú' : _header?.title ?? 'Respuesta recibida';
+    final local = entry.createdAt.toLocal();
+    final timestamp = MaterialLocalizations.of(context).formatTimeOfDay(
+      TimeOfDay.fromDateTime(local),
+      alwaysUse24HourFormat: true,
+    );
+    return Padding(
+      key: ValueKey(entry.id),
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CircleAvatar(
+            radius: 15,
+            backgroundColor: entry.mine
+                ? theme.colorScheme.primaryContainer
+                : theme.colorScheme.surfaceContainerHighest,
+            foregroundColor: entry.mine
+                ? theme.colorScheme.onPrimaryContainer
+                : theme.colorScheme.onSurfaceVariant,
+            child: Icon(
+              entry.mine ? Icons.person_outline : Icons.chat_bubble_outline,
+              size: 15,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 10,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(sender, style: theme.textTheme.titleSmall),
+                    Text(timestamp, style: style),
+                  ],
+                ),
+                if (entry.contextLabel case final label?)
+                  Text(label, style: style),
+                const SizedBox(height: 3),
+                SelectableText(entry.body),
+              ],
+            ),
+          ),
+        ],
       ),
-      if (_sendError != null) Text(_sendError!),
-      Align(
-        alignment: Alignment.centerRight,
-        child: FilledButton.icon(
-          onPressed:
-              (_header?.canSend != true && _pending == null) ||
-                  _busy ||
-                  _sending ||
-                  (_pending ?? _body.text.trim()).isEmpty
-              ? null
-              : _send,
-          icon: const Icon(Icons.send_outlined),
-          label: Text(
-            _pending == null ? 'Enviar mensaje' : 'Reintentar el mismo envío',
+    );
+  }
+
+  Widget _dateDivider(BuildContext context, DateTime date) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 12),
+    child: Row(
+      children: [
+        const Expanded(child: Divider()),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text(
+            MaterialLocalizations.of(context).formatFullDate(date.toLocal()),
+            style: Theme.of(context).textTheme.labelMedium,
           ),
         ),
-      ),
-    ],
+        const Expanded(child: Divider()),
+      ],
+    ),
   );
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text(_header?.title ?? 'Conversación'),
-      actions: [
-        ...widget.appBarActions,
-        IconButton(
-          onPressed: _busy || _sending ? null : _load,
-          tooltip: 'Actualizar',
-          icon: const Icon(Icons.refresh),
-        ),
-      ],
-    ),
-    body: Column(
-      children: [
-        Expanded(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: ProfessionalWorkspaceScope.isDesktop(context)
-                    ? 1200
-                    : 900,
-              ),
-              child: ListView(
-                controller: _scroll,
-                padding: const EdgeInsets.all(20),
-                children: [
-                  if (_busy) const LinearProgressIndicator(),
-                  if (_header?.notice case final notice?) Text(notice),
-                  if (_header?.actions case final actions?)
-                    Wrap(spacing: 8, runSpacing: 8, children: actions(_load)),
-                  if (_error != null) ...[
-                    Text(_error!),
-                    TextButton(
-                      onPressed: _load,
-                      child: const Text('Reintentar consulta'),
-                    ),
-                  ],
-                  Text(
-                    widget.refreshInterval == null
-                        ? 'Actualiza para consultar respuestas.'
-                        : 'Las respuestas se actualizan automáticamente.',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  if (_more)
-                    TextButton(
-                      onPressed: _busy || _sending
-                          ? null
-                          : () => _load(more: true),
-                      child: const Text('Cargar mensajes anteriores'),
-                    ),
-                  if (!_busy && _items.isEmpty && _error == null)
-                    const Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Text('Todavía no hay mensajes.'),
-                    ),
-                  for (final entry in _items.reversed)
-                    Align(
-                      alignment: entry.mine
-                          ? Alignment.centerRight
-                          : Alignment.centerLeft,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth:
-                              ProfessionalWorkspaceScope.isDesktop(context)
-                              ? 720
-                              : double.infinity,
-                        ),
-                        child: Card(
-                          color:
-                              ProfessionalWorkspaceScope.isDesktop(context) &&
-                                  entry.mine
-                              ? Theme.of(context).colorScheme.primaryContainer
-                              : null,
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  entry.mine ? 'Tú' : 'Respuesta recibida',
-                                  style: Theme.of(context).textTheme.labelLarge,
-                                ),
-                                if (entry.contextLabel != null)
-                                  Text(entry.contextLabel!),
-                                SelectableText(entry.body),
-                                Text(
-                                  formatAppDateTime(entry.createdAt.toLocal()),
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                ),
-                              ],
+  Widget build(BuildContext context) {
+    final desktop = ProfessionalWorkspaceScope.isDesktop(context);
+    final chronological = _items.reversed.toList();
+    final view = Scaffold(
+      appBar: AppBar(
+        title: Text(_header?.title ?? 'Conversación'),
+        actions: [
+          ...widget.appBarActions,
+          IconButton(
+            onPressed: _busy || _sending ? null : _load,
+            tooltip: 'Actualizar',
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: desktop ? 760 : 900),
+                child: ListView(
+                  controller: _scroll,
+                  padding: const EdgeInsets.all(20),
+                  children: [
+                    if (_busy) const LinearProgressIndicator(),
+                    if (_header?.notice case final notice?) Text(notice),
+                    if (_header?.actions case final actions?)
+                      Wrap(spacing: 8, runSpacing: 8, children: actions(_load)),
+                    if (_error != null) ...[
+                      Text(_error!),
+                      TextButton(
+                        onPressed: _load,
+                        child: const Text('Reintentar consulta'),
+                      ),
+                    ],
+                    if (!desktop)
+                      Text(
+                        widget.refreshInterval == null
+                            ? 'Actualiza para consultar respuestas.'
+                            : 'Las respuestas se actualizan automáticamente.',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    if (_more)
+                      TextButton(
+                        onPressed: _busy || _sending
+                            ? null
+                            : () => _load(more: true),
+                        child: const Text('Cargar mensajes anteriores'),
+                      ),
+                    if (!_busy && _items.isEmpty && _error == null)
+                      const Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Text('Todavía no hay mensajes.'),
+                      ),
+                    if (desktop)
+                      for (final (index, entry) in chronological.indexed) ...[
+                        if (index == 0 ||
+                            !DateUtils.isSameDay(
+                              chronological[index - 1].createdAt.toLocal(),
+                              entry.createdAt.toLocal(),
+                            ))
+                          _dateDivider(context, entry.createdAt),
+                        _desktopEntry(context, entry),
+                      ]
+                    else
+                      for (final entry in chronological)
+                        Align(
+                          alignment: entry.mine
+                              ? Alignment.centerRight
+                              : Alignment.centerLeft,
+                          child: Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    entry.mine ? 'Tú' : 'Respuesta recibida',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelLarge,
+                                  ),
+                                  if (entry.contextLabel != null)
+                                    Text(entry.contextLabel!),
+                                  SelectableText(entry.body),
+                                  Text(
+                                    formatAppDateTime(
+                                      entry.createdAt.toLocal(),
+                                    ),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall,
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        if (_newMessages)
-          TextButton.icon(
-            onPressed: () {
-              setState(() => _newMessages = false);
-              WidgetsBinding.instance.addPostFrameCallback(
-                (_) => _scrollLatest(),
-              );
-            },
-            icon: const Icon(Icons.arrow_downward),
-            label: const Text('Ver mensajes nuevos'),
-          ),
-        if (_header?.canSend == false)
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Text(
-                _header?.readOnlyMessage ?? 'Conversación conservada en consulta. El servicio no admite nuevos envíos ahora.',
-              ),
-            ),
-          ),
-        if (_header?.canSend == true ||
-            _pending != null ||
-            _body.text.trim().isNotEmpty)
-          Material(
-            color: Theme.of(context).colorScheme.surface,
-            child: SafeArea(
-              top: false,
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1200),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                    child: _composer(),
-                  ),
+                  ],
                 ),
               ),
             ),
           ),
-      ],
-    ),
-  );
+          if (_newMessages)
+            TextButton.icon(
+              onPressed: () {
+                setState(() => _newMessages = false);
+                WidgetsBinding.instance.addPostFrameCallback(
+                  (_) => _scrollLatest(),
+                );
+              },
+              icon: const Icon(Icons.arrow_downward),
+              label: const Text('Ver mensajes nuevos'),
+            ),
+          if (_header?.canSend == false)
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                child: Text(
+                  _header?.readOnlyMessage ?? 'Conversación conservada en consulta. El servicio no admite nuevos envíos ahora.',
+                ),
+              ),
+            ),
+          if (_header?.canSend == true ||
+              _pending != null ||
+              _body.text.trim().isNotEmpty)
+            Material(
+              color: Theme.of(context).colorScheme.surface,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  border: desktop
+                      ? Border(
+                          top: BorderSide(
+                            color: Theme.of(context).dividerColor,
+                          ),
+                        )
+                      : null,
+                ),
+                child: SafeArea(
+                  top: false,
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: desktop ? 760 : 1200,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                        child: _composer(desktop),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+    if (!desktop) return view;
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1040),
+          child: Material(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+              side: BorderSide(color: Theme.of(context).dividerColor),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: view,
+          ),
+        ),
+      ),
+    );
+  }
 }

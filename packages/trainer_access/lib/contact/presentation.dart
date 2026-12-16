@@ -55,10 +55,16 @@ class ContactInboxPage extends StatefulWidget {
     required this.repository,
     required this.onOpen,
     this.hideLinked = false,
+    this.embedded = false,
+    this.selectedId,
+    this.refreshChanges,
   });
   final ContactRepository repository;
   final FutureOr<void> Function(ContactConversation) onOpen;
   final bool hideLinked;
+  final bool embedded;
+  final String? selectedId;
+  final Listenable? refreshChanges;
   @override
   State<ContactInboxPage> createState() => _ContactInboxPageState();
 }
@@ -66,11 +72,36 @@ class ContactInboxPage extends StatefulWidget {
 class _ContactInboxPageState extends State<ContactInboxPage> {
   final _items = <ContactConversation>[];
   bool _busy = false, _more = false;
+  bool _refreshPending = false;
   String? _error;
   @override
   void initState() {
     super.initState();
+    widget.refreshChanges?.addListener(_refresh);
     _load();
+  }
+
+  @override
+  void didUpdateWidget(ContactInboxPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.refreshChanges != widget.refreshChanges) {
+      oldWidget.refreshChanges?.removeListener(_refresh);
+      widget.refreshChanges?.addListener(_refresh);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.refreshChanges?.removeListener(_refresh);
+    super.dispose();
+  }
+
+  void _refresh() {
+    if (_busy) {
+      _refreshPending = true;
+    } else {
+      _load();
+    }
   }
 
   Future<void> _load({bool more = false}) async {
@@ -93,7 +124,13 @@ class _ContactInboxPageState extends State<ContactInboxPage> {
     } catch (e) {
       if (mounted) setState(() => _error = directoryError(e));
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() => _busy = false);
+        if (_refreshPending) {
+          _refreshPending = false;
+          _load();
+        }
+      }
     }
   }
 
@@ -103,21 +140,33 @@ class _ContactInboxPageState extends State<ContactInboxPage> {
         .where((c) => !widget.hideLinked || c.relationId == null)
         .toList();
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Contactos y solicitudes'),
-        actions: [
-          IconButton(
-            onPressed: _busy ? null : _load,
-            tooltip: 'Actualizar',
-            icon: const Icon(Icons.refresh),
-          ),
-        ],
-      ),
+      appBar: widget.embedded
+          ? null
+          : AppBar(
+              title: const Text('Contactos y solicitudes'),
+              actions: [
+                IconButton(
+                  onPressed: _busy ? null : _load,
+                  tooltip: 'Actualizar',
+                  icon: const Icon(Icons.refresh),
+                ),
+              ],
+            ),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(widget.embedded ? 12 : 16),
           children: [
+            if (widget.embedded)
+              ListTile(
+                title: const Text('Contactos y solicitudes'),
+                contentPadding: const EdgeInsets.only(left: 12),
+                trailing: IconButton(
+                  onPressed: _busy ? null : _load,
+                  tooltip: 'Actualizar contactos',
+                  icon: const Icon(Icons.refresh),
+                ),
+              ),
             if (_busy) const LinearProgressIndicator(),
             if (_error != null) ...[
               Text(_error!),
@@ -129,18 +178,7 @@ class _ContactInboxPageState extends State<ContactInboxPage> {
                     ? 'No hay contactos sin vincular en esta página. Los chats de alumnos están en Alumnos.'
                     : 'Todavía no tienes contactos del directorio.',
               ),
-            for (final c in visible)
-              Card(
-                child: ListTile(
-                  title: Text(c.name),
-                  subtitle: Text(contactStateLabel(c)),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () async {
-                    await widget.onOpen(c);
-                    if (mounted) await _load();
-                  },
-                ),
-              ),
+            for (final c in visible) _contactRow(context, c),
             if (_more)
               TextButton(
                 onPressed: _busy ? null : () => _load(more: true),
@@ -150,6 +188,23 @@ class _ContactInboxPageState extends State<ContactInboxPage> {
         ),
       ),
     );
+  }
+
+  Widget _contactRow(BuildContext context, ContactConversation contact) {
+    final tile = ListTile(
+      selected: widget.selectedId != null && widget.selectedId == contact.id,
+      selectedTileColor: Theme.of(context).colorScheme.primaryContainer,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      leading: widget.embedded ? const Icon(Icons.person_outline) : null,
+      title: Text(contact.name),
+      subtitle: Text(contactStateLabel(contact)),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () async {
+        await widget.onOpen(contact);
+        if (mounted) await _load();
+      },
+    );
+    return widget.embedded ? tile : Card(child: tile);
   }
 }
 

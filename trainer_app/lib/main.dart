@@ -299,6 +299,23 @@ class _TrainerAppState extends State<TrainerApp> {
       widget.client,
       identity!,
     );
+    late final contactMessages = SupabaseContactRepository(
+      widget.client,
+      identity!,
+    );
+
+    Widget contactConversation(String id, {bool inInbox = false}) =>
+        ContactConversationPage(
+          key: ValueKey('contact-$identity-$id'),
+          repository: contactMessages,
+          contactId: id,
+          onRead: () => _messageChanges.value++,
+          onInviteStudent: () => _router.push('/clients?invite=1'),
+          onStateChanged: () => _messageChanges.value++,
+          onService: (id) => inInbox
+              ? _router.go(trainerInboxThreadPath('service', id))
+              : _router.replace('/conversations/$id'),
+        );
     Widget conversation(String relationId, {String? assignmentId}) {
       final acknowledged = <String>{};
       return ConversationView(
@@ -585,20 +602,7 @@ class _TrainerAppState extends State<TrainerApp> {
               onExit: (_, state) => exits.requestExit(state.pageKey),
               builder: (_, state) => guarded(
                 state,
-                ContactConversationPage(
-                  key: ValueKey(
-                    'contact-$identity-${state.pathParameters['id']}',
-                  ),
-                  repository: SupabaseContactRepository(
-                    widget.client,
-                    identity!,
-                  ),
-                  contactId: state.pathParameters['id']!,
-                  onRead: () => _messageChanges.value++,
-                  onInviteStudent: () => _router.push('/clients?invite=1'),
-                  onStateChanged: () => _messageChanges.value++,
-                  onService: (id) => _router.replace('/conversations/$id'),
-                ),
+                contactConversation(state.pathParameters['id']!),
               ),
             ),
             GoRoute(
@@ -835,31 +839,22 @@ class _TrainerAppState extends State<TrainerApp> {
                 ),
               ),
             ),
-            GoRoute(
-              path: '/messages',
-              builder: (_, state) => TrainerConversationsHub(
-                key: ValueKey(
-                  'messages-$identity-${state.uri.queryParameters['tab']}',
+            if (identity != null)
+              trainerConversationInboxRoutes(
+                identity: identity,
+                students: access(),
+                contacts: contactMessages,
+                exits: exits,
+                studentThread: (clientId) => TrainerClientConversationRoute(
+                  key: ValueKey('inbox-client-$identity-$clientId'),
+                  repository: workspace(),
+                  clientId: clientId,
+                  conversation: (relationId) => conversation(relationId),
                 ),
-                initialContacts: state.uri.queryParameters['tab'] == 'contacts',
-                students: TrainerClientDirectoryPage(
-                  repository: access(),
-                  reports: false,
-                ),
-                contacts: ContactInboxPage(
-                  hideLinked: true,
-                  repository: SupabaseContactRepository(
-                    widget.client,
-                    identity!,
-                  ),
-                  onOpen: (c) => _router.push(
-                    c.relationId != null
-                        ? '/conversations/${c.relationId}'
-                        : '/contacts/${c.id}',
-                  ),
-                ),
+                serviceThread: (relationId) => conversation(relationId),
+                contactThread: (id) => contactConversation(id, inInbox: true),
+                contactChanges: _messageChanges,
               ),
-            ),
             GoRoute(
               path: '/reports',
               builder: (_, _) => TrainerClientDirectoryPage(

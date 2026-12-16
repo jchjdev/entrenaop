@@ -8,6 +8,7 @@ import 'package:workout_editor_ui/workout_editor_exercise.dart';
 import 'package:workout_editor_ui/workout_editor_page.dart';
 
 import 'trainer_calendar_date.dart';
+import 'trainer_follow_up_scope.dart';
 import 'trainer_operations_repository.dart';
 import 'trainer_workout_repository.dart';
 
@@ -421,77 +422,102 @@ class _TrainerReviewQueuePageState extends State<TrainerReviewQueuePage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text(
-        widget.clientId == null
-            ? 'Resultados por revisar'
-            : 'Resultados del alumno por revisar',
-      ),
-      actions: [
-        IconButton(
-          onPressed: _busy ? null : _load,
-          tooltip: 'Actualizar',
-          icon: const Icon(Icons.refresh),
+  Widget build(BuildContext context) {
+    final pending = TrainerFollowUpScope.of(context);
+    final unread = {
+      for (final item
+          in pending?.alerts?.reviews ?? const <TrainerReviewItem>[])
+        (item.assignment.id, item.assignment.resultRevision),
+    };
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          widget.clientId == null
+              ? 'Resultados por revisar'
+              : 'Resultados del alumno por revisar',
         ),
-      ],
-    ),
-    body: ListView(
-      padding: const EdgeInsets.all(24),
-      children: [
-        const Text(
-          'Revisa lo realizado antes de marcarlo. Si el alumno corrige sus resultados, la pauta vuelve a esta bandeja.',
-        ),
-        if (_busy) const LinearProgressIndicator(),
-        if (_error != null) ...[
-          Text(_error!),
-          TextButton(onPressed: _load, child: const Text('Reintentar')),
+        actions: [
+          IconButton(
+            onPressed: _busy
+                ? null
+                : () {
+                    pending?.refresh();
+                    _load();
+                  },
+            tooltip: 'Actualizar',
+            icon: const Icon(Icons.refresh),
+          ),
         ],
-        if (!_busy && _items.where(_matches).isEmpty && _error == null)
-          Padding(
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1120),
+          child: ListView(
             padding: const EdgeInsets.all(24),
-            child: Text(
-              _more
-                  ? 'No hay resultados de este alumno entre los cargados. Carga más para continuar.'
-                  : 'No hay resultados pendientes de revisión${widget.clientId == null ? '' : ' de este alumno'}.',
-            ),
-          ),
-        if (_items.isNotEmpty)
-          Text(
-            '${_items.where(_matches).length} resultados en esta selección${_more ? ' · listado parcial, carga más para continuar' : ''}',
-          ),
-        ProfessionalCatalogGrid(
-          minCardWidth: 340,
-          children: [
-            for (final item in _items.where(_matches))
-              ProfessionalResourceCard(
-                leading: const ProfessionalResourceIcon(
-                  Icons.fact_check_outlined,
-                ),
-                title: Text(item.clientName),
-                subtitle: Text(
-                  '${item.assignment.name} · ${trainerCalendarDate(item.assignment.date)}',
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: _busy
-                    ? null
-                    : () async {
-                        await context.push(
-                          '/clients/${item.clientId}/workouts/${item.assignment.id}/result${widget.clientId == null ? '?review=all' : ''}',
-                        );
-                        if (mounted) await _load();
-                      },
+            children: [
+              const Text(
+                'Revisa lo realizado antes de marcarlo. Si el alumno corrige sus resultados, la pauta vuelve a esta bandeja.',
               ),
-          ],
-        ),
-        if (_more)
-          TextButton(
-            onPressed: _busy ? null : () => _load(more: true),
-            child: const Text('Cargar más resultados'),
+              if (_busy) const LinearProgressIndicator(),
+              if (_error != null) ...[
+                Text(_error!),
+                TextButton(onPressed: _load, child: const Text('Reintentar')),
+              ],
+              if (!_busy && _items.where(_matches).isEmpty && _error == null)
+                Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    _more
+                        ? 'No hay resultados de este alumno entre los cargados. Carga más para continuar.'
+                        : 'No hay resultados pendientes de revisión${widget.clientId == null ? '' : ' de este alumno'}.',
+                  ),
+                ),
+              if (_items.isNotEmpty)
+                Text(
+                  '${_items.where(_matches).length} resultados en esta selección${_more ? ' · listado parcial, carga más para continuar' : ''}',
+                ),
+              ProfessionalCatalogGrid(
+                minCardWidth: 340,
+                maxColumns: 2,
+                children: [
+                  for (final item in _items.where(_matches))
+                    ProfessionalResourceCard(
+                      leading: const ProfessionalResourceIcon(
+                        Icons.fact_check_outlined,
+                      ),
+                      title: Text(item.clientName),
+                      subtitle: Text(
+                        '${item.assignment.name} · ${trainerCalendarDate(item.assignment.date)}',
+                      ),
+                      trailing:
+                          unread.contains((
+                            item.assignment.id,
+                            item.assignment.resultRevision,
+                          ))
+                          ? const Badge(label: Text('Nuevo'))
+                          : const Icon(Icons.chevron_right),
+                      onTap: _busy
+                          ? null
+                          : () async {
+                              await context.push(
+                                '/clients/${item.clientId}/workouts/${item.assignment.id}/result${widget.clientId == null ? '?review=all' : ''}',
+                              );
+                              if (mounted) await _load();
+                            },
+                    ),
+                ],
+              ),
+              if (_more)
+                TextButton(
+                  onPressed: _busy ? null : () => _load(more: true),
+                  child: const Text('Cargar más resultados'),
+                ),
+            ],
           ),
-      ],
-    ),
-  );
+        ),
+      ),
+    );
+  }
 }
 
 Future<bool> showTrainerReviewDialog(

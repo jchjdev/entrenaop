@@ -133,7 +133,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Control privado'), findsOneWidget);
     expect(find.text('1 pruebas · versión 2'), findsOneWidget);
-    expect(find.textContaining('no se calculan puntos'), findsOneWidget);
+    expect(
+      find.textContaining('sin puntuación ni aptitud oficial'),
+      findsOneWidget,
+    );
   });
   testWidgets(
     'revisión conserva expected revision y confirma salida sin borrador pendiente',

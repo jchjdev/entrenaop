@@ -8,6 +8,8 @@ import 'package:workout_editor_ui/exercise_video_preview.dart';
 import 'package:trainer_access/trainer_access.dart';
 
 import 'trainer_media_repository.dart';
+import 'trainer_follow_up_page.dart';
+import 'trainer_follow_up_scope.dart';
 
 import 'package:go_router/go_router.dart';
 import 'package:entrena_ui/media_cleanup_controls.dart';
@@ -259,218 +261,218 @@ class _TrainerMediaPageState extends State<TrainerMediaPage> {
             ),
       actions: [
         IconButton(
-          onPressed: _busy ? null : _load,
+          onPressed: _busy
+              ? null
+              : () {
+                  TrainerFollowUpScope.of(context)?.refresh();
+                  _load();
+                },
           icon: const Icon(Icons.refresh),
           tooltip: 'Actualizar',
         ),
       ],
     ),
-    body: ListView(
-      padding: const EdgeInsets.all(20),
-      children: [
-        Text(
-          widget.onSelect == null
-              ? 'Subir un vídeo lo guarda en tu biblioteca. Para que lo vea un alumno, enlázalo a un ejercicio y utiliza ese ejercicio en una sesión asignada.'
-              : 'Elige una demostración preparada. Se añadirá al ejercicio cuando lo guardes.',
-        ),
-        const SizedBox(height: 12),
-        if (widget.onSelect == null) ...[
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'Vídeos de tus alumnos',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Se guardan en la sesión que el alumno comparte contigo. Elige un alumno y consulta sus sesiones con ejecución.',
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Las reservas también incluyen subidas sin completar. Solo aparecen los clips compartidos contigo.',
-                  ),
-                  if (widget.onOpenTechnique != null) ...[
-                    const SizedBox(height: 12),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: OutlinedButton.icon(
-                        onPressed: _busy ? null : widget.onOpenTechnique,
-                        icon: const Icon(Icons.video_library_outlined),
-                        label: const Text('Consultar técnica de alumnos'),
-                      ),
+    body: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1400),
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            if (widget.onSelect != null) ...[
+              const Text(
+                'Elige una demostración preparada. Se añadirá al ejercicio cuando lo guardes.',
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (widget.onSelect == null) ...[
+              if (widget.onOpenTechnique case final openTechnique?) ...[
+                ProfessionalSectionHeader(
+                  title: 'Técnica de alumnos',
+                  alignActionsEnd: true,
+                  actions: [
+                    OutlinedButton.icon(
+                      onPressed: openTechnique,
+                      icon: const Icon(Icons.video_library_outlined),
+                      label: const Text('Consultar técnica de alumnos'),
                     ),
                   ],
+                ),
+                if (TrainerFollowUpScope.of(context) case final followUp?
+                    when (followUp.alerts?.videos.isNotEmpty ?? false) ||
+                        followUp.failed) ...[
+                  const SizedBox(height: 12),
+                  const TrainerFollowUpPanel(preview: true, kind: 'video'),
                 ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'Mis demostraciones',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: 8),
-          ExpansionTile(
-            key: const PageStorageKey('trainer-media-limits'),
-            tilePadding: EdgeInsets.zero,
-            title: const Text('Almacenamiento y límites'),
-            subtitle: const Text(
-              'Presupuesto separado para demostraciones y técnica',
-            ),
-            children: [
-              for (final usage in _usage)
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          usage['scope'] == 'trainer_exercise'
-                              ? 'Demostraciones propias'
-                              : 'Técnica de alumnos',
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        Text(
-                          '${usage['asset_used']} / ${usage['asset_limit']} reservas · ${trainerMediaBytes(usage['bytes_reserved'] as num)} / ${trainerMediaBytes(usage['byte_limit'] as num)} reservados',
-                        ),
-                        Text(
-                          'Cada reserva consume ${trainerMediaBytes(usage['source_limit'] as num)}. El presupuesto puede agotarse antes del máximo de archivos.',
-                        ),
-                      ],
+                const SizedBox(height: 24),
+                const Divider(),
+                const SizedBox(height: 16),
+              ],
+              ProfessionalSectionHeader(
+                title: 'Mis demostraciones',
+                alignActionsEnd: true,
+                subtitle: 'Enlaza una demostración a un ejercicio para compartirla en una sesión asignada.',
+                actions: [
+                  if (widget.cleanupOwnerKey != null)
+                    OutlinedButton.icon(
+                      onPressed: _busy ? null : () => _openCleanup(),
+                      icon: const Icon(Icons.cleaning_services_outlined),
+                      label: const Text('Limpiar archivos sin uso'),
+                    ),
+                  ProfessionalGuideTarget(
+                    id: TrainerGuideTargets.video,
+                    child: FilledButton.icon(
+                      onPressed: _busy ? null : () => _upload(),
+                      icon: const Icon(Icons.upload_outlined),
+                      label: const Text('Subir demostración'),
                     ),
                   ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              ExpansionTile(
+                key: const PageStorageKey('trainer-media-limits'),
+                tilePadding: EdgeInsets.zero,
+                title: const Text('Almacenamiento y límites'),
+                subtitle: const Text(
+                  'Presupuesto separado para demostraciones y técnica',
                 ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          if (widget.cleanupOwnerKey != null)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: OutlinedButton.icon(
-                onPressed: _busy ? null : () => _openCleanup(),
-                icon: const Icon(Icons.cleaning_services_outlined),
-                label: const Text('Limpiar archivos sin uso'),
-              ),
-            ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: ProfessionalGuideTarget(
-              id: TrainerGuideTargets.video,
-              child: FilledButton.icon(
-                onPressed: _busy ? null : () => _upload(),
-                icon: const Icon(Icons.upload_outlined),
-                label: const Text('Subir demostración'),
-              ),
-            ),
-          ),
-        ],
-        if (_busy) const LinearProgressIndicator(),
-        if (_error != null) TextButton(onPressed: _load, child: Text(_error!)),
-        if (!_busy &&
-            _error == null &&
-            (widget.onSelect == null
-                ? _rows.isEmpty
-                : !_rows.any((row) => _readyUrl(row) != null)))
-          Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(
-              widget.onSelect == null
-                  ? 'Todavía no tienes vídeos gestionados. Puedes seguir pegando enlaces externos en el creador.'
-                  : 'No hay vídeos listos para elegir en esta página.',
-            ),
-          ),
-        ProfessionalCatalogGrid(
-          minCardWidth: 400,
-          maxColumns: 3,
-          children: [
-            for (final row in _rows.where(
-              (row) => widget.onSelect == null || _readyUrl(row) != null,
-            ))
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        'Vídeo del ${trainerDate(DateTime.parse(row['created_at'] as String))}',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      Text(
-                        '${trainerVideoStatusLabel(row['status'])} · ${trainerMediaBytes(row['reserved_bytes'] as num)} reservados${row['duration_seconds'] == null ? '' : ' · ${row['duration_seconds']} s'}',
-                      ),
-                      if (_readyUrl(row) case final url?) ...[
-                        ExerciseVideoPreview(
-                          url: url,
-                          source: widget.repository.source(),
-                        ),
-                        if (widget.onSelect != null)
-                          TextButton(
-                            onPressed: _busy
-                                ? null
-                                : () => widget.onSelect!(url),
-                            child: const Text('Usar este vídeo'),
-                          ),
-                        if (widget.onSelect == null &&
-                            widget.onCreateExercise != null)
-                          TextButton.icon(
-                            onPressed: _busy
-                                ? null
-                                : () => _createExercise(url),
-                            icon: const Icon(Icons.add),
-                            label: const Text('Crear ejercicio con este vídeo'),
-                          ),
-                      ] else if (row['status'] == 'ready')
-                        const Text(
-                          'El vídeo no tiene un enlace de reproducción válido.',
-                        )
-                      else if (row['status'] == 'uploading' ||
-                          row['status'] == 'processing')
-                        Wrap(
+                children: [
+                  for (final usage in _usage)
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            TextButton(
-                              onPressed: _busy ? null : () => _check(row),
-                              child: const Text('Comprobar estado'),
+                            Text(
+                              usage['scope'] == 'trainer_exercise'
+                                  ? 'Demostraciones propias'
+                                  : 'Técnica de alumnos',
+                              style: Theme.of(context).textTheme.titleMedium,
                             ),
-                            TextButton(
-                              onPressed: _busy ? null : () => _upload(row),
-                              child: Text(
-                                row['status'] == 'processing'
-                                    ? 'Revisar reserva y continuar'
-                                    : 'Recuperar y continuar con el archivo original',
-                              ),
+                            Text(
+                              '${usage['asset_used']} / ${usage['asset_limit']} reservas · ${trainerMediaBytes(usage['bytes_reserved'] as num)} / ${trainerMediaBytes(usage['byte_limit'] as num)} reservados',
+                            ),
+                            Text(
+                              'Cada reserva consume ${trainerMediaBytes(usage['source_limit'] as num)}. El presupuesto puede agotarse antes del máximo de archivos.',
                             ),
                           ],
                         ),
-                      if (widget.onSelect == null &&
-                          widget.cleanupOwnerKey != null &&
-                          row['scope'] == 'trainer_exercise')
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: TextButton.icon(
-                            onPressed: _busy ? null : () => _openCleanup(row),
-                            style: EntrenaButtonStyles.destructive(context),
-                            icon: const Icon(Icons.delete_outline),
-                            label: const Text('Eliminar demostración'),
-                          ),
-                        ),
-                    ],
-                  ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (_busy) const LinearProgressIndicator(),
+            if (_error != null)
+              TextButton(onPressed: _load, child: Text(_error!)),
+            if (!_busy &&
+                _error == null &&
+                (widget.onSelect == null
+                    ? _rows.isEmpty
+                    : !_rows.any((row) => _readyUrl(row) != null)))
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  widget.onSelect == null
+                      ? 'Todavía no tienes vídeos gestionados. Puedes seguir pegando enlaces externos en el creador.'
+                      : 'No hay vídeos listos para elegir en esta página.',
                 ),
+              ),
+            ProfessionalCatalogGrid(
+              minCardWidth: 400,
+              maxColumns: 3,
+              children: [
+                for (final row in _rows.where(
+                  (row) => widget.onSelect == null || _readyUrl(row) != null,
+                ))
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            'Vídeo del ${trainerDate(DateTime.parse(row['created_at'] as String))}',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          Text(
+                            '${trainerVideoStatusLabel(row['status'])} · ${trainerMediaBytes(row['reserved_bytes'] as num)} reservados${row['duration_seconds'] == null ? '' : ' · ${row['duration_seconds']} s'}',
+                          ),
+                          if (_readyUrl(row) case final url?) ...[
+                            ExerciseVideoPreview(
+                              url: url,
+                              source: widget.repository.source(),
+                            ),
+                            if (widget.onSelect != null)
+                              TextButton(
+                                onPressed: _busy
+                                    ? null
+                                    : () => widget.onSelect!(url),
+                                child: const Text('Usar este vídeo'),
+                              ),
+                            if (widget.onSelect == null &&
+                                widget.onCreateExercise != null)
+                              TextButton.icon(
+                                onPressed: _busy
+                                    ? null
+                                    : () => _createExercise(url),
+                                icon: const Icon(Icons.add),
+                                label: const Text(
+                                  'Crear ejercicio con este vídeo',
+                                ),
+                              ),
+                          ] else if (row['status'] == 'ready')
+                            const Text(
+                              'El vídeo no tiene un enlace de reproducción válido.',
+                            )
+                          else if (row['status'] == 'uploading' ||
+                              row['status'] == 'processing')
+                            Wrap(
+                              children: [
+                                TextButton(
+                                  onPressed: _busy ? null : () => _check(row),
+                                  child: const Text('Comprobar estado'),
+                                ),
+                                TextButton(
+                                  onPressed: _busy ? null : () => _upload(row),
+                                  child: Text(
+                                    row['status'] == 'processing'
+                                        ? 'Revisar reserva y continuar'
+                                        : 'Recuperar y continuar con el archivo original',
+                                  ),
+                                ),
+                              ],
+                            ),
+                          if (widget.onSelect == null &&
+                              widget.cleanupOwnerKey != null &&
+                              row['scope'] == 'trainer_exercise')
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: TextButton.icon(
+                                onPressed: _busy
+                                    ? null
+                                    : () => _openCleanup(row),
+                                style: EntrenaButtonStyles.destructive(context),
+                                icon: const Icon(Icons.delete_outline),
+                                label: const Text('Eliminar demostración'),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            if (_more)
+              OutlinedButton(
+                onPressed: _busy ? null : () => _load(more: true),
+                child: const Text('Cargar más vídeos'),
               ),
           ],
         ),
-        if (_more)
-          OutlinedButton(
-            onPressed: _busy ? null : () => _load(more: true),
-            child: const Text('Cargar más vídeos'),
-          ),
-      ],
+      ),
     ),
   );
 }

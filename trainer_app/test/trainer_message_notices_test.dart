@@ -7,6 +7,7 @@ import 'package:entrenaop_trainer/trainer_clients_page.dart';
 import 'package:entrenaop_trainer/trainer_follow_up_page.dart';
 import 'package:entrenaop_trainer/trainer_follow_up_repository.dart';
 import 'package:entrenaop_trainer/trainer_home_page.dart';
+import 'package:entrenaop_trainer/trainer_media_page.dart';
 import 'package:entrenaop_trainer/trainer_technique_page.dart';
 import 'package:entrenaop_trainer/trainer_workout_result.dart';
 import 'package:flutter/material.dart';
@@ -23,7 +24,7 @@ import 'trainer_review_journey_test.dart'
 
 void main() {
   testWidgets(
-    'leer en la ficha o en Inicio retira el aviso de todos los accesos',
+    'leer en la ficha o en Vídeos retira el aviso de todos los accesos',
     (t) async {
       t.view.physicalSize = const Size(1500, 1000);
       t.view.devicePixelRatio = 1;
@@ -82,6 +83,11 @@ void main() {
                 builder: (_, _) => const TrainerFollowUpPage(),
               ),
               GoRoute(
+                path: '/media',
+                builder: (_, _) =>
+                    TrainerMediaPage(repository: media, onOpenTechnique: () {}),
+              ),
+              GoRoute(
                 path: '/clients',
                 builder: (context, _) => TrainerClientsPage(
                   repository: access,
@@ -132,6 +138,14 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const ValueKey('trainer-nav-/alerts')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('trainer-nav-alert-count-/media')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('trainer-nav-alert-count-/reviews')),
+        findsOneWidget,
+      );
       expect(find.text('1 resultado nuevo'), findsOneWidget);
       expect(find.text('1 vídeo de técnica nuevo'), findsOneWidget);
       await t.tap(find.text('Ver todos los avisos'));
@@ -180,11 +194,22 @@ void main() {
       router.go('/home');
       await t.pumpAndSettle();
       expect(find.text('1 resultado nuevo'), findsNothing);
+      expect(
+        find.byKey(const ValueKey('trainer-nav-alert-count-/reviews')),
+        findsNothing,
+      );
+      router.go('/media');
+      await t.pumpAndSettle();
+      expect(find.text('1 vídeo nuevo'), findsOneWidget);
       await t.tap(find.text('Entrenamiento con vídeo'));
       await t.pumpAndSettle();
       expect(readVideos, ['clip']);
       expect(media.feedbacks, isEmpty);
       expect(find.byKey(badgeKey), findsNothing);
+      expect(
+        find.byKey(const ValueKey('trainer-nav-alert-count-/media')),
+        findsNothing,
+      );
       router.go('/clients');
       await t.pumpAndSettle();
       expect(find.byKey(videoKey), findsNothing);

@@ -1,5 +1,25 @@
 # Escritorio profesional · TRN-030 · 25/10/2026
 
+## Vídeos, conversaciones y listados de gestión
+
+Vídeos abre los clips nuevos de técnica desde su portada y mantiene un acceso
+al historial por alumno. Su contador muestra los clips nuevos y el de Revisiones
+los resultados nuevos. Los dos leen la misma bandeja de Alumnos y se actualizan
+al abrir un aviso. En Revisiones, «Nuevo» identifica la versión aún sin leer.
+
+Conversaciones reúne la lista de Alumnos o Contactos y el hilo en dos paneles
+en escritorio. Cada hilo tiene su URL y la salida protege el borrador, también
+al elegir otro destinatario. En ventanas estrechas se abre el hilo completo
+con vuelta a la lista. Dentro de la ficha y en el panel de Escritorio, los
+mensajes se agrupan por fecha y el campo de respuesta queda junto al envío
+cuando el ancho lo permite. Se conserva el historial y los permisos de ambos
+tipos de conversación.
+
+Formularios, Grupos, Series planificadas, Pruebas y Mi cuenta comparten
+cabecera, acciones y ancho de trabajo. Informes y Revisiones acotan el ancho
+de sus listados. Los editores y las operaciones de gestión se abren desde sus
+accesos habituales.
+
 ## Avisos de alumnos
 
 Trainer consulta una bandeja de avisos del preparador y muestra sus novedades
