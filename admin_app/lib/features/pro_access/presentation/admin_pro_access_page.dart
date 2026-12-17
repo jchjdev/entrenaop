@@ -6,6 +6,7 @@ import '../../operations/presentation/admin_operations_pages.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/admin_shell.dart';
+import '../../../core/admin_management_table.dart';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -120,8 +121,9 @@ class _AdminProAccessPageState extends State<AdminProAccessPage> {
     _scrollToTop();
   }
 
-  List<Widget> _directoryWidgets() => [
-    TextField(
+  List<Widget> _directoryWidgets(BuildContext context) {
+    final desktop = ProfessionalWorkspaceScope.isDesktop(context);
+    final search = TextField(
       controller: _email,
       enabled: !_busy,
       keyboardType: TextInputType.emailAddress,
@@ -131,9 +133,8 @@ class _AdminProAccessPageState extends State<AdminProAccessPage> {
       ),
       onSubmitted: (_) =>
           _loadDirectory(search: _email.text.trim(), previous: []),
-    ),
-    const SizedBox(height: 12),
-    Wrap(
+    );
+    final actions = Wrap(
       spacing: 12,
       runSpacing: 8,
       children: [
@@ -150,60 +151,95 @@ class _AdminProAccessPageState extends State<AdminProAccessPage> {
           label: const Text('Actualizar lista'),
         ),
       ],
-    ),
-    const SizedBox(height: 20),
-    if (_directory case final directory?) ...[
-      if (directory.accounts.isEmpty)
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 20),
-          child: Text('No hay cuentas que coincidan con la búsqueda.'),
-        ),
-      for (final account in directory.accounts)
-        Card(
-          child: ListTile(
-            enabled: !_busy,
-            leading: Icon(
-              account.isPro
-                  ? Icons.workspace_premium_outlined
-                  : Icons.person_outline,
+    );
+    return [
+      if (desktop)
+        Row(
+          spacing: 12,
+          children: [
+            Flexible(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: search,
+              ),
             ),
-            title: Text(account.email),
-            subtitle: Text(account.description),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => _openAccount(account),
+            actions,
+          ],
+        )
+      else ...[
+        search,
+        const SizedBox(height: 12),
+        actions,
+      ],
+      const SizedBox(height: 20),
+      if (_directory case final directory?) ...[
+        if (directory.accounts.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 20),
+            child: Text('No hay cuentas que coincidan con la búsqueda.'),
           ),
+        if (desktop && directory.accounts.isNotEmpty)
+          AdminManagementTable(
+            columns: const [('Correo', 3), ('Acceso', 2)],
+            rows: [
+              for (final account in directory.accounts)
+                (
+                  cells: <Widget>[
+                    Text(account.email),
+                    Text(account.description),
+                  ],
+                  onTap: _busy ? null : () => _openAccount(account),
+                ),
+            ],
+          ),
+        if (!desktop)
+          for (final account in directory.accounts)
+            Card(
+              child: ListTile(
+                enabled: !_busy,
+                leading: Icon(
+                  account.isPro
+                      ? Icons.workspace_premium_outlined
+                      : Icons.person_outline,
+                ),
+                title: Text(account.email),
+                subtitle: Text(account.description),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _openAccount(account),
+              ),
+            ),
+        const SizedBox(height: 16),
+        Wrap(
+          spacing: 12,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            OutlinedButton(
+              onPressed: _busy || _previousCursors.isEmpty
+                  ? null
+                  : () => _loadDirectory(
+                      cursor: _previousCursors.last,
+                      previous: _previousCursors
+                          .take(_previousCursors.length - 1)
+                          .toList(),
+                    ),
+              child: const Text('Anterior'),
+            ),
+            Text('Página ${_previousCursors.length + 1}'),
+            OutlinedButton(
+              onPressed: _busy || directory.nextCursor == null
+                  ? null
+                  : () => _loadDirectory(
+                      cursor: directory.nextCursor,
+                      previous: [..._previousCursors, _cursor],
+                    ),
+              child: const Text('Siguiente'),
+            ),
+          ],
         ),
-      const SizedBox(height: 16),
-      Wrap(
-        spacing: 12,
-        runSpacing: 8,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          OutlinedButton(
-            onPressed: _busy || _previousCursors.isEmpty
-                ? null
-                : () => _loadDirectory(
-                    cursor: _previousCursors.last,
-                    previous: _previousCursors
-                        .take(_previousCursors.length - 1)
-                        .toList(),
-                  ),
-            child: const Text('Anterior'),
-          ),
-          Text('Página ${_previousCursors.length + 1}'),
-          OutlinedButton(
-            onPressed: _busy || directory.nextCursor == null
-                ? null
-                : () => _loadDirectory(
-                    cursor: directory.nextCursor,
-                    previous: [..._previousCursors, _cursor],
-                  ),
-            child: const Text('Siguiente'),
-          ),
-        ],
-      ),
-    ],
-  ];
+      ],
+    ];
+  }
 
   @override
   void dispose() {
@@ -358,37 +394,36 @@ class _AdminProAccessPageState extends State<AdminProAccessPage> {
     appBar: AdminShellScope.hidesAppBar(context)
         ? null
         : AppBar(title: const Text('Cuentas y Pro')),
-    body: Center(
+    body: Align(
+      alignment: Alignment.topCenter,
       child: ConstrainedBox(
-        constraints: ProfessionalWorkspaceScope.pageConstraints(
-          context,
-          maxWidth: 680,
+        constraints: BoxConstraints(
+          maxWidth: ProfessionalWorkspaceScope.isDesktop(context) ? 1280 : 680,
         ),
         child: ListView(
           controller: _scroll,
           padding: const EdgeInsets.all(24),
           children: [
-            Text(
-              _account == null
+            ProfessionalSectionHeader(
+              title: _account == null
                   ? 'Cuentas registradas'
-                  : 'Gestiona el acceso de una cuenta',
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              _account == null
-                  ? 'Consulta el acceso de cada cuenta. Pulsa una para ver su ficha y administrar Pro gratuito.'
+                  : _resolvedEmail ?? 'Acceso de la cuenta',
+              subtitle: _account == null
+                  ? 'Consulta las cuentas y gestiona el acceso Pro gratuito.'
                   : 'Las compras se gestionan por separado del acceso gratuito.',
+              alignActionsEnd: true,
+              actions: [
+                if (widget.trainers != null)
+                  OutlinedButton.icon(
+                    onPressed: _busy ? null : () => context.go('/trainers'),
+                    icon: const Icon(Icons.badge_outlined),
+                    label: const Text('Gestionar entrenadores'),
+                  ),
+              ],
             ),
             const SizedBox(height: 24),
-            if (widget.trainers != null)
-              OutlinedButton.icon(
-                onPressed: _busy ? null : () => context.go('/trainers'),
-                icon: const Icon(Icons.badge_outlined),
-                label: const Text('Gestionar entrenadores'),
-              ),
             if (_account == null)
-              ..._directoryWidgets()
+              ..._directoryWidgets(context)
             else
               Align(
                 alignment: Alignment.centerLeft,
@@ -441,8 +476,6 @@ class _AdminProAccessPageState extends State<AdminProAccessPage> {
                         account.isPro ? 'Pro activo' : 'Cuenta Free',
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
-                      const SizedBox(height: 8),
-                      Text(_resolvedEmail ?? ''),
                       const SizedBox(height: 12),
                       Text(
                         'Ejercicios propios: ${account.exercises} · Sesiones propias: ${account.sessions}',

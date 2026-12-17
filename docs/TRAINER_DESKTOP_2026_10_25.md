@@ -569,3 +569,18 @@ despliegue automáticos correctos. El verificador HTTPS confirma esa revisión,
 release `4331250befea7b6124a43d1f27e577ee286651a8-40550014074-1`, entorno development
 y proyecto `sxbxfjqgoddzhtcyhalw`, identidad, recursos y cabeceras. Sigue pendiente
 la aceptación física del gesto en el navegador del usuario.
+## Gestión de Administración y ficha pública · 17/12/2026
+
+ADMIN presenta Cuentas, Entrenadores e Historial editorial en tablas de
+escritorio. Cada fila abre el mismo detalle que en la vista estrecha. La
+búsqueda de cuentas y las acciones de actualización quedan junto a sus
+controles. El historial muestra la hora con segundos en escritorio para
+distinguir modificaciones consecutivas. La ficha de acceso profesional
+agrupa el regalo en el formulario y sitúa los controles de suspensión y
+moderación en una columna lateral. Denuncias muestra el estado vacío junto
+a la cabecera y mantiene las acciones de moderación en cada incidencia.
+
+En Trainer, la edición de la ficha pública reserva una columna para la foto
+y las especialidades. Las etiquetas se separan de los controles de edición
+y sugerencia, y Guardar queda a la vista en el pie. La composición vuelve
+a una columna en ventanas estrechas.

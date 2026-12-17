@@ -1,5 +1,12 @@
 # Registro de decisiones vigentes
 
+**Gestión de escritorio en ADMIN y ficha pública de Trainer · 17/12/2026.**
+Javier señala que las tarjetas de gestión y los formularios se estiran en
+pantallas grandes y que las especialidades de la ficha quedan pegadas a sus
+acciones. Cuentas, entrenadores e historial usan filas con columnas en
+escritorio. El acceso profesional y la ficha pública aprovechan dos columnas
+cuando hay espacio. [Composición de escritorio](TRAINER_DESKTOP_2026_10_25.md#gestión-de-administración-y-ficha-pública--17122026).
+
 **Conversación y técnica en Preparador móvil · 17/12/2026.** Javier pide
 distinguir por color quién escribe, dar visibilidad al estado «Visto» y
 unificar los tamaños y la jerarquía de las acciones. La lectura del vídeo

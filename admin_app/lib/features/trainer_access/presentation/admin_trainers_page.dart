@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:trainer_access/trainer_access.dart';
 
+import '../../../core/admin_management_table.dart';
 import 'admin_trainer_access_card.dart';
 
 class AdminTrainersPage extends StatefulWidget {
@@ -51,86 +52,115 @@ class _AdminTrainersPageState extends State<AdminTrainersPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Entrenadores')),
-    body: Center(
-      child: ConstrainedBox(
-        constraints: ProfessionalWorkspaceScope.pageConstraints(
-          context,
-          maxWidth: 760,
-        ),
-        child: ListView(
-          padding: const EdgeInsets.all(24),
-          children: [
-            TextButton.icon(
-              onPressed: () => context.go('/accounts'),
-              icon: const Icon(Icons.arrow_back),
-              label: const Text('Cuentas registradas'),
-            ),
-            Text(
-              'Accesos profesionales',
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Consulta el cupo y administra el acceso. Para habilitar una cuenta nueva, abre su ficha en Cuentas registradas.',
-            ),
-            const SizedBox(height: 16),
-            if (_busy) const LinearProgressIndicator(),
-            if (_error != null) Text(_error!),
-            if (_selected case final trainer?) ...[
-              Text(trainer.email),
-              AdminTrainerAccessCard(
-                key: ValueKey(trainer.id),
-                repository: widget.repository,
-                userId: trainer.id,
+  Widget build(BuildContext context) {
+    final desktop = ProfessionalWorkspaceScope.isDesktop(context);
+    final trainer = _selected;
+    return Scaffold(
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: desktop ? 1280 : 760),
+          child: ListView(
+            key: PageStorageKey('managed-trainers-${trainer?.id ?? 'list'}'),
+            padding: const EdgeInsets.all(24),
+            children: [
+              ProfessionalSectionHeader(
+                title: trainer?.name ?? 'Accesos profesionales',
+                subtitle: trainer?.email ?? 'Consulta el estado del acceso profesional y las plazas de cada entrenador.',
+                alignActionsEnd: true,
+                actions: [
+                  TextButton.icon(
+                    onPressed: () => context.go('/accounts'),
+                    icon: const Icon(Icons.arrow_back),
+                    label: const Text('Cuentas registradas'),
+                  ),
+                  if (trainer == null)
+                    OutlinedButton.icon(
+                      onPressed: _busy ? null : _load,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Actualizar entrenadores'),
+                    )
+                  else
+                    OutlinedButton(
+                      onPressed: () {
+                        setState(() => _selected = null);
+                        _load();
+                      },
+                      child: const Text('Volver a los entrenadores'),
+                    ),
+                ],
               ),
-              TextButton(
-                onPressed: () {
-                  setState(() => _selected = null);
-                  _load();
-                },
-                child: const Text('Volver a los entrenadores'),
-              ),
-            ] else ...[
-              TextButton.icon(
-                onPressed: _busy ? null : _load,
-                icon: const Icon(Icons.refresh),
-                label: const Text('Actualizar entrenadores'),
-              ),
-              if (!_busy && _error == null && _trainers.isEmpty)
-                const Card(
-                  child: Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Text(
-                      'Todavía no hay accesos profesionales concedidos.',
+              const SizedBox(height: 16),
+              if (_busy) const LinearProgressIndicator(),
+              if (_error != null) Text(_error!),
+              if (trainer != null)
+                AdminTrainerAccessCard(
+                  key: ValueKey(trainer.id),
+                  repository: widget.repository,
+                  userId: trainer.id,
+                )
+              else ...[
+                if (!_busy && _error == null && _trainers.isEmpty)
+                  const Card(
+                    child: Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Text(
+                        'Todavía no hay accesos profesionales concedidos.',
+                      ),
                     ),
                   ),
-                ),
-              for (final trainer in _trainers)
-                Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.badge_outlined),
-                    title: Text(trainer.name),
-                    subtitle: Text(
-                      '${trainer.email}\n${trainer.status} · ${trainer.activeClients}/${trainer.limit} alumnos',
-                    ),
-                    isThreeLine: true,
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: _busy
-                        ? null
-                        : () => setState(() => _selected = trainer),
+                if (desktop && _trainers.isNotEmpty)
+                  AdminManagementTable(
+                    columns: const [
+                      ('Entrenador', 2),
+                      ('Correo', 3),
+                      ('Estado', 2),
+                      ('Plazas ocupadas', 2),
+                    ],
+                    rows: [
+                      for (final trainer in _trainers)
+                        (
+                          cells: <Widget>[
+                            Text(trainer.name),
+                            Text(trainer.email),
+                            Text(trainer.status),
+                            Text('${trainer.activeClients} / ${trainer.limit}'),
+                          ],
+                          onTap: _busy
+                              ? null
+                              : () => setState(() => _selected = trainer),
+                        ),
+                    ],
                   ),
-                ),
-              if (_more)
-                TextButton(
-                  onPressed: _busy ? null : () => _load(more: true),
-                  child: const Text('Más entrenadores'),
-                ),
+                if (!desktop)
+                  for (final trainer in _trainers)
+                    Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.badge_outlined),
+                        title: Text(trainer.name),
+                        subtitle: Text(
+                          '${trainer.email}\n${trainer.status} · ${trainer.activeClients}/${trainer.limit} alumnos',
+                        ),
+                        isThreeLine: true,
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: _busy
+                            ? null
+                            : () => setState(() => _selected = trainer),
+                      ),
+                    ),
+                if (_more)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton(
+                      onPressed: _busy ? null : () => _load(more: true),
+                      child: const Text('Más entrenadores'),
+                    ),
+                  ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

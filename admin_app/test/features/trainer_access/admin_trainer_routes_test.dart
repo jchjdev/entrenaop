@@ -31,15 +31,61 @@ class Accounts extends Fake implements AdminProAccessRepository {
 }
 
 class Trainers extends FakeTrainerRepository {
+  Trainers([this.rows = const []]);
+  final List<ManagedTrainer> rows;
   int reads = 0;
   @override
   Future<List<ManagedTrainer>> managedTrainers({String? afterId}) async {
     reads++;
-    return [];
+    return rows;
   }
 }
 
 void main() {
+  testWidgets('escritorio muestra las plazas y abre el acceso del entrenador', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final trainers = Trainers([
+      ManagedTrainer.fromJson({
+        'trainer_id': 'trainer-a',
+        'name': 'Preparador de prueba',
+        'email': 'trainer@example.test',
+        'enabled': true,
+        'client_limit': 20,
+        'active_clients': 4,
+      }),
+    ]);
+    final router = createAdminRouter(
+      programs: Programs(),
+      workouts: Workouts(),
+      exercises: Exercises(),
+      proAccess: Accounts(true),
+      trainers: trainers,
+      isAuthenticated: () => true,
+      onSignOut: () {},
+      needsSecurity: () async => false,
+      initialLocation: '/trainers',
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+    expect(find.text('Plazas ocupadas'), findsOneWidget);
+    expect(find.text('4 / 20'), findsOneWidget);
+    await tester.tap(find.text('Preparador de prueba'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.text('Suspensión profesional')).dx,
+      greaterThan(tester.getTopRight(find.text('Acceso regalado')).dx),
+    );
+    await tester.tap(find.text('Volver a los entrenadores'));
+    await tester.pumpAndSettle();
+    expect(find.text('4 / 20'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   for (final (allowed, mfa) in [(true, false), (false, false), (true, true)]) {
     testWidgets(
       'ruta profesional dentro de Cuentas: gestor $allowed reto MFA $mfa',

@@ -77,6 +77,7 @@ void main() {
     DraftRepository repository, {
     ThemeData? theme,
     double scale = 1,
+    bool desktop = false,
   }) => MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: theme,
@@ -85,23 +86,22 @@ void main() {
           .copyWith(textScaler: TextScaler.linear(scale)),
       child: child!,
     ),
-    home: TrainerDirectoryEditor(
-      repository: repository,
-      photo: (_) async => Uint8List(0),
-      uploadPhoto: (_, _) async => 'unused',
-      discardPhoto: (_) async {},
-      cleanupPhotoDrafts: () async {},
+    home: ProfessionalWorkspaceScope(
+      desktop: desktop,
+      child: TrainerDirectoryEditor(
+        repository: repository,
+        photo: (_) async => Uint8List(0),
+        uploadPhoto: (_, _) async => 'unused',
+        discardPhoto: (_) async {},
+        cleanupPhotoDrafts: () async {},
+      ),
     ),
   );
 
   Future<void> pressSave(WidgetTester tester) async {
-    await tester.scrollUntilVisible(
-      find.text('Guardar ficha'),
-      400,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Guardar ficha'));
+    final save = find.text('Guardar ficha').hitTestable();
+    expect(save, findsOneWidget);
+    await tester.tap(save);
     await tester.pumpAndSettle();
   }
 
@@ -111,7 +111,14 @@ void main() {
     final repo = DraftRepository();
     await tester.pumpWidget(editor(repo));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Editar especialidades (1)'));
+    final edit = find.text('Editar especialidades (1)').hitTestable();
+    await tester.scrollUntilVisible(
+      edit,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(edit);
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(CheckboxListTile, 'HYROX'));
     await tester.tap(find.text('Aplicar'));
@@ -143,10 +150,23 @@ void main() {
                   ? ProfessionalAppearance.desktop(EntrenaTheme.dark)
                   : EntrenaTheme.dark,
               scale: scale,
+              desktop: desktop && scale <= 1.5,
             ),
           ),
         );
         await tester.pumpAndSettle();
+        final specialty = tester.getRect(find.widgetWithText(Chip, 'Carrera'));
+        final edit = tester.getRect(
+          find.widgetWithText(OutlinedButton, 'Editar especialidades (1)'),
+        );
+        expect(edit.top, greaterThanOrEqualTo(specialty.bottom + 8));
+        if (desktop && scale <= 1.5) {
+          expect(
+            tester.getTopLeft(find.text('Especialidades')).dx,
+            greaterThan(tester.getTopRight(find.text('Nombre profesional')).dx),
+          );
+          await capturePerformanceWidget(tester, 'directorio-ficha-escritorio');
+        }
         final location = find.widgetWithText(TextField, 'Localidad (opcional)');
         await tester.scrollUntilVisible(
           location,
@@ -338,10 +358,13 @@ void main() {
       DirectoryVisibility.app,
       DirectoryVisibility.appGuest,
     ]);
-    expect(
+    await tester.scrollUntilVisible(
       find.textContaining('Para aparecer también en la web'),
-      findsOneWidget,
+      100,
+      scrollable: find.byType(Scrollable).first,
     );
+    await tester.ensureVisible(visibility);
+    await tester.pumpAndSettle();
     await tester.tap(visibility);
     await tester.pumpAndSettle();
     await tester.tap(find.text('En la app, también sin cuenta').last);

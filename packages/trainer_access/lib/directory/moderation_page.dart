@@ -1,3 +1,4 @@
+import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/material.dart';
 
 import 'domain.dart';
@@ -102,49 +103,92 @@ class _DirectoryModerationPageState extends State<DirectoryModerationPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Denuncias del directorio')),
-    body: Center(
+    body: Align(
+      alignment: Alignment.topCenter,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 850),
+        constraints: const BoxConstraints(maxWidth: 1160),
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(24),
           children: [
-            const Text(
-              'Las denuncias no ocultan perfiles automáticamente. Restablecer una ficha no concede derechos de publicación ni cambia su plan.',
+            ProfessionalSectionHeader(
+              title: 'Denuncias del directorio',
+              subtitle: 'Las denuncias no ocultan perfiles automáticamente. Restablecer una ficha no concede derechos de publicación ni cambia su plan.',
+              alignActionsEnd: true,
+              actions: [
+                OutlinedButton.icon(
+                  onPressed: _busy ? null : _load,
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Actualizar'),
+                ),
+              ],
             ),
-            TextButton(
-              onPressed: _busy ? null : () => _load(),
-              child: const Text('Actualizar'),
-            ),
+            const SizedBox(height: 20),
             if (_busy) const LinearProgressIndicator(),
             if (_error != null) Text(_error!),
             if (!_busy && _error == null && _items.isEmpty)
-              const Text('No hay denuncias.'),
+              Card(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Row(
+                    spacing: 12,
+                    children: [
+                      Icon(
+                        Icons.flag_outlined,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                      Expanded(
+                        child: Text(
+                          'No hay denuncias.',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             for (final r in _items)
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 10,
                     children: [
-                      DirectoryPhoto(
-                        path: r.profile.photoPath,
-                        load: widget.loadPhoto,
-                      ),
-                      Text(
-                        r.profile.name,
-                        style: Theme.of(context).textTheme.titleLarge,
+                      Row(
+                        spacing: 12,
+                        children: [
+                          DirectoryPhoto(
+                            path: r.profile.photoPath,
+                            load: widget.loadPhoto,
+                            size: 48,
+                          ),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  r.profile.name,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleMedium,
+                                ),
+                                Text(
+                                  r.suspended
+                                      ? 'Ficha suspendida'
+                                      : 'Sin suspensión de moderación',
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                       Text(r.profile.description),
                       Text('Motivo: ${r.reason} · Estado: ${r.status}'),
                       Text(r.details),
-                      Text(
-                        r.suspended
-                            ? 'Ficha suspendida'
-                            : 'Sin suspensión de moderación',
-                      ),
                       Wrap(
                         spacing: 8,
+                        runSpacing: 8,
                         children: [
                           FilledButton(
                             onPressed: _busy ? null : () => _resolve(r, true),
@@ -169,9 +213,12 @@ class _DirectoryModerationPageState extends State<DirectoryModerationPage> {
                 ),
               ),
             if (_after != null)
-              TextButton(
-                onPressed: _busy ? null : () => _load(more: true),
-                child: const Text('Ver más denuncias'),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  onPressed: _busy ? null : () => _load(more: true),
+                  child: const Text('Ver más denuncias'),
+                ),
               ),
           ],
         ),

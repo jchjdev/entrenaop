@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:entrena_ui/entrena_ui.dart';
+import 'package:entrenaop_admin/core/admin_management_table.dart';
 import 'package:entrenaop_admin/core/admin_router.dart';
 import 'package:entrenaop_admin/features/exercises/data/admin_exercise_repository.dart';
 import 'package:entrenaop_admin/features/operations/data/admin_operations_repository.dart';
@@ -12,6 +13,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:trainer_access/directory/domain.dart';
+import 'package:trainer_access/directory/moderation_page.dart';
 
 import '../../../../test/helpers/performance_visual_review.dart';
 
@@ -158,6 +161,16 @@ class _Exercises extends Fake implements AdminExerciseRepository {}
 
 class _Workouts extends Fake implements AdminWorkoutRepository {}
 
+class _Reports extends Fake implements DirectoryRepository {
+  int reads = 0;
+
+  @override
+  Future<List<DirectoryReport>> reports({String? after}) async {
+    reads++;
+    return [];
+  }
+}
+
 Future<void> _mount(
   WidgetTester tester,
   Widget page, {
@@ -280,6 +293,56 @@ void main() {
     await _tap(tester, find.widgetWithText(ChoiceChip, 'Programas'));
     expect(repo.kinds, [null, 'program']);
     expect(find.text('Cargar cambios anteriores'), findsNothing);
+  });
+
+  testWidgets('historial en escritorio separa tipo, acción y hora', (
+    tester,
+  ) async {
+    await _mount(
+      tester,
+      ProfessionalWorkspaceScope(
+        desktop: true,
+        child: AdminHistoryPage(repository: _Operations()),
+      ),
+      width: 1440,
+    );
+    expect(find.byType(AdminManagementTable), findsOneWidget);
+    final title = tester.getRect(find.text('Sesión de fuerza'));
+    final kind = tester.getRect(find.text('Sesión'));
+    final action = tester.getRect(find.text('Modificado'));
+    expect(kind.left, greaterThan(title.right));
+    expect(action.left, greaterThan(kind.right));
+    expect(
+      find.text(operationDate('2026-10-20T17:00:00Z', seconds: true)),
+      findsOneWidget,
+    );
+    await capturePerformanceWidget(tester, 'admin-historial-gestion');
+  });
+
+  testWidgets('denuncias vacías mantiene la acción de actualizar en cabecera', (
+    tester,
+  ) async {
+    final reports = _Reports();
+    await _mount(
+      tester,
+      DirectoryModerationPage(
+        repository: reports,
+        loadPhoto: (_) async => throw StateError('No hay fotos'),
+      ),
+      width: 1440,
+    );
+    final empty = find.text('No hay denuncias.');
+    final refresh = find.text('Actualizar');
+    expect(
+      find.ancestor(of: empty, matching: find.byType(Card)),
+      findsOneWidget,
+    );
+    expect(tester.getRect(refresh).top, lessThan(tester.getRect(empty).top));
+    await tester.tap(refresh);
+    await tester.pumpAndSettle();
+    expect(reports.reads, 2);
+    expect(tester.takeException(), isNull);
+    await capturePerformanceWidget(tester, 'admin-denuncias-gestion');
   });
   testWidgets(
     'recuperación conserva la clave tras respuesta perdida y abre el nuevo borrador',

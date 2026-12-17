@@ -56,6 +56,72 @@ class _TrainerDirectoryEditorState extends State<TrainerDirectoryEditor> {
     _load();
   }
 
+  Widget _photoAndSpecialties(
+    BuildContext context,
+    DirectoryOwnerProfile state,
+  ) => Card(
+    margin: EdgeInsets.zero,
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 8,
+        children: [
+          Text(
+            'Foto de la ficha',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          DirectoryPhoto(
+            key: ValueKey(_photo),
+            path: _photo,
+            load: widget.photo,
+            size: 120,
+          ),
+          TextButton.icon(
+            onPressed: _busy ? null : _pick,
+            icon: const Icon(Icons.add_photo_alternate_outlined),
+            label: const Text('Elegir foto'),
+          ),
+          TextButton(
+            onPressed: _busy ? null : _cleanup,
+            child: const Text('Limpiar fotos no guardadas'),
+          ),
+          const Divider(height: 16),
+          Text(
+            'Especialidades',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          if (_specialtyIds.isNotEmpty)
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final item in _catalog)
+                  if (_specialtyIds.contains(item.id))
+                    Chip(label: Text(item.name)),
+              ],
+            ),
+          if (state.profile case final profile?
+              when profile.legacySpecialties.isNotEmpty)
+            Text(
+              'Especialidades anteriores para revisar: ${profile.legacySpecialties.join(', ')}.',
+            ),
+          OutlinedButton.icon(
+            onPressed: _busy ? null : _pickSpecialties,
+            icon: const Icon(Icons.checklist),
+            label: Text(
+              _specialtyIds.isEmpty
+                  ? 'Elegir especialidades'
+                  : 'Editar especialidades (${_specialtyIds.length})',
+            ),
+          ),
+          if (widget.suggestions case final suggestions?)
+            TrainerSpecialtySuggestions(repository: suggestions),
+        ],
+      ),
+    ),
+  );
+
   @override
   void dispose() {
     for (final c in _fields) {
@@ -306,308 +372,301 @@ class _TrainerDirectoryEditorState extends State<TrainerDirectoryEditor> {
     isBusy: () => _busy,
     child: Scaffold(
       appBar: AppBar(title: const Text('Mi ficha del directorio')),
-      body: Center(
+      bottomNavigationBar: _state == null
+          ? null
+          : Material(
+              color: Theme.of(context).colorScheme.surface,
+              child: SafeArea(
+                top: false,
+                child: Center(
+                  heightFactor: 1,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1180),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 8,
+                      ),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: Wrap(
+                          alignment: WrapAlignment.end,
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            TextButton(
+                              onPressed: _busy || _dirty ? null : _load,
+                              child: const Text('Actualizar estado'),
+                            ),
+                            FilledButton(
+                              onPressed: _busy ? null : _save,
+                              child: const Text('Guardar ficha'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+      body: Align(
+        alignment: Alignment.topCenter,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 780),
-          child: ListView(
-            padding: const EdgeInsets.all(20),
-            children: [
-              if (_busy) const LinearProgressIndicator(),
-              if (_error != null && _state == null) Text(_error!),
-              if (_state == null)
-                TextButton(
-                  onPressed: _busy ? null : _load,
-                  child: const Text('Reintentar'),
-                ),
-              if (_state case final state?) ...[
-                if (state.pilotUntil case final until?
-                    when !state.appGuestAllowed && !state.webAllowed)
-                  Text(
-                    'Piloto Dev habilitado hasta ${until.toLocal().day}/${until.toLocal().month}/${until.toLocal().year}. '
-                    'Tu ficha puede aparecer en la app para personas con cuenta.',
-                  ),
-                if (!state.enabled)
-                  const Text(
-                    'La publicación del directorio está en preparación. Puedes guardar tu ficha como borrador.',
-                  ),
-                if (!state.eligible)
-                  const Text(
-                    'Para publicar tu ficha necesitas un plan con directorio incluido, el extra de Básico o un regalo de ADMIN que incluya la ficha en la app.',
-                  ),
-                if (state.blocked)
-                  const Text(
-                    'Ficha suspendida por moderación. Editarla no levanta la suspensión.',
-                  ),
-                const SizedBox(height: 12),
-                DirectoryPhoto(
-                  key: ValueKey(_photo),
-                  path: _photo,
-                  load: widget.photo,
-                  size: 120,
-                ),
-                TextButton.icon(
-                  onPressed: _busy ? null : _pick,
-                  icon: const Icon(Icons.add_photo_alternate_outlined),
-                  label: const Text('Elegir foto'),
-                ),
-                TextButton(
-                  onPressed: _busy ? null : _cleanup,
-                  child: const Text('Limpiar fotos no guardadas'),
-                ),
-                const SizedBox(height: 12),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: OutlinedButton.icon(
-                    onPressed: _busy ? null : _pickSpecialties,
-                    icon: const Icon(Icons.checklist),
-                    label: Text(
-                      _specialtyIds.isEmpty
-                          ? 'Elegir especialidades'
-                          : 'Editar especialidades (${_specialtyIds.length})',
+          constraints: BoxConstraints(
+            maxWidth: ProfessionalWorkspaceScope.isDesktop(context)
+                ? 1180
+                : 780,
+          ),
+          child: LayoutBuilder(
+            builder: (context, size) {
+              final twoColumns =
+                  ProfessionalWorkspaceScope.isDesktop(context) &&
+                  size.maxWidth >= 940;
+              return ListView(
+                padding: const EdgeInsets.all(20),
+                children: [
+                  if (_busy) const LinearProgressIndicator(),
+                  if (_error != null && _state == null) Text(_error!),
+                  if (_state == null)
+                    TextButton(
+                      onPressed: _busy ? null : _load,
+                      child: const Text('Reintentar'),
                     ),
-                  ),
-                ),
-                if (_specialtyIds.isNotEmpty)
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      for (final item in _catalog)
-                        if (_specialtyIds.contains(item.id))
-                          Chip(label: Text(item.name)),
-                    ],
-                  ),
-                if (state.profile case final profile?
-                    when profile.legacySpecialties.isNotEmpty)
-                  Text(
-                    'Especialidades anteriores para revisar: ${profile.legacySpecialties.join(', ')}.',
-                  ),
-                if (widget.suggestions case final suggestions?)
-                  TrainerSpecialtySuggestions(repository: suggestions),
-                for (final entry in [
-                  (0, 'Nombre profesional', 80, 1),
-                  (1, 'Presentación', 1200, 5),
-                  (2, 'Servicios (separados por comas)', 480, 2),
-                  (4, 'Correo profesional de contacto', 254, 1),
-                  (5, 'Web HTTPS', 500, 1),
-                  (6, 'WhatsApp con prefijo, solo números', 15, 1),
-                  (7, 'Precio orientativo (opcional)', 120, 1),
-                ])
-                  Padding(
-                    padding: const EdgeInsets.only(top: 16, bottom: 8),
-                    child: TextField(
-                      controller: _fields[entry.$1],
-                      maxLength: entry.$3,
-                      maxLines: entry.$4,
-                      enabled: !_busy,
-                      decoration: InputDecoration(labelText: entry.$2),
-                      onChanged: (_) => setState(() => _dirty = true),
-                    ),
-                  ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  key: ValueKey('province-$_provinceCode'),
-                  isExpanded: true,
-                  itemHeight: null,
-                  initialValue: _provinceCode,
-                  decoration: const InputDecoration(labelText: 'Provincia'),
-                  items: [
-                    const DropdownMenuItem(
-                      value: '',
-                      child: Text('Sin indicar'),
-                    ),
-                    for (final province in directoryProvinces)
-                      DropdownMenuItem(
-                        value: province.code,
-                        child: Text(province.name),
+                  if (_state case final state?) ...[
+                    if (state.pilotUntil case final until?
+                        when !state.appGuestAllowed && !state.webAllowed)
+                      Text(
+                        'Piloto Dev habilitado hasta ${until.toLocal().day}/${until.toLocal().month}/${until.toLocal().year}. '
+                        'Tu ficha puede aparecer en la app para personas con cuenta.',
                       ),
-                  ],
-                  onChanged: _busy
-                      ? null
-                      : (value) => setState(() {
-                          _provinceCode = value!;
-                          _island = '';
-                          _dirty = true;
-                        }),
-                ),
-                if (directoryProvince(_provinceCode) case final province?
-                    when province.islands.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<String>(
-                    key: ValueKey('island-$_provinceCode-$_island'),
-                    isExpanded: true,
-                    itemHeight: null,
-                    initialValue: _island,
-                    decoration: const InputDecoration(
-                      labelText: 'Isla (opcional)',
-                    ),
-                    items: [
-                      const DropdownMenuItem(
-                        value: '',
-                        child: Text('Sin indicar'),
+                    if (!state.enabled)
+                      const Text(
+                        'La publicación del directorio está en preparación. Puedes guardar tu ficha como borrador.',
                       ),
-                      for (final island in province.islands)
-                        DropdownMenuItem(value: island, child: Text(island)),
-                    ],
-                    onChanged: _busy
-                        ? null
-                        : (value) => setState(() {
-                            _island = value!;
-                            _dirty = true;
-                          }),
-                  ),
-                ],
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _fields[3],
-                  maxLength: 80,
-                  enabled: !_busy,
-                  decoration: const InputDecoration(
-                    labelText: 'Localidad (opcional)',
-                    helperText: 'Si la dejas vacía, aparecerá tu provincia y la isla que indiques.',
-                    helperMaxLines: 6,
-                  ),
-                  onChanged: (_) => setState(() => _dirty = true),
-                ),
-                const SizedBox(height: 24),
-                DropdownButtonFormField<DirectoryMode>(
-                  isExpanded: true,
-                  itemHeight: null,
-                  initialValue: _mode,
-                  decoration: const InputDecoration(labelText: 'Modalidad'),
-                  items: DirectoryMode.values
-                      .map(
-                        (v) => DropdownMenuItem(value: v, child: Text(v.name)),
+                    if (!state.eligible)
+                      const Text(
+                        'Para publicar tu ficha necesitas un plan con directorio incluido, el extra de Básico o un regalo de ADMIN que incluya la ficha en la app.',
+                      ),
+                    if (state.blocked)
+                      const Text(
+                        'Ficha suspendida por moderación. Editarla no levanta la suspensión.',
+                      ),
+                    const SizedBox(height: 16),
+                    if (twoColumns)
+                      ProfessionalDetailColumns(
+                        primary: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: _formFields(state),
+                        ),
+                        secondary: _photoAndSpecialties(context, state),
                       )
-                      .toList(),
-                  onChanged: _busy
-                      ? null
-                      : (v) => setState(() {
-                          _mode = v!;
-                          _dirty = true;
-                        }),
-                ),
-                const SizedBox(height: 24),
-                DropdownButtonFormField<DirectoryVisibility>(
-                  isExpanded: true,
-                  itemHeight: null,
-                  initialValue: _visibility,
-                  decoration: const InputDecoration(
-                    labelText: 'Dónde quieres aparecer',
-                  ),
-                  items: [
-                    const DropdownMenuItem(
-                      value: DirectoryVisibility.app,
-                      child: Text('Solo dentro de la app'),
-                    ),
-                    if (state.appGuestAllowed ||
-                        _visibility == DirectoryVisibility.appGuest)
-                      DropdownMenuItem(
-                        value: DirectoryVisibility.appGuest,
-                        enabled: state.appGuestAllowed,
-                        child: const Text('En la app, también sin cuenta'),
-                      ),
-                    if (state.webAllowed ||
-                        _visibility == DirectoryVisibility.web)
-                      DropdownMenuItem(
-                        value: DirectoryVisibility.web,
-                        enabled: state.webAllowed,
-                        child: const Text('App y web pública'),
-                      ),
+                    else ...[
+                      _photoAndSpecialties(context, state),
+                      const SizedBox(height: 8),
+                      ..._formFields(state),
+                    ],
                   ],
-                  onChanged: _busy
-                      ? null
-                      : (v) => setState(() {
-                          _visibility = v!;
-                          _consent = false;
-                          _dirty = true;
-                        }),
-                ),
-                if (!state.webAllowed && state.eligible)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 8),
-                    child: Text(
-                      'Tu habilitación incluye la ficha en la app. Para aparecer también en la web necesitas un plan de Trainer con directorio.',
-                    ),
-                  ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Admito nuevos alumnos'),
-                  value: _accepting,
-                  onChanged: _busy
-                      ? null
-                      : (v) => setState(() {
-                          _accepting = v;
-                          _dirty = true;
-                        }),
-                ),
-                const DirectoryPrivacyButton(),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Recibir contactos por EntrenaOP'),
-                  subtitle: const Text(
-                    'Recibirás un primer mensaje y decidirás si aceptas hablar. No crea un vínculo de alumno.',
-                  ),
-                  value: _appContact,
-                  onChanged: _busy
-                      ? null
-                      : (v) => setState(() {
-                          _appContact = v;
-                          _dirty = true;
-                        }),
-                ),
-                const Text(
-                  'La publicación está sujeta a las condiciones del directorio.',
-                ),
-                CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(directoryPublicationConsent(_visibility)),
-                  value: _consent,
-                  onChanged: _busy
-                      ? null
-                      : (v) => setState(() {
-                          _consent = v!;
-                          _dirty = true;
-                        }),
-                ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Publicar ficha'),
-                  subtitle: const Text(
-                    'Publicación directa con posibilidad de denuncia y revisión posterior.',
-                  ),
-                  value: _published,
-                  onChanged:
-                      _busy ||
-                          (!state.eligible || !state.enabled) && !_published
-                      ? null
-                      : (v) => setState(() {
-                          _published = v;
-                          _dirty = true;
-                        }),
-                ),
-                if (_error != null)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Text(
-                      _error!,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                    ),
-                  ),
-                FilledButton(
-                  onPressed: _busy ? null : _save,
-                  child: const Text('Guardar ficha'),
-                ),
-                TextButton(
-                  onPressed: _busy || _dirty ? null : _load,
-                  child: const Text('Actualizar estado'),
-                ),
-              ],
-            ],
+                ],
+              );
+            },
           ),
         ),
       ),
     ),
   );
+
+  List<Widget> _formFields(DirectoryOwnerProfile state) => [
+    for (final entry in [
+      (0, 'Nombre profesional', 80, 1),
+      (1, 'Presentación', 1200, 5),
+      (2, 'Servicios (separados por comas)', 480, 2),
+      (4, 'Correo profesional de contacto', 254, 1),
+      (5, 'Web HTTPS', 500, 1),
+      (6, 'WhatsApp con prefijo, solo números', 15, 1),
+      (7, 'Precio orientativo (opcional)', 120, 1),
+    ])
+      Padding(
+        padding: const EdgeInsets.only(top: 16, bottom: 8),
+        child: TextField(
+          controller: _fields[entry.$1],
+          maxLength: entry.$3,
+          maxLines: entry.$4,
+          enabled: !_busy,
+          decoration: InputDecoration(labelText: entry.$2),
+          onChanged: (_) => setState(() => _dirty = true),
+        ),
+      ),
+    const SizedBox(height: 12),
+    DropdownButtonFormField<String>(
+      key: ValueKey('province-$_provinceCode'),
+      isExpanded: true,
+      itemHeight: null,
+      initialValue: _provinceCode,
+      decoration: const InputDecoration(labelText: 'Provincia'),
+      items: [
+        const DropdownMenuItem(value: '', child: Text('Sin indicar')),
+        for (final province in directoryProvinces)
+          DropdownMenuItem(value: province.code, child: Text(province.name)),
+      ],
+      onChanged: _busy
+          ? null
+          : (value) => setState(() {
+              _provinceCode = value!;
+              _island = '';
+              _dirty = true;
+            }),
+    ),
+    if (directoryProvince(_provinceCode) case final province?
+        when province.islands.isNotEmpty) ...[
+      const SizedBox(height: 12),
+      DropdownButtonFormField<String>(
+        key: ValueKey('island-$_provinceCode-$_island'),
+        isExpanded: true,
+        itemHeight: null,
+        initialValue: _island,
+        decoration: const InputDecoration(labelText: 'Isla (opcional)'),
+        items: [
+          const DropdownMenuItem(value: '', child: Text('Sin indicar')),
+          for (final island in province.islands)
+            DropdownMenuItem(value: island, child: Text(island)),
+        ],
+        onChanged: _busy
+            ? null
+            : (value) => setState(() {
+                _island = value!;
+                _dirty = true;
+              }),
+      ),
+    ],
+    const SizedBox(height: 12),
+    TextField(
+      controller: _fields[3],
+      maxLength: 80,
+      enabled: !_busy,
+      decoration: const InputDecoration(
+        labelText: 'Localidad (opcional)',
+        helperText:
+            'Si la dejas vacía, aparecerá tu provincia y la isla que indiques.',
+        helperMaxLines: 6,
+      ),
+      onChanged: (_) => setState(() => _dirty = true),
+    ),
+    const SizedBox(height: 24),
+    DropdownButtonFormField<DirectoryMode>(
+      isExpanded: true,
+      itemHeight: null,
+      initialValue: _mode,
+      decoration: const InputDecoration(labelText: 'Modalidad'),
+      items: DirectoryMode.values
+          .map((v) => DropdownMenuItem(value: v, child: Text(v.name)))
+          .toList(),
+      onChanged: _busy
+          ? null
+          : (v) => setState(() {
+              _mode = v!;
+              _dirty = true;
+            }),
+    ),
+    const SizedBox(height: 24),
+    DropdownButtonFormField<DirectoryVisibility>(
+      isExpanded: true,
+      itemHeight: null,
+      initialValue: _visibility,
+      decoration: const InputDecoration(labelText: 'Dónde quieres aparecer'),
+      items: [
+        const DropdownMenuItem(
+          value: DirectoryVisibility.app,
+          child: Text('Solo dentro de la app'),
+        ),
+        if (state.appGuestAllowed ||
+            _visibility == DirectoryVisibility.appGuest)
+          DropdownMenuItem(
+            value: DirectoryVisibility.appGuest,
+            enabled: state.appGuestAllowed,
+            child: const Text('En la app, también sin cuenta'),
+          ),
+        if (state.webAllowed || _visibility == DirectoryVisibility.web)
+          DropdownMenuItem(
+            value: DirectoryVisibility.web,
+            enabled: state.webAllowed,
+            child: const Text('App y web pública'),
+          ),
+      ],
+      onChanged: _busy
+          ? null
+          : (v) => setState(() {
+              _visibility = v!;
+              _consent = false;
+              _dirty = true;
+            }),
+    ),
+    if (!state.webAllowed && state.eligible)
+      const Padding(
+        padding: EdgeInsets.only(top: 8),
+        child: Text(
+          'Tu habilitación incluye la ficha en la app. Para aparecer también en la web necesitas un plan de Trainer con directorio.',
+        ),
+      ),
+    SwitchListTile(
+      contentPadding: EdgeInsets.zero,
+      title: const Text('Admito nuevos alumnos'),
+      value: _accepting,
+      onChanged: _busy
+          ? null
+          : (v) => setState(() {
+              _accepting = v;
+              _dirty = true;
+            }),
+    ),
+    const DirectoryPrivacyButton(),
+    SwitchListTile(
+      contentPadding: EdgeInsets.zero,
+      title: const Text('Recibir contactos por EntrenaOP'),
+      subtitle: const Text(
+        'Recibirás un primer mensaje y decidirás si aceptas hablar. No crea un vínculo de alumno.',
+      ),
+      value: _appContact,
+      onChanged: _busy
+          ? null
+          : (v) => setState(() {
+              _appContact = v;
+              _dirty = true;
+            }),
+    ),
+    const Text('La publicación está sujeta a las condiciones del directorio.'),
+    CheckboxListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Text(directoryPublicationConsent(_visibility)),
+      value: _consent,
+      onChanged: _busy
+          ? null
+          : (v) => setState(() {
+              _consent = v!;
+              _dirty = true;
+            }),
+    ),
+    SwitchListTile(
+      contentPadding: EdgeInsets.zero,
+      title: const Text('Publicar ficha'),
+      subtitle: const Text(
+        'Publicación directa con posibilidad de denuncia y revisión posterior.',
+      ),
+      value: _published,
+      onChanged: _busy || (!state.eligible || !state.enabled) && !_published
+          ? null
+          : (v) => setState(() {
+              _published = v;
+              _dirty = true;
+            }),
+    ),
+    if (_error != null)
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Text(
+          _error!,
+          style: TextStyle(color: Theme.of(context).colorScheme.error),
+        ),
+      ),
+  ];
 }

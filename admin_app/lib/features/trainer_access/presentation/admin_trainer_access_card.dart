@@ -323,145 +323,160 @@ class _AdminTrainerAccessCardState extends State<AdminTrainerAccessCard> {
               Text(
                 '${management.access.activeClients} clientes activos · Cupo ${management.access.limit}',
               ),
-              const SizedBox(height: 12),
-              Text(
-                'Suspensión profesional',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              if (management.suspensionReason case final reason?)
-                Text('Motivo: $reason'),
-              const Text(
-                'El bloqueo prevalece sobre regalos y pagos. No borra el historial ni afecta a su cuenta de deportista. Los cobros se gestionan por separado.',
-              ),
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
-                onPressed:
-                    _busy || _pending != null || management.access.revision == 0
-                    ? null
-                    : _suspend,
-                icon: Icon(
-                  management.access.suspended ? Icons.lock_open : Icons.block,
-                ),
-                label: Text(
-                  _pendingSuspension != null
-                      ? 'Reintentar suspensión o reactivación'
-                      : management.access.suspended
-                      ? 'Reactivar entrenador'
-                      : 'Suspender entrenador',
-                ),
-              ),
-              if (_pendingSuspension != null)
-                const Text(
-                  'Hay una operación sin confirmar. Reintenta la misma petición o actualiza para consultar su estado.',
-                ),
-              if (_directoryModeration case final status?) ...[
-                const Divider(height: 32),
-                Text(
-                  'Ficha del directorio',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                Text(
-                  status.suspended
-                      ? 'Ficha suspendida'
-                      : 'Sin suspensión de moderación',
-                ),
-                const SizedBox(height: 8),
-                OutlinedButton.icon(
-                  onPressed: _busy ? null : () => _moderateDirectory(status),
-                  icon: Icon(status.suspended ? Icons.lock_open : Icons.block),
-                  label: Text(
-                    status.suspended ? 'Restablecer ficha' : 'Suspender ficha',
-                  ),
-                ),
-              ],
               const Divider(height: 32),
-              Text(
-                'Acceso regalado',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const Text(
-                'Esta concesión es independiente de su suscripción pagada. Retirarla no suspende al entrenador.',
-              ),
-              if (management.manualValidUntil != null)
-                Text(
-                  'Vigencia del regalo: ${trainerDate(management.manualValidUntil!)}',
-                ),
-              if (!management.enabled)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 12),
-                  child: Text(
-                    'La gestión profesional está deshabilitada en este entorno. El piloto todavía no está habilitado.',
-                  ),
-                ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Conceder acceso regalado'),
-                value: _enabled,
-                onChanged: editable
-                    ? (v) => setState(() => _enabled = v)
-                    : null,
-              ),
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Incluir ficha en el directorio de la app'),
-                subtitle: const Text(
-                  'Comparte la vigencia del regalo. El entrenador debe aceptar las condiciones y publicar su ficha.',
-                ),
-                value: _directoryEnabled,
-                onChanged: editable && _enabled
-                    ? (value) =>
-                          setState(() => _directoryEnabled = value == true)
-                    : null,
-              ),
-              Text(switch (management.directorySource) {
-                'paid' => 'Ficha habilitada por su suscripción pagada.',
-                'manual' => 'Ficha habilitada por el acceso regalado.',
-                'pilot' => 'Ficha habilitada por el piloto de pruebas.',
-                _ => 'Ficha no habilitada actualmente.',
-              }),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _limit,
-                enabled: editable,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Plazas del acceso regalado',
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _reason,
-                enabled: editable,
-                maxLength: 500,
-                decoration: const InputDecoration(
-                  labelText: 'Motivo del cambio profesional',
-                ),
-              ),
-              if (_pending != null)
-                const Text(
-                  'Hay una petición sin confirmar. Reintenta la misma operación o actualiza para consultar su estado.',
-                ),
-              const SizedBox(height: 12),
-              FilledButton(
-                onPressed:
-                    _busy || !management.enabled || _pendingSuspension != null
-                    ? null
-                    : _save,
-                child: Text(
-                  _pending == null
-                      ? 'Guardar acceso regalado'
-                      : 'Reintentar el mismo cambio',
-                ),
+              ProfessionalDetailColumns(
+                primary: _giftSection(context, management, editable),
+                secondary: _restrictions(context, management),
               ),
             ],
-            TextButton.icon(
-              onPressed: _busy ? null : _load,
-              icon: const Icon(Icons.refresh),
-              label: const Text('Actualizar acceso profesional'),
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: _busy ? null : _load,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Actualizar acceso profesional'),
+              ),
             ),
           ],
         ),
       ),
     );
   }
+
+  Widget _restrictions(
+    BuildContext context,
+    TrainerManagement management,
+  ) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 8,
+    children: [
+      Text(
+        'Suspensión profesional',
+        style: Theme.of(context).textTheme.titleMedium,
+      ),
+      if (management.suspensionReason case final reason?)
+        Text('Motivo: $reason'),
+      const Text(
+        'El bloqueo prevalece sobre regalos y pagos. No borra el historial ni afecta a su cuenta de deportista. Los cobros se gestionan por separado.',
+      ),
+      OutlinedButton.icon(
+        onPressed: _busy || _pending != null || management.access.revision == 0
+            ? null
+            : _suspend,
+        icon: Icon(management.access.suspended ? Icons.lock_open : Icons.block),
+        label: Text(
+          _pendingSuspension != null
+              ? 'Reintentar suspensión o reactivación'
+              : management.access.suspended
+              ? 'Reactivar entrenador'
+              : 'Suspender entrenador',
+        ),
+      ),
+      if (_pendingSuspension != null)
+        const Text(
+          'Hay una operación sin confirmar. Reintenta la misma petición o actualiza para consultar su estado.',
+        ),
+      if (_directoryModeration case final status?) ...[
+        const Divider(height: 32),
+        Text(
+          'Ficha del directorio',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        Text(
+          status.suspended
+              ? 'Ficha suspendida'
+              : 'Sin suspensión de moderación',
+        ),
+        OutlinedButton.icon(
+          onPressed: _busy ? null : () => _moderateDirectory(status),
+          icon: Icon(status.suspended ? Icons.lock_open : Icons.block),
+          label: Text(
+            status.suspended ? 'Restablecer ficha' : 'Suspender ficha',
+          ),
+        ),
+      ],
+    ],
+  );
+
+  Widget _giftSection(
+    BuildContext context,
+    TrainerManagement management,
+    bool editable,
+  ) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text('Acceso regalado', style: Theme.of(context).textTheme.titleMedium),
+      const Text(
+        'Esta concesión es independiente de su suscripción pagada. Retirarla no suspende al entrenador.',
+      ),
+      if (management.manualValidUntil != null)
+        Text(
+          'Vigencia del regalo: ${trainerDate(management.manualValidUntil!)}',
+        ),
+      if (!management.enabled)
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 12),
+          child: Text(
+            'La gestión profesional está deshabilitada en este entorno. El piloto todavía no está habilitado.',
+          ),
+        ),
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        title: const Text('Conceder acceso regalado'),
+        value: _enabled,
+        onChanged: editable ? (v) => setState(() => _enabled = v) : null,
+      ),
+      CheckboxListTile(
+        contentPadding: EdgeInsets.zero,
+        title: const Text('Incluir ficha en el directorio de la app'),
+        subtitle: const Text(
+          'Comparte la vigencia del regalo. El entrenador debe aceptar las condiciones y publicar su ficha.',
+        ),
+        value: _directoryEnabled,
+        onChanged: editable && _enabled
+            ? (value) => setState(() => _directoryEnabled = value == true)
+            : null,
+      ),
+      Text(switch (management.directorySource) {
+        'paid' => 'Ficha habilitada por su suscripción pagada.',
+        'manual' => 'Ficha habilitada por el acceso regalado.',
+        'pilot' => 'Ficha habilitada por el piloto de pruebas.',
+        _ => 'Ficha no habilitada actualmente.',
+      }),
+      const SizedBox(height: 12),
+      TextField(
+        controller: _limit,
+        enabled: editable,
+        keyboardType: TextInputType.number,
+        decoration: const InputDecoration(
+          labelText: 'Plazas del acceso regalado',
+        ),
+      ),
+      const SizedBox(height: 12),
+      TextField(
+        controller: _reason,
+        enabled: editable,
+        maxLength: 500,
+        decoration: const InputDecoration(
+          labelText: 'Motivo del cambio profesional',
+        ),
+      ),
+      if (_pending != null)
+        const Text(
+          'Hay una petición sin confirmar. Reintenta la misma operación o actualiza para consultar su estado.',
+        ),
+      const SizedBox(height: 12),
+      FilledButton(
+        onPressed: _busy || !management.enabled || _pendingSuspension != null
+            ? null
+            : _save,
+        child: Text(
+          _pending == null
+              ? 'Guardar acceso regalado'
+              : 'Reintentar el mismo cambio',
+        ),
+      ),
+    ],
+  );
 }

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../../../core/catalog_search.dart';
+import '../../../core/admin_management_table.dart';
 
 import '../../../core/app_config.dart';
 import '../../guided_programs/domain/admin_guided_work.dart';
@@ -19,11 +20,12 @@ String resourceLabel(Object? kind) => switch (kind) {
   'video' => 'Vídeo',
   _ => 'Contenido',
 };
-String operationDate(Object? raw) {
+String operationDate(Object? raw, {bool seconds = false}) {
   final date = DateTime.tryParse(raw?.toString() ?? '')?.toLocal();
   if (date == null) return 'Fecha no disponible';
   String two(int n) => n.toString().padLeft(2, '0');
-  return '${two(date.day)}/${two(date.month)}/${date.year} ${two(date.hour)}:${two(date.minute)}';
+  return '${two(date.day)}/${two(date.month)}/${date.year} '
+      '${two(date.hour)}:${two(date.minute)}${seconds ? ':${two(date.second)}' : ''}';
 }
 
 class AdminHistoryPage extends StatefulWidget {
@@ -71,76 +73,122 @@ class _AdminHistoryPageState extends State<AdminHistoryPage> {
     }
   }
 
+  String _actionLabel(Object? action) => switch (action) {
+    'created' => 'Creado',
+    'removed' => 'Retirado o eliminado',
+    _ => 'Modificado',
+  };
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Historial editorial')),
-    body: ListView(
-      padding: const EdgeInsets.all(24),
-      children: [
-        const Text(
-          'Cambios registrados desde la activación del historial. Recuperar crea un borrador independiente y conserva el contenido actual.',
-        ),
-        const SizedBox(height: 16),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final (kind, label) in <(String?, String)>[
-              (null, 'Todo'),
-              ('session', 'Sesiones'),
-              ('program', 'Programas'),
-              ('warmup', 'Calentamientos'),
-              ('exercise', 'Ejercicios'),
-            ])
-              ChoiceChip(
-                label: Text(label),
-                selected: _kind == kind,
-                onSelected: _loading
-                    ? null
-                    : (_) {
-                        setState(() {
-                          _kind = kind;
-                          _items = [];
-                        });
-                        _load();
-                      },
+  Widget build(BuildContext context) {
+    final desktop = ProfessionalWorkspaceScope.isDesktop(context);
+    return Scaffold(
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1320),
+          child: ListView(
+            padding: const EdgeInsets.all(24),
+            children: [
+              ProfessionalSectionHeader(
+                title: 'Historial editorial',
+                subtitle: 'Consulta los cambios registrados. Puedes recuperar una revisión como borrador independiente.',
+                alignActionsEnd: true,
+                actions: [
+                  OutlinedButton.icon(
+                    onPressed: _loading ? null : _load,
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Actualizar historial'),
+                  ),
+                ],
               ),
-          ],
-        ),
-        if (_error != null) _Retry(message: _error!, onRetry: _load),
-        if (_loading) const LinearProgressIndicator(),
-        if (!_loading && _error == null && _items.isEmpty)
-          const Padding(
-            padding: EdgeInsets.all(20),
-            child: Text('Todavía no hay cambios registrados.'),
-          ),
-        for (final row in _items)
-          Card(
-            child: ListTile(
-              title: Text(row['name'] as String),
-              subtitle: Text(
-                '${resourceLabel(row['resource_type'])} · ${operationDate(row['occurred_at'])}\n${switch (row['action']) {
-                  'created' => 'Creado',
-                  'removed' => 'Retirado o eliminado',
-                  _ => 'Modificado',
-                }}',
+              const SizedBox(height: 12),
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final (kind, label) in <(String?, String)>[
+                    (null, 'Todo'),
+                    ('session', 'Sesiones'),
+                    ('program', 'Programas'),
+                    ('warmup', 'Calentamientos'),
+                    ('exercise', 'Ejercicios'),
+                  ])
+                    ChoiceChip(
+                      label: Text(label),
+                      selected: _kind == kind,
+                      onSelected: _loading
+                          ? null
+                          : (_) {
+                              setState(() {
+                                _kind = kind;
+                                _items = [];
+                              });
+                              _load();
+                            },
+                    ),
+                ],
               ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push('/history/${row['id']}'),
-            ),
+              if (_error != null) _Retry(message: _error!, onRetry: _load),
+              if (_loading) const LinearProgressIndicator(),
+              if (!_loading && _error == null && _items.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.all(20),
+                  child: Text('Todavía no hay cambios registrados.'),
+                ),
+              if (desktop && _items.isNotEmpty)
+                AdminManagementTable(
+                  columns: const [
+                    ('Contenido', 4),
+                    ('Tipo', 2),
+                    ('Acción', 2),
+                    ('Fecha y hora', 3),
+                  ],
+                  rows: [
+                    for (final row in _items)
+                      (
+                        cells: <Widget>[
+                          Text(row['name'] as String),
+                          Text(resourceLabel(row['resource_type'])),
+                          Text(_actionLabel(row['action'])),
+                          Text(
+                            operationDate(row['occurred_at'], seconds: true),
+                          ),
+                        ],
+                        onTap: () => context.push('/history/${row['id']}'),
+                      ),
+                  ],
+                ),
+              if (!desktop)
+                for (final row in _items)
+                  Card(
+                    child: ListTile(
+                      title: Text(row['name'] as String),
+                      subtitle: Text(
+                        '${resourceLabel(row['resource_type'])} · ${operationDate(row['occurred_at'])}\n${_actionLabel(row['action'])}',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.push('/history/${row['id']}'),
+                    ),
+                  ),
+              if (_hasMore)
+                Padding(
+                  padding: const EdgeInsets.only(top: 16),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton(
+                      onPressed: _loading ? null : () => _load(more: true),
+                      child: const Text('Cargar cambios anteriores'),
+                    ),
+                  ),
+                ),
+            ],
           ),
-        if (_hasMore)
-          OutlinedButton(
-            onPressed: _loading ? null : () => _load(more: true),
-            child: const Text('Cargar cambios anteriores'),
-          ),
-        TextButton(
-          onPressed: _loading ? null : _load,
-          child: const Text('Actualizar historial'),
         ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
 class AdminHistoryDetailPage extends StatefulWidget {

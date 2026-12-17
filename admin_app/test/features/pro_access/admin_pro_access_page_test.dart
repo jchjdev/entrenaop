@@ -1,3 +1,5 @@
+import 'package:entrena_ui/entrena_ui.dart';
+import 'package:entrenaop_admin/core/admin_management_table.dart';
 import 'package:entrenaop_admin/features/pro_access/data/admin_pro_access_repository.dart';
 import 'package:entrenaop_admin/features/pro_access/presentation/admin_pro_access_page.dart';
 import 'package:flutter/material.dart';
@@ -29,6 +31,34 @@ Future<void> press(WidgetTester tester, String text) async {
 }
 
 void main() {
+  testWidgets('en escritorio busca y abre cuentas desde una tabla', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repository = _Repository();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ProfessionalWorkspaceScope(
+          desktop: true,
+          child: AdminProAccessPage(repository: repository),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(AdminManagementTable), findsOneWidget);
+    final search = tester.getRect(find.byType(TextField));
+    final button = tester.getRect(find.text('Buscar'));
+    expect(button.left, greaterThan(search.right));
+    expect(button.center.dy, closeTo(search.center.dy, 1));
+    await tester.tap(find.text('test@example.com'));
+    await tester.pumpAndSettle();
+    expect(repository.email, 'test@example.com');
+    expect(find.text('Cuenta Free'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('revocar el permiso elimina la lista al volver a consultar', (
     tester,
   ) async {
