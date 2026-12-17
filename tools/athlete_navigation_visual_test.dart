@@ -41,7 +41,7 @@ import '../test/support/coach_workspace_fixture.dart'
 import '../test/support/pro_access_fixture.dart';
 import '../test/helpers/visual_app_identity.dart';
 import '../test/features/trainers/professional_hub_test.dart'
-    show NoticeFixture, snapshot;
+    show NoticeFixture, notice, snapshot;
 
 import 'package:entrenaop/features/trainers/domain/student_notice_repository.dart';
 
@@ -60,6 +60,7 @@ void main() {
     ('biblioteca', 390.0, 1.0, 2, true, '/library'),
     ('biblioteca-programas', 390.0, 1.0, 2, true, '/library?tab=programs'),
     ('preparador', 390.0, 1.0, 2, true, '/my-trainer'),
+    ('avisos', 390.0, 1.0, 2, true, '/my-trainer?view=notices'),
     ('sin-preparador', 390.0, 1.0, 0, false, '/my-trainer'),
     ('historial', 390.0, 1.0, 0, true, '/my-trainer'),
     ('perfil', 390.0, 1.0, 2, true, '/profile'),
@@ -97,6 +98,10 @@ void main() {
       final repository = NoticeFixture()
         ..data = snapshot(
           unread: unread,
+          items: screen == 'avisos' ? [notice('de prueba')] : const [],
+          unreadByKind: screen == 'avisos'
+              ? {StudentNoticeKind.form: 2}
+              : const {},
           resources: screen == 'historial' || !hasTrainer
               ? const StudentNoticeResources()
               : const StudentNoticeResources(
@@ -228,9 +233,11 @@ void main() {
                 routes: [
                   GoRoute(
                     path: '/my-trainer',
-                    builder: (_, _) => ProfessionalHubPage(
+                    builder: (_, state) => ProfessionalHubPage(
                       repository: repository,
                       userId: 'fixture',
+                      focusNotices:
+                          state.uri.queryParameters['view'] == 'notices',
                     ),
                   ),
                 ],
@@ -324,7 +331,7 @@ void main() {
         'entrenar-accesible' => 'Editar disponibilidad y material',
         'biblioteca' => 'Crear sesión',
         'biblioteca-programas' => 'Fuerza básica',
-        'preparador' => 'Vínculo e historial con mi preparador',
+        'preparador' => 'Vínculo e historial',
         'perfil' => 'Dispositivos y conexiones',
         _ => null,
       };

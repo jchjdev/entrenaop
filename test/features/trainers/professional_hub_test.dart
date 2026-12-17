@@ -9,6 +9,7 @@ import 'package:entrenaop/features/notifications/push_notifications_scope.dart';
 import 'package:entrenaop/features/notifications/notice_preferences.dart';
 import 'package:entrenaop/features/notifications/push_notifications.dart';
 import 'package:entrenaop/features/profile/presentation/pages/profile_notifications_page.dart';
+import 'package:entrena_ui/entrena_ui.dart' show EntrenaTheme;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -205,12 +206,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(
-        find.text('Vínculo e historial con mi preparador'),
-        findsOneWidget,
-      );
+      expect(find.text('Vínculo e historial'), findsOneWidget);
       expect(find.text('No hay avisos en esta categoría.'), findsNothing);
-      await press(tester, 'Vínculo e historial con mi preparador');
+      await press(tester, 'Vínculo e historial');
       expect(opened, ['/profile/trainer']);
       await press(tester, 'Avisos');
       expect(find.text('Estás al día.'), findsOneWidget);
@@ -318,7 +316,7 @@ void main() {
       expect(find.text('Tu espacio con el preparador'), findsOneWidget);
       await press(tester, 'Buscar preparador');
       expect(opened, ['/directory']);
-      await press(tester, 'Vínculo e historial con mi preparador');
+      await press(tester, 'Vínculo e historial');
       expect(opened.last, '/profile/trainer');
       expect(repository.acknowledgements, isEmpty);
       expect(tester.takeException(), isNull);
@@ -535,6 +533,7 @@ void main() {
     double scale = 1,
   }) => tester.pumpWidget(
     MaterialApp(
+      theme: EntrenaTheme.dark,
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(scale)),
@@ -666,7 +665,50 @@ void main() {
     await tester.pumpAndSettle();
     await reveal(tester, find.text('Marcar como leído'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Resumen'), -250);
+    await press(tester, 'Resumen');
+    await press(tester, 'Vínculo e historial');
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('cambiar de vista o filtro mantiene sus controles en sitio', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final repository = NoticeFixture()
+      ..data = snapshot(
+        unread: 2,
+        unreadByKind: {StudentNoticeKind.message: 2},
+      );
+    await hub(tester, repository);
+    await tester.pumpAndSettle();
+
+    final selector = find.byType(SegmentedButton<bool>);
+    final selectorRect = tester.getRect(selector);
+    Rect filterRect(String label) =>
+        tester.getRect(find.widgetWithText(ChoiceChip, label));
+    final categories = ['Todos', 'Mensajes', 'Formularios', 'Pruebas', 'Citas'];
+    final positions = categories.map(filterRect).toList();
+
+    final loading = Completer<StudentNoticeSnapshot>();
+    repository.pending = () => loading.future;
+    await tester.tap(find.text('Pruebas'));
+    await tester.pump();
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(categories.map(filterRect).toList(), positions);
+    loading.complete(repository.data);
+    repository.pending = null;
+    await tester.pumpAndSettle();
+    expect(repository.kinds.last, StudentNoticeKind.assessment);
+    expect(categories.map(filterRect).toList(), positions);
+
+    await press(tester, 'Resumen');
+    expect(tester.getRect(selector), selectorRect);
+    expect(find.text('Buscar preparador'), findsOneWidget);
+    await press(tester, 'Avisos · 2');
+    expect(tester.getRect(selector), selectorRect);
+    expect(categories.map(filterRect).toList(), positions);
   });
 
   test(

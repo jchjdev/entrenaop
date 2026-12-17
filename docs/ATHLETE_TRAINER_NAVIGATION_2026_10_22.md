@@ -720,6 +720,15 @@ coordinación con otros chats.
   tareas continúan sin barra cuando corresponde. No cambia el ejecutor ni la
   convivencia del plan automático con pautas profesionales.
 
+## Composición de Preparador en móvil · 17/12/2026
+
+Resumen y Avisos se seleccionan desde el mismo control al principio de la
+pantalla. Los filtros de Avisos indican selección con el fondo y conservan sus
+dimensiones al cambiar de categoría. El total y los contadores por categoría
+siguen usando los datos del servidor. En Resumen, los recursos de seguimiento
+aparecen antes de Buscar preparador y Vínculo e historial. La búsqueda conserva
+su acceso destacado dentro de la tarjeta si todavía no hay recursos de seguimiento.
+
 ## Carga e identidad
 
 `StudentNavigationController` comparte el resumen de avisos entre cabecera,

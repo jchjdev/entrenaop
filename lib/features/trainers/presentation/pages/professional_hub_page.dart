@@ -269,6 +269,26 @@ class _ProfessionalHubPageState extends State<ProfessionalHubPage>
     super.dispose();
   }
 
+  Widget _viewSelector() {
+    final unreadCount = _data?.unreadCount ?? 0;
+    return SegmentedButton<bool>(
+      expandedInsets: EdgeInsets.zero,
+      showSelectedIcon: false,
+      segments: [
+        const ButtonSegment(value: false, label: Text('Resumen')),
+        ButtonSegment(
+          value: true,
+          label: Text(
+            unreadCount > 0 ? 'Avisos · $unreadCount' : 'Avisos',
+            textAlign: TextAlign.center,
+          ),
+        ),
+      ],
+      selected: {_showNotices},
+      onSelectionChanged: (views) => _selectView(views.single),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => SectionRefreshBoundary(
     location: '/my-trainer',
@@ -292,11 +312,16 @@ class _ProfessionalHubPageState extends State<ProfessionalHubPage>
                 32 + MediaQuery.paddingOf(context).bottom,
               ),
               children: [
-                if (_showDiscovery)
-                  _discoveryCard(context)
-                else if (!_showNotices)
-                  Align(alignment: Alignment.centerLeft, child: _findTrainer()),
-                if (_busy) const LinearProgressIndicator(),
+                _viewSelector(),
+                SizedBox(
+                  height: 16,
+                  child: _busy
+                      ? const Align(
+                          alignment: Alignment.bottomCenter,
+                          child: LinearProgressIndicator(minHeight: 2),
+                        )
+                      : null,
+                ),
                 if (_error != null) ...[
                   Text(_error!),
                   TextButton(
@@ -304,43 +329,26 @@ class _ProfessionalHubPageState extends State<ProfessionalHubPage>
                     child: const Text('Reintentar seguimiento'),
                   ),
                 ],
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    ChoiceChip(
-                      label: const Text('Resumen'),
-                      selected: !_showNotices,
-                      onSelected: (_) => _selectView(false),
-                    ),
-                    ChoiceChip(
-                      label: Text(
-                        (_data?.unreadCount ?? 0) > 0
-                            ? 'Avisos · ${_data!.unreadCount}'
-                            : 'Avisos',
-                      ),
-                      selected: _showNotices,
-                      onSelected: (_) => _selectView(true),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
                 if (!_showNotices) ...[
+                  if (_showDiscovery) _discoveryCard(context),
                   if (_data case final data?)
                     ProfessionalResources(
                       resources: data.resources,
                       onOpen: _openRoute,
                       unreadByKind: data.unreadByKind,
                     ),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
-                      onPressed: () => _openRoute('/profile/trainer'),
-                      icon: const Icon(Icons.person_outline),
-                      label: const Text(
-                        'Vínculo e historial con mi preparador',
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      if (!_showDiscovery) _findTrainer(),
+                      OutlinedButton.icon(
+                        onPressed: () => _openRoute('/profile/trainer'),
+                        icon: const Icon(Icons.person_outline),
+                        label: const Text('Vínculo e historial'),
                       ),
-                    ),
+                    ],
                   ),
                 ],
                 if (_showNotices)
@@ -349,7 +357,10 @@ class _ProfessionalHubPageState extends State<ProfessionalHubPage>
                       alignment: WrapAlignment.spaceBetween,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Text('${data.unreadCount} sin leer'),
+                        Text(
+                          '${data.unreadCount} sin leer',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
                         TextButton(
                           onPressed: _busy || _action != null
                               ? null
@@ -360,14 +371,15 @@ class _ProfessionalHubPageState extends State<ProfessionalHubPage>
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 4),
                     Wrap(
                       spacing: 8,
-                      runSpacing: 8,
                       children: [
                         for (final kind in [null, ...StudentNoticeKind.values])
                           ChoiceChip(
                             label: _categoryLabel(kind, data),
+                            labelStyle: Theme.of(context).chipTheme.labelStyle,
+                            showCheckmark: false,
                             selected: _kind == kind,
                             onSelected: _busy ? null : (_) => _selectKind(kind),
                           ),
@@ -430,6 +442,18 @@ class _ProfessionalHubPageState extends State<ProfessionalHubPage>
                                 runSpacing: 8,
                                 children: [
                                   FilledButton.tonal(
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: Theme.of(context)
+                                          .colorScheme
+                                          .secondaryContainer,
+                                      foregroundColor: Theme.of(context)
+                                          .colorScheme
+                                          .onSecondaryContainer,
+                                      textStyle: Theme.of(context)
+                                          .textTheme
+                                          .labelLarge
+                                          ?.copyWith(fontSize: 15),
+                                    ),
                                     onPressed: _action != null
                                         ? null
                                         : () => _noticeAction(

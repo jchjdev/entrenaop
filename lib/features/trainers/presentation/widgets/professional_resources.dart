@@ -19,6 +19,7 @@ class ProfessionalResources extends StatelessWidget {
     children: [
       if (resources.hasAppointments)
         _link(
+          context,
           Icons.event_available_outlined,
           'Citas',
           'Fechas, lugares y tus recordatorios',
@@ -27,6 +28,7 @@ class ProfessionalResources extends StatelessWidget {
         ),
       if (resources.hasAssignedWorkouts)
         _link(
+          context,
           Icons.calendar_month_outlined,
           'Sesiones pautadas',
           'Consulta tus pautas en la agenda',
@@ -37,6 +39,7 @@ class ProfessionalResources extends StatelessWidget {
         ),
       if (resources.hasAssignedPrograms)
         _link(
+          context,
           Icons.view_timeline_outlined,
           'Programas pautados',
           'Consulta las fases y tu progreso',
@@ -47,6 +50,7 @@ class ProfessionalResources extends StatelessWidget {
         ),
       if (resources.hasForms)
         _link(
+          context,
           Icons.assignment_outlined,
           'Formularios',
           'Revisiones recibidas y respuestas',
@@ -55,6 +59,7 @@ class ProfessionalResources extends StatelessWidget {
         ),
       if (resources.hasAssessments)
         _link(
+          context,
           Icons.timer_outlined,
           'Pruebas',
           'Protocolos y marcas de tu preparador',
@@ -63,6 +68,7 @@ class ProfessionalResources extends StatelessWidget {
         ),
       for (final conversation in resources.conversations)
         _link(
+          context,
           Icons.chat_bubble_outline,
           'Conversación con ${conversation.trainerName}',
           'Mensajes privados con este preparador',
@@ -74,6 +80,7 @@ class ProfessionalResources extends StatelessWidget {
         ),
       if (resources.hasConversations && resources.conversations.isEmpty)
         _link(
+          context,
           Icons.chat_bubble_outline,
           'Conversación',
           'Mensajes con tu preparador',
@@ -88,6 +95,7 @@ class ProfessionalResources extends StatelessWidget {
         ),
       if (resources.hasTechnique)
         _link(
+          context,
           Icons.video_library_outlined,
           'Técnica de mis sesiones',
           'Envía vídeos y consulta las respuestas',
@@ -98,6 +106,7 @@ class ProfessionalResources extends StatelessWidget {
   );
 
   Widget _link(
+    BuildContext context,
     IconData icon,
     String title,
     String subtitle,
@@ -105,7 +114,15 @@ class ProfessionalResources extends StatelessWidget {
     int unread = 0,
     bool messages = false,
   }) => Card(
+    margin: const EdgeInsets.only(bottom: 8),
     child: ListTile(
+      titleTextStyle: Theme.of(context).textTheme.titleSmall
+          ?.copyWith(fontWeight: FontWeight.w700),
+      subtitleTextStyle: Theme.of(context).textTheme.bodyMedium
+          ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+      horizontalTitleGap: 12,
+      minVerticalPadding: 8,
       leading: unread > 0
           ? Semantics(
               label: messages

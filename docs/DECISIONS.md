@@ -1,5 +1,12 @@
 # Registro de decisiones vigentes
 
+**Composición de Preparador en la app del deportista · 17/12/2026.** Javier
+señala tamaños dispares y saltos entre los filtros. Resumen y Avisos comparten
+un selector fijo al principio. Seleccionar una categoría mantiene la posición
+de las demás y el contador conserva su visibilidad. Las acciones de búsqueda
+y vínculo comparten tratamiento en Resumen.
+[Navegación del deportista](ATHLETE_TRAINER_NAVIGATION_2026_10_22.md#composición-de-preparador-en-móvil--17122026).
+
 **Gestión de escritorio en ADMIN y ficha pública de Trainer · 17/12/2026.**
 Javier señala que las tarjetas de gestión y los formularios se estiran en
 pantallas grandes y que las especialidades de la ficha quedan pegadas a sus
