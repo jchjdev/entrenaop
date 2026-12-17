@@ -196,10 +196,11 @@ parciales del guiado entran como borradores editables antes del cierre.
   segundo a segundo desde que se obtiene señal. WidgetKit usa la hora de fin
   del tramo, que conserva su duración medida al reanudar. Al pasar a un tramo
   por distancia o con avance manual, se muestra su objetivo. El ritmo encabeza
-  la notificación de Android y es la cifra de mayor tamaño en la actividad en directo de iOS. La
-  visibilidad depende de los ajustes del
-  dispositivo. La actualización y los avisos con el bloqueo activo todavía
-  requieren una prueba física en ambos sistemas.
+  la notificación de Android y es la cifra de mayor tamaño en la actividad en
+  directo de iOS. En la 120 se acota el ancho del temporizador para que la
+  tarjeta conserve el ritmo, la distancia y el tiempo de carrera al bloquear.
+  La visibilidad depende de los ajustes del dispositivo. La actualización y los
+  avisos con el bloqueo activo todavía requieren una prueba física en ambos sistemas.
 
 ## Fuerza en la pantalla bloqueada
 

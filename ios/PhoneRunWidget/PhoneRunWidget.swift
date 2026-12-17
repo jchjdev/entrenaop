@@ -106,10 +106,11 @@ struct PhoneRunWidget: Widget {
     if let interval = context.state.stepCountdown {
       HStack(spacing: 4) {
         WorkoutCountdown(interval: interval)
-          .fixedSize(horizontal: true, vertical: false)
+          // WidgetKit necesita un ancho finito para el texto de un temporizador.
+          .multilineTextAlignment(.trailing)
+          .frame(width: 70, alignment: .trailing)
         Text("restantes")
       }
-      .accessibilityElement(children: .combine)
     } else {
       Text(context.state.progress)
     }
@@ -124,7 +125,7 @@ struct WorkoutCountdown: View {
   let interval: ClosedRange<Date>
 
   var body: some View {
-    Text(timerInterval: interval, pauseTime: interval.upperBound, countsDown: true, showsHours: false)
+    Text(timerInterval: interval, countsDown: true, showsHours: false)
       .monospacedDigit()
   }
 }

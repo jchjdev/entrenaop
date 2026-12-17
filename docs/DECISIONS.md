@@ -1,5 +1,11 @@
 # Registro de decisiones vigentes
 
+**Tarjeta de carrera al bloquear el iPhone · 17/12/2026.** Javier detecta
+que la 119 solo muestra el nombre del tramo. La cuenta atrás conserva el
+temporizador de iOS con un ancho acotado y la tarjeta muestra también el
+ritmo, la distancia y el tiempo registrado.
+[Carrera](SESSION_CONTROLS_2026_10_08.md#voz-y-ritmo-visible).
+
 **Cuenta atrás de carrera en el iPhone bloqueado · 16/12/2026.** Javier
 confirma que el calentamiento visible baja de cuatro en cuatro segundos.
 La actividad en directo usa el temporizador nativo compartido con fuerza.
