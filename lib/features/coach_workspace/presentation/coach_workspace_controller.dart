@@ -67,24 +67,16 @@ class CoachWorkspaceController extends ChangeNotifier {
   }
 
   Future<void> _refreshFollowUp(int generation) async {
-    var failed = false;
-    Future<List<T>?> read<T>(Future<List<T>> Function() load) async {
-      try {
-        return await load();
-      } catch (_) {
-        failed = true;
-        return null;
-      }
+    try {
+      final alerts = await repository.followUpAlerts();
+      if (_disposed || generation != _generation || !canRead) return;
+      reviews = alerts.reviews;
+      technique = alerts.videos;
+      followUpFailed = false;
+    } catch (_) {
+      if (_disposed || generation != _generation || !canRead) return;
+      followUpFailed = true;
     }
-
-    final (nextReviews, nextTechnique) = await (
-      read(() => repository.reviews()),
-      read(() => repository.pendingTechnique()),
-    ).wait;
-    if (_disposed || generation != _generation || !canRead) return;
-    reviews = nextReviews ?? [];
-    technique = nextTechnique ?? [];
-    followUpFailed = failed;
     notifyListeners();
   }
 

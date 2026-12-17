@@ -10,6 +10,7 @@ import 'package:entrenaop/features/coach_workspace/presentation/coach_workspace_
 import 'package:trainer_access/trainer_access.dart';
 import 'package:trainer_access/trainer_calendar.dart';
 import 'package:trainer_access/trainer_messages.dart';
+import 'package:trainer_access/trainer_notifications.dart';
 import 'package:trainer_access/trainer_security.dart';
 import 'package:workout_core/professional_opposition_goal.dart';
 import 'package:workout_editor_ui/exercise_video_source.dart';
@@ -103,6 +104,10 @@ class FakeCoach extends CoachWorkspaceRepository {
   Future<List<CoachTechniquePending>> pendingTechnique({
     CoachTechniquePending? before,
   }) async => [];
+  @override
+  Future<({List<CoachAssignment> reviews, List<CoachTechniquePending> videos})>
+  followUpAlerts() async =>
+      (reviews: await reviews(), videos: await pendingTechnique());
   @override
   Future<List<CoachAssignment>> agenda(
     DateTime from,
@@ -223,6 +228,7 @@ GoRouter createRouter(
   FakeCoach repo,
   FakeSecurity security, {
   FakeMessages? messages,
+  CoachNotificationRepository? notifications,
   CoachPlanningRepository? planning,
   String initial = '/home',
 }) {
@@ -237,6 +243,7 @@ GoRouter createRouter(
           planning: planning,
           security: security,
           messages: messages ?? FakeMessages(),
+          notifications: notifications,
           video: FakeVideo(),
           child: AppShell(navigationShell: shell),
         ),

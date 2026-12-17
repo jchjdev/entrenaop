@@ -10,6 +10,22 @@ el alumno, la fecha y las indicaciones. La pauta se crea al confirmar el
 formulario. Desde una pauta propia pendiente sigue disponible «Adaptar pauta»,
 también si la versión vinculada ya se archivó al publicar otra.
 
+## Conversación y vídeos vistos · 17/12/2026
+
+En móvil, la conversación muestra los mensajes enviados a la derecha con
+fondo naranja suave y los recibidos a la izquierda con fondo neutro. Una
+fecha agrupa los mensajes del día y cada uno conserva su hora.
+
+Resumen cuenta los avisos nuevos con la misma consulta que Trainer web.
+«Marcar vídeo como visto» guarda el acuse del preparador y retira el aviso.
+La ficha de técnica muestra «Visto» al volver a abrir el vídeo. El clip sigue
+en «Vídeos sin corrección» hasta la primera devolución y en la ficha de su
+sesión mientras esté compartido y el preparador pueda acceder a él.
+
+Las acciones de Preparador comparten tipografía, altura táctil y separación.
+Las parejas de acciones ocupan el mismo ancho cuando hay espacio y pasan a
+una columna en pantallas estrechas o con texto ampliado.
+
 ## Avisos y adaptaciones desde el móvil · 14/12/2026
 
 En el espacio profesional, «Resumen» muestra una insignia con las revisiones

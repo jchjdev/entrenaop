@@ -3,6 +3,15 @@ import 'package:flutter/material.dart';
 /// El espacio de consulta tiene su propia densidad; no reduce la escala de
 /// accesibilidad del teléfono ni altera el tema de los portales de escritorio.
 ThemeData coachMobileTheme(ThemeData base) => base.copyWith(
+  filledButtonTheme: FilledButtonThemeData(
+    style: _coachButtonStyle(base, base.filledButtonTheme.style),
+  ),
+  outlinedButtonTheme: OutlinedButtonThemeData(
+    style: _coachButtonStyle(base, base.outlinedButtonTheme.style),
+  ),
+  textButtonTheme: TextButtonThemeData(
+    style: _coachButtonStyle(base, base.textButtonTheme.style),
+  ),
   textTheme: base.textTheme.copyWith(
     headlineSmall: base.textTheme.headlineSmall?.copyWith(fontSize: 21),
     titleLarge: base.textTheme.titleLarge?.copyWith(fontSize: 20),
@@ -36,6 +45,52 @@ ThemeData coachMobileTheme(ThemeData base) => base.copyWith(
     ),
   ),
 );
+
+ButtonStyle _coachButtonStyle(ThemeData theme, ButtonStyle? inherited) =>
+    (inherited ?? const ButtonStyle()).copyWith(
+      minimumSize: const WidgetStatePropertyAll(Size(0, 44)),
+      padding: const WidgetStatePropertyAll(
+        EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      ),
+      textStyle: WidgetStatePropertyAll(theme.textTheme.labelLarge),
+      iconSize: const WidgetStatePropertyAll(18),
+      tapTargetSize: MaterialTapTargetSize.padded,
+      visualDensity: VisualDensity.standard,
+    );
+
+class CoachActionGrid extends StatelessWidget {
+  const CoachActionGrid({super.key, required this.actions});
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, size) {
+      final paired =
+          size.maxWidth >= 326 &&
+          MediaQuery.textScalerOf(context).scale(1) <= 1.3;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          for (var index = 0; index < actions.length; index += paired ? 2 : 1)
+            if (paired && index + 1 < actions.length)
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 8,
+                  children: [
+                    Expanded(child: actions[index]),
+                    Expanded(child: actions[index + 1]),
+                  ],
+                ),
+              )
+            else
+              actions[index],
+        ],
+      );
+    },
+  );
+}
 
 class CoachSectionHeading extends StatelessWidget {
   const CoachSectionHeading({

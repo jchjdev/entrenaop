@@ -11,11 +11,15 @@ class ExerciseVideoPreview extends StatefulWidget {
     required this.source,
     this.posterUrl,
     this.onPositionSelected,
+    this.playOnOpen = false,
+    this.maxVideoHeight = 360,
   });
   final String url;
   final ExerciseVideoSource source;
   final String? posterUrl;
   final ValueChanged<double>? onPositionSelected;
+  final bool playOnOpen;
+  final double maxVideoHeight;
   @override
   State<ExerciseVideoPreview> createState() => _ExerciseVideoPreviewState();
 }
@@ -46,7 +50,7 @@ class _ExerciseVideoPreviewState extends State<ExerciseVideoPreview> {
       _controller = candidate;
       _controller!.addListener(_changed);
       setState(() => _busy = false);
-      if (widget.posterUrl != null) {
+      if (widget.playOnOpen || widget.posterUrl != null) {
         try {
           await candidate.play();
         } catch (_) {
@@ -158,7 +162,7 @@ class _ExerciseVideoPreviewState extends State<ExerciseVideoPreview> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ConstrainedBox(
-          constraints: const BoxConstraints(maxHeight: 360),
+          constraints: BoxConstraints(maxHeight: widget.maxVideoHeight),
           child: Align(
             heightFactor: 1,
             child: AspectRatio(

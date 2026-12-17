@@ -66,6 +66,8 @@ abstract class CoachWorkspaceRepository {
   Future<List<CoachTechniquePending>> pendingTechnique({
     CoachTechniquePending? before,
   });
+  Future<({List<CoachAssignment> reviews, List<CoachTechniquePending> videos})>
+  followUpAlerts();
   Future<SharedCalendarPage> sharedCalendar(
     String clientId,
     DateTime from,

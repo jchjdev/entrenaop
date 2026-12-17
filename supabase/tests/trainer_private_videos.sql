@@ -71,11 +71,22 @@ begin
  then raise exception 'Bandeja técnica incompleta o expone URL'; end if;
  if (public.get_trainer_follow_up_alerts(trainer)->'videos'->0->>'client_id') is distinct from pupil::text then
   raise exception 'El aviso de vídeo no pertenece a la ficha del alumno'; end if;
+ if (public.list_client_technique_videos(scheduled)->0->'seen_by_coach') is distinct from 'false'::jsonb then
+  raise exception 'La ficha no distingue el vídeo sin ver'; end if;
  perform public.read_my_coach_video(trainer,clip);
  perform public.read_my_coach_video(trainer,clip);
  if public.get_trainer_follow_up_alerts(trainer)->'videos' <> '[]'::jsonb
   or jsonb_array_length(public.list_trainer_technique_inbox(trainer)) <> 1 then
   raise exception 'Leer el aviso no debe ocultar el vídeo por corregir'; end if;
+ if (public.list_client_technique_videos(scheduled)->0->>'id') is distinct from clip::text
+  or (public.list_client_technique_videos(scheduled)->0->'seen_by_coach') is distinct from 'true'::jsonb then
+  raise exception 'El vídeo visto desaparece o pierde su estado en la ficha'; end if;
+ perform set_config('request.jwt.claim.sub',pupil::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',pupil,'role','authenticated','aal','aal1')::text,true);
+ if public.list_client_technique_videos(scheduled)->0->>'seen_by_coach' is not null then
+  raise exception 'El alumno puede consultar el acuse privado del preparador'; end if;
+ perform set_config('request.jwt.claim.sub',trainer::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',trainer,'role','authenticated','aal','aal2')::text,true);
  begin perform public.list_trainer_technique_inbox(other); raise exception 'Consulta bandeja de otra cuenta'; exception when insufficient_privilege then null; end;
  begin perform public.list_trainer_technique_inbox(trainer,now(),null); raise exception 'Cursor parcial'; exception when invalid_parameter_value then null; end;
  if public.list_trainer_technique_inbox(trainer,(public.list_trainer_technique_inbox(trainer)->0->>'created_at')::timestamptz,clip)<>'[]'::jsonb then raise exception 'Repite límite del cursor'; end if;

@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:trainer_access/authenticated_rpc.dart';
+import 'package:trainer_access/trainer_follow_up_alerts.dart';
 import 'package:trainer_access/trainer_technique_inbox.dart';
 
 import 'trainer_operations_repository.dart';
@@ -32,23 +33,10 @@ class SupabaseTrainerFollowUpRepository {
   final String owner;
 
   Future<TrainerFollowUpAlerts> load() async {
-    final response = await authenticatedTrainerRpc(
-      client,
-      owner,
-      'get_trainer_follow_up_alerts',
-      params: {'p_expected_owner': owner},
-    ) as Map;
+    final alerts = await loadTrainerFollowUpAlerts(client, owner);
     return TrainerFollowUpAlerts(
-      reviews: [
-        for (final row in response['reviews'] as List)
-          TrainerReviewItem.fromJson(Map<String, dynamic>.from(row as Map)),
-      ],
-      videos: [
-        for (final row in response['videos'] as List)
-          TrainerTechniquePending.fromJson(
-            Map<String, dynamic>.from(row as Map),
-          ),
-      ],
+      reviews: alerts.reviews.map(TrainerReviewItem.fromJson).toList(),
+      videos: alerts.videos,
     );
   }
 

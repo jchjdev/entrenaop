@@ -140,16 +140,15 @@ class _CoachPagedListState<T> extends State<CoachPagedList<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final content = RefreshIndicator(
-      onRefresh: () async {
-        if (widget.refreshParent != null) {
-          widget.refreshParent!();
-        } else {
-          await _load(refresh: true);
-        }
-      },
-      child: _list(context),
-    );
+    Future<void> refresh() async {
+      if (widget.refreshParent case final refreshParent?) {
+        refreshParent();
+      } else {
+        await _load(refresh: true);
+      }
+    }
+
+    final content = RefreshIndicator(onRefresh: refresh, child: _list(context));
     if (widget.embedded) return content;
     return Scaffold(
       appBar: AppBar(
@@ -157,7 +156,7 @@ class _CoachPagedListState<T> extends State<CoachPagedList<T>> {
         actions: [
           const WorkspaceReturnAction(),
           IconButton(
-            onPressed: _loading ? null : () => _load(refresh: true),
+            onPressed: _loading ? null : refresh,
             tooltip: 'Actualizar',
             icon: const Icon(Icons.refresh),
           ),
@@ -202,34 +201,67 @@ class _CoachPagedListState<T> extends State<CoachPagedList<T>> {
   );
 }
 
-class CoachSummaryPage extends StatelessWidget {
+class CoachSummaryPage extends StatefulWidget {
   const CoachSummaryPage({super.key});
+  @override
+  State<CoachSummaryPage> createState() => _CoachSummaryPageState();
+}
+
+class _CoachSummaryPageState extends State<CoachSummaryPage> {
+  late Future<List<CoachAssignment>> _agenda;
+  late DateTime _today;
+  CoachWorkspaceRepository? _repository;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final controller = CoachWorkspaceScope.of(context).controller;
+    final day = DateUtils.dateOnly(DateTime.now());
+    if (_repository != controller.repository || _today != day) {
+      _repository = controller.repository;
+      _today = day;
+      _agenda = controller.repository.agenda(day, day);
+    }
+  }
+
+  Future<void> _refresh() async {
+    final scope = CoachWorkspaceScope.of(context);
+    final day = DateUtils.dateOnly(DateTime.now());
+    final agenda = scope.controller.repository.agenda(day, day);
+    setState(() {
+      _today = day;
+      _agenda = agenda;
+    });
+    await scope.controller.refresh();
+  }
+
   @override
   Widget build(BuildContext context) {
     final scope = CoachWorkspaceScope.of(context);
-    final repo = scope.controller.repository;
     final reviews = scope.controller.reviews;
     final technique = scope.controller.technique;
-    final today = DateUtils.dateOnly(DateTime.now());
     return Scaffold(
       appBar: AppBar(
         title: const Text('Preparador'),
-        actions: const [WorkspaceReturnAction()],
+        actions: [
+          const WorkspaceReturnAction(),
+          IconButton(
+            onPressed: _refresh,
+            icon: const Icon(Icons.refresh),
+            tooltip: 'Actualizar resumen',
+          ),
+        ],
       ),
-      body: CoachLoad(
-        key: ValueKey(today),
-        load: () => repo.agenda(today, today),
-        builder: (context, agenda, refresh) => RefreshIndicator(
-          onRefresh: () async {
-            refresh();
-            await scope.controller.refresh();
-          },
+      body: FutureBuilder(
+        future: _agenda,
+        builder: (context, snapshot) => RefreshIndicator(
+          onRefresh: _refresh,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
             children: [
               Text(
-                'Hoy · ${coachDate(today)}',
+                'Hoy · ${coachDate(_today)}',
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
               if (scope.controller.followUpFailed)
@@ -292,16 +324,20 @@ class CoachSummaryPage extends StatelessWidget {
                 action: 'Ver agenda',
                 onAction: () => context.go('/coach/agenda'),
               ),
-              if (agenda.isEmpty)
+              if (snapshot.connectionState == ConnectionState.waiting)
+                const LinearProgressIndicator(),
+              if (snapshot.hasError)
+                Text(trainerError(snapshot.error!))
+              else if (snapshot.data?.isEmpty == true)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 12),
                   child: Text('No tienes entrenamientos pautados para hoy.'),
                 ),
-              for (final item in agenda.take(3))
+              for (final item in snapshot.data?.take(3) ?? <CoachAssignment>[])
                 CoachAssignmentTile(item: item),
               if (reviews.isNotEmpty) ...[
                 CoachSectionHeading(
-                  title: 'Resultados por revisar',
+                  title: 'Resultados nuevos',
                   action: 'Ver todos',
                   onAction: () => context.push('/coach/reviews'),
                 ),
@@ -310,22 +346,13 @@ class CoachSummaryPage extends StatelessWidget {
               ],
               if (technique.isNotEmpty) ...[
                 CoachSectionHeading(
-                  title: 'Técnica por revisar',
+                  title: 'Vídeos nuevos de técnica',
                   action: 'Ver vídeos',
                   onAction: () => context.push('/coach/videos'),
                 ),
                 for (final clip in technique.take(2))
                   CoachTechniqueTile(item: clip),
               ],
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                onPressed: () {
-                  refresh();
-                  scope.controller.refresh();
-                },
-                icon: const Icon(Icons.refresh),
-                label: const Text('Actualizar resumen'),
-              ),
               if (scope.notifications case final notifications?) ...[
                 const SizedBox(height: 12),
                 ExpansionTile(
@@ -510,33 +537,40 @@ class CoachClientPage extends StatelessWidget {
         load: (before) => repo.assignments(clientId, before: before),
         row: (_, item) => CoachAssignmentTile(item: item),
         empty: 'Todavía no hay sesiones de tu servicio.',
+        refreshParent: refresh,
         header: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                if (data.client.activeRelationId case final relation?)
+            CoachActionGrid(
+              actions: [
+                if (CoachWorkspaceScope.of(context).planning != null &&
+                    data.client.active)
                   FilledButton.icon(
+                    icon: const Icon(Icons.add_task),
+                    label: const Text('Asignar sesión'),
+                    onPressed: () async {
+                      final changed = await context.push<bool>(
+                        coachPlanningRoute('assign', client: clientId),
+                      );
+                      if (changed == true && context.mounted) refresh();
+                    },
+                  ),
+                if (data.client.activeRelationId case final relation?)
+                  OutlinedButton.icon(
                     onPressed: () => context.push(
                       '/coach/messages/${Uri.encodeComponent(relation)}',
                     ),
                     icon: const Icon(Icons.chat_bubble_outline),
                     label: const Text('Mensaje'),
                   ),
-                if (CoachWorkspaceScope.of(context).planning != null) ...[
-                  if (data.client.active)
-                    FilledButton.icon(
-                      icon: const Icon(Icons.add_task),
-                      label: const Text('Asignar sesión'),
-                      onPressed: () async {
-                        final changed = await context.push<bool>(
-                          coachPlanningRoute('assign', client: clientId),
-                        );
-                        if (changed == true && context.mounted) refresh();
-                      },
-                    ),
+                OutlinedButton.icon(
+                  onPressed: () => context.push(
+                    '/coach/calendar/${Uri.encodeComponent(clientId)}',
+                  ),
+                  icon: const Icon(Icons.calendar_month_outlined),
+                  label: const Text('Calendario'),
+                ),
+                if (CoachWorkspaceScope.of(context).planning != null)
                   OutlinedButton.icon(
                     icon: const Icon(Icons.more_horiz),
                     label: const Text('Más'),
@@ -575,14 +609,6 @@ class CoachClientPage extends StatelessWidget {
                       if (changed == true && context.mounted) refresh();
                     },
                   ),
-                ],
-                OutlinedButton.icon(
-                  onPressed: () => context.push(
-                    '/coach/calendar/${Uri.encodeComponent(clientId)}',
-                  ),
-                  icon: const Icon(Icons.calendar_month_outlined),
-                  label: const Text('Calendario'),
-                ),
               ],
             ),
             const CoachSectionHeading(title: 'Objetivo de oposición'),
@@ -646,10 +672,6 @@ class CoachClientPage extends StatelessWidget {
               label: const Text('Historial del servicio'),
             ),
             const CoachSectionHeading(title: 'Planificación y resultados'),
-            TextButton(
-              onPressed: refresh,
-              child: const Text('Actualizar ficha'),
-            ),
           ],
         ),
       ),

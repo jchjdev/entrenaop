@@ -1,5 +1,12 @@
 # Registro de decisiones vigentes
 
+**Conversación y técnica en Preparador móvil · 17/12/2026.** Javier pide
+distinguir por color quién escribe, dar visibilidad al estado «Visto» y
+unificar los tamaños y la jerarquía de las acciones. La lectura del vídeo
+retira el aviso compartido con Trainer web. El clip sigue disponible para
+reproducir y corregir desde la sesión.
+[Recorrido profesional](TRAINER_MOBILE_WORKSPACE.md#conversación-y-vídeos-vistos--17122026).
+
 **Tarjeta de carrera al bloquear el iPhone · 17/12/2026.** Javier detecta
 que la 119 solo muestra el nombre del tramo. La cuenta atrás conserva el
 temporizador de iOS con un ancho acotado y la tarjeta muestra también el

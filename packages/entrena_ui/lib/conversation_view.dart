@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'app_dates.dart';
-
 import 'src/professional_workspace.dart';
 
 import 'package:flutter/material.dart';
@@ -278,7 +276,7 @@ class _ConversationViewState extends State<ConversationView>
     }
   }
 
-  Widget _messageField({required bool desktop}) => TextField(
+  Widget _messageField() => TextField(
     controller: _body,
     enabled: !_sending && _pending == null,
     readOnly: _header?.canSend != true,
@@ -288,7 +286,7 @@ class _ConversationViewState extends State<ConversationView>
     onChanged: (_) => setState(() {}),
     decoration: InputDecoration(
       labelText: widget.messageLabel,
-      counterText: desktop && _body.text.length < 3800 ? '' : null,
+      counterText: _body.text.length < 3800 ? '' : null,
       helperText: _header?.canSend != true && _pending == null
           ? 'Puedes copiar tu borrador.'
           : null,
@@ -312,8 +310,13 @@ class _ConversationViewState extends State<ConversationView>
 
   Widget _composer(bool desktop) => LayoutBuilder(
     builder: (context, constraints) {
-      final inline = desktop && constraints.maxWidth >= 540;
-      final field = _messageField(desktop: desktop);
+      final inline = desktop
+          ? constraints.maxWidth >= 540
+          : constraints.maxWidth >= 300 &&
+                MediaQuery.textScalerOf(context).scale(1) <= 1.3 &&
+                _header?.canSend == true &&
+                _pending == null;
+      final field = _messageField();
       final button = _sendButton();
       return Column(
         mainAxisSize: MainAxisSize.min,
@@ -336,6 +339,62 @@ class _ConversationViewState extends State<ConversationView>
       );
     },
   );
+
+  Widget _mobileEntry(BuildContext context, ConversationEntry entry) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final sender = entry.mine ? 'Tú' : _header?.title ?? 'Respuesta recibida';
+    return Align(
+      alignment: entry.mine ? Alignment.centerRight : Alignment.centerLeft,
+      child: FractionallySizedBox(
+        widthFactor: .86,
+        child: Align(
+          alignment: entry.mine ? Alignment.centerRight : Alignment.centerLeft,
+          child: Container(
+            key: ValueKey(entry.id),
+            margin: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: entry.mine
+                  ? colors.primaryContainer
+                  : colors.surfaceContainerHigh,
+              border: Border.all(color: colors.outlineVariant),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 2,
+              children: [
+                Text(
+                  sender,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: entry.mine
+                        ? colors.onPrimaryContainer
+                        : colors.onSurfaceVariant,
+                  ),
+                ),
+                if (entry.contextLabel case final contextLabel?)
+                  Text(contextLabel, style: theme.textTheme.bodySmall),
+                SelectableText(entry.body, style: theme.textTheme.bodyLarge),
+                Align(
+                  alignment: Alignment.centerRight,
+                  widthFactor: 1,
+                  child: Text(
+                    TimeOfDay.fromDateTime(entry.createdAt.toLocal())
+                        .format(context),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _desktopEntry(BuildContext context, ConversationEntry entry) {
     final theme = Theme.of(context);
@@ -409,18 +468,25 @@ class _ConversationViewState extends State<ConversationView>
 
   Widget _dateDivider(BuildContext context, DateTime date) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 12),
-    child: Row(
-      children: [
-        const Expanded(child: Divider()),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Text(
-            MaterialLocalizations.of(context).formatFullDate(date.toLocal()),
-            style: Theme.of(context).textTheme.labelMedium,
+    child: LayoutBuilder(
+      builder: (context, size) => Row(
+        children: [
+          const Expanded(child: Divider()),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: size.maxWidth * .8),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Text(
+                MaterialLocalizations.of(context)
+                    .formatFullDate(date.toLocal()),
+                style: Theme.of(context).textTheme.labelMedium,
+                textAlign: TextAlign.center,
+              ),
+            ),
           ),
-        ),
-        const Expanded(child: Divider()),
-      ],
+          const Expanded(child: Divider()),
+        ],
+      ),
     ),
   );
 
@@ -461,13 +527,6 @@ class _ConversationViewState extends State<ConversationView>
                         child: const Text('Reintentar consulta'),
                       ),
                     ],
-                    if (!desktop)
-                      Text(
-                        widget.refreshInterval == null
-                            ? 'Actualiza para consultar respuestas.'
-                            : 'Las respuestas se actualizan automáticamente.',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
                     if (_more)
                       TextButton(
                         onPressed: _busy || _sending
@@ -480,50 +539,16 @@ class _ConversationViewState extends State<ConversationView>
                         padding: EdgeInsets.all(24),
                         child: Text('Todavía no hay mensajes.'),
                       ),
-                    if (desktop)
-                      for (final (index, entry) in chronological.indexed) ...[
-                        if (index == 0 ||
-                            !DateUtils.isSameDay(
-                              chronological[index - 1].createdAt.toLocal(),
-                              entry.createdAt.toLocal(),
-                            ))
-                          _dateDivider(context, entry.createdAt),
-                        _desktopEntry(context, entry),
-                      ]
-                    else
-                      for (final entry in chronological)
-                        Align(
-                          alignment: entry.mine
-                              ? Alignment.centerRight
-                              : Alignment.centerLeft,
-                          child: Card(
-                            child: Padding(
-                              padding: const EdgeInsets.all(16),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    entry.mine ? 'Tú' : 'Respuesta recibida',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelLarge,
-                                  ),
-                                  if (entry.contextLabel != null)
-                                    Text(entry.contextLabel!),
-                                  SelectableText(entry.body),
-                                  Text(
-                                    formatAppDateTime(
-                                      entry.createdAt.toLocal(),
-                                    ),
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodySmall,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
+                    for (final (index, entry) in chronological.indexed) ...[
+                      if (index == 0 ||
+                          !DateUtils.isSameDay(
+                            chronological[index - 1].createdAt.toLocal(),
+                            entry.createdAt.toLocal(),
+                          ))
+                        _dateDivider(context, entry.createdAt),
+                      if (desktop) _desktopEntry(context, entry),
+                      if (!desktop) _mobileEntry(context, entry),
+                    ],
                   ],
                 ),
               ),

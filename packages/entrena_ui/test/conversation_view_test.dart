@@ -109,8 +109,26 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    expect(find.text('31-10-2026 11:00'), findsOneWidget);
-    expect(find.text('31-10-2026 12:00'), findsOneWidget);
+    final context = t.element(find.byType(ConversationView));
+    expect(
+      find.text(const TimeOfDay(hour: 11, minute: 0).format(context)),
+      findsOneWidget,
+    );
+    expect(
+      find.text(const TimeOfDay(hour: 12, minute: 0).format(context)),
+      findsOneWidget,
+    );
+    final sent = find.byKey(const ValueKey('2'));
+    final received = find.byKey(const ValueKey('1'));
+    expect(t.getTopLeft(received).dx, lessThan(t.getTopLeft(sent).dx));
+    expect(
+      (t.widget<Container>(sent).decoration! as BoxDecoration).color,
+      Theme.of(context).colorScheme.primaryContainer,
+    );
+    expect(
+      (t.widget<Container>(received).decoration! as BoxDecoration).color,
+      Theme.of(context).colorScheme.surfaceContainerHigh,
+    );
     expect(
       t.getTopLeft(find.text('Mensaje anterior')).dy,
       lessThan(t.getTopLeft(find.text('Último mensaje')).dy),

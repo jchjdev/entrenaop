@@ -55,7 +55,16 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      expect(find.text('27-10-2026 10:01'), findsOneWidget);
+      final context = t.element(find.byType(TrainerStudentConversationPage));
+      final date = DateTime(2026, 10, 27, 10, 1);
+      expect(
+        find.text(MaterialLocalizations.of(context).formatFullDate(date)),
+        findsOneWidget,
+      );
+      expect(
+        find.text(TimeOfDay.fromDateTime(date).format(context)),
+        findsOneWidget,
+      );
       expect(displayed, ['message-1']);
       await t.enterText(find.byType(TextField), 'Tengo una duda de técnica');
       await t.pump(const Duration(seconds: 15));

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../domain/coach_workspace_repository.dart';
+import 'coach_mobile_style.dart';
 import 'coach_pages.dart';
 import 'coach_planning_pages.dart';
 import 'coach_workspace_scope.dart';
@@ -64,12 +65,10 @@ class CoachAssignmentActions extends StatelessWidget {
       );
     }
 
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
+    return CoachActionGrid(
+      actions: [
         if (assignment.canAdapt)
-          OutlinedButton.icon(
+          FilledButton.icon(
             icon: const Icon(Icons.tune),
             label: const Text('Adaptar pauta'),
             onPressed: () =>

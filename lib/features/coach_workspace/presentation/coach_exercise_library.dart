@@ -66,10 +66,11 @@ class _CoachExerciseLibraryPageState extends State<CoachExerciseLibraryPage> {
                   .toList();
         return RefreshIndicator(
           onRefresh: _refresh,
-          child: ListView.builder(
+          child: ListView.separated(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),
             itemCount: rows.length + 1,
+            separatorBuilder: (_, _) => const SizedBox(height: 8),
             itemBuilder: (context, index) {
               if (index == 0) {
                 return Column(
@@ -100,7 +101,6 @@ class _CoachExerciseLibraryPageState extends State<CoachExerciseLibraryPage> {
                         prefixIcon: Icon(Icons.search),
                       ),
                     ),
-                    const SizedBox(height: 12),
                     if (loading) const LinearProgressIndicator(),
                     if (snapshot.hasError) ...[
                       Text(trainerError(snapshot.error!)),
@@ -119,10 +119,9 @@ class _CoachExerciseLibraryPageState extends State<CoachExerciseLibraryPage> {
               final e = rows[index - 1];
               return Card(
                 child: ListTile(
-                  contentPadding: const EdgeInsets.all(12),
                   leading: SizedBox(
-                    width: 48,
-                    height: 48,
+                    width: 40,
+                    height: 40,
                     child: e.imageUrl == null
                         ? const Icon(Icons.fitness_center)
                         : ClipRRect(

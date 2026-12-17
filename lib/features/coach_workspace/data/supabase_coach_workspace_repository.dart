@@ -2,6 +2,7 @@ import 'package:trainer_access/trainer_calendar.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:trainer_access/authenticated_rpc.dart';
 import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/trainer_follow_up_alerts.dart';
 import 'package:trainer_access/trainer_messages.dart';
 import 'package:trainer_access/trainer_technique_inbox.dart';
 import 'package:workout_core/professional_opposition_goal.dart';
@@ -61,6 +62,17 @@ class SupabaseCoachWorkspaceRepository implements CoachWorkspaceRepository {
   Future<List<CoachTechniquePending>> pendingTechnique({
     CoachTechniquePending? before,
   }) => SupabaseTrainerTechniqueInbox(_client, owner).load(before: before);
+
+  @override
+  Future<({List<CoachAssignment> reviews, List<CoachTechniquePending> videos})>
+  followUpAlerts() async {
+    final alerts = await loadTrainerFollowUpAlerts(_client, owner);
+    return (
+      reviews: alerts.reviews.map(_assignment).toList(),
+      videos: alerts.videos,
+    );
+  }
+
   @override
   Future<CoachAccount> account() async {
     final row = await _rpc('get_my_trainer_account_status', {

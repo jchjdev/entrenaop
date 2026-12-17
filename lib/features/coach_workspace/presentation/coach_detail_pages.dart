@@ -14,6 +14,7 @@ import 'package:workout_editor_ui/workout_template_content.dart';
 
 import 'coach_workspace_scope.dart';
 import 'coach_pages.dart';
+import 'coach_mobile_style.dart';
 
 /// Las pautas recibidas se leen con la identidad personal, nunca como su autor.
 class CoachReceivedWorkoutPage extends StatelessWidget {
@@ -81,10 +82,8 @@ class CoachAssignmentPage extends StatelessWidget {
               const SizedBox(height: 12),
               CoachAssignmentActions(assignment: assignment, refresh: refresh),
               const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
+              CoachActionGrid(
+                actions: [
                   OutlinedButton.icon(
                     onPressed: () => context.push(
                       '/coach/technique/${Uri.encodeComponent(assignmentId)}',
@@ -100,38 +99,41 @@ class CoachAssignmentPage extends StatelessWidget {
                       icon: const Icon(Icons.chat_bubble_outline),
                       label: const Text('Conversación'),
                     ),
-                  if (result != null &&
-                      ['completed', 'abandoned'].contains(result['status']))
-                    FilledButton.icon(
-                      onPressed: () async {
-                        await coachTextAction(
-                          context,
-                          title: 'Marcar resultado revisado',
-                          label: 'Nota interna opcional',
-                          explanation: 'Esta nota es privada. Para dar indicaciones al alumno utiliza la conversación.',
-                          initial: review?['private_note'] as String? ?? '',
-                          allowEmpty: true,
-                          save: (operation, text, _) => repo.review(
-                            operation,
-                            assignmentId,
-                            revision,
-                            text,
-                          ),
-                        );
-                        if (context.mounted) {
-                          refresh();
-                          scope.controller.refresh();
-                        }
-                      },
-                      icon: const Icon(Icons.fact_check_outlined),
-                      label: Text(
-                        review?['result_revision'] == revision
-                            ? 'Actualizar revisión'
-                            : 'Marcar revisado',
-                      ),
-                    ),
                 ],
               ),
+              if (result != null &&
+                  ['completed', 'abandoned'].contains(result['status']))
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: FilledButton.icon(
+                    onPressed: () async {
+                      await coachTextAction(
+                        context,
+                        title: 'Marcar resultado revisado',
+                        label: 'Nota interna opcional',
+                        explanation: 'Esta nota es privada. Para dar indicaciones al alumno utiliza la conversación.',
+                        initial: review?['private_note'] as String? ?? '',
+                        allowEmpty: true,
+                        save: (operation, text, _) => repo.review(
+                          operation,
+                          assignmentId,
+                          revision,
+                          text,
+                        ),
+                      );
+                      if (context.mounted) {
+                        refresh();
+                        scope.controller.refresh();
+                      }
+                    },
+                    icon: const Icon(Icons.fact_check_outlined),
+                    label: Text(
+                      review?['result_revision'] == revision
+                          ? 'Actualizar revisión'
+                          : 'Marcar revisado',
+                    ),
+                  ),
+                ),
             ],
           );
           // Una sola lista permite alcanzar el resultado incluso con nombres
@@ -283,13 +285,11 @@ class CoachTechniquePage extends StatelessWidget {
         actions: const [WorkspaceReturnAction()],
       ),
       body: CoachLoad(
+        key: ValueKey(assignmentId),
         load: () => repo.technique(assignmentId),
         builder: (context, clips, refresh) => ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            const Text(
-              'Solo aparecen los vídeos que el alumno comparte de esta sesión.',
-            ),
             if (clips.isEmpty)
               const Padding(
                 padding: EdgeInsets.all(24),
@@ -300,13 +300,16 @@ class CoachTechniquePage extends StatelessWidget {
               ...clips.where((clip) => clip['id'] != initialVideoId),
             ])
               Card(
+                key: ValueKey(clip['id']),
+                margin: const EdgeInsets.only(bottom: 12),
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(14),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 8,
                     children: [
                       Text(
-                        'Vídeo · ${(clip['created_at'] as String).split('T').first}',
+                        'Vídeo · ${coachDate(DateTime.parse(clip['created_at'] as String).toLocal())}',
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       if (clip['status'] == 'ready' && visible)
@@ -314,6 +317,8 @@ class CoachTechniquePage extends StatelessWidget {
                           key: ValueKey(clip['id']),
                           url: clip['playback_url'] as String,
                           source: scope.video,
+                          playOnOpen: true,
+                          maxVideoHeight: 480,
                           onPositionSelected:
                               clip['can_feedback'] == true &&
                                   (clip['feedback_count'] as num? ?? 0) <
@@ -330,15 +335,6 @@ class CoachTechniquePage extends StatelessWidget {
                             'Abre esta pantalla para reproducir el vídeo.',
                           _ => 'El vídeo se está preparando.',
                         }),
-                      if (visible &&
-                          clip['can_feedback'] == true &&
-                          scope.notifications != null)
-                        VideoReadButton(
-                          key: ValueKey('read-${clip['id']}'),
-                          markRead: () => scope.notifications!.videoRead(
-                            clip['id'] as String,
-                          ),
-                        ),
                       for (final feedback in clip['feedback'] as List? ?? [])
                         ListTile(
                           contentPadding: EdgeInsets.zero,
@@ -356,6 +352,21 @@ class CoachTechniquePage extends StatelessWidget {
                           icon: const Icon(Icons.add_comment_outlined),
                           label: const Text('Añadir corrección'),
                         ),
+                      VideoReadButton(
+                        key: ValueKey('read-${clip['id']}'),
+                        seen: clip['seen_by_coach'] == true,
+                        markRead:
+                            visible &&
+                                clip['can_feedback'] == true &&
+                                scope.notifications != null
+                            ? () async {
+                                await scope.notifications!.videoRead(
+                                  clip['id'] as String,
+                                );
+                                await scope.controller.refresh();
+                              }
+                            : null,
+                      ),
                     ],
                   ),
                 ),
