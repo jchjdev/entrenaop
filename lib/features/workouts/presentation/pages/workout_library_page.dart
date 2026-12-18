@@ -5,6 +5,7 @@ import 'package:entrenaop/features/workouts/presentation/bloc/workout_library_st
 import 'package:entrenaop/features/workouts/presentation/widgets/session_creation.dart';
 import 'package:entrenaop/features/workouts/presentation/workout_library_filter.dart';
 import 'package:entrenaop/features/workouts/presentation/widgets/workout_library_search_controls.dart';
+import 'package:entrenaop/features/workouts/presentation/widgets/workout_modality_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -443,11 +444,10 @@ class _WorkoutCard extends StatelessWidget {
                       color: const Color(0x33FF8A50),
                       borderRadius: BorderRadius.circular(13),
                     ),
-                    child: Icon(
-                      workout.isRunning
-                          ? Icons.directions_run_rounded
-                          : Icons.fitness_center_rounded,
-                      color: Color(0xFFFF8A50),
+                    child: WorkoutModalityIcon(
+                      isRunning: workout.isRunning,
+                      isHybrid: workout.isHybrid,
+                      color: const Color(0xFFFF8A50),
                     ),
                   ),
                   const Spacer(),

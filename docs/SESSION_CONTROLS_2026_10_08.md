@@ -562,3 +562,14 @@ Las regresiones cubren cero/ausencia, decimales heredados, RIR de duración no
 confirmable, repeticiones con reloj, corrección de otros datos y ancho estrecho
 con texto ampliado. Aceptación visual en iPhone pendiente. Se conserva STR-035,
 incorporada desde el acuerdo del otro chat, y se implementa mediante UI-048.
+
+## Inicio de sesiones e iconos de modalidad
+
+La vista previa de la biblioteca ofrece «Empezar sesión» para fuerza, carrera y
+sesiones híbridas. En la ejecución, los tramos compatibles conservan el inicio
+con GPS y el registro manual. Las pautas de agenda con acciones directas de
+GPS y registro manual conservan esos accesos. La biblioteca, el selector de
+sesión de agenda y las vistas previas representan fuerza con una pesa, carrera
+con un corredor e híbrida con ambos. La clasificación deriva de los formatos
+de bloque. Un calentamiento o una vuelta a la calma de carrera no hacen que la
+sesión sea híbrida. Los filtros y la navegación del editor mantienen sus criterios.

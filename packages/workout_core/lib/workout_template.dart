@@ -175,6 +175,7 @@ class WorkoutTemplateSummary extends Equatable {
     required this.origin,
     required this.version,
     this.isRunning = false,
+    this.isHybrid = false,
     this.exerciseNames = const [],
   });
 
@@ -185,6 +186,7 @@ class WorkoutTemplateSummary extends Equatable {
   final WorkoutTemplateOrigin origin;
   final int version;
   final bool isRunning;
+  final bool isHybrid;
   final List<String> exerciseNames;
 
   @override
@@ -196,6 +198,7 @@ class WorkoutTemplateSummary extends Equatable {
     origin,
     version,
     isRunning,
+    isHybrid,
     exerciseNames,
   ];
 }

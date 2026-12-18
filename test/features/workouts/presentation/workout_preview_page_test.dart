@@ -10,6 +10,7 @@ import 'package:entrenaop/features/workouts/domain/usecases/get_starter_workout_
 import 'package:entrenaop/features/workouts/domain/usecases/workout_execution_usecases.dart';
 import 'package:entrenaop/features/workouts/presentation/bloc/workout_preview_cubit.dart';
 import 'package:entrenaop/features/workouts/presentation/pages/workout_preview_page.dart';
+import 'package:entrenaop/features/workouts/presentation/widgets/workout_modality_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -376,15 +377,89 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('Registrar resultado'), findsOneWidget);
+    expect(find.text('Empezar sesión'), findsOneWidget);
+    expect(find.text('Registrar resultado'), findsNothing);
+    final modality = find.byType(WorkoutModalityIcon);
     expect(
-      find.text(
-        'Registra después del entrenamiento el resultado real de cada tramo.',
+      find.descendant(
+        of: modality,
+        matching: find.byIcon(Icons.directions_run_rounded),
       ),
       findsOneWidget,
     );
-    expect(find.text('Empezar sesión'), findsNothing);
+    expect(
+      find.descendant(
+        of: modality,
+        matching: find.byIcon(Icons.fitness_center_rounded),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.text(
+        'Durante la sesión puedes usar el GPS del móvil en los tramos compatibles o registrar tus resultados manualmente.',
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('la previa híbrida abre la sesión y muestra corredor y pesa', (
+    tester,
+  ) async {
+    final workout = WorkoutTemplate(
+      id: 'hybrid',
+      name: 'Entrenamiento híbrido',
+      description: null,
+      estimatedDurationMinutes: 45,
+      version: 1,
+      blocks: [_runningWorkout.blocks.first, _circuitWorkout.blocks.first],
+    );
+    final repository = _WorkoutRepository(workout: workout);
+    final cubit = WorkoutPreviewCubit(
+      templateId: workout.id,
+      getWorkoutTemplate: GetWorkoutTemplateUseCase(repository),
+      startExecution: StartWorkoutExecutionUseCase(repository),
+    );
+    addTearDown(cubit.close);
+    await cubit.load();
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => BlocProvider.value(
+            value: cubit,
+            child: const WorkoutPreviewPage(routeBase: '/preview'),
+          ),
+        ),
+        GoRoute(
+          path: '/preview/active/:id',
+          builder: (_, state) =>
+              Text('Ejecución ${state.pathParameters['id']}'),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+    final modality = find.byType(WorkoutModalityIcon);
+    expect(
+      find.descendant(
+        of: modality,
+        matching: find.byIcon(Icons.directions_run_rounded),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: modality,
+        matching: find.byIcon(Icons.fitness_center_rounded),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Empezar sesión'));
+    await tester.pumpAndSettle();
+    expect(repository.starts, 1);
+    expect(find.text('Ejecución execution-1'), findsOneWidget);
   });
 }
 

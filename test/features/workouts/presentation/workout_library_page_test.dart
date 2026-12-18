@@ -100,6 +100,70 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('la biblioteca diferencia los iconos de las tres modalidades', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final repository = _Repository(const [
+      WorkoutTemplateSummary(
+        id: 'strength',
+        name: 'Fuerza',
+        description: null,
+        estimatedDurationMinutes: 20,
+        origin: WorkoutTemplateOrigin.system,
+        version: 1,
+      ),
+      WorkoutTemplateSummary(
+        id: 'running',
+        name: 'Rodaje',
+        description: null,
+        estimatedDurationMinutes: 20,
+        origin: WorkoutTemplateOrigin.system,
+        version: 1,
+        isRunning: true,
+      ),
+      WorkoutTemplateSummary(
+        id: 'hybrid',
+        name: 'Híbrida',
+        description: null,
+        estimatedDurationMinutes: 20,
+        origin: WorkoutTemplateOrigin.system,
+        version: 1,
+        isRunning: true,
+        isHybrid: true,
+      ),
+    ]);
+    final cubit = WorkoutLibraryCubit(
+      getPublicWorkouts: GetPublicWorkoutsUseCase(repository),
+      getPersonalWorkouts: GetPersonalWorkoutsUseCase(repository),
+      duplicatePersonalWorkout: DuplicatePersonalWorkoutUseCase(repository),
+      archivePersonalWorkout: ArchivePersonalWorkoutUseCase(repository),
+    );
+    addTearDown(cubit.close);
+    await cubit.load();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const WorkoutLibraryPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    Finder icon(String title, IconData icon) => find.descendant(
+      of: find.ancestor(of: find.text(title), matching: find.byType(Card)),
+      matching: find.byIcon(icon),
+    );
+    expect(icon('Fuerza', Icons.fitness_center_rounded), findsOneWidget);
+    expect(icon('Fuerza', Icons.directions_run_rounded), findsNothing);
+    expect(icon('Rodaje', Icons.directions_run_rounded), findsOneWidget);
+    expect(icon('Rodaje', Icons.fitness_center_rounded), findsNothing);
+    expect(icon('Híbrida', Icons.directions_run_rounded), findsOneWidget);
+    expect(icon('Híbrida', Icons.fitness_center_rounded), findsOneWidget);
+  });
   testWidgets('Mis sesiones abre directamente el contenido personal', (
     tester,
   ) async {

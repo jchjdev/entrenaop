@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../open_workout_prompt.dart';
+import '../widgets/workout_modality_icon.dart';
 
 class WorkoutPreviewPage extends StatelessWidget {
   const WorkoutPreviewPage({
@@ -81,7 +82,6 @@ class WorkoutPreviewPage extends StatelessWidget {
       bottomNavigationBar: state.workout == null
           ? null
           : _SessionAction(
-              running: _isRunning(state.workout!),
               starting: state.status == WorkoutPreviewStatus.starting,
               failed: state.status == WorkoutPreviewStatus.failure,
               sessionOptions: sessionOptions,
@@ -97,14 +97,13 @@ bool _isRunning(WorkoutTemplate workout) =>
 
 class _SessionAction extends StatelessWidget {
   const _SessionAction({
-    required this.running,
     required this.starting,
     required this.failed,
     this.sessionOptions,
     this.enabled = true,
     this.onGuestStart,
   });
-  final bool running, starting, failed;
+  final bool starting, failed;
   final Widget? sessionOptions;
   final ValueChanged<BuildContext>? onGuestStart;
   final bool enabled;
@@ -153,18 +152,8 @@ class _SessionAction extends StatelessWidget {
                         dimension: 18,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : Icon(
-                        running
-                            ? Icons.edit_note_rounded
-                            : Icons.play_arrow_rounded,
-                      ),
-                label: Text(
-                  starting
-                      ? (running
-                            ? 'Preparando registro…'
-                            : 'Preparando sesión…')
-                      : (running ? 'Registrar resultado' : 'Empezar sesión'),
-                ),
+                    : const Icon(Icons.play_arrow_rounded),
+                label: Text(starting ? 'Preparando sesión…' : 'Empezar sesión'),
               ),
             ],
           ),
@@ -233,7 +222,7 @@ class WorkoutPreviewContent extends StatelessWidget {
                   if (showRecordingInstructions)
                     Text(
                       _isRunning(workout)
-                          ? 'Registra después del entrenamiento el resultado real de cada tramo.'
+                          ? 'Durante la sesión puedes usar el GPS del móvil en los tramos compatibles o registrar tus resultados manualmente.'
                           : 'Comprueba la sesión antes de empezar. Durante el entrenamiento podrás registrar el resultado real de cada serie.',
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: Colors.white54),
@@ -262,9 +251,12 @@ class _Header extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(
-              Icons.fitness_center_rounded,
-              color: Color(0xFFFF8A50),
+            WorkoutModalityIcon(
+              isRunning: _isRunning(workout),
+              isHybrid: isHybridWorkout(
+                workout.blocks.map((block) => block.format),
+              ),
+              color: const Color(0xFFFF8A50),
               size: 36,
             ),
             const SizedBox(height: 14),
@@ -291,7 +283,9 @@ class _Header extends StatelessWidget {
                   ),
                 _InfoChip(
                   icon: Icons.view_agenda_outlined,
-                  label: '${workout.blocks.length} bloques',
+                  label: workout.blocks.length == 1
+                      ? '1 bloque'
+                      : '${workout.blocks.length} bloques',
                 ),
                 _InfoChip(
                   icon: Icons.history_rounded,

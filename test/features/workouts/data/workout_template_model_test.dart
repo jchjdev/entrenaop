@@ -190,6 +190,26 @@ void main() {
     });
 
     expect(summary.isRunning, isTrue);
+    expect(summary.isHybrid, isFalse);
+  });
+
+  test('el resumen distingue carrera con calentamiento y sesión híbrida', () {
+    WorkoutTemplateSummary summary(List<String> formats) =>
+        WorkoutTemplateSummaryModel.fromJson({
+          'id': 'session',
+          'name': 'Sesión de prueba',
+          'origin': 'user',
+          'version': 1,
+          'workout_blocks': [
+            for (final format in formats) {'format': format},
+          ],
+        });
+
+    expect(summary(['warm_up', 'running', 'cool_down']).isHybrid, isFalse);
+    expect(summary(['straight_sets']).isRunning, isFalse);
+    final hybrid = summary(['warm_up', 'running', 'amrap']);
+    expect(hybrid.isRunning, isTrue);
+    expect(hybrid.isHybrid, isTrue);
   });
 
   test('ordena una ejecución y localiza la siguiente serie pendiente', () {

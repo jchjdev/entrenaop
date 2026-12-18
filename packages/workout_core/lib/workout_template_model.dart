@@ -112,19 +112,24 @@ class WorkoutTemplateModel {
   static double? _doubleOrNull(Object? value) =>
       value == null ? null : (value as num).toDouble();
 
-  static WorkoutBlockFormat _formatFromJson(String value) => switch (value) {
-    'straight_sets' => WorkoutBlockFormat.straightSets,
-    'circuit' => WorkoutBlockFormat.circuit,
-    'superset' => WorkoutBlockFormat.superset,
-    'intervals' => WorkoutBlockFormat.intervals,
-    'emom' => WorkoutBlockFormat.emom,
-    'amrap' => WorkoutBlockFormat.amrap,
-    'tabata' => WorkoutBlockFormat.tabata,
-    'running' => WorkoutBlockFormat.running,
-    'warm_up' => WorkoutBlockFormat.warmUp,
-    'cool_down' => WorkoutBlockFormat.coolDown,
-    _ => throw FormatException('Formato de bloque desconocido: $value'),
-  };
+  static WorkoutBlockFormat _formatFromJson(String value) =>
+      _knownFormatFromJson(value) ??
+      (throw FormatException('Formato de bloque desconocido: $value'));
+
+  static WorkoutBlockFormat? _knownFormatFromJson(Object? value) =>
+      switch (value) {
+        'straight_sets' => WorkoutBlockFormat.straightSets,
+        'circuit' => WorkoutBlockFormat.circuit,
+        'superset' => WorkoutBlockFormat.superset,
+        'intervals' => WorkoutBlockFormat.intervals,
+        'emom' => WorkoutBlockFormat.emom,
+        'amrap' => WorkoutBlockFormat.amrap,
+        'tabata' => WorkoutBlockFormat.tabata,
+        'running' => WorkoutBlockFormat.running,
+        'warm_up' => WorkoutBlockFormat.warmUp,
+        'cool_down' => WorkoutBlockFormat.coolDown,
+        _ => null,
+      };
 
   static RunningRecoveryType? _recoveryType(Object? value) => switch (value) {
     null => null,
@@ -138,32 +143,38 @@ class WorkoutTemplateModel {
 class WorkoutTemplateSummaryModel {
   const WorkoutTemplateSummaryModel._();
 
-  static WorkoutTemplateSummary fromJson(Map<String, dynamic> json) =>
-      WorkoutTemplateSummary(
-        id: json['id'] as String,
-        name: json['name'] as String,
-        description: json['description'] as String?,
-        estimatedDurationMinutes: json['estimated_duration_minutes'] as int?,
-        origin: switch (json['origin'] as String) {
-          'system' => WorkoutTemplateOrigin.system,
-          'user' => WorkoutTemplateOrigin.user,
-          'coach' => WorkoutTemplateOrigin.coach,
-          'algorithm' => WorkoutTemplateOrigin.algorithm,
-          final value => throw FormatException(
-            'Origen de sesión desconocido: $value',
-          ),
-        },
-        version: json['version'] as int,
-        isRunning: ((json['workout_blocks'] as List?) ?? const []).any(
-          (block) => (block as Map)['format'] == 'running',
+  static WorkoutTemplateSummary fromJson(Map<String, dynamic> json) {
+    final blocks = (json['workout_blocks'] as List? ?? const []).cast<Map>();
+    final formats = blocks
+        .map(
+          (block) => WorkoutTemplateModel._knownFormatFromJson(block['format']),
+        )
+        .whereType<WorkoutBlockFormat>()
+        .toSet();
+    return WorkoutTemplateSummary(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      description: json['description'] as String?,
+      estimatedDurationMinutes: json['estimated_duration_minutes'] as int?,
+      origin: switch (json['origin'] as String) {
+        'system' => WorkoutTemplateOrigin.system,
+        'user' => WorkoutTemplateOrigin.user,
+        'coach' => WorkoutTemplateOrigin.coach,
+        'algorithm' => WorkoutTemplateOrigin.algorithm,
+        final value => throw FormatException(
+          'Origen de sesión desconocido: $value',
         ),
-        exerciseNames: {
-          for (final block in (json['workout_blocks'] as List? ?? const []))
-            for (final item
-                in ((block as Map)['workout_items'] as List? ?? const []))
-              if ((item as Map)['exercises'] case final Map exercise)
-                if (exercise['name'] case final String name)
-                  if (name.trim().isNotEmpty) name.trim(),
-        }.toList(growable: false),
-      );
+      },
+      version: json['version'] as int,
+      isRunning: formats.contains(WorkoutBlockFormat.running),
+      isHybrid: isHybridWorkout(formats),
+      exerciseNames: {
+        for (final block in blocks)
+          for (final item in (block['workout_items'] as List? ?? const []))
+            if ((item as Map)['exercises'] case final Map exercise)
+              if (exercise['name'] case final String name)
+                if (name.trim().isNotEmpty) name.trim(),
+      }.toList(growable: false),
+    );
+  }
 }

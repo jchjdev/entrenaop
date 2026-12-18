@@ -9,6 +9,7 @@ import 'package:entrenaop/features/workout_schedule/presentation/bloc/workout_sc
 import 'package:entrenaop/features/workouts/domain/entities/workout_template.dart';
 import 'package:entrenaop/features/workouts/presentation/open_workout_prompt.dart';
 import 'package:entrenaop/features/workouts/presentation/widgets/workout_library_search_controls.dart';
+import 'package:entrenaop/features/workouts/presentation/widgets/workout_modality_icon.dart';
 import 'package:entrenaop/features/workouts/presentation/workout_library_filter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
@@ -916,9 +917,10 @@ class _TemplateTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: ListTile(
-        leading: const Icon(
-          Icons.fitness_center_rounded,
-          color: Color(0xFFFF8A50),
+        leading: WorkoutModalityIcon(
+          isRunning: template.isRunning,
+          isHybrid: template.isHybrid,
+          color: const Color(0xFFFF8A50),
         ),
         title: Text(template.name),
         subtitle: Text(

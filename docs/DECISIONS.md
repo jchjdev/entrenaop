@@ -1,5 +1,12 @@
 # Registro de decisiones vigentes
 
+**Inicio de sesiones e icono de modalidad · 18/12/2026.** Javier confirma
+que el texto de inicio debe reflejar que carrera también se puede entrenar
+con el GPS del móvil. La previa de biblioteca usa «Empezar sesión» en las
+tres modalidades. El registro manual y el inicio con móvil siguen disponibles
+en el ejecutor. El icono indica fuerza, carrera o ambas en una sesión híbrida.
+[Recorrido](SESSION_CONTROLS_2026_10_08.md#inicio-de-sesiones-e-iconos-de-modalidad).
+
 **Composición de Preparador en la app del deportista · 17/12/2026.** Javier
 señala tamaños dispares y saltos entre los filtros. Resumen y Avisos comparten
 un selector fijo al principio. Seleccionar una categoría mantiene la posición
