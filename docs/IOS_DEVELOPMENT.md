@@ -6,6 +6,33 @@ Las versiones de ensayo que Javier recibe en su iPhone se distribuyen por
 TestFlight interno. La 113 se instaló directamente desde el Mac mini para
 verificarla y quedó sin enviar a Apple por indicación de Javier.
 
+## Firma de TestFlight con la sesión gráfica desbloqueada · 19/12/2026
+
+El Mac mini tenía Xcode 27.0 y llevaba encendido desde las 10:04. La 124 se
+subió correctamente a las 10:41. A las 11:30 se bloqueó la pantalla y a las
+12:38, durante el Archive de la 125, Xcode informó `missing Xcode-Username` al
+leer sus credenciales. En ese mismo intervalo, el registro de seguridad
+contiene tres errores `-25308` de acceso al llavero bloqueado
+([explicación de Apple](https://developer.apple.com/forums/thread/724013)).
+La exportación posterior devolvió `No Accounts`. El registro de energía
+confirma que el Mac permaneció encendido. Existe un
+[informe del mismo fallo en Xcode 27](https://idvork.in/apple-bugs) con la
+sesión bloqueada. Los registros del Mac son compatibles con ese problema.
+
+Para cada Archive firmado, exportación de IPA y subida desde el Mac, ejecutar
+`python3 tools/xcodebuild_signing.py` seguido de los argumentos que recibiría
+`xcodebuild`. El helper comprueba la sesión de consola activa y desbloqueada
+antes de iniciar Xcode. Mantiene activa la pantalla mediante `caffeinate`
+durante esa ejecución y vuelve a comprobar el bloqueo antes de firmar. No
+cambia los ajustes permanentes de reposo ni del llavero. Si la sesión está
+bloqueada, el proceso termina con código 75. Si Xcode ya perdió la cuenta,
+Javier debe volver a iniciar sesión antes del siguiente intento. Un bloqueo
+manual durante la firma sigue siendo posible.
+
+El helper se utiliza desde la sesión gráfica del Mac, también si se inicia el
+trabajo por SSH mediante `launchctl` en el dominio `gui`. El archivo de la 125
+se conserva para reintentar la distribución sin repetir la compilación.
+
 ## Push en TestFlight interno
 
 El 12/12/2026 se comprueba que Push Notifications y HealthKit están activados
@@ -18,13 +45,14 @@ esa app en Firebase y preparar la compilación `1.43.0+92` desde la raíz.
 
 ```bash
 bash tools/prepare_iphone_dev.sh --push-plist "$HOME/Downloads/GoogleService-Info.plist"
-xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
+python3 tools/xcodebuild_signing.py -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
   -destination 'generic/platform=iOS' -archivePath build/ios/EntrenaOP-Push-Dev.xcarchive \
   -allowProvisioningUpdates \
   ENTRENAOP_RELEASE_ENTITLEMENTS=Runner/RunnerTestFlightPush.entitlements archive
 ```
 
-Exportar primero la IPA con el método App Store Connect. Comprobar en la IPA
+Exportar primero la IPA con el método App Store Connect, utilizando el mismo
+helper de firma en la exportación y en la subida. Comprobar en la IPA
 firmada para distribución la versión `1.43.0 (92)`, el permiso
 `aps-environment=production` y los permisos de Salud. El archivo local puede
 tener la firma de desarrollo hasta que Xcode lo vuelva a firmar para
