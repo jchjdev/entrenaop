@@ -10,10 +10,10 @@ class ToolClockPlan {
   ToolClockPlan({
     required this.mode,
     required this.label,
-    required int preparation,
-    required int work,
-    required int rest,
-    required int rounds,
+    required this.preparation,
+    required this.work,
+    required this.rest,
+    required this.rounds,
     required this.totalSeconds,
   }) {
     if (mode == 'stopwatch') return;
@@ -53,6 +53,10 @@ class ToolClockPlan {
 
   final String mode;
   final String label;
+  final int preparation;
+  final int work;
+  final int rest;
+  final int rounds;
   final int totalSeconds;
   final events = <Map<String, Object?>>[];
 
@@ -70,6 +74,13 @@ class ToolClockPlan {
         'elapsed': elapsed.inMilliseconds,
         'sound': preferences.soundEnabled,
         'haptics': preferences.hapticsEnabled,
+        if (mode == 'intervals')
+          'intervals': {
+            'preparation': preparation,
+            'work': work,
+            'rest': rest,
+            'rounds': rounds,
+          },
         'events': events,
       });
 }

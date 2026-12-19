@@ -31,4 +31,30 @@ class RunnerTests: XCTestCase {
   func testUnknownCueIsRejected() {
     XCTAssertThrowsError(try WorkoutVibration.pattern(for: "unknown"))
   }
+
+  func testIntervalProgressUsesWholeScheduleEvenAfterPreparation() throws {
+    let start = Date(timeIntervalSince1970: 0)
+    let plan = ToolClockIntervals(preparation: 3, work: 10, rest: 20, rounds: 8)
+    XCTAssertEqual(plan.workInterval(round: 1, startingAt: start),
+                   start.addingTimeInterval(3)...start.addingTimeInterval(13))
+    XCTAssertEqual(plan.restInterval(round: 1, startingAt: start),
+                   start.addingTimeInterval(13)...start.addingTimeInterval(33))
+    XCTAssertEqual(plan.workInterval(round: 4, startingAt: start),
+                   start.addingTimeInterval(93)...start.addingTimeInterval(103))
+    XCTAssertEqual(plan.workInterval(round: 8, startingAt: start).upperBound,
+                   start.addingTimeInterval(223))
+    XCTAssertNil(plan.restInterval(round: 8, startingAt: start))
+
+    let restored = try JSONDecoder().decode(ToolClockIntervals.self, from: JSONEncoder().encode(plan))
+    XCTAssertEqual(restored, plan)
+  }
+
+  func testIntervalProgressWithoutRest() {
+    let start = Date(timeIntervalSince1970: 0)
+    let plan = ToolClockIntervals(preparation: 0, work: 15, rest: 0, rounds: 3)
+    XCTAssertEqual(plan.workInterval(round: 2, startingAt: start),
+                   start.addingTimeInterval(15)...start.addingTimeInterval(30))
+    XCTAssertNil(plan.restInterval(round: 1, startingAt: start))
+    XCTAssertNil(plan.restInterval(round: 3, startingAt: start))
+  }
 }

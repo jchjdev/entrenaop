@@ -250,6 +250,12 @@ void main() {
       ) as Map<String, dynamic>;
       final events = (data['events'] as List).cast<Map<String, dynamic>>();
       expect(data['total'], 80000);
+      expect(data['intervals'], {
+        'preparation': 0,
+        'work': 20,
+        'rest': 10,
+        'rounds': 3,
+      });
       expect(
         events
             .where((event) => event['phase'] != null)

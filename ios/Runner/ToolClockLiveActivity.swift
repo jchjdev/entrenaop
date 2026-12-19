@@ -20,6 +20,7 @@ final class ToolClockLiveActivity {
     let elapsed: Int
     var sound: Bool
     var haptics: Bool
+    let intervals: ToolClockIntervals?
     let events: [Event]
   }
 
@@ -136,13 +137,11 @@ final class ToolClockLiveActivity {
     let now = Date()
     let start = now.addingTimeInterval(-Double(milliseconds) / 1000)
     let totalEnd = plan.mode == "stopwatch" ? nil : start.addingTimeInterval(Double(plan.total) / 1000)
-    let phase = plan.events.last(where: { $0.at <= milliseconds && $0.phase != nil })?.phase
-    let next = plan.events.first(where: { $0.at > milliseconds && $0.phase != nil })
-    let phaseEnd = next.map { start.addingTimeInterval(Double($0.at) / 1000) }
+    // La tarjeta recibe la tanda completa: el sistema dibuja sus progresos por fecha
+    // aunque la app esté suspendida. Las transiciones siguen llegando como avisos.
     let state = ToolClockActivityAttributes.ContentState(
-      startedAt: start, totalEndsAt: totalEnd, phase: phase,
-      phaseEndsAt: phaseEnd, publishedAt: now)
-    let content = ActivityContent(state: state, staleDate: phaseEnd ?? totalEnd)
+      startedAt: start, totalEndsAt: totalEnd, intervals: plan.intervals)
+    let content = ActivityContent(state: state, staleDate: totalEnd)
     enqueueActivity {
       if let current = self.activity as? Activity<ToolClockActivityAttributes>,
         current.activityState == .active || current.activityState == .stale {

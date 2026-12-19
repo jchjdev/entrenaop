@@ -1,5 +1,11 @@
 # Registro de decisiones vigentes
 
+**Fases de intervalos en el bloqueo del iPhone · 19/12/2026.** Javier confirma
+que los avisos avanzan pero la tarjeta de la 125 conserva la ronda inicial a
+cero. La actividad representa el total y los tramos programados con contadores
+nativos por fecha, sin depender de un cambio de texto cuando iOS suspende la
+app. [Reloj con pantalla bloqueada](ATHLETE_TRAINER_NAVIGATION_2026_10_22.md#reloj-con-pantalla-bloqueada).
+
 **Autenticación de distribución iOS · 19/12/2026.** Javier autoriza una
 clave de equipo de App Store Connect con rol Administración para estabilizar
 la firma y subida desde el Mac mini. Se revoca la clave de Desarrollador tras

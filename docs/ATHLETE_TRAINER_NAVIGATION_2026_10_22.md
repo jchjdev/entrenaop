@@ -151,14 +151,34 @@ los avisos pendientes. En Android un servicio iniciado por el usuario mantiene
 la notificación y anuncia cambios de ronda y fase, con los mismos sonidos y
 preferencias del Reloj. Al terminar libera el servicio y el bloqueo parcial.
 En iOS 16.2 o posterior, ActivityKit presenta el cronómetro o la cuenta atrás
-total en el bloqueo y la Dynamic Island. El tramo actual se muestra mientras
-sus datos siguen vigentes. Cuando iOS suspende la app, las notificaciones locales
-anuncian los cambios de fase y la cuenta principal sigue funcionando de forma
-autónoma. Se priorizan las transiciones y el final dentro del límite de 64
+total en el bloqueo y la Dynamic Island. Javier comprueba con la 125 que, pese
+a recibir los avisos correctamente, el texto de la ronda queda congelado al
+suspenderse la app. A partir de la 126 la tarjeta recibe las fechas de toda la
+tanda. Para hasta diez rondas muestra los progresos y cuentas de cada trabajo
+y descanso, que iOS representa con temporizadores nativos; las tandas más
+largas muestran el progreso total. Las rondas completadas llegan a cero y las
+pendientes esperan su fecha de inicio. El texto fijo indica la composición de
+la tanda. Las notificaciones locales anuncian los cambios exactos de fase
+cualquiera que sea el número de rondas. Apple no garantiza actualizaciones de
+texto arbitrario durante la suspensión; se conserva el funcionamiento local
+y se evita depender de notificaciones push o servicios de ejecución ajenos al
+reloj. [ActivityKit](https://developer.apple.com/documentation/activitykit/displaying-live-data-with-live-activities).
+Se priorizan las transiciones y el final dentro del límite de 64
 avisos pendientes del sistema. El sonido y la vibración de esos avisos dependen
 de las preferencias y los permisos del sistema. Javier confirma en el iPhone
 con la 124 que aparece el tiempo total y recibe avisos fuera de la app. La
-comprobación física de Android queda pendiente.
+comprobación física de la nueva representación y de Android queda pendiente.
+
+Para la 126 se verifica el widget real y el servicio Swift con el SDK iOS de
+Xcode 27. Un contenedor de prueba independiente inicia ocho rondas de 10 s de
+trabajo y 10 s de descanso, abre el centro de notificaciones y deja la app en
+segundo plano sin enviar actualizaciones a ActivityKit. La prueba visual pasa:
+el total desciende de 2:19 a 2:06 y a 1:56, y los contadores de las fases
+completadas aumentan a cada captura. Se observa el descanso de la primera
+ronda y el trabajo y descanso de la segunda avanzar. Los cálculos de fechas
+incluyen preparación, descanso cero y omisión del último descanso. La prueba
+del simulador no acredita todavía el comportamiento físico del iPhone de Javier.
+Análisis Flutter sin incidencias, 1.996 pruebas correctas y una omisión previa.
 
 ## Favoritos, herramientas y presentación · 02/11/2026
 

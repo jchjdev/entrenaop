@@ -22,8 +22,9 @@ struct ToolClockWidget: Widget {
             .foregroundStyle(orange)
             .frame(width: 150, alignment: .leading)
           Spacer()
-          phase(context)
+          intervalDetails(context)
         }
+        roundProgress(context)
       }
       .padding(.horizontal, 16)
       .padding(.vertical, 12)
@@ -40,7 +41,10 @@ struct ToolClockWidget: Widget {
             .font(.headline).foregroundStyle(orange)
         }
         DynamicIslandExpandedRegion(.bottom) {
-          phase(context)
+          VStack(alignment: .leading, spacing: 6) {
+            intervalDetails(context)
+            roundProgress(context)
+          }
         }
       } compactLeading: {
         Image(systemName: icon(context))
@@ -69,19 +73,83 @@ struct ToolClockWidget: Widget {
   }
 
   @ViewBuilder
-  private func phase(_ context: ActivityViewContext<ToolClockActivityAttributes>) -> some View {
-    // Al vencer la fase, el reloj total sigue siendo fiable sin otro update.
-    if let end = context.state.totalEndsAt, end <= Date() {
-      Text("Terminado").font(.caption.weight(.semibold))
-    } else if !context.isStale, let name = context.state.phase, let end = context.state.phaseEndsAt,
-      end > context.state.publishedAt {
+  private func intervalDetails(_ context: ActivityViewContext<ToolClockActivityAttributes>) -> some View {
+    if let intervals = context.state.intervals {
       VStack(alignment: .trailing, spacing: 3) {
-        Text(name).font(.caption.weight(.semibold)).lineLimit(2)
-        WorkoutCountdown(interval: context.state.publishedAt...end)
-          .font(.headline).frame(width: 74, alignment: .trailing)
+        Text(intervals.rounds == 1 ? "1 ronda" : "\(intervals.rounds) rondas")
+          .font(.headline)
+        Text("Trabajo · \(duration(intervals.work))")
+          .font(.caption).foregroundStyle(orange)
+        if intervals.rest > 0, intervals.rounds > 1 {
+          Text("Descanso · \(duration(intervals.rest))")
+            .font(.caption).foregroundStyle(.white.opacity(0.75))
+        }
       }
-    } else if context.attributes.mode == "intervals" {
-      Text("Cambios de fase por aviso").font(.caption).foregroundStyle(.white.opacity(0.75))
     }
+  }
+
+  @ViewBuilder
+  private func roundProgress(_ context: ActivityViewContext<ToolClockActivityAttributes>) -> some View {
+    if let intervals = context.state.intervals,
+      intervals.rounds > 0, intervals.work > 0, intervals.rest >= 0 {
+      if intervals.rounds <= 10 {
+        // Cada tramo tiene un progreso nativo independiente. El sistema lo llena
+        // al llegar a sus fechas, incluso sin ejecutar la app en segundo plano.
+        HStack(spacing: 5) {
+          ForEach(1...intervals.rounds, id: \.self) { round in
+            let work = intervals.workInterval(round: round, startingAt: context.state.startedAt)
+            let rest = intervals.restInterval(round: round, startingAt: context.state.startedAt)
+            VStack(spacing: 3) {
+              Text("\(round)").font(.caption2).foregroundStyle(.white.opacity(0.75))
+                .accessibilityLabel("Ronda \(round)")
+              HStack(spacing: 2) {
+                timedProgress(work, color: orange)
+                if let rest = rest {
+                  timedProgress(rest, color: .white.opacity(0.75))
+                }
+              }
+              phaseTime(work, color: orange)
+              if intervals.rest > 0, intervals.rounds > 1 {
+                if let rest = rest {
+                  phaseTime(rest, color: .white.opacity(0.75))
+                } else {
+                  Text("—").font(.caption2).foregroundStyle(.white.opacity(0.55))
+                }
+              }
+            }
+            .accessibilityElement(children: .combine)
+            .frame(maxWidth: .infinity)
+          }
+        }
+      } else if let end = context.state.totalEndsAt, end > context.state.startedAt {
+        timedProgress(context.state.startedAt...end, color: orange)
+          .accessibilityLabel("Progreso de la tanda")
+      }
+    }
+  }
+
+  private func phaseTime(_ interval: ClosedRange<Date>, color: Color) -> some View {
+    Text(timerInterval: interval, countsDown: true, showsHours: false)
+      .font(.system(size: 10, weight: .semibold, design: .monospaced))
+      .lineLimit(1)
+      .minimumScaleFactor(0.65)
+      .multilineTextAlignment(.center)
+      .foregroundStyle(color)
+      .frame(maxWidth: .infinity)
+  }
+
+  private func timedProgress(_ interval: ClosedRange<Date>, color: Color) -> some View {
+    ProgressView(timerInterval: interval, countsDown: false) {
+      EmptyView()
+    } currentValueLabel: {
+      EmptyView()
+    }
+    .progressViewStyle(.linear)
+    .tint(color)
+  }
+
+  private func duration(_ seconds: Int) -> String {
+    if seconds < 60 { return "\(seconds) s" }
+    return "\(seconds / 60):" + String(format: "%02d", seconds % 60)
   }
 }
