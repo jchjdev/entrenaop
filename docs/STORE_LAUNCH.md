@@ -20,8 +20,8 @@ además los programas y los vídeos de ejercicios pendientes de completar.
   del acuerdo y de las verificaciones en App Store Connect.
   [Acuerdo de apps de pago](https://developer.apple.com/help/app-store-connect/manage-agreements/sign-and-update-agreements).
 - Google Play: Javier ha configurado la cuenta de comercio y comunica que queda
-  pendiente el ingreso de verificación del banco. Su confirmación sigue a cargo
-  del titular.
+  pendiente el ingreso de verificación del banco. El perfil de pagos lo
+  confirma como pendiente de verificar. Su confirmación corresponde al titular.
   [Perfil de pagos de Play](https://support.google.com/googleplay/android-developer/answer/3092739).
   La cuenta personal se registró en noviembre de 2026. Para solicitar acceso a
   producción, Google exige una prueba cerrada con al menos 12 probadores
@@ -31,8 +31,24 @@ además los programas y los vídeos de ejercicios pendientes de completar.
 - RevenueCat: tras autorización de Javier se añade al proyecto existente
   `bb91cf72` la app `EntrenaOP (App Store)`, identificador `appa5af2c7046`, con
   una clave específica de compras. El panel confirma **Valid credentials**.
-  La conexión Android (cuenta de servicio), los productos nativos y la
-  comprobación de compras en sandbox siguen pendientes. No se activan ventas.
+  Se añade también `EntrenaOP (Play Store)`, identificador `app4dde1c5557`, con
+  el package oficial `com.entrenaOp.entrenaop`. Javier autoriza el proyecto
+  dedicado `entrenaop-billing`, con Google Play Android Developer API, Google
+  Play Developer Reporting API y Pub/Sub habilitadas. La cuenta de servicio
+  `revenuecat-play` está activa en Play Console y tiene acceso exclusivo a
+  EntrenaOP: información de la app, datos financieros, pedidos y suscripciones.
+  En Cloud dispone de los roles de editor de Pub/Sub y visualizador de Monitoring
+  en ese proyecto. El publicador oficial de Google Play se autoriza únicamente
+  sobre `Play-Store-Notifications`. Play Console remite las notificaciones de
+  suscripciones y compras anuladas a ese tema; RevenueCat confirma **Connected
+  to Google** y recepción de la prueba a las 19:51 UTC del 19/12/2026. La
+  validación inicial de credenciales de Play rechazó consultar suscripciones y
+  permitía leer ambos catálogos; la comprobación posterior muestra **Valid
+  credentials**. No fue necesario ampliar los permisos a toda la cuenta.
+  [Configuración oficial](https://www.revenuecat.com/docs/service-credentials/creating-play-service-credentials),
+  [notificaciones](https://www.revenuecat.com/docs/platform-resources/server-notifications/google-server-notifications).
+  Quedan los productos nativos, notificaciones de Apple, configuración del
+  cliente y comprobación de compras en sandbox. No se activan ventas.
 - Código: `AppConfig` e inyección siguen usando la clave RevenueCat Test Store.
   `ProPurchaseConfiguration` habilita esa prueba únicamente en móvil debug Dev.
   Las compilaciones de las tiendas conservan las compras deshabilitadas. El

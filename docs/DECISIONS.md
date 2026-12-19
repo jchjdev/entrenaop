@@ -1,5 +1,15 @@
 # Registro de decisiones vigentes
 
+**Conexión de las tiendas con RevenueCat · 19/12/2026.** Javier autoriza
+conectar Apple y Google Play al proyecto RevenueCat existente y crear un
+proyecto de Google Cloud dedicado a compras, `entrenaop-billing`. La cuenta
+de servicio de Play queda limitada a EntrenaOP y los permisos de Pub/Sub y
+supervisión se circunscriben al nuevo proyecto. Ambos proveedores muestran
+credenciales válidas y el evento de prueba de Google llega a RevenueCat.
+Se mantiene la autorización de Pro en Supabase y el alcance de pruebas;
+los productos, la configuración nativa del cliente y los cobros reales
+siguen pendientes. [Estado y verificación](STORE_LAUNCH.md#pagos-de-la-app-del-deportista).
+
 **Beta externa tras validar los intervalos · 19/12/2026.** Javier confirma que
 la 126 funciona correctamente y solicita pasar esa misma entrega a las
 pruebas externas de TestFlight. Se mantiene la versión visible `1.52.2` y se
