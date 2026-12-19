@@ -118,6 +118,12 @@ en el proyecto. [ActivityKit](https://developer.apple.com/documentation/activity
 
 ## TestFlight externo por invitación
 
+Javier confirma el funcionamiento de la 126 (`1.52.2`) el 19/12/2026 y solicita
+la distribución externa. Se prepara `1.52.2+127` con el código funcional de la
+126 y los servicios Dev. Se aumenta únicamente la compilación, pues la 126
+se distribuyó con `testFlightInternalTestingOnly=true`. La 127 se prepara con
+esa opción a `false` para el grupo externo de prueba existente.
+
 La compilación `1.51.2+116` utiliza el mismo código de la `1.51.2+115` interna,
 incluida la edición de sesiones antes de pautar desde el móvil. Se prepara
 con los servicios Dev y la opción de distribución externa activada para

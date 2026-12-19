@@ -1,5 +1,11 @@
 # Registro de decisiones vigentes
 
+**Beta externa tras validar los intervalos · 19/12/2026.** Javier confirma que
+la 126 funciona correctamente y solicita pasar esa misma entrega a las
+pruebas externas de TestFlight. Se mantiene la versión visible `1.52.2` y se
+prepara la compilación 127 con los servicios Dev y distribución externa.
+[Distribución iOS](IOS_DEVELOPMENT.md#testflight-externo-por-invitación).
+
 **Pruebas locales y publicaciones móviles agrupadas · 19/12/2026.** Javier
 confirma que las correcciones pequeñas deben probarse en Xcode, Android Studio
 o Flutter y que las pruebas internas en TestFlight y Google Play se preparan
