@@ -209,6 +209,8 @@ funcionales y la compilación distingue sus binarios; la regla queda en AGENTS.
 Las siguientes correcciones incrementan parche y compilación, las funcionalidades
 incrementan menor y compilación. La versión del dispositivo cambia al compilar e
 instalar; no se alteran archivos iOS generados ni se inventa una instalación.
+Este criterio histórico de numeración por cambio se actualiza el 19/12/2026
+con el [flujo de pruebas agrupadas](APP_BUILD_IDENTITY.md#flujo-de-pruebas-y-versiones--19122026).
 
 El pie de contacto de Privacidad/Condiciones muestra «Equipo de ayuda de
 EntrenaOP» con `ayuda@entrenaop.es`. Se retira el apartado Promociones de

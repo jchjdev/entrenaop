@@ -2,9 +2,17 @@
 
 ## Canal habitual del iPhone de Javier
 
-Las versiones de ensayo que Javier recibe en su iPhone se distribuyen por
-TestFlight interno. La 113 se instaló directamente desde el Mac mini para
-verificarla y quedó sin enviar a Apple por indicación de Javier.
+Desde el acuerdo del 19/12/2026, los cambios pequeños se prueban primero
+localmente en Xcode (simulador o iPhone conectado con firma compatible).
+Las entregas verificadas se agrupan en TestFlight interno y se conserva la
+distribución externa para versiones estables acordadas. Las pruebas que
+requieren la firma de distribución o un iPhone no accesible localmente pueden
+justificar otra entrega interna. [Flujo e identidad](APP_BUILD_IDENTITY.md#flujo-de-pruebas-y-versiones--19122026).
+
+La 113 se instaló directamente desde el Mac mini para verificarla y quedó sin
+enviar a Apple por indicación de Javier. La 126 (`1.52.2`) queda como punto de
+partida del nuevo flujo, publicada en las dos pruebas internas y con la firma
+y subida de iOS verificadas mediante la API de App Store Connect.
 
 ## Distribución interna con la API de App Store Connect · 19/12/2026
 

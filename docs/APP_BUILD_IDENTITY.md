@@ -28,18 +28,47 @@ Este tramo no incorpora un servicio remoto de actualizaciones.
 
 ## Verificar una actualización en el móvil
 
-1. Comparar la línea `version:` de `pubspec.yaml` con la de partida. Un cambio
-   funcional lleva un incremento menor o de parche según su alcance y un
-   número de compilación superior. El código y ambos números se guardan juntos.
-2. Compilar la revisión acordada para cada plataforma. En Android, comprobar el
+### Flujo de pruebas y versiones · 19/12/2026
+
+Javier acuerda agrupar las publicaciones móviles a partir de `1.52.2+126`.
+Los cambios pequeños se guardan en Git y se prueban localmente con Xcode,
+Android Studio o Flutter en los dispositivos de desarrollo accesibles y en el
+simulador cuando proceda. La identidad de la revisión y la fecha de preparación
+permiten distinguir iteraciones locales aunque compartan versión y compilación.
+
+Cuando un conjunto de cambios esté comprobado, preparar una entrega en
+TestFlight y Google Play internos. También se puede distribuir antes si una
+prueba necesita específicamente las condiciones de la tienda, como la firma
+de distribución o los avisos push, o si el dispositivo está fuera del alcance
+de las instalaciones locales. Las pruebas externas se reservan para entregas
+estables acordadas con Javier.
+
+En `pubspec.yaml`, incrementar la versión visible por bloque funcional o de
+correcciones. Las iteraciones internas de ese bloque pueden compartirla, por
+ejemplo `1.52.3+127` y `1.52.3+128`. Cada nueva compilación de tienda utiliza un
+número superior al publicado anteriormente. Los cambios cotidianos y las
+pruebas locales pueden conservar los números de la última entrega e
+identificarse por su revisión. Conservar el historial de TestFlight, cuyas
+compilaciones dejan de estar disponibles para pruebas después de 90 días.
+[TestFlight](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/).
+
+### Comprobaciones de identidad
+
+1. Para una entrega en tienda, comparar la línea `version:` de `pubspec.yaml`
+   con la última publicación y guardar la versión y el número de compilación
+   del bloque. En pruebas locales identificar además la revisión de Git.
+2. Compilar la revisión acordada para la plataforma afectada en pruebas locales
+   y para ambas plataformas en una entrega interna. En Android, comprobar el
    paquete, el código y el nombre de versión con `aapt dump badging`. En iOS,
    ejecutar `bash tools/prepare_iphone_dev.sh` antes de Run en Xcode. Tras
    actualizar Git, `ios/Flutter/Generated.xcconfig` puede conservar los números
    anteriores. Comprobar después `CFBundleShortVersionString` y `CFBundleVersion`
    de `Runner.app/Info.plist` en el Mac. Para las pruebas internas, confirmar
    también el entorno Dev.
-3. Actualizar por reemplazo para conservar la sesión y los borradores. Leer la
-   versión y la compilación instaladas en cada móvil con ADB, Xcode o
+3. Actualizar por reemplazo con una firma compatible para conservar la sesión
+   y los borradores. Si la instalación local no admite reemplazo, utilizar el
+   simulador, un dispositivo Dev compatible o una entrega interna cuando sea
+   necesario. Leer la versión y la compilación instaladas en cada móvil con ADB, Xcode o
    **Perfil → Ajustes → Versión de la app**. Informar por separado del estado de
    Android e iOS e identificar la revisión de origen. Publicar el commit deja
    el código disponible para compilar en el otro equipo.

@@ -1,5 +1,16 @@
 # Registro de decisiones vigentes
 
+**Pruebas locales y publicaciones móviles agrupadas · 19/12/2026.** Javier
+confirma que las correcciones pequeñas deben probarse en Xcode, Android Studio
+o Flutter y que las pruebas internas en TestFlight y Google Play se preparan
+por bloques verificados. Las pruebas externas se reservan para versiones
+estables acordadas. Los commits cotidianos conservan la numeración cuando
+proceda y cada entrega de tienda incrementa la compilación, pudiendo mantener
+la versión visible durante las iteraciones de un mismo bloque. Se conserva el
+historial de compilaciones anteriores. Actualiza el criterio de versión del
+02/11/2026 desde `1.52.2+126`.
+[Flujo de pruebas y versiones](APP_BUILD_IDENTITY.md#flujo-de-pruebas-y-versiones--19122026).
+
 **Fases de intervalos en el bloqueo del iPhone · 19/12/2026.** Javier confirma
 que los avisos avanzan pero la tarjeta de la 125 conserva la ronda inicial a
 cero. La actividad representa el total y los tramos programados con contadores
@@ -991,8 +1002,9 @@ Actualiza el límite de favoritos de UI-026 sin cambiar pautas ni permisos.
 
 **Versión visible, fechas y equipo de ayuda · 02/11/2026:** Javier pide que cada
 actualización funcional cambie también la versión visible. Esta entrega usa
-`1.1.0+4` y se registra el criterio de incremento en AGENTS. Las fechas completas
-visibles siguen día-mes-año; las rutas y datos conservan ISO y su zona civil.
+`1.1.0+4` y se registra el criterio de incremento en AGENTS. La numeración se
+actualiza con el acuerdo de publicaciones agrupadas del 19/12/2026. Las fechas
+completas visibles siguen día-mes-año; las rutas y datos conservan ISO y su zona civil.
 Incluye el chat con preparadores, que conserva la hora local y el mismo historial.
 El contacto se presenta como «Equipo de ayuda de EntrenaOP» y se retira de las
 condiciones el apartado de promociones que explicaba descuentos militares.

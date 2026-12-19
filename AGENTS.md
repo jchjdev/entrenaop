@@ -23,17 +23,23 @@ histórica.
 - Explicar antes de aplicar una decisión que cambie materialmente la
   arquitectura, el modelo de datos, la seguridad o un criterio acordado.
 - Escribir los mensajes de commit en castellano.
-- En cada actualización funcional de la app, actualizar la versión visible y la
-  compilación en `pubspec.yaml` dentro del mismo bloque. Usar un incremento menor
-  para funcionalidades y uno de parche para correcciones; los commits de
-  documentación, pruebas o infraestructura sin cambios en la app no requieren
-  otra versión. Antes de guardar, comparar ambos números con los de partida.
-- Al entregar una actualización para probar en el móvil, comprobar por separado
-  Android e iOS. Compilar la revisión acordada con la versión y compilación de
-  `pubspec.yaml`, verificar ambos números en el artefacto e instalar por
-  reemplazo en los dispositivos Dev acordados que estén accesibles. Confirmar
-  después los números del paquete instalado en cada dispositivo. Si falta algún
-  paso, indicar qué versión está disponible y qué queda pendiente por plataforma.
+- Desde el 19/12/2026, probar los cambios pequeños localmente con Xcode,
+  Android Studio o Flutter. Agrupar las correcciones y funcionalidades en
+  entregas verificadas antes de publicar en TestFlight y Google Play internos.
+  Los commits funcionales cotidianos pueden conservar la versión y compilación
+  de `pubspec.yaml`. Al preparar una entrega de tienda, incrementar la compilación
+  respecto a las ya publicadas, conservar una versión visible durante sus
+  iteraciones de prueba y aumentarla por bloque según su alcance (menor para
+  funcionalidades, parche para correcciones). Guardar los números de la entrega
+  y comprobarlos antes de compilar. Los cambios exclusivamente documentales,
+  de pruebas o infraestructura no requieren otra versión.
+- Para una prueba local, comprobar la plataforma afectada e identificar la
+  revisión instalada mediante los metadatos de la app. Para una entrega en las
+  tiendas internas, comprobar Android e iOS por separado con la revisión y los
+  números de `pubspec.yaml`, verificar los artefactos y su disponibilidad en
+  cada canal. Instalar por reemplazo en los dispositivos Dev acordados cuando
+  la firma sea compatible y estén accesibles. Confirmar la compilación instalada
+  cuando sea posible. Informar qué queda pendiente por plataforma.
   [Procedimiento de verificación](docs/APP_BUILD_IDENTITY.md#verificar-una-actualización-en-el-móvil).
 - Añadir comentarios en castellano cuando aclaren reglas de negocio,
   conversiones, seguridad o decisiones no evidentes. Evitar comentarios que
@@ -67,6 +73,8 @@ histórica.
   pedir confirmación en cada subida o publicación. Completar la validación,
   comprobar el destino Dev y verificar la versión publicada. La autorización
   no incluye producción ni reescribir historial.
+  Las publicaciones móviles se agrupan conforme al acuerdo del 19/12/2026.
+  Guardar un commit cotidiano es un paso independiente de la distribución.
 - Mantener secretos fuera del repositorio y separar los entornos de desarrollo
   y producción. Una clave pública/anónima de Supabase puede estar en el cliente,
   pero debe configurarse por entorno.
