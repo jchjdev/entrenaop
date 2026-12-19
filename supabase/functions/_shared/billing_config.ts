@@ -6,6 +6,8 @@ export function billingConfig() {
     revenuecatKey: Deno.env.get("REVENUECAT_SECRET_KEY") ?? "",
     environment: Deno.env.get("REVENUECAT_ENVIRONMENT") ?? "DISABLED",
     appId: Deno.env.get("REVENUECAT_APP_ID") ?? "",
+    nativeAppIds: (Deno.env.get("REVENUECAT_NATIVE_APP_IDS") ?? "")
+      .split(",").map((id) => id.trim()).filter(Boolean),
     webhookToken: Deno.env.get("REVENUECAT_WEBHOOK_TOKEN") ?? "",
   };
 }

@@ -18,8 +18,8 @@ abstract class ProStoreGateway {
 }
 
 class RevenueCatStoreGateway implements ProStoreGateway {
-  RevenueCatStoreGateway(this.key);
-  final String key;
+  RevenueCatStoreGateway(this.configuration);
+  final ProPurchaseConfiguration configuration;
   bool _configured = false;
   final _packages = <ProBillingPeriod, Package>{};
 
@@ -28,7 +28,7 @@ class RevenueCatStoreGateway implements ProStoreGateway {
     if (!_configured) {
       await Purchases.setLogLevel(LogLevel.warn);
       await Purchases.configure(
-        PurchasesConfiguration(key)..appUserID = userId,
+        PurchasesConfiguration(configuration.key)..appUserID = userId,
       );
       _configured = true;
     } else if (await Purchases.appUserID != userId) {
@@ -51,9 +51,7 @@ class RevenueCatStoreGateway implements ProStoreGateway {
       final package = period == ProBillingPeriod.annual
           ? offering.annual
           : offering.monthly;
-      final expected = period == ProBillingPeriod.annual
-          ? 'entrenaop_pro_annual'
-          : 'entrenaop_pro_monthly';
+      final expected = configuration.productIdentifier(period);
       if (package == null ||
           package.storeProduct.identifier != expected ||
           package.storeProduct.price <= 0) {

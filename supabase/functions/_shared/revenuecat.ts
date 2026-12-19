@@ -6,6 +6,7 @@ export type Config = {
   revenuecatKey: string;
   environment: string;
   appId: string;
+  nativeAppIds?: string[];
   webhookToken: string;
 };
 type Fetcher = typeof fetch;
@@ -114,6 +115,13 @@ export function snapshot(payload: unknown, environment: string, now: number) {
     (environment === "PRODUCTION" && store === "test_store")
   ) {
     throw new RequestError(502, "unexpected_purchase_environment");
+  }
+  // En Google Play la API v1 devuelve el producto y el plan por separado.
+  if (
+    store === "play_store" && subscription.product_plan_identifier !==
+      (product === "entrenaop_pro_annual" ? "annual" : "monthly")
+  ) {
+    throw new RequestError(502, "unexpected_product");
   }
   // Solo suscripciones: una concesión sin vencimiento no habilita el producto.
   let expiry = instant(access.expires_date);
@@ -254,7 +262,8 @@ export async function handle(
     const event = object((await bodyOf(request)).event);
     if (event.type === "TEST") return json({ received: true });
     if (
-      event.app_id !== config.appId ||
+      (typeof event.app_id !== "string" ||
+        ![config.appId, ...(config.nativeAppIds ?? [])].includes(event.app_id)) ||
       (event.environment !== config.environment &&
         !(event.type === "TRANSFER" && event.environment == null))
     ) {

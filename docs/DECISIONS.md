@@ -1,5 +1,16 @@
 # Registro de decisiones vigentes
 
+**Catálogo nativo de Pro y pruebas de compra · 19/12/2026.** Javier pide
+configurar mensual y anual y comprobar el circuito en desarrollo mientras se
+cierran las verificaciones de comercio. Se mantienen los precios acordados en
+COM-021 (3,99 €/mes y 39,99 €/año). Los dos productos de Apple comparten grupo y
+nivel de servicio; los de Play tienen un plan básico mensual o anual por producto.
+RevenueCat vincula los cuatro productos a `pro` y a los paquetes de `default`,
+conservando Test Store. La disponibilidad inicial de prueba se prepara en España.
+Las compilaciones móviles debug Dev pueden seleccionar la clave nativa de su
+plataforma. Las compras de tienda requieren una cuenta de prueba de la tienda;
+las ventas comerciales continúan pendientes. [Estado y límites](PRO_LAUNCH.md).
+
 **Conexión de las tiendas con RevenueCat · 19/12/2026.** Javier autoriza
 conectar Apple y Google Play al proyecto RevenueCat existente y crear un
 proyecto de Google Cloud dedicado a compras, `entrenaop-billing`. La cuenta

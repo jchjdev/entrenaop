@@ -139,23 +139,33 @@ final sl = GetIt.instance;
 Future<void> initDependencies() async {
   sl.registerLazySingleton(() => Supabase.instance.client);
   sl.registerLazySingleton(() => ExerciseVideoPlayback(sl()));
-  sl.registerLazySingleton<ProPurchaseRepository>(
-    () => RevenueCatProPurchaseRepository(
-      configuration: ProPurchaseConfiguration(
-        key: AppConfig.revenuecatTestKey,
-        development: AppConfig.environment == AppEnvironment.development,
-        debug: kDebugMode,
-        mobile:
-            !kIsWeb &&
-            (defaultTargetPlatform == TargetPlatform.android ||
-                defaultTargetPlatform == TargetPlatform.iOS),
-      ),
-      store: RevenueCatStoreGateway(AppConfig.revenuecatTestKey),
+  sl.registerLazySingleton<ProPurchaseRepository>(() {
+    final nativeKey = AppConfig.revenuecatNativeKey;
+    final nativeStore = nativeKey.isEmpty || kIsWeb
+        ? null
+        : switch (defaultTargetPlatform) {
+            TargetPlatform.iOS => ProNativeStore.apple,
+            TargetPlatform.android => ProNativeStore.google,
+            _ => null,
+          };
+    final configuration = ProPurchaseConfiguration(
+      key: nativeKey.isEmpty ? AppConfig.revenuecatTestKey : nativeKey,
+      development: AppConfig.environment == AppEnvironment.development,
+      debug: kDebugMode,
+      mobile:
+          !kIsWeb &&
+          (defaultTargetPlatform == TargetPlatform.android ||
+              defaultTargetPlatform == TargetPlatform.iOS),
+      nativeStore: nativeStore,
+    );
+    return RevenueCatProPurchaseRepository(
+      configuration: configuration,
+      store: RevenueCatStoreGateway(configuration),
       owner: () => sl<SupabaseClient>().auth.currentUser?.id,
       confirm: (userId) =>
           RevenueCatProPurchaseRepository.confirmWithSupabase(sl(), userId),
-    ),
-  );
+    );
+  });
   sl.registerLazySingleton<ProAccessRepository>(
     () => SupabaseProAccessRepository(sl()),
   );

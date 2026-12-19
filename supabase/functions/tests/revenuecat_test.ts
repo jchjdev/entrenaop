@@ -197,6 +197,88 @@ test("webhook de otra app o entorno se rechaza", async () => {
     assert.equal(f.writes.length, 0);
   }
 });
+test("las apps nativas autorizadas concilian solo dentro de SANDBOX", async () => {
+  for (
+    const [appId, store] of [
+      ["app-apple", "app_store"],
+      ["app-google", "play_store"],
+    ]
+  ) {
+    const f = fixture({
+      provider: payload(Date.now(), {
+        store,
+        ...(store === "play_store" ? { product_plan_identifier: "monthly" } : {}),
+      }),
+    });
+    const nativeConfig = { ...config, nativeAppIds: ["app-apple", "app-google"] };
+    const response = await handle(
+      request({
+        event: {
+          id: "e-native",
+          type: "INITIAL_PURCHASE",
+          app_id: appId,
+          environment: "SANDBOX",
+          app_user_id: user,
+        },
+      }, "Bearer fixture-hook"),
+      nativeConfig,
+      "webhook",
+      f.fetcher,
+    );
+    assert.equal(response.status, 200);
+    assert.equal(f.writes[0].p_store, store);
+    assert.equal(f.writes[0].p_active, true);
+    const wrong = await handle(
+      request({
+        event: {
+          id: "wrong",
+          type: "INITIAL_PURCHASE",
+          app_id: appId,
+          environment: "PRODUCTION",
+          app_user_id: user,
+        },
+      }, "Bearer fixture-hook"),
+      nativeConfig,
+      "webhook",
+      f.fetcher,
+    );
+    assert.equal(wrong.status, 400);
+    assert.equal(f.writes.length, 1);
+  }
+});
+test("un plan de Google Play ajeno a la oferta de Pro se rechaza", () => {
+  const now = Date.now();
+  assert.throws(() =>
+    snapshot(payload(now, {
+      store: "play_store",
+      product_plan_identifier: "incorrecto",
+    }), "SANDBOX", now)
+  );
+});
+test("la suscripción anual de Google conserva su producto canónico", () => {
+  const now = Date.now();
+  const monthly = payload(now, {
+    store: "play_store",
+    product_plan_identifier: "annual",
+  });
+  const annual = {
+    ...monthly,
+    subscriber: {
+      entitlements: {
+        pro: {
+          ...monthly.subscriber.entitlements.pro,
+          product_identifier: "entrenaop_pro_annual",
+        },
+      },
+      subscriptions: {
+        entrenaop_pro_annual: monthly.subscriber.subscriptions.entrenaop_pro_monthly,
+      },
+    },
+  };
+  const result = snapshot(annual, "SANDBOX", now);
+  assert.equal(result.p_product_identifier, "entrenaop_pro_annual");
+  assert.equal(result.p_active, true);
+});
 test("una cancelación concilia el estado real y mantiene el identificador idempotente", async () => {
   const f = fixture();
   const response = await handle(

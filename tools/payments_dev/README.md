@@ -143,6 +143,7 @@ de Supabase Edge Functions:
 | `REVENUECAT_SECRET_KEY` | Clave privada del proyecto compatible con la API v1 de suscriptores |
 | `REVENUECAT_ENVIRONMENT` | `SANDBOX` |
 | `REVENUECAT_APP_ID` | Identificador de la app Test Store del proyecto |
+| `REVENUECAT_NATIVE_APP_IDS` | Identidades de las apps nativas permitidas (Dev: `appa5af2c7046,app4dde1c5557`) |
 | `REVENUECAT_WEBHOOK_TOKEN` | Secreto aleatorio independiente para autenticar el webhook |
 
 `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` los proporciona
@@ -203,6 +204,17 @@ El SDK no se configura en web, profile, release o producción aunque exista la
 clave. Test Store no sirve para la beta profile, TestFlight ni pistas Play.
 La compra utiliza el UUID de Supabase como App User ID, nunca el correo.
 [Restricciones de Test Store](https://www.revenuecat.com/docs/test-and-launch/sandbox/test-store).
+
+Para probar la tienda nativa en un móvil debug Dev, configurar en un archivo
+`.env.revenuecat-native-ios.json` o `.env.revenuecat-native-android.json` ignorado
+por Git `APP_ENV=development` y `REVENUECAT_NATIVE_API_KEY` con la clave pública
+del SDK correspondiente (`appl_` o `goog_`). Arrancar con
+`flutter run --debug --dart-define-from-file=<archivo>`. Antes de abrir cualquier
+compra utilizar exclusivamente una cuenta Sandbox de Apple o una cuenta de
+prueba de licencias de Play; comprobar que el diálogo de la tienda indica una
+compra de prueba. Google requiere planes activos para probar la facturación.
+Los planes actuales se conservan en borrador hasta preparar esa prueba con
+la cuenta de licencias. No abrir una compra con una cuenta comercial real.
 
 ## 4. Aceptación nativa completa pendiente
 

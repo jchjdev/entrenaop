@@ -8,11 +8,35 @@ configurado la cuenta de comercio de Play, con su verificación bancaria
 pendiente. Se conectan las apps iOS y Android de EntrenaOP al proyecto
 RevenueCat existente y se verifican ambas credenciales. RevenueCat recibe además
 la notificación de prueba de Google Play mediante el proyecto dedicado
-`entrenaop-billing`, con permisos acotados. Pendientes: catálogo nativo,
-notificaciones de Apple, configuración de cliente y servidor Dev para las
-nuevas apps y validación del flujo completo en ambas tiendas. El
+`entrenaop-billing`, con permisos acotados. En la segunda revisión, Apple
+muestra activos el acuerdo de apps de pago, el banco y los formularios fiscales.
+Se crean los cuatro productos nativos con los precios de COM-021, se vinculan
+en RevenueCat y se despliega la conciliación de ambas apps en Dev.
+Los planes de Play se conservan en borrador, y los de Apple en preparación para
+el envío. Pendientes: notificaciones de Apple (RevenueCat pide autenticar al
+titular para revelar el endpoint), verificación bancaria de Play y prueba de
+compra, restauración, renovación y caducidad en los dispositivos físicos. El
 [estado de salida](STORE_LAUNCH.md#estado-comercial-y-web--19122026) recoge
 los trámites del titular y el bloque técnico de integración con RevenueCat.
+
+| Modalidad | Apple / Test Store | Google Play | Precio en España |
+| --- | --- | --- | --- |
+| Mensual | `entrenaop_pro_monthly` | `entrenaop_pro_monthly:monthly` | 3,99 € |
+| Anual | `entrenaop_pro_annual` | `entrenaop_pro_annual:annual` | 39,99 € |
+
+El grupo de Apple `EntrenaOP Pro` (22728014) reúne las dos suscripciones en
+el nivel 1. En RevenueCat, los seis productos están en el derecho `pro` y los
+paquetes `$rc_monthly` y `$rc_annual` de `default` (dos por plataforma).
+Las modalidades nativas se preparan en España y se conserva la localización
+de precios de la tienda. El webhook de Dev envía los eventos Sandbox del proyecto;
+el servidor solo admite las tres apps configuradas. Se confirma HTTP 200 para
+el evento TEST de RevenueCat y HTTP 401 para una petición sin autorización.
+La respuesta canónica de Google se valida por producto y plan básico.
+En la comprobación local pasan 1.997 pruebas de Flutter (una omitida), 21 de
+las funciones de conciliación y el análisis Dart. Compila la APK debug con la
+configuración nativa de Google, versión 1.52.2 (127), sin publicar otra entrega.
+ADB no detecta dispositivos y el acceso al Mac mini no responde. No se han
+realizado transacciones nativas en dispositivos durante esta revisión.
 
 ## Revisión del inicio adaptativo sin Pro · 02/11/2026
 

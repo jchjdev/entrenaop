@@ -33,22 +33,41 @@ abstract class ProPurchaseRepository {
   Future<ProAccess> synchronize();
 }
 
-/// La prueba del proveedor se habilita solo en móvil debug de desarrollo.
+enum ProNativeStore { apple, google }
+
+/// Las pruebas de compras requieren una compilación móvil debug de Dev.
 class ProPurchaseConfiguration {
   const ProPurchaseConfiguration({
     required this.key,
     required this.development,
     required this.debug,
     required this.mobile,
+    this.nativeStore,
   });
   final String key;
   final bool development, debug, mobile;
+  final ProNativeStore? nativeStore;
+  String get _expectedPrefix => switch (nativeStore) {
+    ProNativeStore.apple => 'appl_',
+    ProNativeStore.google => 'goog_',
+    null => 'test_',
+  };
   bool get enabled =>
       development &&
       debug &&
       mobile &&
-      key.startsWith('test_') &&
+      key.startsWith(_expectedPrefix) &&
       key.length > 5;
+
+  String productIdentifier(ProBillingPeriod period) {
+    final identifier = period == ProBillingPeriod.annual
+        ? 'entrenaop_pro_annual'
+        : 'entrenaop_pro_monthly';
+    return nativeStore == ProNativeStore.google
+        ? '$identifier:${period == ProBillingPeriod.annual ? 'annual' : 'monthly'}'
+        : identifier;
+  }
+
   String get unavailableMessage => !mobile
       ? 'Las compras de prueba se realizan desde la app móvil.'
       : !development || !debug

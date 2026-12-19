@@ -14,14 +14,16 @@ además los programas y los vídeos de ejercicios pendientes de completar.
 
 ### Pagos de la app del deportista
 
-- Apple: la primera revisión mostró el acuerdo de apps de pago con información
-  pendiente y cero grupos de suscripciones. Javier comunica posteriormente que
-  ha presentado los datos bancarios y fiscales. Falta confirmar el estado final
-  del acuerdo y de las verificaciones en App Store Connect.
+- Apple: el acuerdo de apps de pago, la cuenta bancaria y los formularios
+  fiscales aparecen activos en la segunda revisión del 19/12/2026. Se crea
+  el grupo EntrenaOP Pro, con las suscripciones mensual y anual en el mismo
+  nivel, en preparación para el envío. España se configura para las pruebas.
   [Acuerdo de apps de pago](https://developer.apple.com/help/app-store-connect/manage-agreements/sign-and-update-agreements).
 - Google Play: Javier ha configurado la cuenta de comercio y comunica que queda
   pendiente el ingreso de verificación del banco. El perfil de pagos lo
   confirma como pendiente de verificar. Su confirmación corresponde al titular.
+  Se crean ambos productos y sus planes básicos en borrador, con 3,99 € al
+  mes y 39,99 € al año como precios finales para España.
   [Perfil de pagos de Play](https://support.google.com/googleplay/android-developer/answer/3092739).
   La cuenta personal se registró en noviembre de 2026. Para solicitar acceso a
   producción, Google exige una prueba cerrada con al menos 12 probadores
@@ -47,16 +49,17 @@ además los programas y los vídeos de ejercicios pendientes de completar.
   credentials**. No fue necesario ampliar los permisos a toda la cuenta.
   [Configuración oficial](https://www.revenuecat.com/docs/service-credentials/creating-play-service-credentials),
   [notificaciones](https://www.revenuecat.com/docs/platform-resources/server-notifications/google-server-notifications).
-  Quedan los productos nativos, notificaciones de Apple, configuración del
-  cliente y comprobación de compras en sandbox. No se activan ventas.
-- Código: `AppConfig` e inyección siguen usando la clave RevenueCat Test Store.
-  `ProPurchaseConfiguration` habilita esa prueba únicamente en móvil debug Dev.
-  Las compilaciones de las tiendas conservan las compras deshabilitadas. El
-  backend de derechos y la compra simulada ya existen. El siguiente bloque es
-  crear los productos mensuales/anuales en ambas tiendas, vincularlos a las
-  ofertas de RevenueCat, configurar claves nativas por plataforma y validar
-  compra, restauración, renovaciones y pérdida de acceso en sandbox. Mantener
-  la conciliación y autorización de entorno del servidor. [Contrato Pro](PRO_LAUNCH.md).
+  Se importan los dos productos Play y se registran los de Apple en RevenueCat;
+  los seis productos (incluido Test Store) se vinculan al derecho Pro y a la
+  oferta `default`. Quedan las notificaciones de Apple y las pruebas nativas.
+- Código y Dev: el cliente puede seleccionar la clave nativa de cada plataforma
+  mediante configuración local móvil debug; Test Store se mantiene disponible.
+  Se despliegan `revenuecat-sync` y `revenuecat-webhook` únicamente en Dev para
+  recibir eventos Sandbox de las apps nativas autorizadas. El webhook real
+  responde 200 al evento TEST y 401 a una petición sin autorización. Las
+  compilaciones distribuidas mantienen deshabilitadas las compras. Falta probar
+  compra, restauración, renovación y pérdida de acceso directamente en las tiendas.
+  [Contrato Pro](PRO_LAUNCH.md).
 
 ### Trainer y publicación de la web
 

@@ -7,6 +7,9 @@ abstract final class AppConfig {
   static const revenuecatTestKey = String.fromEnvironment(
     'REVENUECAT_TEST_API_KEY',
   );
+  static const revenuecatNativeKey = String.fromEnvironment(
+    'REVENUECAT_NATIVE_API_KEY',
+  );
   static const _environmentName = String.fromEnvironment(
     'APP_ENV',
     defaultValue: 'development',

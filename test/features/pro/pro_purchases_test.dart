@@ -372,6 +372,69 @@ void main() {
     }
   });
   test(
+    'el catálogo nativo requiere clave y plataforma correctas en Dev debug',
+    () {
+      const google = ProPurchaseConfiguration(
+        key: 'goog_fixture',
+        development: true,
+        debug: true,
+        mobile: true,
+        nativeStore: ProNativeStore.google,
+      );
+      const apple = ProPurchaseConfiguration(
+        key: 'appl_fixture',
+        development: true,
+        debug: true,
+        mobile: true,
+        nativeStore: ProNativeStore.apple,
+      );
+      expect(google.enabled, isTrue);
+      expect(apple.enabled, isTrue);
+      expect(
+        google.productIdentifier(ProBillingPeriod.monthly),
+        'entrenaop_pro_monthly:monthly',
+      );
+      expect(
+        google.productIdentifier(ProBillingPeriod.annual),
+        'entrenaop_pro_annual:annual',
+      );
+      expect(
+        apple.productIdentifier(ProBillingPeriod.monthly),
+        'entrenaop_pro_monthly',
+      );
+      expect(
+        const ProPurchaseConfiguration(
+          key: 'appl_fixture',
+          development: true,
+          debug: true,
+          mobile: true,
+          nativeStore: ProNativeStore.google,
+        ).enabled,
+        isFalse,
+      );
+      expect(
+        const ProPurchaseConfiguration(
+          key: 'goog_fixture',
+          development: true,
+          debug: false,
+          mobile: true,
+          nativeStore: ProNativeStore.google,
+        ).enabled,
+        isFalse,
+      );
+      expect(
+        const ProPurchaseConfiguration(
+          key: 'goog_fixture',
+          development: false,
+          debug: true,
+          mobile: true,
+          nativeStore: ProNativeStore.google,
+        ).enabled,
+        isFalse,
+      );
+    },
+  );
+  test(
     'el resultado de tienda no concede Pro si el servidor devuelve Free',
     () async {
       final store = Store();
