@@ -7,6 +7,7 @@ struct TrainingWidgetBundle: WidgetBundle {
   var body: some Widget {
     PhoneRunWidget()
     StrengthWorkoutWidget()
+    ToolClockWidget()
   }
 }
 

@@ -8,6 +8,7 @@ import device_health
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var workoutVibration: WorkoutVibration?
   private var phoneRunLocation: PhoneRunLocation?
+  private var toolClock: ToolClockLiveActivity?
 
   override func application(
     _ application: UIApplication,
@@ -71,6 +72,9 @@ import device_health
         UIApplication.shared.isIdleTimerDisabled = enabled
         result(nil)
       }
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ToolClock") {
+      toolClock = ToolClockLiveActivity(messenger: registrar.messenger())
     }
   }
 }

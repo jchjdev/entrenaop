@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:entrenaop/core/theme/entrena_theme.dart';
 import 'package:entrenaop/features/dashboard/presentation/pages/tool_clock_page.dart';
 import 'package:entrenaop/features/workouts/data/services/shared_preferences_workout_cue_service.dart';
@@ -9,25 +11,38 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   const screen = MethodChannel('es.entrenaop/clock_screen');
+  const nativeClock = MethodChannel('es.entrenaop/tool_clock');
   late Duration now;
   late List<bool> screenChanges;
+  late List<String> screenMethods;
   late List<WorkoutCue> cues;
+  late List<MethodCall> clockChanges;
 
   setUp(() {
     now = Duration.zero;
     screenChanges = [];
+    screenMethods = [];
     cues = [];
+    clockChanges = [];
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(screen, (call) async {
-          expect(call.method, 'setEnabled');
+          screenMethods.add(call.method);
           screenChanges.add(call.arguments as bool);
+          return null;
+        });
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(nativeClock, (call) async {
+          clockChanges.add(call);
           return null;
         });
   });
 
   tearDown(() {
+    expect(screenMethods, everyElement('setEnabled'));
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(screen, null);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(nativeClock, null);
   });
 
   Future<void> open(WidgetTester tester) async {
@@ -171,7 +186,7 @@ void main() {
   );
 
   testWidgets(
-    'el cronómetro pausa al ocultarse y libera la pantalla al salir',
+    'el cronómetro sigue al ocultarse y libera la pantalla al salir',
     (tester) async {
       await open(tester);
       await tap(tester, 'Iniciar');
@@ -179,19 +194,114 @@ void main() {
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
       await advance(tester, 25);
-      expect(find.text('00:03.00'), findsOneWidget);
-      expect(find.text('En pausa'), findsOneWidget);
-      expect(screenChanges, [true, false]);
+      expect(screenChanges, [true]);
 
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-      await tap(tester, 'Reanudar');
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('00:28.00'), findsOneWidget);
+      expect(find.text('En marcha'), findsOneWidget);
       await advance(tester, 2);
-      expect(find.text('00:05.00'), findsOneWidget);
+      expect(find.text('00:30.00'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
-      expect(screenChanges, [true, false, true, false]);
+      expect(screenChanges, [true, false]);
+      expect(clockChanges.map((call) => call.method), [
+        'start',
+        'background',
+        'foreground',
+        'clear',
+      ]);
     },
   );
+
+  testWidgets(
+    'los intervalos recuperan la ronda y no repiten avisos del bloqueo',
+    (tester) async {
+      await open(tester);
+      await tap(tester, 'Intervalos');
+      await tester.enterText(find.widgetWithText(TextFormField, 'Rondas'), '3');
+      await tap(tester, 'Iniciar');
+      await advance(tester, 5);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      await advance(tester, 32);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Trabajo · ronda 2 de 3'), findsOneWidget);
+      expect(find.text('00:13'), findsOneWidget);
+      expect(cues, [WorkoutCue.workStarted]);
+      await advance(tester, 3);
+      expect(cues.last, WorkoutCue.halfway);
+      final data = jsonDecode(
+        clockChanges.first.arguments as String,
+      ) as Map<String, dynamic>;
+      final events = (data['events'] as List).cast<Map<String, dynamic>>();
+      expect(data['total'], 80000);
+      expect(
+        events
+            .where((event) => event['phase'] != null)
+            .map((event) => event['at']),
+        [0, 20000, 30000, 50000, 60000, 80000],
+      );
+      expect(events.last['phase'], 'Terminado');
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+    },
+  );
+
+  testWidgets(
+    'un temporizador que termina bloqueado vuelve terminado sin repetir el aviso',
+    (tester) async {
+      await open(tester);
+      await tap(tester, 'Temporizador');
+      await tap(tester, '30 s');
+      await tap(tester, 'Iniciar');
+      await advance(tester, 8);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      await advance(tester, 35);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Terminado'), findsOneWidget);
+      expect(find.text('00:00'), findsOneWidget);
+      expect(cues, isEmpty);
+      await tester.pump();
+      expect(screenChanges, [true, false]);
+    },
+  );
+
+  testWidgets('volver a bloquear durante la reanudación conserva el reloj', (
+    tester,
+  ) async {
+    await open(tester);
+    await tap(tester, 'Temporizador');
+    await tap(tester, '30 s');
+    await tap(tester, 'Iniciar');
+    final binding = tester.binding;
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    await advance(tester, 5);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    await advance(tester, 20);
+    expect(cues, isEmpty);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('00:05'), findsOneWidget);
+    await advance(tester, 5);
+    expect(find.text('Terminado'), findsOneWidget);
+    expect(cues, [WorkoutCue.workFinished]);
+    expect(screenChanges, [true, false]);
+  });
 
   testWidgets('la preparación se puede pausar y precede al tiempo elegido', (
     tester,

@@ -9,6 +9,8 @@ import 'package:flutter/services.dart';
 import 'package:workout_core/performance_time.dart';
 import 'package:workout_editor_ui/duration_input_formatter.dart';
 
+import 'tool_clock_platform.dart';
+
 enum _ClockMode {
   stopwatch('Cronómetro'),
   countdown('Temporizador'),
@@ -36,11 +38,14 @@ class _ToolClockPageState extends State<ToolClockPage>
   final _clock = Stopwatch();
   final _laps = <Duration>[];
   final _stopwatchDisplay = ValueNotifier(Duration.zero);
+  final _platform = const ToolClockPlatform();
   late final AppLifecycleListener _lifecycle;
   Ticker? _stopwatchTicker;
   Timer? _ticker;
   Duration _elapsed = Duration.zero;
   Duration? _sampleAt;
+  DateTime? _hiddenAt;
+  int _runRevision = 0;
   bool _started = false;
   bool _prepareCountdown = false;
   bool _prepareIntervals = false;
@@ -109,7 +114,7 @@ class _ToolClockPageState extends State<ToolClockPage>
   void initState() {
     super.initState();
     _clock.start();
-    _lifecycle = AppLifecycleListener(onHide: _pause);
+    _lifecycle = AppLifecycleListener(onHide: _hide, onResume: _resume);
   }
 
   @override
@@ -124,11 +129,77 @@ class _ToolClockPageState extends State<ToolClockPage>
 
   void _stop() {
     if (!_running) return;
+    _runRevision++;
+    _hiddenAt = null;
     _sampleAt = null;
+    _stopPulses();
+    unawaited(_platform.clear());
+    unawaited(ScreenAwake.setEnabled(this, false));
+  }
+
+  void _stopPulses() {
     _stopwatchTicker?.stop();
     _ticker?.cancel();
     _ticker = null;
-    unawaited(ScreenAwake.setEnabled(this, false));
+  }
+
+  void _startPulses() {
+    if (_mode == _ClockMode.stopwatch) {
+      (_stopwatchTicker ??= createTicker((_) => _advance())).start();
+    } else {
+      _ticker = Timer.periodic(
+        const Duration(milliseconds: 100),
+        (_) => _tick(),
+      );
+    }
+  }
+
+  void _hide() {
+    if (!_running) return;
+    _runRevision++;
+    if (_hiddenAt == null) {
+      _advance();
+      _hiddenAt = DateTime.now();
+      _stopPulses();
+    }
+    unawaited(_platform.background(widget.cueService.preferences));
+  }
+
+  Future<void> _resume() async {
+    if (!_running || _hiddenAt == null) return;
+    final revision = ++_runRevision;
+    final elapsed = await _platform.foreground();
+    if (!mounted || revision != _runRevision || _hiddenAt == null) return;
+    setState(() {
+      // El reloj nativo incluye el tiempo que el sistema suspendió Flutter.
+      if (elapsed != null && widget.clock == null) {
+        _elapsed = Duration(milliseconds: elapsed);
+        _sampleAt = _now;
+        _hiddenAt = null;
+      } else {
+        _advanceHidden();
+      }
+      _stopwatchDisplay.value = _elapsed;
+      if (_finished) {
+        _elapsed = Duration(seconds: _total);
+        _stop();
+      } else {
+        _startPulses();
+      }
+    });
+  }
+
+  void _advanceHidden() {
+    final hiddenAt = _hiddenAt!;
+    _hiddenAt = null;
+    if (widget.clock != null) {
+      _advance();
+      return;
+    }
+    final delta = DateTime.now().difference(hiddenAt);
+    if (!delta.isNegative) _elapsed += delta;
+    _sampleAt = _now;
+    _stopwatchDisplay.value = _elapsed;
   }
 
   void _advance() {
@@ -142,7 +213,11 @@ class _ToolClockPageState extends State<ToolClockPage>
   void _pause() {
     if (!_running) return;
     setState(() {
-      _advance();
+      if (_hiddenAt != null) {
+        _advanceHidden();
+      } else {
+        _advance();
+      }
       _stop();
     });
   }
@@ -156,16 +231,19 @@ class _ToolClockPageState extends State<ToolClockPage>
     final wasResting = _resting;
     setState(_advance);
     if (_finished) {
+      _elapsed = Duration(seconds: _total);
       _stop();
       _signal(WorkoutCue.workFinished);
     } else if (wasPreparing) {
       if (!_preparing) {
+        unawaited(_platform.refresh());
         _signal(WorkoutCue.workStarted);
       } else if (previousElapsed.inSeconds != _elapsedSeconds) {
         _signal(WorkoutCue.preparationTick);
       }
     } else if (_mode == _ClockMode.intervals &&
         (previousRound != _round || wasResting != _resting)) {
+      unawaited(_platform.refresh());
       _signal(_resting ? WorkoutCue.workFinished : WorkoutCue.workStarted);
     } else if (_mode == _ClockMode.countdown || !_resting) {
       final halfway =
@@ -194,14 +272,18 @@ class _ToolClockPageState extends State<ToolClockPage>
       }
       _started = true;
       _sampleAt = _now;
-      if (_mode == _ClockMode.stopwatch) {
-        (_stopwatchTicker ??= createTicker((_) => _advance())).start();
-      } else {
-        _ticker = Timer.periodic(
-          const Duration(milliseconds: 100),
-          (_) => _tick(),
-        );
-      }
+      _runRevision++;
+      _startPulses();
+      final plan = ToolClockPlan(
+        mode: _mode.name,
+        label: _mode.label,
+        preparation: _preparationSeconds,
+        work: _mode == _ClockMode.intervals ? _workSeconds : _countdownSeconds,
+        rest: _mode == _ClockMode.intervals ? _restSeconds : 0,
+        rounds: _mode == _ClockMode.intervals ? _roundCount : 1,
+        totalSeconds: _total,
+      );
+      unawaited(_platform.start(plan, _elapsed, widget.cueService.preferences));
       unawaited(ScreenAwake.setEnabled(this, true));
     });
   }

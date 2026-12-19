@@ -16,6 +16,8 @@ class MainActivity : FlutterActivity() {
     private var screenChannel: MethodChannel? = null
     private var lockScreenChannel: MethodChannel? = null
     private var badgeChannel: MethodChannel? = null
+    private var toolClockChannel: MethodChannel? = null
+    private var clockPermissionAsked = false
     private var workoutLockScreen: WorkoutLockScreen? = null
     private var phoneRunLocation: PhoneRunLocationChannel? = null
     private var notificationPermissionResult: MethodChannel.Result? = null
@@ -69,6 +71,34 @@ class MainActivity : FlutterActivity() {
                     result.success(null)
                 } else {
                     result.notImplemented()
+                }
+            }
+        }
+        toolClockChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger, "es.entrenaop/tool_clock",
+        ).also { channel ->
+            channel.setMethodCallHandler { call, result ->
+                try {
+                    when (call.method) {
+                        "start" -> {
+                            ToolClockService.start(this, call.arguments as String)
+                            if (!clockPermissionAsked && !workoutVibration.notificationsEnabled()) {
+                                clockPermissionAsked = true
+                                requestVibrationPermission(result)
+                            } else result.success(null)
+                        }
+                        "background" -> {
+                            val preferences = call.arguments as Map<*, *>
+                            ToolClockService.background(preferences["sound"] == true, preferences["haptics"] == true)
+                            result.success(null)
+                        }
+                        "foreground" -> result.success(ToolClockService.foreground())
+                        "refresh" -> result.success(null)
+                        "clear" -> { ToolClockService.clear(this); result.success(null) }
+                        else -> result.notImplemented()
+                    }
+                } catch (error: Exception) {
+                    result.error("tool_clock_failed", error.message, null)
                 }
             }
         }
@@ -180,6 +210,9 @@ class MainActivity : FlutterActivity() {
         phoneRunLocation = null
         screenChannel?.setMethodCallHandler(null)
         screenChannel = null
+        toolClockChannel?.setMethodCallHandler(null)
+        toolClockChannel = null
+        ToolClockService.clear(this)
         lockScreenChannel?.setMethodCallHandler(null)
         lockScreenChannel = null
         workoutLockScreen?.close()

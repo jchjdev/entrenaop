@@ -137,8 +137,24 @@ se reutilizan también a mitad de la cuenta atrás y a mitad de cada tramo de
 trabajo. En horizontal, el tiempo queda visible a un lado y los controles y
 vueltas se sitúan al otro. Girar conserva la cuenta y las marcas. En Android e
 iOS la cuenta solicita mantener encendida la pantalla mientras está activa.
-Pasar a segundo plano pausa la cuenta y salir de Reloj la descarta. La pantalla
+Pasar a segundo plano mantiene la cuenta y salir de Reloj la descarta. La pantalla
 funciona sin ejercicios, sesiones ni almacenamiento de resultados.
+
+## Reloj con pantalla bloqueada
+
+Los tres modos conservan el tiempo al ocultar Flutter y lo concilian al volver
+con el reloj monotónico nativo. Pausar, reiniciar y salir retiran la tarjeta y
+los avisos pendientes. En Android un servicio iniciado por el usuario mantiene
+la notificación y anuncia cambios de ronda y fase, con los mismos sonidos y
+preferencias del Reloj. Al terminar libera el servicio y el bloqueo parcial.
+En iOS 16.2 o posterior, ActivityKit presenta el cronómetro o la cuenta atrás
+total en el bloqueo y la Dynamic Island. El tramo actual se muestra mientras
+sus datos siguen vigentes. Cuando iOS suspende la app, las notificaciones locales
+anuncian los cambios de fase y la cuenta principal sigue funcionando de forma
+autónoma. Se priorizan las transiciones y el final dentro del límite de 64
+avisos pendientes del sistema. El sonido y la vibración de esos avisos dependen
+de las preferencias y los permisos del sistema. La aceptación en dispositivos
+físicos queda pendiente.
 
 ## Favoritos, herramientas y presentación · 02/11/2026
 

@@ -1,5 +1,11 @@
 # Registro de decisiones vigentes
 
+**Reloj con pantalla bloqueada · 19/12/2026.** Javier pide que el cronómetro,
+temporizador e intervalos sigan activos al bloquear el móvil y se consulten
+desde la pantalla de bloqueo. Se mantiene la medición local y se añade una
+actividad en directo en iOS y una notificación en curso en Android, con avisos
+de las fases temporales. [Recorrido](ATHLETE_TRAINER_NAVIGATION_2026_10_22.md#reloj-con-pantalla-bloqueada).
+
 **Inicio de sesiones e icono de modalidad · 18/12/2026.** Javier confirma
 que el texto de inicio debe reflejar que carrera también se puede entrenar
 con el GPS del móvil. La previa de biblioteca usa «Empezar sesión» en las
