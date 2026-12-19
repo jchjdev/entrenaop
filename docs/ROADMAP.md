@@ -1,5 +1,15 @@
 # Roadmap de EntrenaOP
 
+**Lanzamiento comercial y contenido · 19/12/2026:** Javier confirma la 126 y
+solicita TestFlight externo. El borrador de la web de lanzamiento ya existe y
+la portada pública continúa en construcción. La verificación comercial de
+Apple detecta cuenta bancaria y datos fiscales pendientes y cero grupos de
+suscripciones. Google Play requiere cuenta de comercio. Trainer conserva
+contratación y cambios de plazas verificados en sandbox, pendientes tarifas y
+fiscalidad definitivas. Javier también identifica programas y vídeos por
+completar. Siguiente bloque comercial: cuentas de comercio y compras nativas
+de Pro en sandbox. [Estado y tareas de lanzamiento](STORE_LAUNCH.md#estado-comercial-y-web--19122026).
+
 **Desplegables · revisión transversal · 05/11/2026:** revisión de 73 ExpansionTile en ADMIN, Trainer, deportista y paquetes compartidos. Se separan plegado, scroll y controles interiores; la restauración no ejecuta setState durante build. 2.992 pruebas correctas, análisis limpios y release web del deportista Dev correcto. ADMIN 0.7.2+14 y Trainer 0.3.3+9 publicados en Dev, revisión a5104514, destinos/hashes comprobados por HTTPS y bandeja Trainer contrastada en navegador. Se conserva el diseño y los contratos deportivos. Límite: iPhone pendiente de nueva compilación y alcance manual acotado en la [auditoría](audits/EXPANSION_STORAGE_2026_11_05.md). El bloque de esta colisión queda cerrado; el siguiente tramo de ADMIN sigue siendo proponer condiciones de entrenamiento versionadas, sin abrir un rediseño de creadores.
 
 **Google Play · alta personal realizada · 05/11/2026:** Javier paga y completa

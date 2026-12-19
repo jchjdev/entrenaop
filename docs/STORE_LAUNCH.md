@@ -1,5 +1,56 @@
 # Preparación del lanzamiento en tiendas
 
+## Estado comercial y web · 19/12/2026
+
+Javier confirma que la aplicación móvil funciona en la 126 y pide preparar
+esa entrega para TestFlight externo. La web comercial ya está construida en
+`website/next` y conserva su revisión de lanzamiento y su vista privada. La
+consulta pública del dominio `entrenaop.es` devuelve la portada de construcción
+y la política de privacidad. Las rutas públicas de Entrenadores y TGCF todavía
+no están publicadas. El portal Trainer está accesible. El registro y enlace al
+directorio de la maqueta apuntan al portal actual, por lo que su publicación
+requiere decidir cuándo abrir esos accesos a usuarios nuevos. Javier identifica
+además los programas y los vídeos de ejercicios pendientes de completar.
+
+### Pagos de la app del deportista
+
+- Apple: la sección Negocio muestra el acuerdo de apps de pago con información
+  del usuario pendiente. Faltan la cuenta bancaria y el cuestionario fiscal.
+  La API de App Store Connect confirma cero grupos de suscripciones de EntrenaOP.
+  El titular debe completar y verificar los datos comerciales de su cuenta.
+  [Acuerdo de apps de pago](https://developer.apple.com/help/app-store-connect/manage-agreements/sign-and-update-agreements).
+- Google Play: Monetizar con Play solicita configurar la cuenta de comercio
+  para EntrenaOP. Corresponde al titular completar ese trámite con sus datos.
+  [Perfil de pagos de Play](https://support.google.com/googleplay/android-developer/answer/3092739).
+  La cuenta personal se registró en noviembre de 2026. Para solicitar acceso a
+  producción, Google exige una prueba cerrada con al menos 12 probadores
+  inscritos de forma continua durante 14 días. Conviene preparar ese canal
+  y sus participantes mientras avanzan los pagos y el contenido.
+  [Requisitos de pruebas](https://support.google.com/googleplay/android-developer/answer/14151465).
+- Código: `AppConfig` e inyección siguen usando la clave RevenueCat Test Store.
+  `ProPurchaseConfiguration` habilita esa prueba únicamente en móvil debug Dev.
+  Las compilaciones de las tiendas conservan las compras deshabilitadas. El
+  backend de derechos y la compra simulada ya existen. El siguiente bloque es
+  crear los productos mensuales/anuales en ambas tiendas, vincularlos a las
+  ofertas de RevenueCat, configurar claves nativas por plataforma y validar
+  compra, restauración, renovaciones y pérdida de acceso en sandbox. Mantener
+  la conciliación y autorización de entorno del servidor. [Contrato Pro](PRO_LAUNCH.md).
+
+### Trainer y publicación de la web
+
+La contratación del preparador y los cambios de plazas ya se comprobaron en
+Stripe sandbox el 14/12/2026, incluido el rechazo de pago y una renovación
+con cupo reducido. Falta cerrar las tarifas, fiscalidad, condiciones y
+configuración para cobro real. El cobro de los alumnos a su preparador sigue
+siendo un bloque comercial independiente. [Contrato profesional](TRAINER_COMMERCIAL_CONTRACT.md#alta-pago-y-primera-pauta-en-dev--14122026).
+
+La web preparada se conserva y se publica cuando se acuerde el alcance de
+apertura. El siguiente trabajo recomendado es desbloquear las cuentas de
+comercio y completar la conexión de compras nativas en Dev. Los programas y
+vídeos de ejercicios pueden avanzar en paralelo sin activar ventas. Antes de
+publicar la web, revisar sus enlaces y el estado de cada servicio que anuncie,
+incluida la información de privacidad. [Web pública](WEBSITE.md).
+
 ## Corrección de Series y registros en la prueba interna · 25/11/2026
 
 Play Console muestra `1.34.4` (compilación 79), revisión `e2e26b9e`, como

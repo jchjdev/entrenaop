@@ -1,5 +1,13 @@
 # Pro: interfaz inicial y conexión de pagos
 
+**19/12/2026 · preparación comercial:** la comprobación de las tiendas y del
+código confirma que Pro mantiene Test Store para desarrollo y el acceso de
+prueba, mientras que los cobros nativos de Apple y Google siguen pendientes.
+Apple carece de grupos de suscripciones y tiene datos bancarios/fiscales
+pendientes. Google Play solicita configurar la cuenta de comercio. El
+[estado de salida](STORE_LAUNCH.md#estado-comercial-y-web--19122026) recoge
+los trámites del titular y el bloque técnico de integración con RevenueCat.
+
 ## Revisión del inicio adaptativo sin Pro · 02/11/2026
 
 **Criterio elegido y aplicado en Dev:** Javier confirma conservar consulta e
