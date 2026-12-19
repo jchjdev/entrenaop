@@ -14,19 +14,25 @@ además los programas y los vídeos de ejercicios pendientes de completar.
 
 ### Pagos de la app del deportista
 
-- Apple: la sección Negocio muestra el acuerdo de apps de pago con información
-  del usuario pendiente. Faltan la cuenta bancaria y el cuestionario fiscal.
-  La API de App Store Connect confirma cero grupos de suscripciones de EntrenaOP.
-  El titular debe completar y verificar los datos comerciales de su cuenta.
+- Apple: la primera revisión mostró el acuerdo de apps de pago con información
+  pendiente y cero grupos de suscripciones. Javier comunica posteriormente que
+  ha presentado los datos bancarios y fiscales. Falta confirmar el estado final
+  del acuerdo y de las verificaciones en App Store Connect.
   [Acuerdo de apps de pago](https://developer.apple.com/help/app-store-connect/manage-agreements/sign-and-update-agreements).
-- Google Play: Monetizar con Play solicita configurar la cuenta de comercio
-  para EntrenaOP. Corresponde al titular completar ese trámite con sus datos.
+- Google Play: Javier ha configurado la cuenta de comercio y comunica que queda
+  pendiente el ingreso de verificación del banco. Su confirmación sigue a cargo
+  del titular.
   [Perfil de pagos de Play](https://support.google.com/googleplay/android-developer/answer/3092739).
   La cuenta personal se registró en noviembre de 2026. Para solicitar acceso a
   producción, Google exige una prueba cerrada con al menos 12 probadores
   inscritos de forma continua durante 14 días. Conviene preparar ese canal
   y sus participantes mientras avanzan los pagos y el contenido.
   [Requisitos de pruebas](https://support.google.com/googleplay/android-developer/answer/14151465).
+- RevenueCat: tras autorización de Javier se añade al proyecto existente
+  `bb91cf72` la app `EntrenaOP (App Store)`, identificador `appa5af2c7046`, con
+  una clave específica de compras. El panel confirma **Valid credentials**.
+  La conexión Android (cuenta de servicio), los productos nativos y la
+  comprobación de compras en sandbox siguen pendientes. No se activan ventas.
 - Código: `AppConfig` e inyección siguen usando la clave RevenueCat Test Store.
   `ProPurchaseConfiguration` habilita esa prueba únicamente en móvil debug Dev.
   Las compilaciones de las tiendas conservan las compras deshabilitadas. El

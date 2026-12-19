@@ -3,8 +3,11 @@
 **19/12/2026 · preparación comercial:** la comprobación de las tiendas y del
 código confirma que Pro mantiene Test Store para desarrollo y el acceso de
 prueba, mientras que los cobros nativos de Apple y Google siguen pendientes.
-Apple carece de grupos de suscripciones y tiene datos bancarios/fiscales
-pendientes. Google Play solicita configurar la cuenta de comercio. El
+Javier comunica que ha presentado la información bancaria/fiscal de Apple y
+configurado la cuenta de comercio de Play, con su verificación bancaria
+pendiente. Se conecta la app iOS de EntrenaOP al proyecto RevenueCat existente
+con credenciales válidas. Pendientes: conexión Android, catálogo nativo y
+validación del flujo completo en ambas tiendas. El
 [estado de salida](STORE_LAUNCH.md#estado-comercial-y-web--19122026) recoge
 los trámites del titular y el bloque técnico de integración con RevenueCat.
 
