@@ -1,5 +1,11 @@
 # Registro de decisiones vigentes
 
+**Tiempo total de intervalos · 19/12/2026.** Javier confirma en su iPhone que
+la 124 muestra el tiempo total de la tanda en el bloqueo y avisa fuera de la
+app. Se lleva también esa cuenta total al Reloj para consultarla antes y
+durante la tanda junto al tiempo de la fase actual.
+[Reloj](ATHLETE_TRAINER_NAVIGATION_2026_10_22.md#reloj--04112026).
+
 **Reloj con pantalla bloqueada · 19/12/2026.** Javier pide que el cronómetro,
 temporizador e intervalos sigan activos al bloquear el móvil y se consulten
 desde la pantalla de bloqueo. Se mantiene la medición local y se añade una

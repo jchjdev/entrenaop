@@ -121,18 +121,23 @@ void main() {
     await tap(tester, 'Intervalos');
     await tap(tester, 'Preparación · 3 s');
     await tester.enterText(find.widgetWithText(TextFormField, 'Rondas'), '2');
+    await tester.pump();
+    expect(find.text('Total de la tanda · 00:53'), findsOneWidget);
     await tap(tester, 'Iniciar');
     expect(find.text('Prepárate'), findsOneWidget);
     expect(find.text('00:03'), findsOneWidget);
+    expect(find.text('Total restante · 00:53'), findsOneWidget);
     await advance(tester, 1);
     await tap(tester, 'Pausar');
     await advance(tester, 10);
     expect(find.text('Preparación en pausa'), findsOneWidget);
     expect(find.text('00:02'), findsOneWidget);
+    expect(find.text('Total restante · 00:52'), findsOneWidget);
     await tap(tester, 'Reanudar');
     await advance(tester, 2);
     expect(find.text('Trabajo · ronda 1 de 2'), findsOneWidget);
     expect(find.text('00:20'), findsOneWidget);
+    expect(find.text('Total restante · 00:50'), findsOneWidget);
 
     await advance(tester, 9);
     expect(cues.last, WorkoutCue.workStarted);
@@ -140,12 +145,15 @@ void main() {
     expect(cues.last, WorkoutCue.halfway);
     await advance(tester, 10);
     expect(find.text('Descanso · ronda 1 de 2'), findsOneWidget);
+    expect(find.text('Total restante · 00:30'), findsOneWidget);
     await advance(tester, 10);
     expect(find.text('Trabajo · ronda 2 de 2'), findsOneWidget);
     expect(find.text('00:20'), findsOneWidget);
+    expect(find.text('Total restante · 00:20'), findsOneWidget);
     await advance(tester, 10);
     await advance(tester, 10);
     expect(find.text('Terminado'), findsOneWidget);
+    expect(find.text('Total restante · 00:00'), findsOneWidget);
     expect(cues, [
       WorkoutCue.preparationTick,
       WorkoutCue.preparationTick,
@@ -160,6 +168,7 @@ void main() {
     await tap(tester, 'Repetir');
     expect(find.text('Prepárate'), findsOneWidget);
     expect(find.text('00:03'), findsOneWidget);
+    expect(find.text('Total restante · 00:53'), findsOneWidget);
   });
 
   testWidgets(
@@ -232,6 +241,7 @@ void main() {
       await tester.pump();
       expect(find.text('Trabajo · ronda 2 de 3'), findsOneWidget);
       expect(find.text('00:13'), findsOneWidget);
+      expect(find.text('Total restante · 00:43'), findsOneWidget);
       expect(cues, [WorkoutCue.workStarted]);
       await advance(tester, 3);
       expect(cues.last, WorkoutCue.halfway);
@@ -394,6 +404,10 @@ void main() {
 
       await tap(tester, 'Intervalos');
       expect(find.text('00:20').hitTestable(), findsOneWidget);
+      expect(
+        find.text('Total de la tanda · 03:50').hitTestable(),
+        findsOneWidget,
+      );
       expect(find.text('Preparación · 3 s').hitTestable(), findsOneWidget);
       expect(find.text('Iniciar').hitTestable(), findsOneWidget);
       await tap(tester, 'Temporizador');

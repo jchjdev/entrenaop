@@ -129,7 +129,10 @@ Intervalos. En Intervalos se aplica antes de la primera ronda al iniciar
 o repetir. La preparación se puede pausar y se añade al tiempo de la tanda.
 
 Los tres modos admiten pausa, reanudación y reinicio. La acción principal del
-Reloj ocupa su propia fila. Vuelta y Reiniciar aparecen debajo como botones
+Reloj ocupa su propia fila. La tarjeta de intervalos muestra el tiempo de la
+fase en grande y, debajo, el total de la tanda antes de iniciar o el total
+restante durante la ejecución, incluyendo la preparación si está activada.
+Vuelta y Reiniciar aparecen debajo como botones
 con contorno, icono y espacio entre ellos. La pantalla agrupa el tiempo y el
 indicador de fase. Las vueltas alinean el parcial a la derecha con un separador
 entre filas. Los avisos existentes
@@ -153,8 +156,9 @@ sus datos siguen vigentes. Cuando iOS suspende la app, las notificaciones locale
 anuncian los cambios de fase y la cuenta principal sigue funcionando de forma
 autónoma. Se priorizan las transiciones y el final dentro del límite de 64
 avisos pendientes del sistema. El sonido y la vibración de esos avisos dependen
-de las preferencias y los permisos del sistema. La aceptación en dispositivos
-físicos queda pendiente.
+de las preferencias y los permisos del sistema. Javier confirma en el iPhone
+con la 124 que aparece el tiempo total y recibe avisos fuera de la app. La
+comprobación física de Android queda pendiente.
 
 ## Favoritos, herramientas y presentación · 02/11/2026
 

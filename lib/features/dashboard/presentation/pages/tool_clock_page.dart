@@ -472,6 +472,31 @@ class _ToolClockPageState extends State<ToolClockPage>
                       style: style,
                     ),
             ),
+            if (_mode == _ClockMode.intervals && _valid) ...[
+              const SizedBox(height: 8),
+              Text.rich(
+                TextSpan(
+                  text: _started ? 'Total restante · ' : 'Total de la tanda · ',
+                  children: [
+                    TextSpan(
+                      text: formatPerformanceTime(
+                        (_total - _elapsedSeconds).clamp(0, _total),
+                      ).padLeft(5, '0'),
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        color: colors.onSurface,
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ),
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 4),
+            ],
           ],
         ),
       ),
