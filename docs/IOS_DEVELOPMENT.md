@@ -25,9 +25,15 @@ Para cada Archive firmado, exportación de IPA y subida desde el Mac, ejecutar
 antes de iniciar Xcode. Mantiene activa la pantalla mediante `caffeinate`
 durante esa ejecución y vuelve a comprobar el bloqueo antes de firmar. No
 cambia los ajustes permanentes de reposo ni del llavero. Si la sesión está
-bloqueada, el proceso termina con código 75. Si Xcode ya perdió la cuenta,
-Javier debe volver a iniciar sesión antes del siguiente intento. Un bloqueo
-manual durante la firma sigue siendo posible.
+bloqueada, el proceso termina con código 75. Un bloqueo manual durante la
+firma sigue siendo posible.
+
+Javier confirma que la cuenta sigue visible en la interfaz de Xcode. Una
+exportación adicional con la sesión gráfica desbloqueada también falla con
+`No Accounts`. El error acredita que el proceso de distribución no puede usar
+las credenciales, aunque la interfaz muestre la cuenta. El reinicio de la
+sesión ha permitido distribuir compilaciones anteriores, pero la protección
+del bloqueo por sí sola no recupera las credenciales de un fallo previo.
 
 El helper se utiliza desde la sesión gráfica del Mac, también si se inicia el
 trabajo por SSH mediante `launchctl` en el dominio `gui`. El archivo de la 125
