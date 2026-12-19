@@ -22,8 +22,10 @@ además los programas y los vídeos de ejercicios pendientes de completar.
 - Google Play: Javier ha configurado la cuenta de comercio y comunica que queda
   pendiente el ingreso de verificación del banco. El perfil de pagos lo
   confirma como pendiente de verificar. Su confirmación corresponde al titular.
-  Se crean ambos productos y sus planes básicos en borrador, con 3,99 € al
-  mes y 39,99 € al año como precios finales para España.
+  Se crean ambos productos y se activan los planes básicos para probar la
+  facturación, con 3,99 € al mes y 39,99 € al año como precios finales para
+  España. Se habilita una lista de pruebas de licencia para Javier Test. Play
+  confirma que EntrenaOP todavía carece de acceso a producción.
   [Perfil de pagos de Play](https://support.google.com/googleplay/android-developer/answer/3092739).
   La cuenta personal se registró en noviembre de 2026. Para solicitar acceso a
   producción, Google exige una prueba cerrada con al menos 12 probadores

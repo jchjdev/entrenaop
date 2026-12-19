@@ -12,8 +12,12 @@ la notificación de prueba de Google Play mediante el proyecto dedicado
 muestra activos el acuerdo de apps de pago, el banco y los formularios fiscales.
 Se crean los cuatro productos nativos con los precios de COM-021, se vinculan
 en RevenueCat y se despliega la conciliación de ambas apps en Dev.
-Los planes de Play se conservan en borrador, y los de Apple en preparación para
-el envío. Tras la autenticación de Javier en RevenueCat, se guarda el endpoint
+Los planes de Apple quedan en preparación para el envío. Para probar Google Play,
+se activan los dos planes básicos en España y se habilita una lista de licencia
+específica para el usuario de prueba de Javier. Play confirma que EntrenaOP aún
+no dispone de acceso al canal de producción. Las compilaciones distribuidas
+deshabilitan las compras y la compra local se limita al móvil de prueba.
+Tras la autenticación de Javier en RevenueCat, se guarda el endpoint
 de notificaciones de App Store en los dos campos de App Store Connect (Sandbox
 y producción) y se comprueba que coinciden con la URL específica de EntrenaOP.
 El webhook de RevenueCat hacia Supabase Dev mantiene su filtro Sandbox.

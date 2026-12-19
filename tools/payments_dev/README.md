@@ -65,7 +65,8 @@ La beta profile conserva los accesos manuales y contratación deshabilitada.
 - Javier autoriza crear la clave privada y conectar exclusivamente Supabase Dev.
   La clave y el secreto independiente del webhook se transfieren directamente
   al formulario seguro de Supabase, sin copia local ni contenido en Git.
-- Webhook `whintgrf014797801`: Test Store, Sandbox only, todos los eventos.
+- Webhook `whintgrf014797801`: Sandbox only, todas las apps del proyecto;
+  el receptor Dev solo concilia las tres apps autorizadas.
   Evento TEST autenticado: HTTP 200; ambas funciones sin autorización: HTTP 401.
 - Una compra mensual simulada con el CLI oficial para la cuenta principal de
   pruebas genera `INITIAL_PURCHASE` y el servidor guarda `active=true`,
@@ -213,8 +214,15 @@ del SDK correspondiente (`appl_` o `goog_`). Arrancar con
 compra utilizar exclusivamente una cuenta Sandbox de Apple o una cuenta de
 prueba de licencias de Play; comprobar que el diálogo de la tienda indica una
 compra de prueba. Google requiere planes activos para probar la facturación.
-Los planes actuales se conservan en borrador hasta preparar esa prueba con
-la cuenta de licencias. No abrir una compra con una cuenta comercial real.
+Los dos planes básicos están activos en España. La lista `EntrenaOP - compras
+de prueba` está seleccionada en Licencia para testing y contiene la cuenta
+de Javier Test utilizada en la beta. Confirmar que corresponde a la cuenta
+seleccionada en Play Store del móvil antes de comprar. Si falta una cuenta,
+añadir solo la que vaya a probar la facturación. En iOS crear una cuenta de
+prueba en Usuarios y acceso > Sandbox con país España y un correo todavía no
+utilizado como Apple Account. Una compilación local con firma de desarrollo
+requiere modo de desarrollador en el iPhone y acceso al Mac. No abrir una compra
+con una cuenta comercial real.
 
 ## 4. Aceptación nativa completa pendiente
 

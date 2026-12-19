@@ -1,5 +1,14 @@
 # Registro de decisiones vigentes
 
+**Preparación de las compras nativas de prueba · 19/12/2026.** Javier solicita
+comprobar compras desde Android e iPhone. Se activan los dos planes de Google Play
+para la prueba, tras constatar que el canal de producción aún no está accesible
+y que solo el usuario de prueba de Javier está en la lista de licencias de
+facturación. La cuenta Sandbox de Apple debe completarla Javier con un correo
+y contraseña de prueba. Se mantiene la compilación local debug de Dev para
+comprobar los eventos de compra, restauración y caducidad.
+[Procedimiento](../tools/payments_dev/README.md#4-aceptación-nativa-completa-pendiente).
+
 **Notificaciones de App Store · 19/12/2026.** Javier completa la autenticación
 de RevenueCat y autoriza terminar la conexión. Se configuran y verifican en
 App Store Connect las dos direcciones de notificaciones (Sandbox y producción)
