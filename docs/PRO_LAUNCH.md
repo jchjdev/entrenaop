@@ -13,9 +13,13 @@ muestra activos el acuerdo de apps de pago, el banco y los formularios fiscales.
 Se crean los cuatro productos nativos con los precios de COM-021, se vinculan
 en RevenueCat y se despliega la conciliación de ambas apps en Dev.
 Los planes de Play se conservan en borrador, y los de Apple en preparación para
-el envío. Pendientes: notificaciones de Apple (RevenueCat pide autenticar al
-titular para revelar el endpoint), verificación bancaria de Play y prueba de
-compra, restauración, renovación y caducidad en los dispositivos físicos. El
+el envío. Tras la autenticación de Javier en RevenueCat, se guarda el endpoint
+de notificaciones de App Store en los dos campos de App Store Connect (Sandbox
+y producción) y se comprueba que coinciden con la URL específica de EntrenaOP.
+El webhook de RevenueCat hacia Supabase Dev mantiene su filtro Sandbox.
+RevenueCat todavía no muestra notificaciones recibidas desde Apple. Pendientes:
+verificación bancaria de Play y prueba de compra, restauración, renovación y
+caducidad en los dispositivos físicos, incluida la recepción desde Apple. El
 [estado de salida](STORE_LAUNCH.md#estado-comercial-y-web--19122026) recoge
 los trámites del titular y el bloque técnico de integración con RevenueCat.
 

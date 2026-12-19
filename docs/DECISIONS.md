@@ -1,5 +1,13 @@
 # Registro de decisiones vigentes
 
+**Notificaciones de App Store · 19/12/2026.** Javier completa la autenticación
+de RevenueCat y autoriza terminar la conexión. Se configuran y verifican en
+App Store Connect las dos direcciones de notificaciones (Sandbox y producción)
+con el endpoint de RevenueCat de EntrenaOP. RevenueCat conserva la
+conciliación hacia Supabase Dev exclusivamente para Sandbox. Falta observar la
+recepción de los eventos de Apple en las pruebas nativas.
+[Estado y verificación](STORE_LAUNCH.md#pagos-de-la-app-del-deportista).
+
 **Catálogo nativo de Pro y pruebas de compra · 19/12/2026.** Javier pide
 configurar mensual y anual y comprobar el circuito en desarrollo mientras se
 cierran las verificaciones de comercio. Se mantienen los precios acordados en

@@ -51,7 +51,12 @@ además los programas y los vídeos de ejercicios pendientes de completar.
   [notificaciones](https://www.revenuecat.com/docs/platform-resources/server-notifications/google-server-notifications).
   Se importan los dos productos Play y se registran los de Apple en RevenueCat;
   los seis productos (incluido Test Store) se vinculan al derecho Pro y a la
-  oferta `default`. Quedan las notificaciones de Apple y las pruebas nativas.
+  oferta `default`. Tras verificar la identidad del titular en RevenueCat,
+  se configura su endpoint específico para EntrenaOP en los campos Sandbox
+  y producción de App Store Connect y se comprueba que los dos están guardados.
+  Falta verificar la recepción de un evento de compra de Apple durante la
+  prueba nativa. El destino de Supabase Dev mantiene el filtro Sandbox.
+  [Notificaciones de Apple](https://www.revenuecat.com/docs/platform-resources/server-notifications/apple-server-notifications).
 - Código y Dev: el cliente puede seleccionar la clave nativa de cada plataforma
   mediante configuración local móvil debug; Test Store se mantiene disponible.
   Se despliegan `revenuecat-sync` y `revenuecat-webhook` únicamente en Dev para
