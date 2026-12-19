@@ -6,6 +6,39 @@ Las versiones de ensayo que Javier recibe en su iPhone se distribuyen por
 TestFlight interno. La 113 se instaló directamente desde el Mac mini para
 verificarla y quedó sin enviar a Apple por indicación de Javier.
 
+## Distribución interna con la API de App Store Connect · 19/12/2026
+
+La 125 (`1.52.1`) se exportó firmada y se subió desde el Mac mini con una
+clave de equipo de App Store Connect. Apple confirmó la recepción y el inicio
+del procesamiento. El paquete exportado pasó la verificación de firma, versión,
+compilación, revisión, servicios Dev y permisos de notificaciones y HealthKit.
+
+La clave con rol Desarrollador permitió autenticarse, pero Apple denegó la
+firma en la nube. Javier autorizó una clave con rol Administración e invalidar
+la anterior. La nueva clave permitió exportar y subir la 125. Su alcance es el
+del equipo de App Store Connect y se custodia exclusivamente en el Mac, en
+`~/.appstoreconnect/private_keys/`, con permisos 600. El identificador de clave
+y el emisor están en `~/.appstoreconnect/entrenaop-release.plist`, también con
+permisos 600, bajo las claves `keyID` e `issuerID`. No se versionan estos archivos.
+La clave de Desarrollador se revocó en Apple y se retiró su copia del Mac.
+[Certificados gestionados por Apple](https://developer.apple.com/help/account/certificates/cloud-managed-certificates/).
+
+Para exportar y subir un Archive con el método App Store Connect, utilizar
+el helper con `--app-store-connect` y los argumentos habituales de Xcode:
+
+```bash
+python3 tools/xcodebuild_signing.py --app-store-connect -exportArchive \
+  -archivePath "$ARCHIVE" -exportPath "$EXPORT_PATH" \
+  -exportOptionsPlist "$EXPORT_OPTIONS"
+```
+
+Comprobar el IPA antes de subir y usar `testFlightInternalTestingOnly=true`
+en las opciones de exportación y subida para las pruebas internas. La clave
+autentica estas operaciones sin depender de la sesión de Apple ID de Xcode.
+El Mac sigue siendo necesario para compilar iOS y la firma local durante el
+Archive puede requerir el llavero desbloqueado. Para esa firma, utilizar el
+modo con sesión gráfica que se describe a continuación.
+
 ## Firma de TestFlight con la sesión gráfica desbloqueada · 19/12/2026
 
 El Mac mini tenía Xcode 27.0 y llevaba encendido desde las 10:04. La 124 se
@@ -19,7 +52,7 @@ confirma que el Mac permaneció encendido. Existe un
 [informe del mismo fallo en Xcode 27](https://idvork.in/apple-bugs) con la
 sesión bloqueada. Los registros del Mac son compatibles con ese problema.
 
-Para cada Archive firmado, exportación de IPA y subida desde el Mac, ejecutar
+Para un Archive firmado o una distribución que usa la cuenta de Xcode, ejecutar
 `python3 tools/xcodebuild_signing.py` seguido de los argumentos que recibiría
 `xcodebuild`. El helper comprueba la sesión de consola activa y desbloqueada
 antes de iniciar Xcode. Mantiene activa la pantalla mediante `caffeinate`

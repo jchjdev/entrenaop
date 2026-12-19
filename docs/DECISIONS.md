@@ -1,5 +1,12 @@
 # Registro de decisiones vigentes
 
+**Autenticación de distribución iOS · 19/12/2026.** Javier autoriza una
+clave de equipo de App Store Connect con rol Administración para estabilizar
+la firma y subida desde el Mac mini. Se revoca la clave de Desarrollador tras
+comprobar la firma con la nueva. La 125 se sube correctamente por API a
+TestFlight interno. La clave privada se guarda exclusivamente en el Mac.
+[Procedimiento iOS](IOS_DEVELOPMENT.md#distribución-interna-con-la-api-de-app-store-connect--19122026).
+
 **Tiempo total de intervalos · 19/12/2026.** Javier confirma en su iPhone que
 la 124 muestra el tiempo total de la tanda en el bloqueo y avisa fuera de la
 app. Se lleva también esa cuenta total al Reloj para consultarla antes y
