@@ -251,7 +251,17 @@ una compra pendiente sin haber abierto la hoja de Google Play. No se recibe
 ningún evento de compra de campaña y el servidor conserva Free. Se actualiza
 la información del SDK de RevenueCat antes de decidir si existe una compra
 activa, evitando que la caché de la suscripción anterior impida abrir la
-tienda. Pendientes las pruebas nativas de campaña y tarifa militar.
+tienda.
+
+Con la revisión local Android `6d4eb8c4` (compilación 127), Javier Test
+completa la compra de campaña en Google Play por 24,99 EUR. Dev registra
+`INITIAL_PURCHASE` a las 22:59:26 UTC, Pro activo y la reserva confirmada.
+Mediante Play Billing Lab se reciben dos `RENEWAL` a las 23:02:48 y
+23:03:51 UTC. A las 23:04:56 UTC el servidor confirma Pro activo, producto
+`entrenaop_pro_annual`, entorno SANDBOX y precio de renovación de 39,99 EUR.
+Queda pendiente cancelar la anualidad de campaña y comprobar la contratación
+y renovación de la tarifa militar de 34,95 EUR en Android. Javier pospone
+estas pruebas hasta su próxima sesión.
 
 **Campañas desactivadas y listado ADMIN · 20/12/2026:** detener una campaña
 oculta su oferta de Promociones incluso si ya se había reservado. Las reservas

@@ -1,13 +1,15 @@
 # Roadmap de EntrenaOP
 
 **Google Play, compra y restauración · 20/12/2026:** se confirma en el móvil
-de prueba la mensualidad de 3,99 EUR, su restauración y tres renovaciones
+de prueba la mensualidad de 3,99 EUR, su restauración y cinco renovaciones
 verificadas por RevenueCat y Dev. Se añade la reconciliación al vencimiento
 y una comprobación acotada de renovaciones tardías. La campaña desactivada
 deja de aparecer y de poder contratarse en la app; el directorio ADMIN
 muestra el acceso profesional y la acreditación militar. Siguiente paso
-comercial: completadas también la cancelación y la expiración mensual en
-Google Play, comprobar las modalidades promocional y militar en Google.
+comercial: completadas la cancelación y expiración mensual, la contratación
+de la campaña por 24,99 EUR y su renovación a 39,99 EUR en Google Play.
+Queda pendiente cancelar la anualidad de campaña y comprobar la contratación
+y renovación de la tarifa militar en Google Play.
 [Evidencia](PRO_LAUNCH.md).
 
 **Clean Architecture · auditoría transversal · 20/12/2026:** se ha
