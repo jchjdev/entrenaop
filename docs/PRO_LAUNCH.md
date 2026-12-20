@@ -240,9 +240,13 @@ renovación mantiene Pro mientras la fecha de vigencia es futura y que la
 cuenta vuelve a Free al vencimiento, incluso si queda pendiente el aviso de
 expiración de la tienda. La transacción se revertió íntegramente.
 En la cuenta real de prueba, Apple envió `RENEWAL` a las 18:33:25 UTC del
-20/12; Pro siguió activo hasta las 19:09:21 UTC. Todavía no se había recibido
-un evento de cancelación para esa suscripción: falta que Javier desactive la
-renovación para contrastar su caducidad real.
+20/12 y `CANCELLATION` a las 18:35:16 UTC. A las 18:38:16 UTC el servidor
+seguía concediendo Pro hasta las 19:09:21 UTC, la vigencia registrada de
+la compra de prueba. Queda contrastar la expiración real al llegar esa hora.
+Javier identificó que la hoja de StoreKit puede abrir una cuenta distinta o
+fallar en Sandbox. Mi suscripción ofrece también la ruta manual de Apple.
+Los accesos públicos se llaman «Promociones»; la acreditación pasa a un
+desplegable de tarifas especiales y el precio se muestra tras su aprobación.
 
 Javier confirma que al completar el canje de Apple tenía que volver atrás
 manualmente para ver Pro. La pantalla Promociones retorna al origen cuando

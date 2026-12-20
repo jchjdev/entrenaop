@@ -145,7 +145,9 @@ void main() {
     testWidgets(
       'la campaña vuelve al origen solo tras confirmar Pro (retraso: $delayed)',
       (tester) async {
-        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
         final repository = _CampaignPromotion()..confirmed = !delayed;
         await repository.redeemCampaign('ENTRENA200');
         var returns = 0;
@@ -206,15 +208,30 @@ void main() {
       final contact = find.text('Contactar para verificar');
       final copy = find.text('Copiar referencia');
       expect(find.text('Promociones'), findsOneWidget);
-      await tester.ensureVisible(contact);
-      await tester.ensureVisible(copy);
+      await tester.scrollUntilVisible(
+        find.text('Tarifas especiales').hitTestable(),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('Tarifas especiales'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        contact.hitTestable(),
+        180,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.scrollUntilVisible(
+        copy.hitTestable(),
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(
         tester.getRect(copy).top,
         greaterThan(tester.getRect(contact).bottom),
       );
       await tester.scrollUntilVisible(
-        find.text('Validar código'),
-        240,
+        find.text('Campañas promocionales').hitTestable(),
+        -240,
         scrollable: find.byType(Scrollable).first,
       );
       expect(find.text('Campañas promocionales'), findsOneWidget);
@@ -230,6 +247,7 @@ void main() {
         MaterialApp(home: ProMilitaryPromotionPage(repository: repository)),
       );
       await tester.pumpAndSettle();
+      expect(find.text('Lanzamiento'), findsNothing);
       await tester.ensureVisible(find.byType(TextField));
       await tester.enterText(find.byType(TextField), 'AGOTADA');
       await tester.ensureVisible(find.text('Validar código'));
@@ -277,7 +295,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Anual militar'), findsOneWidget);
+      expect(find.text('Anual · tarifa especial'), findsOneWidget);
       expect(find.text('34,95 € / año'), findsOneWidget);
       expect(find.text('39,99 € / año'), findsNothing);
       final button = find.text('Probar por 34,95 €/año');
@@ -354,9 +372,15 @@ void main() {
         MaterialApp(home: ProMilitaryPromotionPage(repository: repository)),
       );
       await tester.pumpAndSettle();
+      expect(find.text('Tarifas especiales'), findsOneWidget);
+      expect(find.text('Declaro que actualmente soy militar.'), findsNothing);
+      expect(find.textContaining('34,95 €'), findsNothing);
+      await tester.tap(find.text('Tarifas especiales'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('34,95 €'), findsNothing);
       await tester.tap(find.text('Declaro que actualmente soy militar.'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Solicitar tarifa militar'));
+      await tester.tap(find.text('Solicitar acreditación'));
       await tester.pumpAndSettle();
       expect(find.text('Solicitud pendiente'), findsOneWidget);
       expect(find.text('Pro anual · 34,95 € de prueba'), findsNothing);

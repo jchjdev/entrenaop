@@ -1,5 +1,14 @@
 # Registro de decisiones vigentes
 
+**Presentación de tarifas especiales · 20/12/2026.** Javier pide que los
+accesos de Ajustes y Pro se denominen «Promociones». El canje de códigos es
+la opción principal; la acreditación militar se consulta al desplegar
+«Tarifas especiales» y su importe se muestra tras autorizar la cuenta.
+Las campañas reservadas o confirmadas se muestran a la cuenta que las canjeó.
+En las compras de prueba de Apple, Mi suscripción incluye los pasos alternativos
+de gestión desde Ajustes del iPhone, porque la hoja de Apple puede fallar.
+[Producto](PRODUCT.md#posible-descuento-militar--com-005--10102026).
+
 **Gestión de suscripción y promociones · 20/12/2026.** Javier pide que
 Mi suscripción incluya un acceso directo para gestionar o cancelar las compras
 de Pro. La gestión se abre en el proveedor de la compra, mediante la hoja

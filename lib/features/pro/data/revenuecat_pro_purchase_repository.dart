@@ -246,7 +246,8 @@ class RevenueCatStoreGateway implements ProStoreGateway {
     if (configuration.nativeStore == ProNativeStore.apple &&
         purchaseStore == Store.appStore) {
       try {
-        // La hoja nativa también muestra la suscripción del Sandbox.
+        // Apple decide qué cuenta muestra la hoja nativa. En Sandbox puede
+        // ser necesario gestionar la suscripción desde Ajustes del iPhone.
         await const MethodChannel('es.entrenaop/subscriptions')
             .invokeMethod<void>('manage');
         return;

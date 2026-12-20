@@ -120,7 +120,7 @@ class ProfileSettingsPage extends StatelessWidget {
                       _option(
                         context,
                         Icons.redeem_outlined,
-                        'Tarifa militar y códigos promocionales',
+                        'Promociones',
                         '/pro/promotion',
                       )
                     else if (resources.promotion case final uri?)

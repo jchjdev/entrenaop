@@ -290,115 +290,7 @@ class _ProMilitaryPromotionPageState extends State<ProMilitaryPromotionPage>
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: [
-          Card(
-            margin: EdgeInsets.zero,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 12,
-                children: [
-                  Text(
-                    'Tarifa militar de Pro',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const Text(
-                    '34,95 € al año con renovación al mismo precio para militares acreditados.',
-                  ),
-                  if (_eligible) ...[
-                    const Text(
-                      'Tu tarifa está autorizada. Ya puedes contratar Pro a 34,95 € por año en la tienda.',
-                    ),
-                    if (_request?.verifiedUntil case final date?)
-                      Text(
-                        'Verificación vigente hasta el ${MaterialLocalizations.of(context).formatCompactDate(date.toLocal())}.',
-                      ),
-                    FilledButton(
-                      onPressed: _busy || _purchaseCheckTimer != null
-                          ? null
-                          : _purchase,
-                      child: const Text('Pro anual · 34,95 € de prueba'),
-                    ),
-                    OutlinedButton(
-                      onPressed: _busy ? null : _checkAccess,
-                      child: const Text('Comprobar acceso'),
-                    ),
-                  ] else if (_request?.status == 'pending') ...[
-                    Text(
-                      'Solicitud pendiente',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const Text(
-                      'Contacta con ayuda@entrenaop.es desde tu correo institucional si dispones de él. Podemos indicarte otras formas de acreditación. Oculta los datos que no necesitemos verificar.',
-                    ),
-                    if (_request?.id case final reference?) ...[
-                      FilledButton(
-                        onPressed: _busy ? null : _sendVerification,
-                        child: const Text('Contactar para verificar'),
-                      ),
-                      Text(
-                        'Referencia de solicitud',
-                        style: Theme.of(context).textTheme.labelMedium,
-                      ),
-                      SelectableText(
-                        reference,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                      OutlinedButton.icon(
-                        onPressed: _busy
-                            ? null
-                            : () async {
-                                await Clipboard.setData(
-                                  ClipboardData(text: reference),
-                                );
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('Referencia copiada.'),
-                                    ),
-                                  );
-                                }
-                              },
-                        icon: const Icon(Icons.copy),
-                        label: const Text('Copiar referencia'),
-                      ),
-                    ],
-                    TextButton(
-                      onPressed: _busy ? null : _refresh,
-                      child: const Text('Actualizar solicitud'),
-                    ),
-                    const Text(
-                      'Cuando se apruebe, la tarifa se habilitará directamente en tu cuenta.',
-                    ),
-                  ] else if (_request != null) ...[
-                    if (_request!.status == 'rejected')
-                      const Text(
-                        'La solicitud anterior no se ha aprobado. Puedes solicitar una nueva revisión.',
-                      ),
-                    if (_request!.status == 'expired')
-                      const Text(
-                        'La verificación anterior ha caducado. Solicita una nueva comprobación.',
-                      ),
-                    CheckboxListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text('Declaro que actualmente soy militar.'),
-                      value: _declared,
-                      onChanged: _busy
-                          ? null
-                          : (value) =>
-                                setState(() => _declared = value ?? false),
-                    ),
-                    FilledButton(
-                      onPressed: _busy || !_declared ? null : _submit,
-                      child: const Text('Solicitar tarifa militar'),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
           if (_campaignRepository != null) ...[
-            const SizedBox(height: 16),
             Card(
               margin: EdgeInsets.zero,
               child: Padding(
@@ -438,6 +330,120 @@ class _ProMilitaryPromotionPageState extends State<ProMilitaryPromotionPage>
               _campaignCard(campaign),
             ],
           ],
+          if (_campaignRepository != null) const SizedBox(height: 16),
+          Card(
+            margin: EdgeInsets.zero,
+            child: ExpansionTile(
+              title: const Text('Tarifas especiales'),
+              subtitle: Text(
+                _eligible
+                    ? 'Acreditación aprobada'
+                    : _request?.status == 'pending'
+                    ? 'Solicitud pendiente de revisión'
+                    : 'Consultar opciones de acreditación',
+              ),
+              childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 12,
+                  children: [
+                    if (_eligible) ...[
+                      const Text(
+                        'Tu acreditación está aprobada. Puedes contratar Pro por 34,95 € al año, con renovación al mismo precio.',
+                      ),
+                      if (_request?.verifiedUntil case final date?)
+                        Text(
+                          'Verificación vigente hasta el ${MaterialLocalizations.of(context).formatCompactDate(date.toLocal())}.',
+                        ),
+                      FilledButton(
+                        onPressed: _busy || _purchaseCheckTimer != null
+                            ? null
+                            : _purchase,
+                        child: const Text('Pro anual · 34,95 € de prueba'),
+                      ),
+                      OutlinedButton(
+                        onPressed: _busy ? null : _checkAccess,
+                        child: const Text('Comprobar acceso'),
+                      ),
+                    ] else if (_request?.status == 'pending') ...[
+                      Text(
+                        'Solicitud pendiente',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const Text(
+                        'Contacta con ayuda@entrenaop.es desde tu correo institucional si dispones de él. Podemos indicarte otras formas de acreditación. Oculta los datos que no necesitemos verificar.',
+                      ),
+                      if (_request?.id case final reference?) ...[
+                        FilledButton(
+                          onPressed: _busy ? null : _sendVerification,
+                          child: const Text('Contactar para verificar'),
+                        ),
+                        Text(
+                          'Referencia de solicitud',
+                          style: Theme.of(context).textTheme.labelMedium,
+                        ),
+                        SelectableText(
+                          reference,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: _busy
+                              ? null
+                              : () async {
+                                  await Clipboard.setData(
+                                    ClipboardData(text: reference),
+                                  );
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text('Referencia copiada.'),
+                                      ),
+                                    );
+                                  }
+                                },
+                          icon: const Icon(Icons.copy),
+                          label: const Text('Copiar referencia'),
+                        ),
+                      ],
+                      TextButton(
+                        onPressed: _busy ? null : _refresh,
+                        child: const Text('Actualizar solicitud'),
+                      ),
+                      const Text(
+                        'Cuando se apruebe, la tarifa se habilitará directamente en tu cuenta.',
+                      ),
+                    ] else if (_request != null) ...[
+                      const Text('Acreditación de condición militar.'),
+                      if (_request!.status == 'rejected')
+                        const Text(
+                          'La solicitud anterior no se ha aprobado. Puedes solicitar una nueva revisión.',
+                        ),
+                      if (_request!.status == 'expired')
+                        const Text(
+                          'La verificación anterior ha caducado. Solicita una nueva comprobación.',
+                        ),
+                      CheckboxListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text(
+                          'Declaro que actualmente soy militar.',
+                        ),
+                        value: _declared,
+                        onChanged: _busy
+                            ? null
+                            : (value) =>
+                                  setState(() => _declared = value ?? false),
+                      ),
+                      FilledButton(
+                        onPressed: _busy || !_declared ? null : _submit,
+                        child: const Text('Solicitar acreditación'),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          ),
           if (_busy) const LinearProgressIndicator(),
           if (_message != null) ...[
             const SizedBox(height: 16),

@@ -222,7 +222,9 @@ class _StoreChoice extends StatelessWidget {
                 runSpacing: 4,
                 children: [
                   Text(
-                    product.isMilitary ? 'Anual militar' : product.period.label,
+                    product.isMilitary
+                        ? 'Anual · tarifa especial'
+                        : product.period.label,
                   ),
                   if (saving > 0)
                     Text(

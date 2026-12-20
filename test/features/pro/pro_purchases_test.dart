@@ -106,6 +106,29 @@ class _ManagePurchases
 }
 
 void main() {
+  testWidgets('la gestión de prueba en iPhone ofrece la ruta de Sandbox', (
+    tester,
+  ) async {
+    final purchases = _ManagePurchases();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ProSubscriptionPage(
+          loadAccess: () async => access(),
+          purchases: purchases,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final help = find.text('¿No ves tu suscripción de prueba?');
+    await tester.ensureVisible(help);
+    await tester.tap(help);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Cuenta Sandbox → Gestionar'), findsOneWidget);
+    expect(purchases.openings, 0);
+    await tester.tap(find.text('Entendido'));
+    await tester.pumpAndSettle();
+  }, variant: TargetPlatformVariant({TargetPlatform.iOS}));
+
   testWidgets('Mi suscripción abre la gestión y vuelve a Free al caducar', (
     tester,
   ) async {

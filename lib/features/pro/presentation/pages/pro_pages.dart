@@ -1,4 +1,5 @@
 import 'package:entrena_ui/entrena_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -114,7 +115,7 @@ class _ProOfferPageState extends State<ProOfferPage> {
               await context.push('/pro/promotion');
               if (mounted) setState(() => _accessVersion++);
             },
-            child: const Text('Tarifa militar y códigos promocionales'),
+            child: const Text('Promociones'),
           ),
       ] else ...[
         RadioGroup<ProBillingPeriod>(
@@ -424,6 +425,30 @@ class _ProSubscriptionPageState extends State<ProSubscriptionPage> {
                       icon: const Icon(Icons.manage_accounts_outlined),
                       label: const Text('Gestionar o cancelar suscripción'),
                     ),
+                    if (!kIsWeb &&
+                        defaultTargetPlatform == TargetPlatform.iOS &&
+                        access.billingEnvironment == 'SANDBOX')
+                      TextButton(
+                        onPressed: () => showDialog<void>(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            scrollable: true,
+                            title: const Text(
+                              'Suscripciones de prueba de Apple',
+                            ),
+                            content: const Text(
+                              'Si Apple muestra otra cuenta o no abre tu suscripción de prueba, entra en Ajustes del iPhone → Desarrollador → Cuenta Sandbox → Gestionar → Suscripciones.',
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.of(context).pop(),
+                                child: const Text('Entendido'),
+                              ),
+                            ],
+                          ),
+                        ),
+                        child: const Text('¿No ves tu suscripción de prueba?'),
+                      ),
                     if (access.isPro && access.source == 'revenuecat') ...[
                       const SizedBox(height: 8),
                       const Text(
@@ -457,7 +482,7 @@ class _ProSubscriptionPageState extends State<ProSubscriptionPage> {
                 await context.push('/pro/promotion');
                 if (mounted) setState(() => _accessVersion++);
               },
-              child: const Text('Tarifa militar y códigos promocionales'),
+              child: const Text('Promociones'),
             ),
         ],
         const SizedBox(height: 16),

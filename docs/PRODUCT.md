@@ -1365,6 +1365,9 @@ También puede autorizarse directamente una cuenta conocida desde su ficha
 de Admin, indicando el método de comprobación.
 Los códigos militares antiguos se conservan como historial de pruebas. Para
 obtener la tarifa recurrente solo vale una acreditación aprobada y vigente.
+La app presenta «Promociones» desde Ajustes y la oferta Pro, con el canje
+de códigos en primer lugar y la acreditación en «Tarifas especiales»,
+desplegable. El importe especial se muestra a la cuenta acreditada.
 La oferta de Pro se actualiza al consultar la pantalla, volver a primer plano
 y durante su visualización, con una comprobación adicional antes de comprar.
 
@@ -1383,6 +1386,8 @@ Desde Mi suscripción, el deportista puede abrir la gestión de la tienda donde
 contrató Pro para consultar o cancelar la renovación. Conserva el acceso hasta
 el vencimiento confirmado por el servidor, que la pantalla vuelve a consultar
 cuando llega ese momento.
+En iPhone, para suscripciones de prueba, se explica la ruta alternativa de
+gestión desde Ajustes → Desarrollador → Cuenta Sandbox → Gestionar.
 
 Los códigos promocionales se conservan para futuras campañas con condiciones
 propias (por ejemplo cupo de primeros usuarios, precio y vigencia o referidos).
@@ -1392,6 +1397,8 @@ de campañas de Pro anual con un pago de primer año y renovación al precio
 ordinario. Admin crea borradores, activa o detiene asignaciones, genera hasta
 500 códigos personales por lote e importa códigos nativos de Apple. El
 deportista canjea un código y consulta su reserva incluso tras cerrar la app.
+Las tarjetas de campaña corresponden a los canjes de la propia cuenta,
+incluido el historial de compra confirmada.
 RevenueCat confirma el acceso Pro mediante la compra verificada y registra la
 compra de campaña cuando llega un evento autenticado con la oferta identificada.
 Si falta dicho identificador, la plaza sigue reservada y pendiente de confirmación
