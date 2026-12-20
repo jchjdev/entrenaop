@@ -228,9 +228,11 @@ ese nombre de arranque no autoriza publicar una rama adicional.
 - Flutter/Dart, Supabase, Bloc/Cubit, GetIt, `go_router` y Material 3 son la base
   actual. Verificar las versiones en `pubspec.yaml` y el *lockfile* cuando la
   tarea afecte a paquetes, compatibilidad, compilación o infraestructura.
-- La arquitectura modular por funcionalidades es una guía. No añadir capas,
-  interfaces o casos de uso que no aporten valor solo para cumplir una
-  plantilla.
+- Mantener Clean Architecture en todas las funcionalidades. Separar las reglas
+  de dominio de Flutter y de la infraestructura; la presentación consume los
+  contratos y los adaptadores de datos los implementan, con las dependencias
+  inyectadas en la composición. No añadir capas, interfaces o casos de uso que
+  no aporten valor solo para cumplir una plantilla.
 - `Equatable`, repositorios abstractos y casos de uso con `call()` se mantienen
   donde aporten coherencia, pero no son dogmas.
 - Validar en Flutter para la experiencia de usuario y en PostgreSQL para la
