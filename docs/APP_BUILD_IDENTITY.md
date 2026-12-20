@@ -73,6 +73,30 @@ compilaciones dejan de estar disponibles para pruebas después de 90 días.
    Android e iOS e identificar la revisión de origen. Publicar el commit deja
    el código disponible para compilar en el otro equipo.
 
+### Depuración física en iOS 27 · 20/12/2026
+
+Con iOS 27.2.1, Xcode 27.0 y Flutter 3.47.5, el esquema Runner Debug
+compiló con cero errores pero quedó pausado durante el arranque en
+`NOTIFY_DEBUGGER_ABOUT_RX_PAGES`. El archivo de inicio de LLDB de Flutter
+estaba configurado; el propio CLI de Flutter 3.47.5 incluye un recorrido de
+continuación manual del punto de parada para iOS 27 y posteriores.
+
+Se recuperó la prueba reutilizando la app Debug ya firmada por Xcode y
+ejecutando desde la raíz, con Flutter 3.47.5 en PATH:
+
+```bash
+flutter run -d <UDID_DEL_IPHONE> --debug --no-pub \
+  --use-application-binary="<RUTA_AL_RUNNER_APP_FIRMADO_POR_XCODE>"
+```
+
+Antes de lanzarla, detener la sesión previa de Runner desde Xcode. En el caso
+comprobado se quedó bloqueado el proceso de depuración anterior; se identificó
+y terminó específicamente su proceso en el dispositivo. El CLI reinstaló
+por reemplazo `1.52.2+127`, revisión `8035c9b4`, arrancó Flutter, publicó el
+servicio de depuración de Dart y confirmó la inicialización de Supabase Dev.
+Mantener la sesión de Flutter abierta durante la prueba. Este recorrido no
+requiere otra compilación firmada ni una publicación en TestFlight.
+
 ## Compilar o instalar con identidad
 
 Desde la raíz, con Dart del SDK Flutter en PATH:
