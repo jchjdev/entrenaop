@@ -294,6 +294,26 @@ export async function handle(
     for (const userId of users) {
       // El evento avisa; su importe/vigencia no se utiliza como concesión directa.
       await reconcile(config, fetcher, userId, event.id, event.type);
+      // Solo un evento de compra conciliado y con una oferta identificable
+      // puede confirmar una plaza. Una compra ordinaria no la consume de nuevo.
+      if (config.environment === "SANDBOX" &&
+        ["INITIAL_PURCHASE", "RENEWAL", "PRODUCT_CHANGE"].includes(event.type) &&
+        typeof event.offer_code === "string" && event.offer_code.length > 0 && event.offer_code.length <= 256 &&
+        typeof event.transaction_id === "string" && event.transaction_id.length > 0 && event.transaction_id.length <= 256 &&
+        typeof event.purchased_at_ms === "number" && Number.isFinite(event.purchased_at_ms) &&
+        event.purchased_at_ms > 0 && event.purchased_at_ms <= Date.now() + 300000 &&
+        typeof event.product_id === "string" &&
+        ["APP_STORE", "PLAY_STORE"].includes(String(event.store))) {
+        await rpc(config, fetcher, "record_pro_campaign_purchase", {
+          p_user_id: userId,
+          p_event_id: event.id,
+          p_store: event.store === "APP_STORE" ? "apple" : "google",
+          p_product: event.product_id,
+          p_offer: event.offer_code,
+          p_transaction_id: event.transaction_id,
+          p_purchased_at: new Date(event.purchased_at_ms).toISOString(),
+        });
+      }
     }
     return json({ received: true });
   } catch (error) {

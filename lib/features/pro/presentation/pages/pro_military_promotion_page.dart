@@ -19,6 +19,11 @@ class ProMilitaryPromotionPage extends StatefulWidget {
 class _ProMilitaryPromotionPageState extends State<ProMilitaryPromotionPage>
     with WidgetsBindingObserver {
   final _code = TextEditingController();
+  List<ProCampaignRedemption> _campaigns = [];
+  ProCampaignPromotion? get _campaignRepository =>
+      widget.repository is ProCampaignPromotion
+      ? widget.repository as ProCampaignPromotion
+      : null;
   MilitaryPromotionRequest? _request;
   Timer? _refreshTimer;
   bool _eligible = false;
@@ -32,7 +37,12 @@ class _ProMilitaryPromotionPageState extends State<ProMilitaryPromotionPage>
     WidgetsBinding.instance.addObserver(this);
     _refresh();
     _refreshTimer = Timer.periodic(const Duration(seconds: 20), (_) {
-      if (_request?.status == 'pending' && !_busy) _refresh();
+      if (_request != null &&
+          !_busy &&
+          (ModalRoute.of(context)?.isCurrent ?? true) &&
+          WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+        _refresh();
+      }
     });
   }
 
@@ -70,6 +80,9 @@ class _ProMilitaryPromotionPageState extends State<ProMilitaryPromotionPage>
     final request = await widget.repository.militaryRequest();
     _request = request;
     _eligible = request.eligible;
+    if (_campaignRepository case final repository?) {
+      _campaigns = await repository.campaignRedemptions();
+    }
   });
 
   Future<void> _submit() => _run(() async {
@@ -79,12 +92,29 @@ class _ProMilitaryPromotionPageState extends State<ProMilitaryPromotionPage>
   });
 
   Future<void> _redeem() => _run(() async {
-    _eligible = await widget.repository.redeemMilitaryPromotion(_code.text);
-    if (_eligible) {
-      if (mounted) _code.clear();
-    } else {
-      _message = 'Código incorrecto, caducado o asignado a otra cuenta.';
+    if (_campaignRepository case final repository?) {
+      final result = await repository.redeemCampaign(_code.text);
+      if (result.status != 'not_found') {
+        if (result.id != null) {
+          _campaigns = await repository.campaignRedemptions();
+          if (mounted) _code.clear();
+          _message = result.status == 'assigned'
+              ? 'Plaza reservada. Revisa las condiciones y contrata cuando quieras antes de la fecha límite.'
+              : 'Esta cuenta ya ha usado el código de campaña.';
+        } else {
+          _message = switch (result.status) {
+            'sold_out' => 'Se han agotado las plazas de esta promoción.',
+            'unavailable' =>
+              'Esta promoción no está disponible en este momento.',
+            'apple_unavailable' => 'No quedan códigos de Apple disponibles. No se ha reservado ninguna plaza.',
+            'active_pro' => 'Ya tienes acceso Pro; podrás utilizar la campaña cuando termine tu acceso actual, si sigue disponible.',
+            _ => 'No se ha podido reservar la plaza.',
+          };
+        }
+        return;
+      }
     }
+    _message = 'Código promocional incorrecto o caducado.';
   });
 
   Future<void> _sendVerification() => _run(() async {
@@ -110,10 +140,82 @@ class _ProMilitaryPromotionPageState extends State<ProMilitaryPromotionPage>
 
   Future<void> _checkAccess() => _run(() async {
     final access = await widget.repository.synchronize();
+    if (_campaignRepository case final repository?) {
+      _campaigns = await repository.campaignRedemptions();
+    }
     _message = access.isPro
         ? 'Tu acceso Pro está activo.'
         : 'Todavía no hay una compra confirmada.';
   });
+
+  Future<void> _buyCampaign(ProCampaignRedemption campaign) => _run(() async {
+    final access = await _campaignRepository!.buyCampaign(campaign.id!);
+    _campaigns = await _campaignRepository!.campaignRedemptions();
+    _message = access.isPro ? 'Tu acceso Pro está activo.' : 'No hay todavía una compra confirmada. Comprueba el acceso tras cerrar la tienda.';
+  });
+
+  String _euros(int cents) =>
+      '${(cents / 100).toStringAsFixed(2).replaceAll('.', ',')} €';
+
+  Widget _campaignCard(ProCampaignRedemption campaign) {
+    final apple = campaign.store == 'apple';
+    final sameStore =
+        apple == (widget.repository.nativeStore == ProNativeStore.apple);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              campaign.name ?? 'Promoción',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '${_euros(campaign.firstPriceCents!)} el primer año',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            Text(
+              'Después ${_euros(campaign.renewalPriceCents!)} al año. Renovación automática.',
+            ),
+            if (campaign.endsAt case final end?)
+              Text(
+                'Hasta el ${MaterialLocalizations.of(context).formatCompactDate(end.toLocal())}.',
+              ),
+            const SizedBox(height: 8),
+            if (campaign.status == 'confirmed')
+              const Text('Compra promocional confirmada.')
+            else if (campaign.status == 'expired')
+              const Text('La promoción ha caducado.')
+            else if (!sameStore)
+              Text(
+                'Plaza reservada en ${apple ? 'App Store' : 'Google Play'}. Continúa en ese dispositivo.',
+              )
+            else ...[
+              if (apple)
+                const Text(
+                  'Se copiará tu código personal de Apple. Pégalo en el diálogo de App Store y comprueba el importe antes de confirmar.',
+                ),
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: _busy ? null : () => _buyCampaign(campaign),
+                child: Text(
+                  apple
+                      ? 'Canjear en App Store'
+                      : 'Contratar por ${_euros(campaign.firstPriceCents!)}',
+                ),
+              ),
+              TextButton(
+                onPressed: _busy ? null : _checkAccess,
+                child: const Text('Comprobar acceso'),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -202,7 +304,18 @@ class _ProMilitaryPromotionPageState extends State<ProMilitaryPromotionPage>
             ),
             const SizedBox(height: 24),
           ],
-          if (!_eligible) ...[
+          if (_campaignRepository != null) ...[
+            const SizedBox(height: 24),
+            Text(
+              'Campañas promocionales',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            for (final campaign in _campaigns) _campaignCard(campaign),
+            const Text(
+              'Introduce tu código para reservar una plaza de la campaña. Cada cuenta puede usarla una vez.',
+            ),
+          ],
+          if (_campaignRepository != null) ...[
             Text(
               '¿Ya tienes un código?',
               style: Theme.of(context).textTheme.titleMedium,

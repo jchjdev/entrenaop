@@ -154,6 +154,60 @@ class RevenueCatStoreGateway implements ProStoreGateway {
     }
   }
 
+  Future<void> buyCampaign(ProCampaignRedemption redemption) async {
+    const unavailable = ProPurchaseException(
+      'La oferta de tienda no coincide con esta campaña. No se ha iniciado la compra.',
+    );
+    final package = (await Purchases.getOfferings()).all['default']?.annual;
+    final product = package?.storeProduct;
+    if (product == null ||
+        product.identifier !=
+            configuration.productIdentifier(ProBillingPeriod.annual) ||
+        product.currencyCode != 'EUR' ||
+        (product.price * 100).round() != redemption.renewalPriceCents) {
+      throw unavailable;
+    }
+    if (configuration.nativeStore == ProNativeStore.apple) {
+      if (redemption.appleCode == null ||
+          !['P1Y', 'P12M'].contains(product.subscriptionPeriod)) {
+        throw unavailable;
+      }
+      // Apple muestra el precio y pide el consentimiento final al canjear.
+      await Clipboard.setData(ClipboardData(text: redemption.appleCode!));
+      await Purchases.presentCodeRedemptionSheet();
+      return;
+    }
+    final options = (product.subscriptionOptions ?? []).where((option) {
+      if (option.isBasePlan ||
+          option.isPrepaid ||
+          option.installmentsInfo != null ||
+          ![
+            'annual:${redemption.googleOffer}',
+            redemption.googleOffer,
+          ].contains(option.id) ||
+          option.pricingPhases.length != 2) {
+        return false;
+      }
+      final first = option.pricingPhases.first;
+      final renewal = option.pricingPhases.last;
+      return ['P1Y', 'P12M'].contains(first.billingPeriod?.iso8601) &&
+          ['P1Y', 'P12M'].contains(renewal.billingPeriod?.iso8601) &&
+          (first.recurrenceMode == RecurrenceMode.nonRecurring ||
+              (first.recurrenceMode == RecurrenceMode.finiteRecurring &&
+                  first.billingCycleCount == 1)) &&
+          renewal.recurrenceMode == RecurrenceMode.infiniteRecurring &&
+          first.price.currencyCode == 'EUR' &&
+          renewal.price.currencyCode == 'EUR' &&
+          first.price.amountMicros == redemption.firstPriceCents! * 10000 &&
+          renewal.price.amountMicros == redemption.renewalPriceCents! * 10000;
+    });
+    if (configuration.nativeStore != ProNativeStore.google ||
+        options.length != 1) {
+      throw unavailable;
+    }
+    await Purchases.purchase(PurchaseParams.subscriptionOption(options.single));
+  }
+
   @override
   Future<bool> hasActivePro() async => (await Purchases.getCustomerInfo())
       .entitlements
@@ -172,7 +226,10 @@ class RevenueCatStoreGateway implements ProStoreGateway {
 }
 
 class RevenueCatProPurchaseRepository
-    implements ProPurchaseRepository, ProMilitaryPromotion {
+    implements
+        ProPurchaseRepository,
+        ProMilitaryPromotion,
+        ProCampaignPromotion {
   RevenueCatProPurchaseRepository({
     required this.configuration,
     required this.store,
@@ -207,7 +264,7 @@ class RevenueCatProPurchaseRepository
       return await promotionClient!.rpc(function, params: params);
     } on PostgrestException {
       throw const ProPurchaseException(
-        'No se pudo validar la oferta militar. Vuelve a intentarlo.',
+        'No se pudo validar la promoción. Vuelve a intentarlo.',
       );
     }
   }
@@ -215,12 +272,6 @@ class RevenueCatProPurchaseRepository
   @override
   Future<bool> hasMilitaryPromotion() =>
       _run((_) async => await _promotionRpc('has_military_promotion') == true);
-  @override
-  Future<bool> redeemMilitaryPromotion(String code) => _run(
-    (_) async =>
-        await _promotionRpc('redeem_military_promotion', {'p_code': code}) ==
-        true,
-  );
   @override
   Future<MilitaryPromotionRequest> militaryRequest() => _run(
     (_) async => MilitaryPromotionRequest.fromJson(
@@ -268,6 +319,53 @@ class RevenueCatProPurchaseRepository
     }
     _checkOwner(userId);
     await gateway.buyMilitaryOffer();
+    return _confirmPurchase(userId);
+  });
+
+  String get _campaignStore =>
+      nativeStore == ProNativeStore.apple ? 'apple' : 'google';
+
+  @override
+  Future<List<ProCampaignRedemption>> campaignRedemptions() => _run((_) async {
+    final result = await _promotionRpc('get_my_pro_campaigns') as List;
+    return result
+        .map(
+          (item) => ProCampaignRedemption.fromJson(
+            Map<String, dynamic>.from(item as Map),
+          ),
+        )
+        .toList();
+  });
+
+  @override
+  Future<ProCampaignRedemption> redeemCampaign(String code) => _run(
+    (_) async => ProCampaignRedemption.fromJson(
+      Map<String, dynamic>.from(
+        await _promotionRpc('redeem_pro_campaign', {
+          'p_code': code,
+          'p_store': _campaignStore,
+        }) as Map,
+      ),
+    ),
+  );
+
+  @override
+  Future<ProAccess> buyCampaign(String redemptionId) => _run((userId) async {
+    final redemption = ProCampaignRedemption.fromJson(
+      Map<String, dynamic>.from(
+        await _promotionRpc('get_my_pro_campaign_purchase', {
+          'p_redemption_id': redemptionId,
+          'p_store': _campaignStore,
+        }) as Map,
+      ),
+    );
+    final gateway = store as RevenueCatStoreGateway;
+    if (await gateway.hasActivePro()) return _confirmPurchase(userId);
+    if (redemption.status != 'assigned') {
+      throw const ProPurchaseException('La promoción ya no está disponible.');
+    }
+    _checkOwner(userId);
+    await gateway.buyCampaign(redemption);
     return _confirmPurchase(userId);
   });
   final Future<void> Function() _waitBeforeConfirmationRetry;
@@ -373,6 +471,14 @@ class RevenueCatProPurchaseRepository
     final active = await store.hasActivePro();
     _checkOwner(userId);
     if (active) return _confirmPurchase(userId);
+    if (period == ProBillingPeriod.annual &&
+        militaryEnabled &&
+        await _promotionRpc('has_military_promotion') == true) {
+      throw const ProPurchaseException(
+        'Tu tarifa ha cambiado. Actualiza las modalidades antes de comprar.',
+      );
+    }
+    _checkOwner(userId);
     await store.purchase(period);
     return _confirmPurchase(userId);
   });

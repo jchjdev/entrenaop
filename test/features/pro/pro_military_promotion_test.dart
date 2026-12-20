@@ -51,9 +51,6 @@ class _Promotion implements ProMilitaryPromotion, ProPurchaseRepository {
   @override
   Future<bool> hasMilitaryPromotion() async => eligible;
   @override
-  Future<bool> redeemMilitaryPromotion(String code) async =>
-      eligible = code == 'OP-CORRECTO';
-  @override
   Future<MilitaryPromotionRequest> militaryRequest() async =>
       MilitaryPromotionRequest(
         status: request.status,
@@ -92,7 +89,77 @@ class _Promotion implements ProMilitaryPromotion, ProPurchaseRepository {
   );
 }
 
+class _CampaignPromotion extends _Promotion implements ProCampaignPromotion {
+  final List<ProCampaignRedemption> redemptions = [];
+  int campaignPurchases = 0;
+  @override
+  Future<List<ProCampaignRedemption>> campaignRedemptions() async => [
+    ...redemptions,
+  ];
+  @override
+  Future<ProCampaignRedemption> redeemCampaign(String code) async {
+    if (code == 'AGOTADA') {
+      return const ProCampaignRedemption(status: 'sold_out');
+    }
+    if (code != 'ENTRENA200') {
+      return const ProCampaignRedemption(status: 'not_found');
+    }
+    const redemption = ProCampaignRedemption(
+      status: 'assigned',
+      id: 'campaign-reservation',
+      name: 'Lanzamiento',
+      store: 'google',
+      firstPriceCents: 2499,
+      renewalPriceCents: 3999,
+      googleOffer: 'launch',
+    );
+    redemptions.add(redemption);
+    return redemption;
+  }
+
+  @override
+  Future<ProAccess> buyCampaign(String redemptionId) async {
+    expect(redemptionId, 'campaign-reservation');
+    campaignPurchases++;
+    return synchronize();
+  }
+}
+
 void main() {
+  testWidgets(
+    'las campañas muestran el precio inicial y la renovación y requieren otra acción para comprar',
+    (tester) async {
+      final repository = _CampaignPromotion();
+      await tester.pumpWidget(
+        MaterialApp(home: ProMilitaryPromotionPage(repository: repository)),
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byType(TextField));
+      await tester.enterText(find.byType(TextField), 'AGOTADA');
+      await tester.ensureVisible(find.text('Validar código'));
+      await tester.tap(find.text('Validar código'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.text('Se han agotado las plazas de esta promoción.'),
+      );
+      expect(repository.campaignPurchases, 0);
+      await tester.ensureVisible(find.byType(TextField));
+      await tester.enterText(find.byType(TextField), 'ENTRENA200');
+      await tester.ensureVisible(find.text('Validar código'));
+      await tester.tap(find.text('Validar código'));
+      await tester.pumpAndSettle();
+      expect(repository.campaignPurchases, 0);
+      await tester.ensureVisible(find.text('24,99 € el primer año'));
+      expect(
+        find.text('Después 39,99 € al año. Renovación automática.'),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(find.text('Contratar por 24,99 €'));
+      await tester.tap(find.text('Contratar por 24,99 €'));
+      await tester.pumpAndSettle();
+      expect(repository.campaignPurchases, 1);
+    },
+  );
   testWidgets(
     'la oferta principal reemplaza el precio anual al aprobar la tarifa',
     (tester) async {
@@ -122,32 +189,61 @@ void main() {
     },
   );
   testWidgets(
-    'el código válido muestra la oferta sin iniciar ni conceder Pro',
+    'un código militar antiguo no concede la tarifa de acreditación',
     (tester) async {
-      final repository = _Promotion();
+      final repository = _CampaignPromotion();
       await tester.pumpWidget(
         MaterialApp(home: ProMilitaryPromotionPage(repository: repository)),
       );
       await tester.pumpAndSettle();
       expect(find.text('Pro anual · 34,95 € de prueba'), findsNothing);
-      await tester.enterText(find.byType(TextField), 'OP-AJENO');
-      await tester.tap(find.text('Validar código'));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('Código incorrecto'), findsOneWidget);
-      expect(repository.purchases, 0);
-
+      await tester.ensureVisible(find.byType(TextField));
       await tester.enterText(find.byType(TextField), 'OP-CORRECTO');
+      await tester.ensureVisible(find.text('Validar código'));
       await tester.tap(find.text('Validar código'));
       await tester.pumpAndSettle();
-      expect(find.text('Pro anual · 34,95 € de prueba'), findsOneWidget);
-      expect(repository.purchases, 0);
-      await tester.tap(find.text('Pro anual · 34,95 € de prueba'));
-      await tester.pumpAndSettle();
-      expect(repository.purchases, 1);
       expect(
-        find.textContaining('Compra pendiente de confirmación'),
+        find.textContaining('Código promocional incorrecto'),
         findsOneWidget,
       );
+      expect(find.text('Pro anual · 34,95 € de prueba'), findsNothing);
+      expect(repository.purchases, 0);
+      expect(repository.campaignPurchases, 0);
+    },
+  );
+  testWidgets(
+    'la aprobación y retirada actualizan el precio, incluso si se pulsa una tarifa anterior',
+    (tester) async {
+      final repository = _Promotion()..eligible = true;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: ProPurchasePanel(
+                repository: repository,
+                onVerified: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('34,95 € / año'), findsOneWidget);
+      repository.eligible = false;
+      final oldPrice = find.text('Probar por 34,95 €/año');
+      await tester.ensureVisible(oldPrice);
+      await tester.tap(oldPrice);
+      await tester.pumpAndSettle();
+      expect(repository.purchases, 0);
+      expect(repository.ordinaryPurchases, 0);
+      expect(find.text('39,99 € / año'), findsOneWidget);
+      repository.eligible = true;
+      final refresh = find.text('Actualizar modalidades');
+      await tester.ensureVisible(refresh);
+      await tester.tap(refresh);
+      await tester.pumpAndSettle();
+      expect(find.text('34,95 € / año'), findsOneWidget);
+      expect(repository.purchases, 0);
     },
   );
   testWidgets(

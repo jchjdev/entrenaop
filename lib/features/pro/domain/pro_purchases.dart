@@ -65,12 +65,49 @@ abstract interface class ProMilitaryPromotion {
   bool get militaryEnabled;
   ProNativeStore? get nativeStore;
   Future<bool> hasMilitaryPromotion();
-  Future<bool> redeemMilitaryPromotion(String code);
   Future<MilitaryPromotionRequest> militaryRequest();
   Future<MilitaryPromotionRequest> submitMilitaryRequest();
   Future<ProStoreProduct> militaryProduct();
   Future<ProAccess> buyMilitaryOffer();
   Future<ProAccess> synchronize();
+}
+
+class ProCampaignRedemption {
+  const ProCampaignRedemption({
+    required this.status,
+    this.id,
+    this.name,
+    this.store,
+    this.endsAt,
+    this.firstPriceCents,
+    this.renewalPriceCents,
+    this.appleCode,
+    this.googleOffer,
+  });
+
+  final String status;
+  final String? id, name, store, appleCode, googleOffer;
+  final DateTime? endsAt;
+  final int? firstPriceCents, renewalPriceCents;
+
+  factory ProCampaignRedemption.fromJson(Map<String, dynamic> json) =>
+      ProCampaignRedemption(
+        status: json['status'] as String,
+        id: json['id'] as String?,
+        name: json['name'] as String?,
+        store: json['store'] as String?,
+        endsAt: DateTime.tryParse(json['ends_at'] as String? ?? ''),
+        firstPriceCents: json['first_price_cents'] as int?,
+        renewalPriceCents: json['renewal_price_cents'] as int?,
+        appleCode: json['apple_code'] as String?,
+        googleOffer: json['google_offer'] as String?,
+      );
+}
+
+abstract interface class ProCampaignPromotion {
+  Future<List<ProCampaignRedemption>> campaignRedemptions();
+  Future<ProCampaignRedemption> redeemCampaign(String code);
+  Future<ProAccess> buyCampaign(String redemptionId);
 }
 
 /// Las pruebas de compras requieren una compilación móvil debug de Dev.

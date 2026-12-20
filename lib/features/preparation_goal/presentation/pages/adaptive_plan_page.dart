@@ -21,24 +21,51 @@ class AdaptivePlanPage extends StatelessWidget {
   final PreparationSetupProgressStore? progressStore;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Mi plan adaptativo')),
-    body: BlocBuilder<AdaptivePlanCubit, AdaptivePlanState>(
-      builder: (context, state) {
-        final cubit = context.read<AdaptivePlanCubit>();
-        final detail = state.detail;
-        final needsSetup =
-            state.setup != null &&
-            (state.setup!.programState['status'] == null ||
-                state.setup!.programState['status'] == 'draft');
-        final publishedSessions = _publishedSessions(state);
-        final proRequired = state.setup?.proRequired == true;
-        final visibleWorkouts = state.paused && !proRequired
-            ? state.workouts.where(
-                (item) => item.status != ScheduledWorkoutStatus.planned,
+  Widget build(
+    BuildContext context,
+  ) => BlocBuilder<AdaptivePlanCubit, AdaptivePlanState>(
+    builder: (context, state) {
+      final cubit = context.read<AdaptivePlanCubit>();
+      final detail = state.detail;
+      final needsSetup =
+          state.setup != null &&
+          (state.setup!.programState['status'] == null ||
+              state.setup!.programState['status'] == 'draft');
+      final publishedSessions = _publishedSessions(state);
+      final proRequired = state.setup?.proRequired == true;
+      final pinResume =
+          state.setup != null && !needsSetup && (state.paused || proRequired);
+      final visibleWorkouts = state.paused && !proRequired
+          ? state.workouts.where(
+              (item) => item.status != ScheduledWorkoutStatus.planned,
+            )
+          : state.workouts;
+      return Scaffold(
+        appBar: AppBar(title: const Text('Mi plan adaptativo')),
+        bottomNavigationBar: pinResume
+            ? Material(
+                color: Theme.of(context).scaffoldBackgroundColor,
+                child: SafeArea(
+                  top: false,
+                  minimum: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                  child: Align(
+                    heightFactor: 1,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 920),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: _PlanAction(
+                          state: state,
+                          loadProAccess: loadProAccess,
+                          progressStore: progressStore,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               )
-            : state.workouts;
-        return RefreshIndicator(
+            : null,
+        body: RefreshIndicator(
           onRefresh: cubit.load,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -203,12 +230,14 @@ class AdaptivePlanPage extends StatelessWidget {
                           ],
                         ],
                         const SizedBox(height: 20),
-                        _PlanAction(
-                          state: state,
-                          loadProAccess: loadProAccess,
-                          progressStore: progressStore,
-                        ),
-                        const SizedBox(height: 12),
+                        if (!pinResume) ...[
+                          _PlanAction(
+                            state: state,
+                            loadProAccess: loadProAccess,
+                            progressStore: progressStore,
+                          ),
+                          const SizedBox(height: 12),
+                        ],
                         OutlinedButton.icon(
                           onPressed: () => showPreparationContext(
                             context,
@@ -225,9 +254,9 @@ class AdaptivePlanPage extends StatelessWidget {
               ),
             ],
           ),
-        );
-      },
-    ),
+        ),
+      );
+    },
   );
 }
 

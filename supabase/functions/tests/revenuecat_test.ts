@@ -85,10 +85,32 @@ function fixture(
         tier: body.p_active ? "pro" : "free",
       });
     }
+    if (path.endsWith("/record_pro_campaign_purchase")) {
+      writes.push(JSON.parse(String(init!.body)));
+      return Response.json(null);
+    }
     throw new Error("Llamada inesperada");
   };
   return { fetcher, writes, reads };
 }
+test("una campaña solo se contabiliza tras el evento de compra conciliado", async () => {
+  const f = fixture();
+  const event = {
+    id: "promo-fixture", type: "INITIAL_PURCHASE", app_id: config.appId,
+    environment: "SANDBOX", app_user_id: user, store: "APP_STORE",
+    product_id: "entrenaop_pro_annual", offer_code: "qa-launch",
+    transaction_id: "qa-transaction", purchased_at_ms: Date.now(),
+  };
+  const response = await handle(request({event}, "Bearer fixture-hook"), config, "webhook", f.fetcher);
+  assert.equal(response.status, 200);
+  assert.equal(f.writes.length, 2);
+  assert.equal(f.writes[0].p_event_id, event.id);
+  assert.equal(f.writes[1].p_offer, event.offer_code);
+  assert.equal(f.writes[1].p_transaction_id, event.transaction_id);
+  const noOffer = fixture();
+  await handle(request({event: {...event, offer_code: null}}, "Bearer fixture-hook"), config, "webhook", noOffer.fetcher);
+  assert.equal(noOffer.writes.length, 1);
+});
 test("sin configuración no escribe ni consulta proveedores", async () => {
   const f = fixture();
   const response = await handle(

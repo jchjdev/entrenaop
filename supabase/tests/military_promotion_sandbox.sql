@@ -19,8 +19,8 @@ declare secret text;
 begin
   secret:=public.admin_issue_military_promotion(current_setting('military.user')::uuid);
   perform set_config('military.secret',secret,true);
-  if public.admin_military_promotion_status(current_setting('military.user')::uuid)->>'status'<>'issued' then
-    raise exception 'Código no emitido';
+  if public.admin_military_promotion_status(current_setting('military.user')::uuid)->>'status'<>'none' then
+    raise exception 'Código de prueba confundido con acreditación';
   end if;
   if public.admin_import_military_apple_codes(array['FIXTUREAPPLECODE'],now()+interval '20 days')<>1 then
     raise exception 'Importación incorrecta';
@@ -39,13 +39,26 @@ begin
   exception when insufficient_privilege then null; end;
   perform set_config('request.jwt.claim.sub',current_setting('military.user'),true);
   if public.has_military_promotion() then raise exception 'Elegibilidad prematura'; end if;
-  if not public.redeem_military_promotion(lower(secret)) or not public.has_military_promotion()
-    then raise exception 'Canje fallido'; end if;
+  if public.redeem_military_promotion(lower(secret)) or public.has_military_promotion()
+    then raise exception 'Código antiguo confiere tarifa'; end if;
   if public.get_my_pro_access()->>'tier'<>'free' then raise exception 'El código concede Pro'; end if;
-  if public.claim_military_apple_code() is not null then
-    raise exception 'La oferta temporal ha quedado habilitada';
+  begin perform public.claim_military_apple_code(); raise exception 'Oferta temporal disponible'; exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+-- Simular una cuenta antigua que completó un canje antes de la migración.
+update public.pro_military_codes set redeemed_at=now()
+  where user_id=current_setting('military.user')::uuid and revoked_at is null;
+set local role authenticated;
+do $$
+declare secret text := current_setting('military.secret');
+begin
+  if public.has_military_promotion() then
+    raise exception 'Un código canjeado anteriormente confiere tarifa militar';
   end if;
   perform set_config('request.jwt.claim.sub',current_setting('military.admin'),true);
+  if public.admin_military_promotion_status(current_setting('military.user')::uuid)->>'status'<>'none' then
+    raise exception 'Código canjeado confundido con acreditación';
+  end if;
   perform public.admin_revoke_military_promotion(current_setting('military.user')::uuid);
   perform set_config('request.jwt.claim.sub',current_setting('military.user'),true);
   if public.has_military_promotion() or public.redeem_military_promotion(secret) then

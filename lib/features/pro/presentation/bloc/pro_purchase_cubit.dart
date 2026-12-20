@@ -32,6 +32,57 @@ class ProPurchaseCubit extends Cubit<ProPurchaseState> {
     : super(const ProPurchaseState(ProPurchasePhase.loading));
   final ProPurchaseRepository repository;
   bool _busy = false;
+  ProMilitaryPromotion? get _military =>
+      repository is ProMilitaryPromotion &&
+          (repository as ProMilitaryPromotion).militaryEnabled
+      ? repository as ProMilitaryPromotion
+      : null;
+
+  Future<List<ProStoreProduct>> _products() async {
+    final ordinary = await repository.products();
+    final promotion = _military;
+    if (promotion == null || !await promotion.hasMilitaryPromotion()) {
+      return ordinary;
+    }
+    final military = await promotion.militaryProduct();
+    return [
+      for (final product in ordinary)
+        if (product.period == ProBillingPeriod.annual) military else product,
+    ];
+  }
+
+  Future<void> refreshMilitaryEligibility() async {
+    final promotion = _military;
+    if (_busy ||
+        isClosed ||
+        promotion == null ||
+        state.phase != ProPurchasePhase.ready) {
+      return;
+    }
+    _busy = true;
+    try {
+      final eligible = await promotion.hasMilitaryPromotion();
+      final shown = state.products.any((product) => product.isMilitary);
+      if (eligible == shown || isClosed) return;
+      emit(const ProPurchaseState(ProPurchasePhase.loading));
+      final products = await _products();
+      if (!isClosed) {
+        emit(ProPurchaseState(ProPurchasePhase.ready, products: products));
+      }
+    } catch (_) {
+      if (!isClosed && state.phase == ProPurchasePhase.loading) {
+        emit(
+          const ProPurchaseState(
+            ProPurchasePhase.error,
+            message: 'No se pudo actualizar la tarifa. Vuelve a intentarlo.',
+          ),
+        );
+      }
+    } finally {
+      _busy = false;
+    }
+  }
+
   Future<void> load() async {
     if (_busy || isClosed) return;
     if (!repository.enabled) {
@@ -46,22 +97,7 @@ class ProPurchaseCubit extends Cubit<ProPurchaseState> {
     _busy = true;
     emit(const ProPurchaseState(ProPurchasePhase.loading));
     try {
-      var products = await repository.products();
-      final promotion = repository is ProMilitaryPromotion
-          ? repository as ProMilitaryPromotion
-          : null;
-      if (promotion != null &&
-          promotion.militaryEnabled &&
-          await promotion.hasMilitaryPromotion()) {
-        final military = await promotion.militaryProduct();
-        products = [
-          for (final product in products)
-            if (product.period == ProBillingPeriod.annual)
-              military
-            else
-              product,
-        ];
-      }
+      final products = await _products();
       if (!isClosed) {
         emit(ProPurchaseState(ProPurchasePhase.ready, products: products));
       }
@@ -88,12 +124,17 @@ class ProPurchaseCubit extends Cubit<ProPurchaseState> {
     final product = state.products.firstWhere(
       (product) => product.period == period,
     );
-    await _operate(
-      () => product.isMilitary
+    await _operate(() async {
+      final promotion = _military;
+      if (period == ProBillingPeriod.annual &&
+          promotion != null &&
+          await promotion.hasMilitaryPromotion() != product.isMilitary) {
+        throw const _PriceChanged();
+      }
+      return product.isMilitary
           ? (repository as ProMilitaryPromotion).buyMilitaryOffer()
-          : repository.purchase(period),
-      freeIsPending: true,
-    );
+          : repository.purchase(period);
+    }, freeIsPending: true);
   }
 
   Future<void> restore() => _operate(repository.restore);
@@ -126,6 +167,28 @@ class ProPurchaseCubit extends Cubit<ProPurchaseState> {
               : 'No se han encontrado compras con acceso Pro vigente para esta cuenta.',
         ),
       );
+    } on _PriceChanged {
+      try {
+        final changed = await _products();
+        if (!isClosed) {
+          emit(
+            ProPurchaseState(
+              ProPurchasePhase.ready,
+              products: changed,
+              message: 'Tu tarifa ha cambiado. Revisa el nuevo precio antes de comprar.',
+            ),
+          );
+        }
+      } catch (_) {
+        if (!isClosed) {
+          emit(
+            const ProPurchaseState(
+              ProPurchasePhase.error,
+              message: 'No se pudo actualizar la tarifa. Vuelve a intentarlo.',
+            ),
+          );
+        }
+      }
     } on ProPurchaseException catch (error) {
       if (!isClosed) {
         emit(
@@ -153,4 +216,8 @@ class ProPurchaseCubit extends Cubit<ProPurchaseState> {
       _busy = false;
     }
   }
+}
+
+class _PriceChanged implements Exception {
+  const _PriceChanged();
 }

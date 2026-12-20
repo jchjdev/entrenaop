@@ -183,6 +183,22 @@ y la adquisición o cambio desde fuera de EntrenaOP.
 La verificación anual no implica cancelación automática de la tienda. No hay
 cobros comerciales, publicación móvil ni campañas de referidos habilitadas.
 
+**Autorización y campañas del 20/12:** Admin permite autorizar directamente
+la tarifa militar en la ficha de una cuenta, tras comprobar su acreditación.
+Solo una aprobación vigente habilita el precio de 34,95 €. Los códigos de la
+primera prueba ya no conceden elegibilidad, aunque se hayan canjeado antes.
+La app actualiza la tarifa al recuperar el foco, mientras está abierta y antes
+de iniciar una compra anual. La migración y las pruebas SQL se validan en Dev.
+
+Las campañas generales de Pro cuentan con una vigencia, un precio del primer
+año, renovación al precio ordinario y un cupo común a ambas tiendas. Admin
+puede crear códigos compartidos o generar lotes de un uso. La reserva de una
+plaza se valida y contabiliza en el servidor; comprar requiere la oferta
+nativa correspondiente y la confirmación de la tienda. Una campaña nueva
+requiere configurar sus ofertas en Apple y Google antes de activarla e
+importar los códigos nativos de Apple. El flujo de reserva y confirmación
+tiene pruebas SQL y de la app; el canje completo en móviles sigue pendiente.
+
 **Primera prueba, sustituida:** el 20/12 se configura en Google Play la oferta `militar-anual` del plan
 `annual`, activa en España, 34,95 € por 12 meses, seguida del precio base.
 Etiqueta `rc-ignore-offer` para excluirla de la selección automática de

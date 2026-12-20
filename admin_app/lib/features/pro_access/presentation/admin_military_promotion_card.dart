@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../data/admin_pro_access_repository.dart';
 
@@ -21,7 +20,6 @@ class _AdminMilitaryPromotionCardState
     extends State<AdminMilitaryPromotionCard> {
   Map<String, dynamic>? _status;
   bool _busy = false;
-  String? _code;
   String? _message;
 
   @override
@@ -44,32 +42,6 @@ class _AdminMilitaryPromotionCardState
     } finally {
       if (mounted) setState(() => _busy = false);
     }
-  }
-
-  Future<void> _issue() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Emitir código militar'),
-        content: const Text(
-          'Confirma que has comprobado la solicitud para esta cuenta. Se emitirá un código individual de prueba válido durante 30 días y se invalidará el anterior.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Emitir'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-    await _run(() async {
-      _code = await widget.repository.issueMilitaryCode(widget.userId);
-    });
   }
 
   Future<void> _authorize() async {
@@ -131,7 +103,6 @@ class _AdminMilitaryPromotionCardState
     if (confirmed != true || !mounted || method == null) return;
     await _run(() async {
       await widget.repository.authorizeMilitaryAccount(widget.userId, method!);
-      _code = null;
       _message = 'Tarifa militar autorizada. Ya puede aparecer en la app.';
     });
   }
@@ -149,22 +120,22 @@ class _AdminMilitaryPromotionCardState
           ),
           const SizedBox(height: 8),
           const Text(
-            'Las solicitudes aprobadas habilitan la tarifa automáticamente. También puedes emitir un código individual para un canje excepcional.',
+            'Una acreditación militar aprobada habilita automáticamente la tarifa de 34,95 € al año.',
           ),
           if (_status != null) ...[
             const SizedBox(height: 12),
             Text(switch (_status!['status']) {
-              'issued' => 'Código emitido, pendiente de canje.',
-              'redeemed' => 'Código validado por el deportista.',
-              'expired' => 'Verificación o código caducado.',
+              'expired' => 'Acreditación caducada.',
+              'revoked' => 'Autorización retirada.',
               'approved' => 'Tarifa militar autorizada.',
-              _ => 'Sin código vigente.',
+              _ => 'Sin autorización militar.',
             }),
-            if (DateTime.tryParse(_status!['expires_at'] as String? ?? '')
-                case final expiry?)
-              Text(
-                'Vigente hasta el ${MaterialLocalizations.of(context).formatCompactDate(expiry.toLocal())}',
-              ),
+            if (_status!['status'] == 'approved')
+              if (DateTime.tryParse(_status!['expires_at'] as String? ?? '')
+                  case final expiry?)
+                Text(
+                  'Vigente hasta el ${MaterialLocalizations.of(context).formatCompactDate(expiry.toLocal())}',
+                ),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
@@ -177,40 +148,17 @@ class _AdminMilitaryPromotionCardState
                   icon: const Icon(Icons.verified_user_outlined),
                   label: const Text('Autorizar tarifa militar'),
                 ),
-                FilledButton(
-                  onPressed: _busy || _status!['status'] == 'approved'
-                      ? null
-                      : _issue,
-                  child: const Text('Emitir código manual'),
-                ),
                 OutlinedButton(
-                  onPressed: _busy || _status!['status'] == 'none'
+                  onPressed: _busy || _status!['status'] != 'approved'
                       ? null
                       : () => _run(() async {
-                          await widget.repository.revokeMilitaryCode(
+                          await widget.repository.revokeMilitaryApproval(
                             widget.userId,
                           );
-                          _code = null;
                         }),
-                  child: Text(
-                    _status!['status'] == 'approved'
-                        ? 'Retirar autorización'
-                        : 'Invalidar código',
-                  ),
+                  child: const Text('Retirar autorización'),
                 ),
               ],
-            ),
-          ],
-          if (_code != null) ...[
-            const SizedBox(height: 12),
-            const Text(
-              'Copia este código ahora. No se recupera posteriormente.',
-            ),
-            SelectableText(_code!),
-            TextButton.icon(
-              onPressed: () => Clipboard.setData(ClipboardData(text: _code!)),
-              icon: const Icon(Icons.copy),
-              label: const Text('Copiar código'),
             ),
           ],
           if (_busy) const LinearProgressIndicator(),

@@ -60,14 +60,85 @@ abstract class AdminProAccessRepository {
 abstract interface class AdminMilitaryPromotionRepository {
   Future<Map<String, dynamic>> militaryStatus(String userId);
   Future<void> authorizeMilitaryAccount(String userId, String method);
-  Future<String> issueMilitaryCode(String userId);
-  Future<void> revokeMilitaryCode(String userId);
+  Future<void> revokeMilitaryApproval(String userId);
   Future<AdminMilitaryRequestDirectory> militaryRequests();
   Future<int> reviewMilitaryRequests(
     List<String> ids, {
     required bool approve,
     String? method,
   });
+}
+
+class AdminProCampaign {
+  const AdminProCampaign({
+    required this.id,
+    required this.name,
+    required this.maxUses,
+    required this.assigned,
+    required this.confirmed,
+    required this.personalCodes,
+    required this.appleAvailable,
+    required this.firstPriceCents,
+    required this.renewalPriceCents,
+    required this.appleOffer,
+    required this.googleOffer,
+    required this.startsAt,
+    required this.endsAt,
+    required this.enabled,
+    this.sharedCode,
+  });
+
+  final String id, name, appleOffer, googleOffer;
+  final String? sharedCode;
+  final int maxUses,
+      assigned,
+      confirmed,
+      personalCodes,
+      appleAvailable,
+      firstPriceCents,
+      renewalPriceCents;
+  final DateTime startsAt, endsAt;
+  final bool enabled;
+
+  factory AdminProCampaign.fromJson(Map<String, dynamic> json) =>
+      AdminProCampaign(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        maxUses: (json['max_uses'] as num).toInt(),
+        assigned: (json['assigned'] as num).toInt(),
+        confirmed: (json['confirmed'] as num).toInt(),
+        personalCodes: (json['personal_codes'] as num).toInt(),
+        appleAvailable: (json['apple_available'] as num).toInt(),
+        firstPriceCents: json['first_price_cents'] as int,
+        renewalPriceCents: json['renewal_price_cents'] as int,
+        appleOffer: json['apple_offer'] as String,
+        googleOffer: json['google_offer'] as String,
+        startsAt: DateTime.parse(json['starts_at'] as String),
+        endsAt: DateTime.parse(json['ends_at'] as String),
+        enabled: json['enabled'] == true,
+        sharedCode: json['shared_code'] as String?,
+      );
+}
+
+abstract interface class AdminProCampaignRepository {
+  Future<List<AdminProCampaign>> campaigns();
+  Future<void> createCampaign({
+    required String name,
+    String? code,
+    required int maxUses,
+    required DateTime endsAt,
+    required int firstPriceCents,
+    required int renewalPriceCents,
+    required String appleOffer,
+    required String googleOffer,
+  });
+  Future<void> setCampaignEnabled(String id, bool enabled);
+  Future<List<String>> issueCampaignCodes(String id, int count);
+  Future<int> importCampaignAppleCodes(
+    String id,
+    List<String> codes,
+    DateTime expiresAt,
+  );
 }
 
 class AdminMilitaryRequest {
@@ -104,9 +175,77 @@ class AdminMilitaryRequestDirectory {
 }
 
 class SupabaseAdminProAccessRepository
-    implements AdminProAccessRepository, AdminMilitaryPromotionRepository {
+    implements
+        AdminProAccessRepository,
+        AdminMilitaryPromotionRepository,
+        AdminProCampaignRepository {
   const SupabaseAdminProAccessRepository(this.client);
   final SupabaseClient client;
+  @override
+  Future<List<AdminProCampaign>> campaigns() async =>
+      (await client.rpc('admin_list_pro_campaigns') as List)
+          .map(
+            (item) => AdminProCampaign.fromJson(
+              Map<String, dynamic>.from(item as Map),
+            ),
+          )
+          .toList();
+  @override
+  Future<void> createCampaign({
+    required String name,
+    String? code,
+    required int maxUses,
+    required DateTime endsAt,
+    required int firstPriceCents,
+    required int renewalPriceCents,
+    required String appleOffer,
+    required String googleOffer,
+  }) async {
+    await client.rpc(
+      'admin_create_pro_campaign',
+      params: {
+        'p_name': name,
+        'p_code': code,
+        'p_max_uses': maxUses,
+        'p_starts_at': DateTime.now().toUtc().toIso8601String(),
+        'p_ends_at': endsAt.toUtc().toIso8601String(),
+        'p_first_price_cents': firstPriceCents,
+        'p_renewal_price_cents': renewalPriceCents,
+        'p_apple_offer': appleOffer,
+        'p_google_offer': googleOffer,
+      },
+    );
+  }
+
+  @override
+  Future<void> setCampaignEnabled(String id, bool enabled) async {
+    await client.rpc(
+      'admin_set_pro_campaign_enabled',
+      params: {'p_campaign_id': id, 'p_enabled': enabled},
+    );
+  }
+
+  @override
+  Future<List<String>> issueCampaignCodes(String id, int count) async =>
+      List<String>.from(
+        await client.rpc(
+          'admin_issue_pro_campaign_codes',
+          params: {'p_campaign_id': id, 'p_count': count},
+        ) as List,
+      );
+  @override
+  Future<int> importCampaignAppleCodes(
+    String id,
+    List<String> codes,
+    DateTime expiresAt,
+  ) async => (await client.rpc(
+    'admin_import_pro_campaign_apple_codes',
+    params: {
+      'p_campaign_id': id,
+      'p_codes': codes,
+      'p_expires_at': expiresAt.toUtc().toIso8601String(),
+    },
+  ) as num).toInt();
   @override
   Future<void> authorizeMilitaryAccount(String userId, String method) async {
     await client.rpc(
@@ -124,12 +263,7 @@ class SupabaseAdminProAccessRepository
         ) as Map,
       );
   @override
-  Future<String> issueMilitaryCode(String userId) async => await client.rpc(
-    'admin_issue_military_promotion',
-    params: {'p_user_id': userId},
-  ) as String;
-  @override
-  Future<void> revokeMilitaryCode(String userId) async {
+  Future<void> revokeMilitaryApproval(String userId) async {
     await client.rpc(
       'admin_revoke_military_promotion',
       params: {'p_user_id': userId},

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -20,12 +22,40 @@ class ProPurchasePanel extends StatefulWidget {
   State<ProPurchasePanel> createState() => _ProPurchasePanelState();
 }
 
-class _ProPurchasePanelState extends State<ProPurchasePanel> {
+class _ProPurchasePanelState extends State<ProPurchasePanel>
+    with WidgetsBindingObserver {
   late final ProPurchaseCubit _cubit = ProPurchaseCubit(widget.repository)
     ..load();
   ProBillingPeriod _period = ProBillingPeriod.annual;
+  Timer? _timer;
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    if (widget.repository is ProMilitaryPromotion && widget.showPlans) {
+      _timer = Timer.periodic(const Duration(seconds: 15), (_) {
+        if ((ModalRoute.of(context)?.isCurrent ?? true) &&
+            WidgetsBinding.instance.lifecycleState ==
+                AppLifecycleState.resumed) {
+          _cubit.refreshMilitaryEligibility();
+        }
+      });
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        widget.showPlans &&
+        (ModalRoute.of(context)?.isCurrent ?? true)) {
+      _cubit.refreshMilitaryEligibility();
+    }
+  }
+
   @override
   void dispose() {
+    _timer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
     _cubit.close();
     super.dispose();
   }
@@ -109,6 +139,14 @@ class _ProPurchasePanelState extends State<ProPurchasePanel> {
               TextButton(
                 onPressed: _cubit.load,
                 child: const Text('Reintentar'),
+              ),
+            if (widget.showPlans &&
+                state.phase == ProPurchasePhase.ready &&
+                widget.repository is ProMilitaryPromotion)
+              TextButton.icon(
+                onPressed: _cubit.load,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Actualizar modalidades'),
               ),
             if (pending)
               FilledButton(

@@ -1363,7 +1363,10 @@ aprobación durante un año, y la cuenta presenta directamente la anualidad
 militar de 34,95 €; no necesita copiar códigos ni recibirlos por correo.
 También puede autorizarse directamente una cuenta conocida desde su ficha
 de Admin, indicando el método de comprobación.
-El código de EntrenaOP individual sigue disponible para casos excepcionales.
+Los códigos militares antiguos se conservan como historial de pruebas. Para
+obtener la tarifa recurrente solo vale una acreditación aprobada y vigente.
+La oferta de Pro se actualiza al consultar la pantalla, volver a primer plano
+y durante su visualización, con una comprobación adicional antes de comprar.
 
 La suscripción recurrente de pruebas se identifica en ambas tiendas como
 `entrenaop_pro_military_annual` (plan `annual` en Google Play), con la oferta
@@ -1379,8 +1382,17 @@ La app no puede cancelar unilateralmente una suscripción individual de Apple.
 
 Los códigos promocionales se conservan para futuras campañas con condiciones
 propias (por ejemplo cupo de primeros usuarios, precio y vigencia o referidos).
-Las modalidades específicas requieren sus ofertas en cada tienda y validación
-de sus reglas por el servidor, y quedan fuera de esta prueba militar.
+Las modalidades específicas requieren configurar sus ofertas en cada tienda y
+validar sus reglas por el servidor. Se implementa en Dev el primer recorrido
+de campañas de Pro anual con un pago de primer año y renovación al precio
+ordinario. Admin crea borradores, activa o detiene asignaciones, genera hasta
+500 códigos personales por lote e importa códigos nativos de Apple. El
+deportista canjea un código y consulta su reserva incluso tras cerrar la app.
+RevenueCat confirma el acceso Pro mediante la compra verificada y registra la
+compra de campaña cuando llega un evento autenticado con la oferta identificada.
+Si falta dicho identificador, la plaza sigue reservada y pendiente de confirmación
+de campaña. Se conserva el acceso pagado según el proveedor. Antes de publicar
+queda probar las dos ofertas nativas en dispositivos y cotejar identificadores.
 
 Javier confirma que las campañas podrán limitar realmente el número de usos.
 Por ejemplo, una promoción de lanzamiento con 200 plazas tendrá un único

@@ -1,5 +1,19 @@
 # Registro de decisiones vigentes
 
+**Campañas de Pro y verificación militar · 20/12/2026.** Javier confirma que
+los códigos se destinan a promociones comerciales, mientras la tarifa militar
+se concede por acreditación aprobada. Los códigos de la primera prueba militar
+dejan de habilitar el precio recurrente, aunque se conserva su historial. La
+pantalla Pro vuelve a comprobar la tarifa al regresar a primer plano, durante
+su consulta y antes de comprar. Una campaña anual de primera etapa puede
+llevar un código compartido y lotes personales, con cupo global, fechas, precio
+inicial y de renovación, oferta propia de Apple y Google y confirmación de las
+compras por RevenueCat. Las plazas ya reservadas cuentan al suspender la
+campaña y durante toda su vida; no se reasignan códigos nativos entregados.
+El proyecto sigue en pruebas sin cobros reales. Javier pide además mantener
+visible la acción «Retomar mi plan · Pro» mientras consulta su plan guardado.
+[Producto](PRODUCT.md#posible-descuento-militar--com-005--10102026).
+
 **Cupo real de campañas promocionales · 20/12/2026.** Javier confirma la
 tarifa militar directa asociada a la cuenta y pide que las futuras campañas
 puedan limitar los usos de sus códigos de verdad. Cada campaña podrá tener

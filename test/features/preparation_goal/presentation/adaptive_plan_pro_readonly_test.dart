@@ -323,6 +323,20 @@ void main() {
     expect(find.text('Retomar mi plan · Pro').hitTestable(), findsOneWidget);
   });
 
+  testWidgets(
+    'retomar Pro permanece fijo mientras se desplaza el plan guardado',
+    (tester) async {
+      await mount(tester, width: 390);
+      final action = find.text('Retomar mi plan · Pro');
+      expect(action.hitTestable(), findsOneWidget);
+      final previous = tester.getCenter(action);
+      await tester.drag(find.byType(ListView), const Offset(0, -450));
+      await tester.pumpAndSettle();
+      expect(action.hitTestable(), findsOneWidget);
+      expect(tester.getCenter(action), previous);
+    },
+  );
+
   for (final hasOpenSession in [false, true]) {
     testWidgets(
       'portada Free mantiene consulta y sesión abierta: $hasOpenSession',
