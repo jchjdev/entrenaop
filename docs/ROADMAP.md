@@ -6,8 +6,8 @@ verificadas por RevenueCat y Dev. Se añade la reconciliación al vencimiento
 y una comprobación acotada de renovaciones tardías. La campaña desactivada
 deja de aparecer y de poder contratarse en la app; el directorio ADMIN
 muestra el acceso profesional y la acreditación militar. Siguiente paso
-comercial: comprobar cancelación voluntaria y retorno a Free, y luego
-las modalidades promocional y militar en Google.
+comercial: completadas también la cancelación y la expiración mensual en
+Google Play, comprobar las modalidades promocional y militar en Google.
 [Evidencia](PRO_LAUNCH.md).
 
 **Clean Architecture · auditoría transversal · 20/12/2026:** se ha

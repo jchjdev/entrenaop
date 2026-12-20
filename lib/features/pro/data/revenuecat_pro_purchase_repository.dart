@@ -215,14 +215,19 @@ class RevenueCatStoreGateway implements ProStoreGateway {
     await Purchases.purchase(PurchaseParams.subscriptionOption(options.single));
   }
 
+  Future<CustomerInfo> _currentCustomerInfo() async {
+    // Tras una caducidad, la caché del SDK puede seguir indicando la compra
+    // anterior. Consultar de nuevo antes de decidir si hay que abrir la tienda.
+    await Purchases.invalidateCustomerInfoCache();
+    return Purchases.getCustomerInfo();
+  }
+
   @override
-  Future<bool> hasActivePro() async => (await Purchases.getCustomerInfo())
-      .entitlements
-      .active
-      .containsKey('pro');
+  Future<bool> hasActivePro() async =>
+      (await _currentCustomerInfo()).entitlements.active.containsKey('pro');
 
   Future<String?> activeProProductIdentifier() async =>
-      (await Purchases.getCustomerInfo())
+      (await _currentCustomerInfo())
           .entitlements
           .active['pro']
           ?.productIdentifier;

@@ -238,8 +238,20 @@ y 22:32:37 UTC y 22:37:52 UTC, todas por 3,99 EUR. Los avisos llegan 39, 24 y 38
 después de la vigencia anterior. Mi suscripción permite reconciliar tras
 el vencimiento y reconsultar la vigencia durante un periodo acotado, manteniendo
 el derecho sujeto a la respuesta autorizada del servidor.
-Pendientes la cancelación voluntaria, el retorno a Free tras esta compra y
-las pruebas nativas de la campaña y la tarifa militar en Google.
+Google confirma otras dos renovaciones a las 22:42:52 y 22:47:52 UTC.
+Javier cancela la renovación; RevenueCat recibe `CANCELLATION` a las
+22:51:02 UTC y el servidor mantiene Pro hasta las 22:52:14 UTC. El acceso
+efectivo vuelve a Free al vencimiento y el proveedor envía `EXPIRATION` a
+las 22:52:57 UTC, con estado inactivo confirmado. Queda acreditada la compra,
+restauración, renovación, cancelación y caducidad de la modalidad mensual.
+
+Al reactivar «Lanzamiento prueba», Javier Test recupera su propia reserva
+de 24,99 EUR. Justo después de caducar la mensualidad, la aplicación mostraba
+una compra pendiente sin haber abierto la hoja de Google Play. No se recibe
+ningún evento de compra de campaña y el servidor conserva Free. Se actualiza
+la información del SDK de RevenueCat antes de decidir si existe una compra
+activa, evitando que la caché de la suscripción anterior impida abrir la
+tienda. Pendientes las pruebas nativas de campaña y tarifa militar.
 
 **Campañas desactivadas y listado ADMIN · 20/12/2026:** detener una campaña
 oculta su oferta de Promociones incluso si ya se había reservado. Las reservas

@@ -111,6 +111,61 @@ class _ManagePurchases
 }
 
 void main() {
+  testWidgets(
+    'la compra consulta el estado de tienda tras invalidar la caché',
+    (tester) async {
+      final messenger = tester.binding.defaultBinaryMessenger;
+      const sdk = MethodChannel('purchases_flutter');
+      final calls = <String>[];
+      var cacheInvalidated = false;
+      final previous = {
+        'identifier': 'pro',
+        'isActive': true,
+        'willRenew': false,
+        'latestPurchaseDate': '2026-12-20T12:00:00Z',
+        'originalPurchaseDate': '2026-12-20T12:00:00Z',
+        'productIdentifier': 'entrenaop_pro_monthly',
+        'isSandbox': true,
+        'store': 'PLAY_STORE',
+      };
+      messenger.setMockMethodCallHandler(sdk, (call) async {
+        calls.add(call.method);
+        if (call.method == 'invalidateCustomerInfoCache') {
+          cacheInvalidated = true;
+          return null;
+        }
+        expect(call.method, 'getCustomerInfo');
+        return {
+          'entitlements': {
+            'all': {'pro': previous},
+            'active': cacheInvalidated ? {} : {'pro': previous},
+          },
+          'allPurchaseDates': {},
+          'activeSubscriptions': cacheInvalidated
+              ? []
+              : ['entrenaop_pro_monthly'],
+          'allPurchasedProductIdentifiers': ['entrenaop_pro_monthly'],
+          'nonSubscriptionTransactions': [],
+          'firstSeen': '2026-12-20T12:00:00Z',
+          'originalAppUserId': 'athlete',
+          'allExpirationDates': {},
+          'requestDate': '2026-12-20T12:05:00Z',
+        };
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(sdk, null));
+      final gateway = RevenueCatStoreGateway(configuration);
+      expect(await gateway.hasActivePro(), false);
+      cacheInvalidated = false;
+      expect(await gateway.activeProProductIdentifier(), isNull);
+      expect(calls, [
+        'invalidateCustomerInfoCache',
+        'getCustomerInfo',
+        'invalidateCustomerInfoCache',
+        'getCustomerInfo',
+      ]);
+    },
+  );
+
   for (final delayed in [false, true]) {
     testWidgets(
       'Mi suscripción se actualiza al volver de comprar (retardo: $delayed)',
