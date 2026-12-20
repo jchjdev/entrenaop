@@ -7,6 +7,8 @@ la opción principal; la acreditación militar se consulta al desplegar
 Dentro del desplegable se especifica que la acreditación se dirige a miembros
 de las Fuerzas Armadas y que el correo institucional debe ser militar. Javier
 confirma que también admite reservistas, sin añadir distinciones al texto visible.
+En el borrador de correo de acreditación se indica que, si falta correo
+institucional militar, puede aportar la referencia del BOD sin adjuntar el documento.
 Las campañas reservadas o confirmadas se muestran a la cuenta que las canjeó.
 En las compras de prueba de Apple, Mi suscripción incluye los pasos alternativos
 de gestión desde Ajustes del iPhone, porque la hoja de Apple puede fallar.

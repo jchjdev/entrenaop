@@ -1373,6 +1373,8 @@ identifican sus destinatarios: miembros de las Fuerzas Armadas. La condición
 de reservista también permite solicitar esta acreditación.
 Se pide utilizar el correo institucional militar si se dispone de él; se
 mantiene la alternativa de acreditación con los datos imprescindibles.
+El borrador de correo solicita, como alternativa al correo institucional,
+el número, fecha y página o referencia de la resolución del BOD, sin adjuntos.
 La oferta de Pro se actualiza al consultar la pantalla, volver a primer plano
 y durante su visualización, con una comprobación adicional antes de comprar.
 

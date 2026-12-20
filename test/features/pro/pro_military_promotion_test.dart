@@ -5,6 +5,7 @@ import 'package:entrenaop/features/pro/presentation/pages/pro_military_promotion
 import 'package:entrenaop/features/pro/presentation/widgets/pro_purchase_panel.dart';
 import 'package:entrenaop/core/theme/entrena_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Promotion implements ProMilitaryPromotion, ProPurchaseRepository {
@@ -141,6 +142,50 @@ class _CampaignPromotion extends _Promotion implements ProCampaignPromotion {
 }
 
 void main() {
+  testWidgets('la referencia del BOD se pide exclusivamente en el correo', (
+    tester,
+  ) async {
+    const channel = MethodChannel('plugins.flutter.io/url_launcher');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    Uri? email;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      expect(call.method, 'launch');
+      email = Uri.parse(call.arguments['url'] as String);
+      return true;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    final repository = _Promotion()
+      ..request = const MilitaryPromotionRequest(
+        status: 'pending',
+        eligible: false,
+        id: 'ref-test',
+      );
+    await tester.pumpWidget(
+      MaterialApp(home: ProMilitaryPromotionPage(repository: repository)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tarifas especiales'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('fecha del BOD'), findsNothing);
+    final contact = find.text('Contactar para verificar');
+    await tester.ensureVisible(contact);
+    await tester.tap(contact);
+    await tester.pumpAndSettle();
+    expect(email?.scheme, 'mailto');
+    expect(email?.path, 'ayuda@entrenaop.es');
+    expect(
+      email?.queryParameters['subject'],
+      'Solicitud tarifa militar · ref-test',
+    );
+    expect(email?.queryParameters['body'], contains('Referencia: ref-test'));
+    expect(
+      email?.queryParameters['body'],
+      contains(
+        'Si no dispones de correo institucional militar, indica el número y la fecha del BOD, así como la página o referencia de la resolución en la que figure tu condición militar o de reservista. No es necesario que adjuntes el documento.',
+      ),
+    );
+  });
+
   for (final delayed in [false, true]) {
     testWidgets(
       'la campaña vuelve al origen solo tras confirmar Pro (retraso: $delayed)',

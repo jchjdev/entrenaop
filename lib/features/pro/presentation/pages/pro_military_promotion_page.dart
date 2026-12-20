@@ -137,11 +137,17 @@ class _ProMilitaryPromotionPageState extends State<ProMilitaryPromotionPage>
   Future<void> _sendVerification() => _run(() async {
     final id = _request?.id;
     if (id == null) return;
+    final body =
+        'Solicito acreditar mi condición de militar de las Fuerzas Armadas.\n\n'
+        'Referencia: $id\nCorreo de mi cuenta de EntrenaOP: \n\n'
+        'Si no dispones de correo institucional militar, indica el número y la fecha del BOD, '
+        'así como la página o referencia de la resolución en la que figure tu condición militar '
+        'o de reservista. No es necesario que adjuntes el documento.';
     final uri = Uri(
       scheme: 'mailto',
       path: 'ayuda@entrenaop.es',
       query:
-          'subject=${Uri.encodeComponent('Solicitud tarifa militar · $id')}&body=${Uri.encodeComponent('Solicito acreditar mi condición de militar de las Fuerzas Armadas.\n\nReferencia: $id\nCorreo de mi cuenta de EntrenaOP: ')}',
+          'subject=${Uri.encodeComponent('Solicitud tarifa militar · $id')}&body=${Uri.encodeComponent(body)}',
     );
     if (!await launchUrl(uri)) {
       _message = 'Escribe a ayuda@entrenaop.es indicando la referencia de tu solicitud.';
