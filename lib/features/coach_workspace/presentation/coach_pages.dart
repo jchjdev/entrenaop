@@ -270,6 +270,15 @@ class _CoachSummaryPageState extends State<CoachSummaryPage> {
                   child: const Text('Reintentar avisos de alumnos'),
                 ),
               const SizedBox(height: 16),
+              if (scope.contacts != null &&
+                  scope.controller.pendingContacts > 0)
+                CoachNavigationCard(
+                  title: 'Solicitudes de contacto',
+                  subtitle:
+                      '${scope.controller.pendingContacts} pendientes de revisar',
+                  icon: Icons.person_add_alt_1_outlined,
+                  onTap: () => context.go('/coach/messages/contacts'),
+                ),
               LayoutBuilder(
                 builder: (context, size) {
                   final stacked =
@@ -469,19 +478,32 @@ class _CoachClientsPageState extends State<CoachClientsPage> {
       empty: 'No hay alumnos en este estado.',
       header: Padding(
         padding: const EdgeInsets.only(bottom: 16),
-        child: Wrap(
-          spacing: 8,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            for (final state in TrainerClientState.values)
-              ChoiceChip(
-                label: Text(switch (state) {
-                  TrainerClientState.active => 'Activos',
-                  TrainerClientState.inactive => 'Inactivos',
-                  TrainerClientState.archived => 'Archivados',
-                }),
-                selected: _state == state,
-                onSelected: (_) => setState(() => _state = state),
+            if (widget.messages && scope.contacts != null)
+              CoachNavigationCard(
+                title: 'Contactos y solicitudes',
+                subtitle:
+                    '${scope.controller.pendingContacts} pendientes · ${scope.controller.inbox?.contactUnread ?? 0} sin leer',
+                icon: Icons.person_add_alt_1_outlined,
+                onTap: () => context.push('/coach/messages/contacts'),
               ),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final state in TrainerClientState.values)
+                  ChoiceChip(
+                    label: Text(switch (state) {
+                      TrainerClientState.active => 'Activos',
+                      TrainerClientState.inactive => 'Inactivos',
+                      TrainerClientState.archived => 'Archivados',
+                    }),
+                    selected: _state == state,
+                    onSelected: (_) => setState(() => _state = state),
+                  ),
+              ],
+            ),
           ],
         ),
       ),

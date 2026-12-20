@@ -1,5 +1,13 @@
 # Roadmap de EntrenaOP
 
+**Pagos Pro y próxima comprobación · 20/12/2026:** se ha acreditado en
+Apple Sandbox la compra mensual, renovación, cancelación y retorno a Free, y
+la contratación y primera renovación de la anualidad militar por 34,95 EUR
+con acceso Pro. La web comercial se mantiene pendiente de salida. Siguiente
+recorrido comercial: comprobar la compra y renovación equivalentes en Google
+Play y el retorno a Free, antes de habilitar los cobros reales de las tiendas.
+[Evidencia](PRO_LAUNCH.md).
+
 **Lanzamiento comercial y contenido · 19/12/2026:** Javier confirma la 126 y
 solicita TestFlight externo. El borrador de la web de lanzamiento ya existe y
 la portada pública continúa en construcción. La verificación comercial de

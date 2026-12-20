@@ -8,6 +8,7 @@ import 'package:entrenaop/core/router/coach_workspace_routes.dart';
 import 'package:entrenaop/features/coach_workspace/domain/coach_workspace_repository.dart';
 import 'package:entrenaop/features/coach_workspace/presentation/coach_workspace_scope.dart';
 import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/contact/domain.dart';
 import 'package:trainer_access/trainer_calendar.dart';
 import 'package:trainer_access/trainer_messages.dart';
 import 'package:trainer_access/trainer_notifications.dart';
@@ -46,6 +47,7 @@ class FakeCoach extends CoachWorkspaceRepository {
   final reviewCalls = <(String, String, int, String)>[];
 
   int clientCalls = 0, inboxCalls = 0;
+  int contactPending = 0, contactUnread = 0;
   Future<List<TrainerClient>> Function()? readClients;
   Future<CoachAccount> Function()? readAccount;
   final clientRow = TrainerClient.fromJson({
@@ -68,10 +70,12 @@ class FakeCoach extends CoachWorkspaceRepository {
   @override
   Future<TrainerMessageInbox> inbox() async {
     inboxCalls++;
-    return const TrainerMessageInbox(
+    return TrainerMessageInbox(
       totalUnread: 2,
-      conversations: [],
-      clients: {
+      contactPending: contactPending,
+      contactUnread: contactUnread,
+      conversations: const [],
+      clients: const {
         'isabel': TrainerClientMessageSummary(
           unreadCount: 2,
           relationId: 'relation',
@@ -228,6 +232,7 @@ GoRouter createRouter(
   FakeCoach repo,
   FakeSecurity security, {
   FakeMessages? messages,
+  ContactRepository? contacts,
   CoachNotificationRepository? notifications,
   CoachPlanningRepository? planning,
   String initial = '/home',
@@ -243,6 +248,7 @@ GoRouter createRouter(
           planning: planning,
           security: security,
           messages: messages ?? FakeMessages(),
+          contacts: contacts,
           notifications: notifications,
           video: FakeVideo(),
           child: AppShell(navigationShell: shell),

@@ -310,7 +310,6 @@ class _TrainerAppState extends State<TrainerApp> {
           repository: contactMessages,
           contactId: id,
           onRead: () => _messageChanges.value++,
-          onInviteStudent: () => _router.push('/clients?invite=1'),
           onStateChanged: () => _messageChanges.value++,
           onService: (id) => inInbox
               ? _router.go(trainerInboxThreadPath('service', id))

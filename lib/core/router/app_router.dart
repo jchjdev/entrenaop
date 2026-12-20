@@ -279,6 +279,7 @@ class AppRouter {
                 ? const SizedBox.shrink()
                 : ContactInboxPage(
                     key: ValueKey('contacts-${auth.user.id}'),
+                    asTrainer: false,
                     repository: SupabaseContactRepository(
                       sl<SupabaseClient>(),
                       auth.user.id,
@@ -2013,6 +2014,7 @@ class AppRouter {
       planning: SupabaseCoachPlanningRepository(client, owner),
       security: SupabaseTrainerSecurity(client, owner),
       messages: SupabaseTrainerMessageRepository(client, owner),
+      contacts: SupabaseContactRepository(client, owner),
       notifications: SupabaseCoachNotificationRepository(client, owner),
       video: coachVideoSource(client, owner),
       child: child,

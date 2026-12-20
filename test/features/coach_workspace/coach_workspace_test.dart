@@ -20,8 +20,58 @@ import 'package:entrenaop/features/coach_workspace/presentation/coach_workspace_
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/contact/domain.dart';
+import 'package:trainer_access/trainer_message.dart';
+
+class _CoachContacts extends Fake implements ContactRepository {
+  final pendingContact = const ContactConversation(
+    id: 'contact',
+    name: 'Contacto de prueba',
+    state: ContactState.pending,
+    isTrainer: true,
+  );
+
+  @override
+  Future<ContactInbox> inbox({ContactConversation? before}) async =>
+      ContactInbox([pendingContact], pendingCount: 1);
+
+  @override
+  Future<ContactConversation> context(String id) async => pendingContact;
+
+  @override
+  Future<List<TrainerMessage>> messages(
+    String id, {
+    DateTime? beforeAt,
+    String? beforeId,
+  }) async => [];
+}
 
 void main() {
+  testWidgets('el preparador abre una solicitud de contacto desde el móvil', (
+    t,
+  ) async {
+    final repo = FakeCoach()
+      ..contactPending = 1
+      ..contactUnread = 1;
+    final router = createRouter(
+      repo,
+      FakeSecurity(),
+      contacts: _CoachContacts(),
+      initial: '/coach/messages',
+    );
+    addTearDown(router.dispose);
+    await t.pumpWidget(MaterialApp.router(routerConfig: router));
+    await t.pumpAndSettle();
+    expect(find.text('Contactos y solicitudes'), findsOneWidget);
+    await t.tap(find.text('Contactos y solicitudes'));
+    await t.pumpAndSettle();
+    expect(find.text('Contacto de prueba'), findsOneWidget);
+    await t.tap(find.text('Contacto de prueba'));
+    await t.pumpAndSettle();
+    expect(router.state.uri.path, '/coach/messages/contacts/contact');
+    expect(find.text('Aceptar contacto'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+  });
   test('una cuenta normal no consulta MFA ni bandeja profesional', () async {
     final repo = FakeCoach()..enabled = false;
     final security = FakeSecurity();

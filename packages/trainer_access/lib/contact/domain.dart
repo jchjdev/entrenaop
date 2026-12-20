@@ -9,6 +9,7 @@ class ContactConversation {
     this.profileId,
     this.relationId,
     this.requesterId,
+    this.invitationId,
     this.name = 'Conversación',
     this.state = ContactState.fresh,
     this.isTrainer = false,
@@ -16,6 +17,7 @@ class ContactConversation {
     this.createdAt,
   });
   final String? id, profileId, relationId, requesterId;
+  final String? invitationId;
   final String name;
   final ContactState state;
   final bool isTrainer, canSend;
@@ -40,6 +42,8 @@ abstract class ContactRepository {
     required String body,
   });
   Future<void> decide(String id, ContactState state);
+  Future<void> inviteStudent(String contactId);
+  Future<String> acceptInvitation(String contactId, String invitationId);
   Future<List<TrainerMessage>> messages(
     String id, {
     DateTime? beforeAt,

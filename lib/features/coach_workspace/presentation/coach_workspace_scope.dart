@@ -3,6 +3,7 @@ import '../domain/coach_planning_repository.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:trainer_access/contact/domain.dart';
 import 'package:trainer_access/trainer_messages.dart';
 import 'package:trainer_access/trainer_notifications.dart';
 import 'package:trainer_access/trainer_security.dart';
@@ -17,12 +18,14 @@ class CoachWorkspaceScope extends InheritedNotifier<CoachWorkspaceController> {
     super.key,
     required CoachWorkspaceController controller,
     required this.messages,
+    this.contacts,
     this.notifications,
     this.planning,
     required this.video,
     required super.child,
   }) : super(notifier: controller);
   final TrainerInboxMessageRepository messages;
+  final ContactRepository? contacts;
   final CoachNotificationRepository? notifications;
   final CoachPlanningRepository? planning;
   final ExerciseVideoSource video;
@@ -38,6 +41,7 @@ class CoachWorkspaceEntry extends StatefulWidget {
     required this.repository,
     required this.security,
     required this.messages,
+    this.contacts,
     this.notifications,
     this.planning,
     required this.video,
@@ -48,6 +52,7 @@ class CoachWorkspaceEntry extends StatefulWidget {
   final CoachWorkspaceRepository repository;
   final TrainerSecurity security;
   final TrainerInboxMessageRepository messages;
+  final ContactRepository? contacts;
   final CoachNotificationRepository? notifications;
   final CoachPlanningRepository? planning;
   final ExerciseVideoSource video;
@@ -108,6 +113,7 @@ class _CoachWorkspaceEntryState extends State<CoachWorkspaceEntry>
   Widget build(BuildContext context) => CoachWorkspaceScope(
     controller: controller,
     messages: widget.messages,
+    contacts: widget.contacts,
     notifications: widget.notifications,
     planning: widget.planning,
     video: widget.video,

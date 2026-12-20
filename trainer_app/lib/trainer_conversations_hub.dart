@@ -161,6 +161,7 @@ ShellRoute trainerConversationInboxRoutes({
         ),
         contacts: ContactInboxPage(
           repository: contacts,
+          asTrainer: true,
           hideLinked: true,
           embedded: true,
           selectedId: kind == 'contacts' ? id : null,

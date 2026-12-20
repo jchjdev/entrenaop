@@ -37,6 +37,11 @@ String contactConversationNotice(ContactConversation c) {
   if (c.relationId != null) {
     return 'El vínculo de preparación ya está creado. Abre su chat para continuar.';
   }
+  if (c.invitationId != null && c.state == ContactState.accepted) {
+    return c.isTrainer
+        ? 'Invitación enviada. El contacto debe aceptarla para iniciar el seguimiento.'
+        : 'Tu preparador te ha invitado a entrenar con su seguimiento. Puedes aceptar la invitación aquí.';
+  }
   return switch (c.state) {
     ContactState.fresh => contactNotice,
     ContactState.pending ||
@@ -44,7 +49,7 @@ String contactConversationNotice(ContactConversation c) {
     ContactState.blocked => contactStateLabel(c),
     ContactState.accepted =>
       c.isTrainer
-          ? 'Contacto aceptado. Podéis conversar. Para empezar el seguimiento, prepara una invitación de alumno; la otra persona deberá aceptarla.'
+          ? 'Contacto aceptado. Podéis conversar e invitar a la persona como alumna; deberá aceptar la invitación.'
           : 'El preparador ha aceptado el contacto. Ya puedes escribirle. Para empezar el seguimiento necesitarás aceptar su invitación de alumno.',
   };
 }
@@ -55,6 +60,7 @@ class ContactInboxPage extends StatefulWidget {
     required this.repository,
     required this.onOpen,
     this.hideLinked = false,
+    this.asTrainer,
     this.embedded = false,
     this.selectedId,
     this.refreshChanges,
@@ -62,6 +68,7 @@ class ContactInboxPage extends StatefulWidget {
   final ContactRepository repository;
   final FutureOr<void> Function(ContactConversation) onOpen;
   final bool hideLinked;
+  final bool? asTrainer;
   final bool embedded;
   final String? selectedId;
   final Listenable? refreshChanges;
@@ -137,7 +144,11 @@ class _ContactInboxPageState extends State<ContactInboxPage> {
   @override
   Widget build(BuildContext context) {
     final visible = _items
-        .where((c) => !widget.hideLinked || c.relationId == null)
+        .where(
+          (c) =>
+              (!widget.hideLinked || c.relationId == null) &&
+              (widget.asTrainer == null || c.isTrainer == widget.asTrainer),
+        )
         .toList();
     return Scaffold(
       appBar: widget.embedded
@@ -197,7 +208,13 @@ class _ContactInboxPageState extends State<ContactInboxPage> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       leading: widget.embedded ? const Icon(Icons.person_outline) : null,
       title: Text(contact.name),
-      subtitle: Text(contactStateLabel(contact)),
+      subtitle: Text(
+        contact.invitationId != null
+            ? contact.isTrainer
+                  ? 'Invitación pendiente de aceptar'
+                  : 'Invitación de preparación recibida'
+            : contactStateLabel(contact),
+      ),
       trailing: const Icon(Icons.chevron_right),
       onTap: () async {
         await widget.onOpen(contact);
@@ -217,14 +234,12 @@ class ContactConversationPage extends StatefulWidget {
     this.profileId,
     this.contactId,
     this.onRead,
-    this.onInviteStudent,
     this.onStateChanged,
   }) : assert((profileId == null) != (contactId == null));
   final ContactRepository repository;
   final String? profileId, contactId;
   final ValueChanged<String> onService;
   final VoidCallback? onRead;
-  final VoidCallback? onInviteStudent;
   final VoidCallback? onStateChanged;
   @override
   State<ContactConversationPage> createState() =>
@@ -266,11 +281,18 @@ class _ContactConversationPageState extends State<ContactConversationPage> {
         if (c.isTrainer &&
             c.state == ContactState.accepted &&
             c.relationId == null &&
-            widget.onInviteStudent != null)
+            c.canSend &&
+            c.invitationId == null)
           FilledButton.icon(
-            onPressed: widget.onInviteStudent,
+            onPressed: _acting ? null : () => _invitation(c, refresh),
             icon: const Icon(Icons.person_add_alt_1),
             label: const Text('Invitar como alumno'),
+          ),
+        if (!c.isTrainer && c.canSend && c.invitationId != null)
+          FilledButton.icon(
+            onPressed: _acting ? null : () => _invitation(c, refresh),
+            icon: const Icon(Icons.person_add_alt_1),
+            label: const Text('Aceptar preparador'),
           ),
         if (c.relationId case final relation?)
           FilledButton(
@@ -373,6 +395,62 @@ class _ContactConversationPageState extends State<ContactConversationPage> {
     }
   }
 
+  Future<void> _invitation(
+    ContactConversation contact,
+    Future<void> Function() refresh,
+  ) async {
+    if (_acting || contact.id == null) return;
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(
+          contact.isTrainer
+              ? 'Invitar a ${contact.name}'
+              : 'Aceptar a ${contact.name}',
+        ),
+        content: Text(
+          contact.isTrainer
+              ? 'Recibirá la invitación en esta conversación. La plaza se ocupará si acepta.'
+              : 'Te vincularás con este preparador para entrenar con su seguimiento. Compartir tu calendario se decide por separado.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Volver'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(
+              contact.isTrainer ? 'Enviar invitación' : 'Aceptar preparador',
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true || !mounted || _acting) return;
+    setState(() => _acting = true);
+    try {
+      if (contact.isTrainer) {
+        await widget.repository.inviteStudent(contact.id!);
+      } else {
+        await widget.repository.acceptInvitation(
+          contact.id!,
+          contact.invitationId!,
+        );
+      }
+      if (!mounted) return;
+      widget.onStateChanged?.call();
+      await refresh();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(directoryError(e))));
+      }
+    } finally {
+      if (mounted) setState(() => _acting = false);
+    }
+  }
+
   Future<void> _report() async {
     final details = TextEditingController();
     DirectoryReportReason reason = DirectoryReportReason.other;
@@ -460,7 +538,7 @@ class _ContactConversationPageState extends State<ContactConversationPage> {
   Widget build(BuildContext context) => ConversationView(
     header: _header,
     refreshInterval: const Duration(seconds: 15),
-    messageLabel: 'Mensaje para el preparador',
+    messageLabel: 'Mensaje',
     load: (before) async => _id == null
         ? []
         : (await widget.repository.messages(

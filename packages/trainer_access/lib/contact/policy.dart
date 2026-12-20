@@ -1,7 +1,8 @@
 const contactNoticeVersion = 1;
 const contactNotice =
-    'El preparador recibirá tu nombre y el primer mensaje. Hasta que acepte '
-    'el contacto no podrás enviar más mensajes. Aceptar una conversación no '
+    'Solo puedes enviar un primer mensaje. Cuéntale qué necesitas y cuál es '
+    'tu objetivo. Podrás volver a escribir cuando el preparador acepte la '
+    'solicitud. El preparador recibirá tu nombre y el mensaje. Aceptar una conversación no '
     'crea un vínculo de alumno ni da acceso a tu historial o entrenamientos. '
     'Puedes iniciar hasta cinco contactos nuevos al día. Utiliza este primer '
     'contacto para consultar disponibilidad, servicios o precios.';

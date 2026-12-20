@@ -61,8 +61,8 @@ class _CoachShellState extends State<CoachShell> {
             ),
             NavigationDestination(
               icon: Badge.count(
-                count: unread,
-                isLabelVisible: unread > 0,
+                count: unread > 0 ? unread : controller.pendingContacts,
+                isLabelVisible: unread > 0 || controller.pendingContacts > 0,
                 child: const Icon(Icons.chat_bubble_outline),
               ),
               label: 'Mensajes',

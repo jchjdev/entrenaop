@@ -10,6 +10,7 @@ class _Contacts implements ContactRepository {
   ContactState state = ContactState.fresh;
   bool isTrainer = false, loseResponse = false;
   String? relationId;
+  String? invitationId;
   final operations = <String>[];
   final messagesById = <String, TrainerMessage>{};
   final reads = <String>{};
@@ -18,6 +19,7 @@ class _Contacts implements ContactRepository {
     id: state == ContactState.fresh ? null : 'contact',
     profileId: 'profile',
     relationId: relationId,
+    invitationId: invitationId,
     name: isTrainer ? 'Isabel' : 'Preparador',
     state: state,
     isTrainer: isTrainer,
@@ -59,6 +61,18 @@ class _Contacts implements ContactRepository {
   }
 
   @override
+  Future<void> inviteStudent(String contactId) async {
+    invitationId = 'invite';
+  }
+
+  @override
+  Future<String> acceptInvitation(String contactId, String id) async {
+    relationId = 'service';
+    invitationId = null;
+    return relationId!;
+  }
+
+  @override
   Future<List<TrainerMessage>> messages(
     String id, {
     DateTime? beforeAt,
@@ -96,7 +110,6 @@ void main() {
     _Contacts repository, {
     List<String>? service,
     double textScale = 1,
-    VoidCallback? onInviteStudent,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -110,7 +123,6 @@ void main() {
           profileId: repository.state == ContactState.fresh ? 'profile' : null,
           contactId: repository.state == ContactState.fresh ? null : 'contact',
           onService: (id) => service?.add(id),
-          onInviteStudent: onInviteStudent,
         ),
       ),
     );
@@ -178,16 +190,36 @@ void main() {
     final repository = _Contacts()
       ..isTrainer = true
       ..state = ContactState.pending;
-    var invited = 0;
-    await mount(tester, repository, onInviteStudent: () => invited++);
+    await mount(tester, repository);
     expect(find.text('Invitar como alumno'), findsNothing);
     await tester.tap(find.text('Aceptar contacto'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Invitar como alumno'));
     await tester.pumpAndSettle();
-    expect(invited, 1);
+    expect(find.text('Invitar a Isabel'), findsOneWidget);
+    await tester.tap(find.text('Enviar invitación'));
+    await tester.pumpAndSettle();
+    expect(repository.invitationId, 'invite');
+    expect(find.textContaining('Invitación enviada'), findsOneWidget);
     expect(repository.operations, isEmpty);
     expect(repository.relationId, isNull);
+  });
+
+  testWidgets('el deportista acepta la invitación en su conversación', (
+    tester,
+  ) async {
+    final repository = _Contacts()
+      ..state = ContactState.accepted
+      ..invitationId = 'invite';
+    final service = <String>[];
+    await mount(tester, repository, service: service);
+    await tester.tap(find.text('Aceptar preparador'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.widgetWithText(FilledButton, 'Aceptar preparador').last,
+    );
+    await tester.pumpAndSettle();
+    expect(service, ['service']);
   });
 
   testWidgets(

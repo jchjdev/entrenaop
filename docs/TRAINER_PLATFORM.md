@@ -828,6 +828,26 @@ real se revisa visualmente. No se envían denuncias reales para comprobarlo.
 Análisis limpios en raíz y Trainer; baterías completas de 1.706 pruebas en raíz
 (una omisión previa) y 443 en Trainer. ADMIN no consume esta presentación.
 
+### Contacto directo y avisos móviles · 20/12/2026
+
+La invitación desde una conversación aceptada queda asociada al identificador
+del contacto y se muestra en el mismo chat. El preparador confirma el envío
+y la otra persona acepta expresamente desde la conversación. La invitación
+caduca a los siete días, no reserva plazas, no revela el correo privado y
+reutiliza el contrato de aceptación que valida acceso, cupo e historial.
+El flujo de invitación por correo y enlace sigue disponible en Alumnos.
+Una solicitud pendiente o bloqueada no habilita la invitación directa.
+
+El espacio profesional del móvil muestra Contactos y solicitudes en Mensajes,
+con contadores y acceso desde el resumen cuando hay solicitudes pendientes.
+Las consultas nuevas y los mensajes aceptados utilizan el canal agrupado de
+mensajes profesionales y respetan las preferencias y las lecturas en web.
+El deportista puede abrir sus contactos e invitaciones desde Preparador.
+Antes de enviar la primera consulta se explica qué incluir y cuándo podrá
+seguir escribiendo; la limitación a un primer mensaje se mantiene en servidor.
+Los datos y las acciones se exponen mediante `ContactRepository`, su adaptador
+Supabase y la presentación compartida por Trainer y el móvil.
+
 ### Primer contacto en el chat existente · 31/10/2026
 
 Javier aprueba primer mensaje, aceptación/rechazo/bloqueo y continuación dentro

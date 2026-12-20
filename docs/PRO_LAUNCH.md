@@ -262,7 +262,11 @@ a las 19:56:51 UTC y `EXPIRATION` a las 19:58:06 UTC. La consulta de las
 20:02:46 UTC. Los eventos `PRODUCT_CHANGE` y `RENEWAL` llegaron a las
 20:02:51 UTC; la consulta de las 20:04:49 UTC confirmó Pro activo, con
 vigencia hasta las 20:38:46 UTC. El iPhone mostró 34,95 EUR/año en la hoja
-de gestión de Apple. Queda contrastar el importe de la primera renovación.
+de gestión de Apple. El 20/12 a las 20:38:19 UTC RevenueCat registró la primera
+renovación del mismo producto y el servidor conservó Pro SANDBOX, el importe
+34,95 EUR y la vigencia hasta las 21:14:46 UTC. Consulta de las 20:38:58 UTC:
+acceso Pro efectivo e importe confirmado. Se acredita la recurrencia de la
+tarifa militar anual en Apple en el entorno de pruebas.
 Javier observó que Mi suscripción conservaba el estado Free al regresar de
 la compra. Se corrige el refresco al cerrar la oferta y se comprueba de nuevo
 si la confirmación tarda. La consulta de acceso incorpora los datos de la

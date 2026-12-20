@@ -25,6 +25,8 @@ class SupabaseContactRepository implements ContactRepository {
         '22023' => 'La operación no coincide con el envío pendiente. Vuelve a abrir la conversación.',
         '55000' => 'Ya existe un contacto con este preparador. Este mensaje no se ha enviado. Abre Mis contactos y solicitudes.',
         '42501' => 'Esta conversación no admite la operación. Actualiza su estado y comprueba tu acceso.',
+        '23514' => 'El preparador ha completado su cupo de alumnos.',
+        '23505' => 'Ya existe un vínculo con este preparador. Actualiza la conversación.',
         _ => 'No se pudo confirmar el envío. Reintenta conservando el mismo mensaje.',
       });
     }
@@ -37,6 +39,7 @@ class SupabaseContactRepository implements ContactRepository {
       profileId: j['profile_id'] as String?,
       relationId: j['relation_id'] as String?,
       requesterId: j['requester_id'] as String?,
+      invitationId: j['invitation_id'] as String?,
       name: j['name'] as String? ?? 'Conversación',
       state: j['state'] == null || j['state'] == 'new'
           ? ContactState.fresh
@@ -88,6 +91,20 @@ class SupabaseContactRepository implements ContactRepository {
       'p_action': state.name,
     });
   }
+
+  @override
+  Future<void> inviteStudent(String contactId) async {
+    await _rpc('invite_directory_contact', {'p_contact': contactId});
+  }
+
+  @override
+  Future<String> acceptInvitation(
+    String contactId,
+    String invitationId,
+  ) async => await _rpc('accept_directory_contact_invitation', {
+    'p_contact': contactId,
+    'p_invitation': invitationId,
+  }) as String;
 
   @override
   Future<List<TrainerMessage>> messages(

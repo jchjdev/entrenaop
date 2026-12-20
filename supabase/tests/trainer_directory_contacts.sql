@@ -6,7 +6,7 @@ declare
  profiles uuid[]:=array[]::uuid[]; threads uuid[]:=array[]::uuid[];
  pupil uuid:=gen_random_uuid(); stranger uuid:=gen_random_uuid(); offer uuid:=gen_random_uuid();
  c uuid; pid uuid; operation uuid; reply uuid:=gen_random_uuid(); normal uuid:=gen_random_uuid(); new_message uuid:=gen_random_uuid();
- relation uuid; other_relation uuid; reactivated uuid; j jsonb; data jsonb; stamp timestamptz; i integer;
+ relation uuid; other_relation uuid; reactivated uuid; direct_invitation uuid; contact_event uuid; j jsonb; data jsonb; stamp timestamptz; i integer;
 begin
  insert into auth.users(id,email,email_confirmed_at)
    select u,u||'@contact.invalid',now() from unnest(coaches||array[pupil,stranger]) u;
@@ -20,6 +20,8 @@ begin
  insert into commerce_private.offers(id,version,title,price_id,amount,currency,interval,capacity,directory_enabled)
    values(offer,1,'Contrato contacto','price_contactTest',100,'EUR','month',5,true);
  update directory_private.settings set enabled=true,contact_enabled=true;
+ update push_private.settings set enabled=true,coach_enabled=true;
+ insert into push_private.coach_preferences(owner_id,enabled,messages) values(coaches[1],true,true);
  foreach c in array coaches loop
    insert into commerce_private.customers(owner_id) values(c);
    insert into commerce_private.orders(owner_id,offer_id,state,paid_until) values(c,offer,'active',now()+interval '1 day');
@@ -63,6 +65,8 @@ begin
    if j->>'state'<>'pending' then raise exception 'No queda pendiente';end if;
  end loop;
  perform public.request_directory_contact(threads[1],profiles[1],'Hola 1',1);
+ begin perform public.invite_directory_contact(threads[1]);raise exception 'El solicitante puede invitarse';
+   exception when insufficient_privilege then null;end;
  begin perform public.request_directory_contact(gen_random_uuid(),profiles[1],'Consulta desde otra pestaña',1);raise exception 'Confirma un primer mensaje que no ha guardado';
    exception when object_not_in_prerequisite_state then null;end;
  if public.get_directory_contact(threads[1])->>'name'<>'Preparador de contacto' then raise exception 'Expone el nombre privado del preparador';end if;
@@ -96,9 +100,18 @@ begin
  begin perform public.open_directory_contact(profiles[1]);raise exception 'El preparador se contacta a sí mismo';
    exception when insufficient_privilege then null;end;
  if (public.list_directory_contacts()->>'pending_count')::integer<>1 then raise exception 'No llega solicitud a preparador';end if;
+ begin perform public.invite_directory_contact(threads[1]);raise exception 'Invita antes de aceptar contacto';
+   exception when insufficient_privilege then null;end;
+ if public.resolve_my_coach_notice(coaches[1],'coachMessage')->>'target_id'<>threads[1]::text then raise exception 'El aviso no abre el contacto';end if;
  j:=public.get_trainer_message_inbox(coaches[1]);
  if (j->>'contact_pending_count')::integer<>1 or (j->>'contact_unread_count')::integer<>1 then raise exception 'La campana no incorpora el primer contacto';end if;
  perform public.decide_directory_contact(threads[1],'accepted');
+ direct_invitation:=public.invite_directory_contact(threads[1]);
+ if public.invite_directory_contact(threads[1])<>direct_invitation then raise exception 'Duplica invitación al reintentar';end if;
+ if public.get_directory_contact(threads[1])->>'invitation_id'<>direct_invitation::text then raise exception 'No muestra invitación en conversación';end if;
+ if (select recipient_email from public.trainer_invitations where id=direct_invitation) is not null then raise exception 'Expone correo privado';end if;
+ begin perform public.accept_directory_contact_invitation(threads[1],direct_invitation);raise exception 'El entrenador acepta por el alumno';
+   exception when insufficient_privilege then null;end;
  if profile_private.visible_photo_path(pupil) is not null then raise exception 'Aceptar contacto expone la foto privada del usuario';end if;
  begin perform public.get_trainer_client_workspace(pupil);raise exception 'Aceptar contacto concede acceso a entrenamientos';
    exception when insufficient_privilege then null;end;
@@ -107,6 +120,8 @@ begin
  perform public.read_directory_contact_messages(threads[1],array[threads[1]]);
  if (public.get_trainer_message_inbox(coaches[1])->>'contact_unread_count')::integer<>0 then raise exception 'No actualiza la lectura del contacto';end if;
  reset role;
+ select id into contact_event from push_private.coach_events where message_id=threads[1];
+ if contact_event is null or push_private.coach_event_pending(contact_event,coaches[1]) then raise exception 'La lectura de contacto no cancela el aviso';end if;
  if exists(select 1 from public.trainer_client_relations where client_id=pupil) then raise exception 'Aceptar conversación crea alumno';end if;
  if (select count(*) from trainer_private.messages where contact_id=threads[1])<>2 then raise exception 'No comparte mensajes o duplica respuesta';end if;
  select created_at into stamp from trainer_private.messages where id=threads[1];
@@ -124,7 +139,19 @@ begin
  perform public.report_directory_contact(threads[1],'harassment','Reintento');
  reset role;
  if (select count(*) from directory_private.reports where reporter_id=pupil and profile_id=profiles[1])<>1 then raise exception 'Denuncia no llega o se duplica';end if;
- insert into public.trainer_client_relations(trainer_id,client_id) values(coaches[1],pupil) returning id into relation;
+ perform set_config('request.jwt.claim.sub',stranger::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',stranger,'role','authenticated','aal','aal1')::text,true);
+ set local role authenticated;
+ begin perform public.accept_directory_contact_invitation(threads[1],direct_invitation);raise exception 'Un tercero acepta la invitación';
+   exception when insufficient_privilege then null;end;
+ reset role;
+ perform set_config('request.jwt.claim.sub',pupil::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',pupil,'role','authenticated','aal','aal1')::text,true);
+ set local role authenticated;
+ if public.get_directory_contact(threads[1])->>'invitation_id'<>direct_invitation::text then raise exception 'No llega invitación al deportista';end if;
+ relation:=public.accept_directory_contact_invitation(threads[1],direct_invitation);
+ if public.accept_directory_contact_invitation(threads[1],direct_invitation)<>relation then raise exception 'No acepta el reintento';end if;
+ reset role;
  if (select count(*) from trainer_private.messages where relation_id=relation)<>2
    or exists(select 1 from trainer_private.messages where contact_id=threads[1]) then raise exception 'No continúa el mismo historial';end if;
  if (select created_at from trainer_private.messages where id=threads[1])<>stamp then raise exception 'Altera fecha del primer contacto';end if;

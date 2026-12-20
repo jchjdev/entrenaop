@@ -98,7 +98,7 @@ export function createFcmSender(account: ServiceAccount, fetcher: typeof fetch =
       typeof noticeReference === 'string' &&
       /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(noticeReference) ? noticeReference : undefined;
     const collapse = professional ? 'entrenaop_'+kind : 'entrenaop_notices';
-    const body = kind === 'coachMessage' ? 'Tienes mensajes de tus alumnos pendientes.' :
+    const body = kind === 'coachMessage' ? 'Tienes mensajes o solicitudes de contacto pendientes.' :
       kind === 'coachVideo' ? 'Tus alumnos han compartido vídeos de técnica pendientes de revisar.' :
       kind === 'assignment' ? 'Tu preparador ha actualizado tu planificación.' :
       kind === 'message' ? 'Tienes mensajes pendientes de tu preparador.' :

@@ -6,6 +6,7 @@ import '../../features/coach_workspace/presentation/coach_workspace_scope.dart';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:trainer_access/contact/presentation.dart';
 
 import '../navigation/workflow_exit_guard.dart';
 import '../../features/coach_workspace/presentation/coach_security_gate.dart';
@@ -250,7 +251,54 @@ StatefulShellBranch coachWorkspaceBranch(WorkflowExitRegistry exits) {
               materialAppRoute(
                 path: '/coach/messages',
                 builder: (_, _) => const CoachClientsPage(messages: true),
-                routes: [conversation(':relationId')],
+                routes: [
+                  materialAppRoute(
+                    path: 'contacts',
+                    builder: (context, _) {
+                      final scope = CoachWorkspaceScope.of(context);
+                      final repository = scope.contacts;
+                      if (repository == null) return const SizedBox.shrink();
+                      return ContactInboxPage(
+                        repository: repository,
+                        hideLinked: true,
+                        asTrainer: true,
+                        refreshChanges: scope.controller,
+                        onOpen: (contact) async {
+                          await context.push(
+                            '/coach/messages/contacts/${contact.id}',
+                          );
+                          await scope.controller.refresh();
+                        },
+                      );
+                    },
+                    routes: [
+                      materialAppRoute(
+                        path: ':contactId',
+                        onExit: (_, state) => exits.requestExit(state.pageKey),
+                        builder: (context, state) {
+                          final scope = CoachWorkspaceScope.of(context);
+                          final repository = scope.contacts;
+                          if (repository == null) {
+                            return const SizedBox.shrink();
+                          }
+                          return WorkflowExitScope(
+                            controller: exits.controller(state.pageKey),
+                            child: ContactConversationPage(
+                              key: ValueKey(state.pathParameters['contactId']),
+                              repository: repository,
+                              contactId: state.pathParameters['contactId'],
+                              onRead: scope.controller.refresh,
+                              onStateChanged: scope.controller.refresh,
+                              onService: (id) =>
+                                  context.replace('/coach/messages/$id'),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                  conversation(':relationId'),
+                ],
               ),
             ],
           ),

@@ -344,6 +344,11 @@ class _ProfessionalHubPageState extends State<ProfessionalHubPage>
                     children: [
                       if (!_showDiscovery) _findTrainer(),
                       OutlinedButton.icon(
+                        onPressed: () => _openRoute('/contacts'),
+                        icon: const Icon(Icons.chat_bubble_outline),
+                        label: const Text('Mis contactos e invitaciones'),
+                      ),
+                      OutlinedButton.icon(
                         onPressed: () => _openRoute('/profile/trainer'),
                         icon: const Icon(Icons.person_outline),
                         label: const Text('Vínculo e historial'),

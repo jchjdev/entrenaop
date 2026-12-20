@@ -1,12 +1,25 @@
 # Registro de decisiones vigentes
 
+**Contacto directo y espacio profesional móvil · 20/12/2026.** Javier pide
+invitar como alumno a un contacto aceptado desde la misma conversación, sin
+introducir su correo. La invitación se asocia a la cuenta del contacto y la
+aceptación sigue siendo explícita; se conservan cupos, MFA y el historial de
+mensajes. El espacio profesional del móvil ofrece la bandeja de contactos,
+solicitudes pendientes y avisos agrupados. El primer envío explica que solo
+se puede mandar un mensaje mientras el preparador decide y orienta sobre qué
+contar. Se mantiene Clean Architecture, con el puerto de dominio, el adaptador
+de persistencia y la presentación separados y permisos en el servidor.
+[Contrato](TRAINER_PLATFORM.md#contacto-directo-y-avisos-móviles--20122026).
+
 **Detalle y actualización de Mi suscripción · 20/12/2026.** Javier confirma
 la contratación de la anualidad militar en Apple. Al volver de la oferta,
 Mi suscripción consulta de nuevo el acceso y permite una comprobación
 acotada de una confirmación tardía. Muestra también el plan de una compra
 vigente y su último importe informado por RevenueCat, actualizado mediante
 conciliación de confianza en Dev. La próxima renovación y sus condiciones
-se consultan en la tienda de origen. [Producto](PRODUCT.md#posible-descuento-militar--com-005--10102026).
+se consultan en la tienda de origen. La primera renovación de la anualidad
+militar en Apple Sandbox llegó el mismo día a las 20:38:19 UTC por 34,95 EUR
+y mantuvo Pro activo. [Producto](PRODUCT.md#posible-descuento-militar--com-005--10102026).
 
 **Presentación de tarifas especiales · 20/12/2026.** Javier pide que los
 accesos de Ajustes y Pro se denominen «Promociones». El canje de códigos es

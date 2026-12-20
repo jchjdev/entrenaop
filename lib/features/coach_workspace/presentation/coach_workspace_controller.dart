@@ -24,7 +24,8 @@ class CoachWorkspaceController extends ChangeNotifier {
   int? athleteIndex;
   int libraryRevision = 0;
   bool get canRead => enabled && assured && !loading && error == null;
-  int get unread => inbox?.totalUnread ?? 0;
+  int get unread => (inbox?.totalUnread ?? 0) + (inbox?.contactUnread ?? 0);
+  int get pendingContacts => inbox?.contactPending ?? 0;
   int get pendingFollowUp => reviews.length + technique.length;
 
   void sessionSaved() {

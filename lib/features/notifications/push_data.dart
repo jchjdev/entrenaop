@@ -98,6 +98,7 @@ class SupabasePushBackend
     }
     return switch (row?['kind']) {
       'conversation' => '/coach/messages/${Uri.encodeComponent(target)}',
+      'contact' => '/coach/messages/contacts/${Uri.encodeComponent(target)}',
       'technique' => '/coach/technique/${Uri.encodeComponent(target)}',
       _ => null,
     };
