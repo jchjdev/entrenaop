@@ -1,7 +1,7 @@
 -- La enumeración y las concesiones se reservan al responsable, incluso frente a otro admin.
 begin;
 do $$
-declare manager uuid:=gen_random_uuid(); editor uuid:=gen_random_uuid(); u uuid; i integer;
+declare manager uuid:=gen_random_uuid(); editor uuid:=gen_random_uuid(); u uuid; i integer; promotion uuid;
 begin
   insert into auth.users(id,email) values(manager,'directory-manager-fixture@example.invalid'),
     (editor,'directory-editor-fixture@example.invalid');
@@ -19,6 +19,18 @@ begin
       values(u,now()-interval '2 days',now()-interval '1 day','Caducado'); end if;
     if i in (3,4) then insert into public.revenuecat_pro_state(user_id,environment,active,product_identifier,store,valid_until,observed_at)
       values(u,'SANDBOX',true,'entrenaop_pro_monthly','test_store',now()+interval '1 day',now()); end if;
+    if i in (1,2,3) then
+      insert into public.trainer_access(trainer_id,enabled,client_limit,last_reason,manual_enabled,manual_client_limit,manual_valid_until,
+        suspended,suspended_at,suspension_reason)
+      values(u,true,5,'Fixture directorio',true,5,case when i=3 then now()-interval '1 day' end,
+        i=2,case when i=2 then now() end,case when i=2 then 'Suspensión de prueba' end);
+    end if;
+    if i in (4,5) then
+      insert into public.pro_military_codes(user_id,code_hash,redeemed_at)
+      values(u,extensions.digest(u::text,'sha256'),now()) returning id into promotion;
+      insert into public.pro_military_requests(user_id,status,reviewed_by,reviewed_at,verification_method,verified_until,promotion_id)
+      values(u,'approved',manager,now(),'known_person',now()+case when i=4 then interval '1 day' else interval '-1 day' end,promotion);
+    end if;
     if i=1 then perform set_config('test.directory_free',u::text,true); end if;
   end loop;
   perform set_config('request.jwt.claim.sub',editor::text,true);
@@ -53,11 +65,13 @@ begin
     for item in select value from jsonb_array_elements(page->'accounts') loop
       if (item->>'user_id')::uuid=any(ids) then raise exception 'Cursor duplica cuentas'; end if;
       ids:=array_append(ids,(item->>'user_id')::uuid); total:=total+1;
-      if (select count(*) from jsonb_object_keys(item))<>6 then raise exception 'Se exponen datos innecesarios'; end if;
+      if (select count(*) from jsonb_object_keys(item))<>8 then raise exception 'Se exponen datos innecesarios'; end if;
       expected:=split_part(split_part(item->>'email','@',1),'-',4)::integer;
       if (item->>'tier'='pro')<>(expected in (2,3,4))
         or (item->>'free_pro_active')::boolean<>(expected in (2,4))
         or (item->>'subscription_active')::boolean<>(expected in (3,4)) then raise exception 'Resumen de fuentes incorrecto: %',item; end if;
+      if item->>'trainer_status'<>(case expected when 1 then 'active' when 2 then 'suspended' when 3 then 'inactive' else 'none' end)
+        or (item->>'military_eligible')::boolean<>(expected=4) then raise exception 'Distintivos de cuenta incorrectos: %',item; end if;
     end loop;
     loops:=loops+1; cursor:=(page->>'next_cursor')::uuid;
     exit when cursor is null;

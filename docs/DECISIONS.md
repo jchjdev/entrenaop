@@ -1,5 +1,15 @@
 # Registro de decisiones vigentes
 
+**Campañas desactivadas y distintivos de cuenta · 20/12/2026.** Javier confirma
+que al desactivar una campaña debe desaparecer de Promociones. El servidor
+oculta las campañas desactivadas de la consulta del deportista y bloquea
+su contratación desde EntrenaOP, aunque ya haya una reserva. La reserva
+se conserva para una posible reactivación y las compras confirmadas mantienen
+su vigencia. Los códigos nativos de Apple ya entregados se gestionan también
+en la tienda. ADMIN distingue claramente el estado desactivado y muestra,
+junto al correo, el acceso profesional y la acreditación militar vigente.
+[Contrato](PRO_LAUNCH.md).
+
 **ARCH-001 · Auditoría transversal · 20/12/2026.** Javier pide cerrar la
 revisión de Clean Architecture antes de añadir funcionalidades. Se confirma
 la reutilización de reglas, contratos y creadores comunes a las tres apps.

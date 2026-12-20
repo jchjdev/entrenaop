@@ -36,6 +36,45 @@ class AdminProAccessPage extends StatefulWidget {
   State<AdminProAccessPage> createState() => _AdminProAccessPageState();
 }
 
+class _AccountIdentity extends StatelessWidget {
+  const _AccountIdentity({required this.account});
+
+  final AdminAccountSummary account;
+
+  @override
+  Widget build(BuildContext context) {
+    final trainer = switch (account.trainerStatus) {
+      AdminTrainerStatus.active => 'Preparador',
+      AdminTrainerStatus.suspended => 'Preparador suspendido',
+      AdminTrainerStatus.inactive => 'Preparador inactivo',
+      AdminTrainerStatus.none => null,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(account.email),
+        if (trainer != null || account.militaryEligible)
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              if (trainer != null)
+                Chip(
+                  label: Text(trainer),
+                  visualDensity: VisualDensity.compact,
+                ),
+              if (account.militaryEligible)
+                const Chip(
+                  label: Text('Militar'),
+                  visualDensity: VisualDensity.compact,
+                ),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
 class _AdminProAccessPageState extends State<AdminProAccessPage> {
   final _email = TextEditingController();
   final _reason = TextEditingController(text: 'Acceso Pro gratuito');
@@ -192,7 +231,7 @@ class _AdminProAccessPageState extends State<AdminProAccessPage> {
               for (final account in directory.accounts)
                 (
                   cells: <Widget>[
-                    Text(account.email),
+                    _AccountIdentity(account: account),
                     Text(account.description),
                   ],
                   onTap: _busy ? null : () => _openAccount(account),
@@ -209,7 +248,7 @@ class _AdminProAccessPageState extends State<AdminProAccessPage> {
                       ? Icons.workspace_premium_outlined
                       : Icons.person_outline,
                 ),
-                title: Text(account.email),
+                title: _AccountIdentity(account: account),
                 subtitle: Text(account.description),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => _openAccount(account),

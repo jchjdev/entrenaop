@@ -358,18 +358,27 @@ class _ProSubscriptionPageState extends State<ProSubscriptionPage> {
   int _accessVersion = 0;
   bool _managingSubscription = false;
   bool _retryWhileFree = false;
+  ProAccess? _lastVerifiedAccess;
 
   Future<ProAccess> _loadAccess() async {
     final access = await widget.loadAccess!();
     final purchases = widget.purchases;
-    if (access.subscription != null &&
-        access.subscription!.lastPriceAmount == null &&
+    final expiredSubscription = access.followsExpiredSubscription(
+      _lastVerifiedAccess,
+    );
+    _lastVerifiedAccess = access;
+    if ((expiredSubscription ||
+            (access.subscription != null &&
+                access.subscription!.lastPriceAmount == null)) &&
         (purchases?.enabled ?? false)) {
       try {
         final verified = await purchases!.synchronize();
-        if (verified.userId == access.userId) return verified;
+        if (verified.userId == access.userId) {
+          _lastVerifiedAccess = verified;
+          return verified;
+        }
       } catch (_) {
-        // El precio es informativo; se conserva el acceso comprobado por el servidor.
+        // Si el proveedor tarda, se conserva la última respuesta válida del servidor.
       }
     }
     return access;

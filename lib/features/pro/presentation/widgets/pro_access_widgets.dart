@@ -37,6 +37,8 @@ class _ProAccessBuilderState extends State<ProAccessBuilder>
   Timer? _expiryTimer;
   Timer? _freeRetryTimer;
   int _remainingFreeRetries = 0;
+  bool _checkingRenewal = false;
+  ProAccess? _lastResolvedAccess;
   @override
   void initState() {
     super.initState();
@@ -47,15 +49,26 @@ class _ProAccessBuilderState extends State<ProAccessBuilder>
   void _reload({bool retry = false}) {
     _expiryTimer?.cancel();
     _freeRetryTimer?.cancel();
-    if (!retry) _remainingFreeRetries = 5;
+    if (!retry) {
+      _remainingFreeRetries = 5;
+      _checkingRenewal = false;
+    }
     final request = Future<ProAccess>.sync(widget.load);
     _access = request;
     if (widget.refreshAtExpiry || widget.retryWhileFree) {
       unawaited(
         request.then<void>((access) {
           if (!mounted || !identical(_access, request)) return;
+          if (widget.refreshAtExpiry &&
+              access.followsExpiredSubscription(_lastResolvedAccess)) {
+            // Una renovación puede llegar al servidor después del vencimiento.
+            // Cada respuesta sigue siendo la vigencia real confirmada.
+            _checkingRenewal = true;
+            _remainingFreeRetries = 15;
+          }
+          _lastResolvedAccess = access;
           if (!access.isPro &&
-              widget.retryWhileFree &&
+              (widget.retryWhileFree || _checkingRenewal) &&
               _remainingFreeRetries > 0) {
             // Una notificación de compra puede llegar después de regresar de la tienda.
             _remainingFreeRetries--;

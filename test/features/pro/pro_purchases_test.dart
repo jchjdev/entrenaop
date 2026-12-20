@@ -84,6 +84,8 @@ class Store extends ProStoreGateway {
 class _ManagePurchases
     implements ProPurchaseRepository, ProSubscriptionManagement {
   int openings = 0;
+  int synchronizations = 0;
+  Future<ProAccess> Function()? synchronizedAccess;
   @override
   bool get enabled => true;
   @override
@@ -102,7 +104,10 @@ class _ManagePurchases
   @override
   Future<ProAccess> restore() async => access();
   @override
-  Future<ProAccess> synchronize() async => access();
+  Future<ProAccess> synchronize() async {
+    synchronizations++;
+    return synchronizedAccess == null ? access() : synchronizedAccess!();
+  }
 }
 
 void main() {
@@ -235,6 +240,45 @@ void main() {
     expect(find.text('Cuenta Free'), findsOneWidget);
     expect(manage, findsOneWidget);
     expect(find.text('Ejercicios propios: 9/8'), findsOneWidget);
+  });
+
+  testWidgets('comprueba una renovación tardía tras vencer la cobertura real', (
+    tester,
+  ) async {
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    final start = DateTime.utc(2026, 12, 20);
+    var checkedAt = start;
+    var expiry = start.add(const Duration(seconds: 30));
+    Future<ProAccess> load() async => ProAccess(
+      userId: 'athlete',
+      isPro: expiry.isAfter(checkedAt),
+      checkedAt: checkedAt,
+      validUntil: expiry.isAfter(checkedAt) ? expiry : null,
+      source: expiry.isAfter(checkedAt) ? 'revenuecat' : null,
+      personalExercises: 9,
+      personalSessions: 5,
+    );
+    final purchases = _ManagePurchases()..synchronizedAccess = load;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ProSubscriptionPage(loadAccess: load, purchases: purchases),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Pro activo'), findsOneWidget);
+
+    checkedAt = start.add(const Duration(seconds: 32));
+    await tester.pump(const Duration(seconds: 32));
+    await tester.pumpAndSettle();
+    expect(purchases.synchronizations, 1);
+    expect(find.text('Cuenta Free'), findsOneWidget);
+
+    checkedAt = start.add(const Duration(seconds: 40));
+    expiry = start.add(const Duration(minutes: 5));
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    expect(find.text('Pro activo'), findsOneWidget);
+    expect(purchases.synchronizations, 1);
   });
 
   testWidgets(

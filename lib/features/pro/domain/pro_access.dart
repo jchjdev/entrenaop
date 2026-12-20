@@ -95,6 +95,15 @@ class ProAccess {
   int? get exerciseLimit => isPro ? null : 8;
   int? get sessionLimit => isPro ? null : 4;
 
+  bool followsExpiredSubscription(ProAccess? previous) =>
+      !isPro &&
+      previous != null &&
+      previous.userId == userId &&
+      previous.isPro &&
+      previous.source == 'revenuecat' &&
+      previous.validUntil != null &&
+      !previous.validUntil!.isAfter(checkedAt);
+
   factory ProAccess.fromJson(Map<String, dynamic> json) {
     final tier = json['tier'];
     if (tier != 'free' && tier != 'pro') {

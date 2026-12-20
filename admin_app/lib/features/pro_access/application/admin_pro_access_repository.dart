@@ -172,6 +172,8 @@ class AdminMilitaryRequestDirectory {
       );
 }
 
+enum AdminTrainerStatus { none, active, suspended, inactive }
+
 class AdminAccountSummary {
   const AdminAccountSummary({
     required this.userId,
@@ -180,10 +182,14 @@ class AdminAccountSummary {
     this.freeProActive = false,
     this.subscriptionActive = false,
     this.subscriptionEnvironment,
+    this.trainerStatus = AdminTrainerStatus.none,
+    this.militaryEligible = false,
   });
   final String userId, email;
   final bool isPro, freeProActive, subscriptionActive;
   final String? subscriptionEnvironment;
+  final AdminTrainerStatus trainerStatus;
+  final bool militaryEligible;
   String get description {
     if (!isPro) return 'Free';
     final sources = [
@@ -204,6 +210,11 @@ class AdminAccountSummary {
         freeProActive: json['free_pro_active'] == true,
         subscriptionActive: json['subscription_active'] == true,
         subscriptionEnvironment: json['subscription_environment'] as String?,
+        trainerStatus: AdminTrainerStatus.values.firstWhere(
+          (status) => status.name == json['trainer_status'],
+          orElse: () => AdminTrainerStatus.none,
+        ),
+        militaryEligible: json['military_eligible'] == true,
       );
 }
 

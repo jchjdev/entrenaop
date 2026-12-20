@@ -229,6 +229,34 @@ del iPhone → Desarrollador → cuenta de Sandbox → Gestionar → Suscripcion
 La cancelación y expiración de esa compra se contrastan a continuación.
 Queda pendiente la compra promocional completa en Android.
 
+**Google Play, compra mensual y restauración · 20/12/2026:** Javier Test
+compra `entrenaop_pro_monthly` por 3,99 EUR. Dev recibe `INITIAL_PURCHASE`
+a las 22:22:26 UTC, con `play_store`, `SANDBOX` y Pro activo.
+Javier confirma que Restaurar compras mantiene Pro y 3,99 EUR; la conciliación
+del servidor consta a las 22:23:42 UTC. Se reciben `RENEWAL` a las 22:27:53
+y 22:32:37 UTC y 22:37:52 UTC, todas por 3,99 EUR. Los avisos llegan 39, 24 y 38 segundos
+después de la vigencia anterior. Mi suscripción permite reconciliar tras
+el vencimiento y reconsultar la vigencia durante un periodo acotado, manteniendo
+el derecho sujeto a la respuesta autorizada del servidor.
+Pendientes la cancelación voluntaria, el retorno a Free tras esta compra y
+las pruebas nativas de la campaña y la tarifa militar en Google.
+
+**Campañas desactivadas y listado ADMIN · 20/12/2026:** detener una campaña
+oculta su oferta de Promociones incluso si ya se había reservado. Las reservas
+quedan conservadas y, al reactivar, se recupera la misma asignación. Una
+compra previamente iniciada o canjeada directamente en la tienda se puede
+confirmar mediante el evento autorizado de RevenueCat. Los códigos Apple
+ya entregados requieren gestión en la tienda para impedir su uso externo.
+El resumen paginado de cuentas incorpora el estado de preparador y si
+la acreditación militar está vigente, junto al correo y el acceso Pro.
+La visibilidad está reservada a la misma autorización administrativa existente.
+La migración `20261220222900` está aplicada en Dev, con pruebas SQL de
+paginación, permisos, distintivos, suspensión y recuperación de reservas
+con `ROLLBACK`. La campaña de prueba sigue desactivada, con dos reservas y
+una compra confirmada. La consulta real de Javier Test devuelve cero campañas
+visibles. Análisis limpio, 2.024 pruebas de deportista y 420 de ADMIN correctas
+(una y dos omisiones previas, respectivamente).
+
 **Gestión desde Mi suscripción:** acceso a la hoja de gestión de StoreKit en
 iPhone y al enlace de la tienda de origen para Google Play o la gestión en
 otra plataforma. El botón no concede ni revoca acceso; al regresar y al

@@ -93,6 +93,7 @@ class _Promotion implements ProMilitaryPromotion, ProPurchaseRepository {
 
 class _CampaignPromotion extends _Promotion implements ProCampaignPromotion {
   final List<ProCampaignRedemption> redemptions = [];
+  bool campaignEnabled = true;
   int campaignPurchases = 0;
   bool confirmed = false;
   @override
@@ -110,10 +111,13 @@ class _CampaignPromotion extends _Promotion implements ProCampaignPromotion {
 
   @override
   Future<List<ProCampaignRedemption>> campaignRedemptions() async => [
-    ...redemptions,
+    if (campaignEnabled) ...redemptions,
   ];
   @override
   Future<ProCampaignRedemption> redeemCampaign(String code) async {
+    if (!campaignEnabled) {
+      return const ProCampaignRedemption(status: 'unavailable');
+    }
     if (code == 'AGOTADA') {
       return const ProCampaignRedemption(status: 'sold_out');
     }
@@ -142,6 +146,26 @@ class _CampaignPromotion extends _Promotion implements ProCampaignPromotion {
 }
 
 void main() {
+  testWidgets('una campaña desactivada desaparece al actualizar la página', (
+    tester,
+  ) async {
+    final repository = _CampaignPromotion();
+    await repository.redeemCampaign('ENTRENA200');
+    await tester.pumpWidget(
+      MaterialApp(home: ProMilitaryPromotionPage(repository: repository)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Lanzamiento'), findsOneWidget);
+
+    repository.campaignEnabled = false;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(find.text('Lanzamiento'), findsNothing);
+    expect(find.text('Contratar por 24,99 €'), findsNothing);
+    expect(repository.redemptions, hasLength(1));
+  });
+
   testWidgets('la referencia del BOD se pide exclusivamente en el correo', (
     tester,
   ) async {

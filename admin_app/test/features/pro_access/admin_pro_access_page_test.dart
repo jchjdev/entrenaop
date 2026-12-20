@@ -3,6 +3,7 @@ import 'package:entrena_ui/entrena_ui.dart';
 import 'package:entrenaop_admin/core/admin_management_table.dart';
 import 'package:entrenaop_admin/features/pro_access/data/admin_pro_access_repository.dart';
 import 'package:entrenaop_admin/features/pro_access/presentation/admin_pro_access_page.dart';
+import 'package:entrenaop_admin/features/pro_access/presentation/admin_pro_campaigns_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -31,13 +32,36 @@ Future<void> press(WidgetTester tester, String text) async {
 }
 
 void main() {
+  testWidgets(
+    'una campaña desactivada conserva el estado aunque esté agotada',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: AdminProCampaignsCard(repository: _CampaignRepository()),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Campañas promocionales de Pro'));
+      await tester.pumpAndSettle();
+      expect(find.text('Desactivada'), findsOneWidget);
+      expect(find.text('Agotada'), findsNothing);
+      expect(find.text('Activar campaña'), findsOneWidget);
+    },
+  );
+
   testWidgets('en escritorio busca y abre cuentas desde una tabla', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final repository = _Repository();
+    final repository = _Repository()
+      ..trainerStatus = AdminTrainerStatus.active
+      ..militaryEligible = true;
     await tester.pumpWidget(
       MaterialApp(
         home: ProfessionalWorkspaceScope(
@@ -48,6 +72,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(AdminManagementTable), findsOneWidget);
+    expect(find.text('Preparador'), findsOneWidget);
+    expect(find.text('Militar'), findsOneWidget);
     final search = tester.getRect(find.byType(TextField));
     final button = tester.getRect(find.text('Buscar'));
     expect(button.left, greaterThan(search.right));
@@ -325,6 +351,28 @@ void main() {
   });
 }
 
+class _CampaignRepository extends Fake implements AdminProCampaignRepository {
+  @override
+  Future<List<AdminProCampaign>> campaigns() async => [
+    AdminProCampaign(
+      id: 'campaign',
+      name: 'Lanzamiento',
+      maxUses: 2,
+      assigned: 2,
+      confirmed: 1,
+      personalCodes: 0,
+      appleAvailable: 9,
+      firstPriceCents: 2499,
+      renewalPriceCents: 3999,
+      appleOffer: 'launch',
+      googleOffer: 'launch',
+      startsAt: DateTime.now().subtract(const Duration(days: 1)),
+      endsAt: DateTime.now().add(const Duration(days: 1)),
+      enabled: false,
+    ),
+  ];
+}
+
 class _Repository implements AdminProAccessRepository {
   String? email, owner;
   DateTime? until;
@@ -336,6 +384,8 @@ class _Repository implements AdminProAccessRepository {
       failList = false,
       mismatchedFind = false;
   String? search, after;
+  AdminTrainerStatus trainerStatus = AdminTrainerStatus.none;
+  bool militaryEligible = false;
   @override
   Future<bool> canManageAccounts() async => !denied;
   @override
@@ -370,6 +420,8 @@ class _Repository implements AdminProAccessRepository {
           isPro: enabled || paid,
           freeProActive: enabled,
           subscriptionActive: paid,
+          trainerStatus: trainerStatus,
+          militaryEligible: militaryEligible,
         ),
     ], nextCursor: paginate ? 'next' : null);
   }

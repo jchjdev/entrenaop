@@ -68,11 +68,11 @@ class _AdminProCampaignsCardState extends State<AdminProCampaignsCard> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(enable ? 'Activar campaña' : 'Detener nuevas asignaciones'),
+        title: Text(enable ? 'Activar campaña' : 'Desactivar campaña'),
         content: Text(
           enable
               ? 'Confirma que las ofertas de Apple y Google tienen el precio y la renovación configurados. Sin códigos nativos disponibles, iPhone no podrá reservar plazas.'
-              : 'No se asignarán más plazas. Las que ya estén reservadas pueden seguir usándose hasta su vencimiento.',
+              : 'La promoción se ocultará en EntrenaOP y se detendrá su contratación. Las reservas se conservarán para una posible reactivación y las compras confirmadas conservarán su vigencia. Los códigos de Apple ya entregados se gestionan también en App Store Connect.',
         ),
         actions: [
           TextButton(
@@ -176,11 +176,11 @@ class _AdminProCampaignsCardState extends State<AdminProCampaignsCard> {
                   label: Text(
                     expired
                         ? 'Caducada'
+                        : !campaign.enabled
+                        ? 'Desactivada'
                         : remaining == 0
                         ? 'Agotada'
-                        : campaign.enabled
-                        ? 'Activa'
-                        : 'En pausa / borrador',
+                        : 'Activa',
                   ),
                 ),
               ],

@@ -45,7 +45,7 @@ class _ProMilitaryPromotionPageState extends State<ProMilitaryPromotionPage>
     WidgetsBinding.instance.addObserver(this);
     _refresh();
     _refreshTimer = Timer.periodic(const Duration(seconds: 20), (_) {
-      if (_request != null &&
+      if ((_request != null || _campaigns.isNotEmpty) &&
           !_busy &&
           _purchaseCheckTimer == null &&
           (ModalRoute.of(context)?.isCurrent ?? true) &&
@@ -112,6 +112,9 @@ class _ProMilitaryPromotionPageState extends State<ProMilitaryPromotionPage>
     if (_campaignRepository case final repository?) {
       final result = await repository.redeemCampaign(_code.text);
       if (result.status != 'not_found') {
+        if (result.status == 'unavailable') {
+          _campaigns = await repository.campaignRedemptions();
+        }
         if (result.id != null) {
           _campaigns = await repository.campaignRedemptions();
           if (mounted) _code.clear();

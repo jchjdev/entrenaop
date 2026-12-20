@@ -51,7 +51,23 @@ begin
   perform public.admin_set_pro_campaign_enabled(c,false);
   if not exists(select 1 from jsonb_array_elements(public.admin_list_pro_campaigns()) item where item->>'id'=c::text and item->>'assigned'='2' and item->>'confirmed'='0') then raise exception 'Contadores incorrectos';end if;
   perform set_config('request.jwt.claim.sub',current_setting('campaign.ios'),true);
-  if public.get_my_pro_campaign_purchase((first->>'id')::uuid,'apple')->>'status'<>'assigned' then raise exception 'Se pierde un código entregado';end if;
+  if jsonb_array_length(public.get_my_pro_campaigns())<>0
+    or public.get_my_pro_campaign_purchase((first->>'id')::uuid,'apple')->>'status'<>'unavailable'
+    or public.redeem_pro_campaign('OPTEST200','apple')->>'status'<>'unavailable'
+    then raise exception 'Campaña detenida visible o contratable';end if;
+  perform set_config('request.jwt.claim.sub',current_setting('campaign.android'),true);
+  if jsonb_array_length(public.get_my_pro_campaigns())<>0
+    or public.get_my_pro_campaign_purchase((second->>'id')::uuid,'google')->>'status'<>'unavailable'
+    then raise exception 'Campaña detenida contratable en Google';end if;
+  perform set_config('request.jwt.claim.sub',current_setting('campaign.admin'),true);
+  perform public.admin_set_pro_campaign_enabled(c,true);
+  perform set_config('request.jwt.claim.sub',current_setting('campaign.ios'),true);
+  if public.get_my_pro_campaign_purchase((first->>'id')::uuid,'apple')->>'apple_code'<>first->>'apple_code'
+    or public.redeem_pro_campaign('OPTEST200','apple')->>'id'<>first->>'id'
+    then raise exception 'No se recupera la reserva al reactivar';end if;
+  perform set_config('request.jwt.claim.sub',current_setting('campaign.admin'),true);
+  perform public.admin_set_pro_campaign_enabled(c,false);
+  perform set_config('request.jwt.claim.sub',current_setting('campaign.ios'),true);
   begin perform public.record_pro_campaign_purchase(current_setting('campaign.ios')::uuid,'fake','apple','entrenaop_pro_annual','qa-launch','fake',now());raise exception 'Confirmación cliente';exception when insufficient_privilege then null;end;
 end $$;
 reset role;
