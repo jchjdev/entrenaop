@@ -175,9 +175,21 @@ en rollback. Admin emite códigos individuales y puede importar códigos nativos
 de Apple. La oferta «Militar anual» de Apple también está configurada en
 España con 34,95 € el primer año; se generan e importan diez códigos de
 Sandbox con caducidad 31/01/2027 y cero códigos de producción. Queda pendiente
-crear la cuenta Sandbox, ejecutar ambas compras en móviles y acordar la renovación de
+crear la cuenta específica Sandbox, ejecutar los canjes militares en móviles y acordar la renovación de
 la tarifa militar en años sucesivos. La oferta de prueba no habilita ventas
 ni modifica la versión de producción.
+
+El 20/12 se instala por Xcode la compilación local 1.52.2 (127) Debug de Dev
+en el iPhone 12. Javier completa una compra anual ordinaria a 39,99 € en
+Sandbox. Apple muestra la confirmación de prueba sin cobro. Se comprueba
+el evento `INITIAL_PURCHASE` recibido en Supabase y el acceso Pro activo
+`app_store` en la cuenta correspondiente, confirmado por Javier al volver
+a Mi suscripción. Al reanudar la app desde la hoja de compra se detecta
+un refresco que desmontaba la pantalla antes de terminar la confirmación.
+El panel Free conserva el recorrido durante esa consulta; se sigue
+validando el acceso en servidor. Las pruebas cubren la vuelta del diálogo
+en la oferta directa y al entrar desde un bloqueo Pro. Queda repetir el
+recorrido completo en el iPhone y la prueba de Android.
 
 
 ## Estado contrastado con código y Dev · 20/10/2026

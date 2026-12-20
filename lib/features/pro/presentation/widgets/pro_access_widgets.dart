@@ -14,11 +14,13 @@ class ProAccessBuilder extends StatefulWidget {
     required this.load,
     required this.builder,
     this.showRefresh = false,
+    this.keepFreeContentWhileRefreshing = false,
     super.key,
   });
   final LoadProAccess load;
   final Widget Function(BuildContext, ProAccess) builder;
   final bool showRefresh;
+  final bool keepFreeContentWhileRefreshing;
   @override
   State<ProAccessBuilder> createState() => _ProAccessBuilderState();
 }
@@ -58,7 +60,13 @@ class _ProAccessBuilderState extends State<ProAccessBuilder>
   Widget build(BuildContext context) => FutureBuilder<ProAccess>(
     future: _access,
     builder: (context, snapshot) {
-      if (snapshot.connectionState != ConnectionState.done) {
+      // El diálogo de la tienda reanuda la app mientras la compra aún está
+      // pendiente. Mantener el panel Free evita destruir el cubit que la confirma.
+      final keepFree =
+          widget.keepFreeContentWhileRefreshing &&
+          snapshot.hasData &&
+          !snapshot.requireData.isPro;
+      if (snapshot.connectionState != ConnectionState.done && !keepFree) {
         return const Padding(
           padding: EdgeInsets.all(16),
           child: Center(child: CircularProgressIndicator()),
@@ -111,6 +119,7 @@ class ProAccessGate extends StatelessWidget {
     body: SafeArea(
       child: ProAccessBuilder(
         load: load,
+        keepFreeContentWhileRefreshing: true,
         builder: (_, access) => access.isPro
             ? child
             : ProOfferPage(

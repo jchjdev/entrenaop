@@ -6,6 +6,7 @@ import 'package:entrenaop/features/pro/domain/pro_offer.dart';
 import 'package:entrenaop/features/pro/domain/pro_purchases.dart';
 import 'package:entrenaop/features/pro/presentation/bloc/pro_purchase_cubit.dart';
 import 'package:entrenaop/features/pro/presentation/widgets/pro_purchase_panel.dart';
+import 'package:entrenaop/features/pro/presentation/widgets/pro_access_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -220,6 +221,70 @@ void main() {
       expect(store.restorations, 0);
     },
   );
+  for (final nested in [false, true]) {
+    testWidgets(
+      'la vuelta del diálogo de Apple conserva la compra en curso (gate: $nested)',
+      (tester) async {
+        final store = Store()..pending = Completer<void>();
+        var confirmed = false;
+        Completer<ProAccess>? refresh;
+        Future<ProAccess> loadAccess() async =>
+            refresh == null ? access(pro: confirmed) : await refresh.future;
+        final repository = RevenueCatProPurchaseRepository(
+          configuration: configuration,
+          store: store,
+          owner: () => 'a',
+          confirm: (_) async {
+            confirmed = true;
+            return access();
+          },
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            home: nested
+                ? ProAccessGate(
+                    load: loadAccess,
+                    purchases: repository,
+                    child: const Text('Área Pro'),
+                  )
+                : ProOfferPage(purchases: repository, loadAccess: loadAccess),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final buy = find.text('Probar por 29,99 US\$/año');
+        await tester.ensureVisible(buy);
+        await tester.tap(buy);
+        await tester.pump();
+        expect(store.purchases, 1);
+        refresh = Completer<ProAccess>();
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await tester.pump();
+        expect(
+          find.text('Comprobando el acceso con el servidor…'),
+          findsOneWidget,
+        );
+        final pendingRefresh = refresh;
+        refresh = null;
+        pendingRefresh.complete(access(pro: false));
+        await tester.pump();
+        expect(
+          find.text('Comprobando el acceso con el servidor…'),
+          findsOneWidget,
+        );
+
+        store.pending!.complete();
+        await tester.pumpAndSettle();
+        expect(find.text('Ya tienes Pro'), findsOneWidget);
+        expect(find.text('Seguir con Free'), findsNothing);
+        expect(store.purchases, 1);
+      },
+    );
+  }
   for (final path in ['/pro', '/pro/subscription']) {
     testWidgets(
       'volver a Mi plan desde $path no duplica la navegación principal',

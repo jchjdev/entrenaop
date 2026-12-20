@@ -38,6 +38,7 @@ class _ProOfferPageState extends State<ProOfferPage> {
         : ProAccessBuilder(
             key: ValueKey(_accessVersion),
             load: widget.loadAccess!,
+            keepFreeContentWhileRefreshing: true,
             builder: (context, access) => access.isPro
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -109,7 +110,10 @@ class _ProOfferPageState extends State<ProOfferPage> {
         if (widget.purchases is ProMilitaryPromotion &&
             (widget.purchases as ProMilitaryPromotion).militaryEnabled)
           TextButton(
-            onPressed: () => context.push('/pro/promotion'),
+            onPressed: () async {
+              await context.push('/pro/promotion');
+              if (mounted) setState(() => _accessVersion++);
+            },
             child: const Text('Canjear código promocional'),
           ),
       ] else ...[
@@ -391,7 +395,10 @@ class _ProSubscriptionPageState extends State<ProSubscriptionPage> {
           if (widget.purchases is ProMilitaryPromotion &&
               (widget.purchases as ProMilitaryPromotion).militaryEnabled)
             TextButton(
-              onPressed: () => context.push('/pro/promotion'),
+              onPressed: () async {
+                await context.push('/pro/promotion');
+                if (mounted) setState(() => _accessVersion++);
+              },
               child: const Text('Canjear código promocional'),
             ),
         ],
