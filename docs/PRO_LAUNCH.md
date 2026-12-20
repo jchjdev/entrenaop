@@ -199,6 +199,24 @@ requiere configurar sus ofertas en Apple y Google antes de activarla e
 importar los códigos nativos de Apple. El flujo de reserva y confirmación
 tiene pruebas SQL y de la app; el canje completo en móviles sigue pendiente.
 
+**Campaña de prueba configurada el 20/12:** «Lanzamiento prueba» corresponde
+a la suscripción anual ordinaria en España. Apple ofrece un pago por
+adelantado de 24,99 € durante el primer año, seguido de 39,99 €/año, para
+suscriptores nuevos o con suscripción caducada. Se generaron diez códigos de
+Sandbox, con fecha de vencimiento 31/01/2027, y cero códigos comerciales.
+Google Play tiene activa la oferta `lanzamiento-prueba` del plan `annual`,
+determinada por la aplicación, etiquetada `rc-ignore-offer`, con 12 meses a
+24,99 € y renovación ordinaria de 39,99 €. Finaliza el 31/01/2027 a las
+23:00 UTC. Se registró la campaña en Supabase Dev con cupo global de dos
+plazas, código compartido y los diez códigos de Apple importados. La compra
+nativa de campaña y su confirmación por RevenueCat quedan por probar con
+cuentas Free de cada plataforma. Las ventas comerciales permanecen cerradas.
+Una consulta posterior confirmó la campaña activa, dos plazas sin reservar,
+diez códigos de Apple disponibles y la cuenta Javier Test en Free. La
+compilación local 1.52.2 (127), revisión `63bdaa71`, quedó instalada y abierta
+en el Android de prueba; se sustituyó la versión de Google Play con la
+autorización de Javier debido a la diferencia de firmas.
+
 **Primera prueba, sustituida:** el 20/12 se configura en Google Play la oferta `militar-anual` del plan
 `annual`, activa en España, 34,95 € por 12 meses, seguida del precio base.
 Etiqueta `rc-ignore-offer` para excluirla de la selección automática de
