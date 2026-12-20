@@ -2,6 +2,7 @@ import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../domain/pro_offer.dart';
 import '../widgets/adaptive_preparation_example.dart';
@@ -356,6 +357,31 @@ class ProSubscriptionPage extends StatefulWidget {
 class _ProSubscriptionPageState extends State<ProSubscriptionPage> {
   int _accessVersion = 0;
   bool _managingSubscription = false;
+  bool _retryWhileFree = false;
+
+  Future<ProAccess> _loadAccess() async {
+    final access = await widget.loadAccess!();
+    final purchases = widget.purchases;
+    if (access.subscription != null &&
+        access.subscription!.lastPriceAmount == null &&
+        (purchases?.enabled ?? false)) {
+      try {
+        final verified = await purchases!.synchronize();
+        if (verified.userId == access.userId) return verified;
+      } catch (_) {
+        // El precio es informativo; se conserva el acceso comprobado por el servidor.
+      }
+    }
+    return access;
+  }
+
+  void _refreshAfterOffer() {
+    if (!mounted) return;
+    setState(() {
+      _retryWhileFree = true;
+      _accessVersion++;
+    });
+  }
 
   Future<void> _manageSubscription(ProSubscriptionManagement management) async {
     if (_managingSubscription) return;
@@ -400,9 +426,11 @@ class _ProSubscriptionPageState extends State<ProSubscriptionPage> {
         if (widget.loadAccess != null)
           ProAccessBuilder(
             key: ValueKey(_accessVersion),
-            load: widget.loadAccess!,
+            load: _loadAccess,
             showRefresh: true,
             refreshAtExpiry: true,
+            retryWhileFree: _retryWhileFree,
+            keepFreeContentWhileRefreshing: true,
             builder: (_, access) {
               final purchases = widget.purchases;
               return Column(
@@ -411,6 +439,8 @@ class _ProSubscriptionPageState extends State<ProSubscriptionPage> {
                   _AccessDetails(
                     access,
                     showUnavailable: !(purchases?.enabled ?? false),
+                    showSubscription: true,
+                    onOfferClosed: _refreshAfterOffer,
                   ),
                   if (purchases is ProSubscriptionManagement &&
                       (purchases as ProSubscriptionManagement)
@@ -480,7 +510,7 @@ class _ProSubscriptionPageState extends State<ProSubscriptionPage> {
             TextButton(
               onPressed: () async {
                 await context.push('/pro/promotion');
-                if (mounted) setState(() => _accessVersion++);
+                _refreshAfterOffer();
               },
               child: const Text('Promociones'),
             ),
@@ -497,9 +527,13 @@ class _AccessDetails extends StatelessWidget {
     this.access, {
     this.offerContext = const ProOfferContext(),
     this.showUnavailable = true,
+    this.showSubscription = false,
+    this.onOfferClosed,
   });
   final ProAccess access;
   final bool showUnavailable;
+  final bool showSubscription;
+  final VoidCallback? onOfferClosed;
   final ProOfferContext offerContext;
   @override
   Widget build(BuildContext context) {
@@ -512,6 +546,7 @@ class _AccessDetails extends StatelessWidget {
         : '${expiry.hour.toString().padLeft(2, '0')}:${expiry.minute.toString().padLeft(2, '0')}';
     final testSubscription =
         access.source == 'revenuecat' && access.billingEnvironment == 'SANDBOX';
+    final subscription = showSubscription ? access.subscription : null;
     return EntrenaCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -520,6 +555,24 @@ class _AccessDetails extends StatelessWidget {
             access.isPro ? 'Pro activo' : 'Cuenta Free',
             style: Theme.of(context).textTheme.titleLarge,
           ),
+          if (subscription != null) ...[
+            const SizedBox(height: 12),
+            Text(switch (subscription.productIdentifier) {
+              'entrenaop_pro_military_annual' => 'Anual · tarifa especial',
+              'entrenaop_pro_annual' => 'Plan anual',
+              'entrenaop_pro_monthly' => 'Plan mensual',
+              _ => 'Suscripción Pro',
+            }, style: Theme.of(context).textTheme.titleMedium),
+            if (subscription.lastPriceAmount case final amount?)
+              if (subscription.lastPriceCurrency case final currency?)
+                Text(
+                  'Último importe confirmado: ${NumberFormat.simpleCurrency(locale: Localizations.localeOf(context).toString(), name: currency).format(amount)}',
+                ),
+            if (access.source != 'revenuecat')
+              Text(
+                'Suscripción vigente hasta el ${MaterialLocalizations.of(context).formatCompactDate(subscription.validUntil.toLocal())}.',
+              ),
+          ],
           const SizedBox(height: 12),
           Text(
             access.isPro
@@ -568,7 +621,10 @@ class _AccessDetails extends StatelessWidget {
           ),
           if (!access.isPro)
             FilledButton(
-              onPressed: () => context.push(offerContext.location()),
+              onPressed: () async {
+                await context.push(offerContext.location());
+                onOfferClosed?.call();
+              },
               child: const Text('Conocer Pro'),
             ),
         ],

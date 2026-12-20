@@ -106,6 +106,78 @@ class _ManagePurchases
 }
 
 void main() {
+  for (final delayed in [false, true]) {
+    testWidgets(
+      'Mi suscripción se actualiza al volver de comprar (retardo: $delayed)',
+      (tester) async {
+        var confirmed = false;
+        final checkedAt = DateTime.utc(2026, 12, 20);
+        Future<ProAccess> load() async => ProAccess(
+          userId: 'athlete',
+          isPro: confirmed,
+          checkedAt: checkedAt,
+          validUntil: confirmed
+              ? checkedAt.add(const Duration(hours: 1))
+              : null,
+          source: confirmed ? 'revenuecat' : null,
+          billingEnvironment: confirmed ? 'SANDBOX' : null,
+          personalExercises: 2,
+          personalSessions: 19,
+          subscription: confirmed
+              ? ProSubscriptionDetails(
+                  productIdentifier: 'entrenaop_pro_military_annual',
+                  store: 'app_store',
+                  validUntil: checkedAt.add(const Duration(hours: 1)),
+                  lastPriceAmount: 34.95,
+                  lastPriceCurrency: 'EUR',
+                )
+              : null,
+        );
+        final router = GoRouter(
+          initialLocation: '/pro/subscription',
+          routes: [
+            GoRoute(
+              path: '/pro/subscription',
+              builder: (_, _) => ProSubscriptionPage(loadAccess: load),
+            ),
+            GoRoute(
+              path: '/pro',
+              builder: (context, _) => Scaffold(
+                body: TextButton(
+                  onPressed: () {
+                    confirmed = !delayed;
+                    context.pop();
+                  },
+                  child: const Text('Volver de la compra'),
+                ),
+              ),
+            ),
+          ],
+        );
+        addTearDown(router.dispose);
+        await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+        await tester.pumpAndSettle();
+        expect(find.text('Cuenta Free'), findsOneWidget);
+        await tester.ensureVisible(find.text('Conocer Pro'));
+        await tester.tap(find.text('Conocer Pro'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Volver de la compra'));
+        await tester.pumpAndSettle();
+        if (delayed) {
+          expect(find.text('Cuenta Free'), findsOneWidget);
+          confirmed = true;
+          await tester.pump(const Duration(seconds: 4));
+          await tester.pumpAndSettle();
+        }
+        expect(find.text('Pro activo'), findsOneWidget);
+        expect(find.text('Cuenta Free'), findsNothing);
+        expect(find.text('Anual · tarifa especial'), findsOneWidget);
+        expect(find.textContaining(RegExp(r'34[,.]95')), findsOneWidget);
+        expect(find.text('Sesiones propias: 19'), findsOneWidget);
+      },
+    );
+  }
+
   testWidgets('la gestión de prueba en iPhone ofrece la ruta de Sandbox', (
     tester,
   ) async {

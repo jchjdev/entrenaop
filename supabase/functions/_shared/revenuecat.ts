@@ -99,6 +99,8 @@ export function snapshot(payload: unknown, environment: string, now: number) {
       p_store: null,
       p_valid_until: null,
       p_observed_at: new Date(observed).toISOString(),
+      p_price_amount: null,
+      p_price_currency: null,
     };
   }
   const access = object(entitlement);
@@ -128,12 +130,24 @@ export function snapshot(payload: unknown, environment: string, now: number) {
   if (subscription.grace_period_expires_date != null) {
     expiry = Math.max(expiry, instant(subscription.grace_period_expires_date));
   }
+  // El precio es informativo y opcional; su ausencia no afecta al derecho Pro.
+  const price = subscription.price && typeof subscription.price === "object" &&
+      !Array.isArray(subscription.price)
+    ? subscription.price as Json
+    : null;
+  const amount = price?.amount;
+  const currency = price?.currency;
+  const hasPrice = typeof amount === "number" && Number.isFinite(amount) &&
+    amount >= 0 && amount <= 1_000_000_000 &&
+    typeof currency === "string" && /^[A-Z]{3}$/.test(currency);
   return {
     p_active: expiry > now,
     p_product_identifier: product,
     p_store: store,
     p_valid_until: new Date(expiry).toISOString(),
     p_observed_at: new Date(observed).toISOString(),
+    p_price_amount: hasPrice ? amount : null,
+    p_price_currency: hasPrice ? currency : null,
   };
 }
 async function reconcile(
@@ -158,12 +172,14 @@ async function reconcile(
       p_store: null,
       p_valid_until: null,
       p_observed_at: new Date().toISOString(),
+      p_price_amount: null,
+      p_price_currency: null,
     };
   } else {
     if (!response.ok) throw new RequestError(502, "provider_unavailable");
     verified = snapshot(await response.json(), config.environment, Date.now());
   }
-  return await rpc(config, fetcher, "apply_revenuecat_pro_snapshot", {
+  return await rpc(config, fetcher, "apply_revenuecat_pro_snapshot_with_price", {
     p_user_id: userId,
     p_environment: config.environment,
     ...verified,

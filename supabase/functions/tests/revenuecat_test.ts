@@ -77,7 +77,7 @@ function fixture(
         status: options.providerStatus ?? 200,
       });
     }
-    if (path.endsWith("/apply_revenuecat_pro_snapshot")) {
+    if (path.endsWith("/apply_revenuecat_pro_snapshot_with_price")) {
       const body = JSON.parse(String(init!.body));
       writes.push(body);
       return Response.json({
@@ -135,12 +135,13 @@ test("el usuario autenticado coincide con la cuenta esperada antes de verificar"
   assert.ok(!f.reads.some((path) => path.includes("revenuecat.com")));
 });
 test("la vigencia la obtiene del proveedor, ignorando importes y fechas del cliente", async () => {
-  const f = fixture();
+  const f = fixture({ provider: payload(Date.now(), { price: { amount: 3.99, currency: "EUR" } }) });
   const response = await handle(
     request({
       expected_user_id: user,
       active: true,
       valid_until: "2099-01-01",
+      price: { amount: 0.01, currency: "USD" },
     }),
     config,
     "sync",
@@ -149,9 +150,20 @@ test("la vigencia la obtiene del proveedor, ignorando importes y fechas del clie
   assert.equal(response.status, 200);
   assert.equal(f.writes[0].p_user_id, user);
   assert.equal(f.writes[0].p_active, true);
+  assert.equal(f.writes[0].p_price_amount, 3.99);
+  assert.equal(f.writes[0].p_price_currency, "EUR");
   assert.ok(
     Date.parse(String(f.writes[0].p_valid_until)) < Date.parse("2099-01-01"),
   );
+});
+test("un precio ausente o inválido conserva el acceso de la compra", () => {
+  const now = Date.now();
+  for (const price of [null, { amount: -1, currency: "EUR" }, { amount: 34.95, currency: "?" }]) {
+    const result = snapshot(payload(now, { price }), "SANDBOX", now);
+    assert.equal(result.p_active, true);
+    assert.equal(result.p_price_amount, null);
+    assert.equal(result.p_price_currency, null);
+  }
 });
 test("fallar el proveedor no revoca ni concede derechos", async () => {
   const f = fixture({ providerStatus: 503 });

@@ -17,6 +17,7 @@ class ProAccessBuilder extends StatefulWidget {
     required this.builder,
     this.showRefresh = false,
     this.refreshAtExpiry = false,
+    this.retryWhileFree = false,
     this.keepFreeContentWhileRefreshing = false,
     super.key,
   });
@@ -24,6 +25,7 @@ class ProAccessBuilder extends StatefulWidget {
   final Widget Function(BuildContext, ProAccess) builder;
   final bool showRefresh;
   final bool refreshAtExpiry;
+  final bool retryWhileFree;
   final bool keepFreeContentWhileRefreshing;
   @override
   State<ProAccessBuilder> createState() => _ProAccessBuilderState();
@@ -33,6 +35,8 @@ class _ProAccessBuilderState extends State<ProAccessBuilder>
     with WidgetsBindingObserver {
   late Future<ProAccess> _access;
   Timer? _expiryTimer;
+  Timer? _freeRetryTimer;
+  int _remainingFreeRetries = 0;
   @override
   void initState() {
     super.initState();
@@ -40,14 +44,32 @@ class _ProAccessBuilderState extends State<ProAccessBuilder>
     _reload();
   }
 
-  void _reload() {
+  void _reload({bool retry = false}) {
     _expiryTimer?.cancel();
+    _freeRetryTimer?.cancel();
+    if (!retry) _remainingFreeRetries = 5;
     final request = Future<ProAccess>.sync(widget.load);
     _access = request;
-    if (widget.refreshAtExpiry) {
+    if (widget.refreshAtExpiry || widget.retryWhileFree) {
       unawaited(
         request.then<void>((access) {
-          if (!mounted || !identical(_access, request) || !access.isPro) return;
+          if (!mounted || !identical(_access, request)) return;
+          if (!access.isPro &&
+              widget.retryWhileFree &&
+              _remainingFreeRetries > 0) {
+            // Una notificación de compra puede llegar después de regresar de la tienda.
+            _remainingFreeRetries--;
+            _freeRetryTimer = Timer(const Duration(seconds: 4), () {
+              if (!mounted || ModalRoute.of(context)?.isCurrent == false) {
+                return;
+              }
+              final lifecycle = WidgetsBinding.instance.lifecycleState;
+              if (lifecycle == null || lifecycle == AppLifecycleState.resumed) {
+                setState(() => _reload(retry: true));
+              }
+            });
+          }
+          if (!access.isPro || !widget.refreshAtExpiry) return;
           final expiry = access.validUntil;
           if (expiry == null) return;
           final remaining = expiry.difference(access.checkedAt);
@@ -64,7 +86,8 @@ class _ProAccessBuilderState extends State<ProAccessBuilder>
   void didUpdateWidget(covariant ProAccessBuilder oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.load != widget.load ||
-        oldWidget.refreshAtExpiry != widget.refreshAtExpiry) {
+        oldWidget.refreshAtExpiry != widget.refreshAtExpiry ||
+        oldWidget.retryWhileFree != widget.retryWhileFree) {
       _reload();
     }
   }
@@ -77,6 +100,7 @@ class _ProAccessBuilderState extends State<ProAccessBuilder>
   @override
   void dispose() {
     _expiryTimer?.cancel();
+    _freeRetryTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }

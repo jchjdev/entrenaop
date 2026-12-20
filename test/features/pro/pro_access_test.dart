@@ -74,6 +74,35 @@ void main() {
       );
     }
   });
+  test('el importe confirmado es opcional y no modifica el derecho Pro', () {
+    final response = {
+      ...snapshot(tier: 'pro'),
+      'source': 'revenuecat',
+      'billing_environment': 'SANDBOX',
+      'subscription': {
+        'product_identifier': 'entrenaop_pro_military_annual',
+        'store': 'app_store',
+        'valid_until': '2026-11-10T12:00:00Z',
+        'last_price_amount': 34.95,
+        'last_price_currency': 'EUR',
+      },
+    };
+    final access = ProAccess.fromJson(response);
+    expect(access.isPro, isTrue);
+    expect(access.subscription?.lastPriceAmount, 34.95);
+    expect(access.subscription?.lastPriceCurrency, 'EUR');
+    final missing = ProAccess.fromJson({
+      ...response,
+      'subscription': {
+        ...(response['subscription'] as Map<String, Object>),
+        'last_price_amount': null,
+        'last_price_currency': null,
+      },
+    });
+    expect(missing.isPro, isTrue);
+    expect(missing.subscription?.lastPriceAmount, isNull);
+    expect(ProAccess.fromJson(snapshot(tier: 'pro')).subscription, isNull);
+  });
   testWidgets(
     'el regalo indefinido no se presenta como una suscripción ni una prueba temporal',
     (tester) async {

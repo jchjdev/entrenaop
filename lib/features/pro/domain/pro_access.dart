@@ -30,6 +30,47 @@ class ProAccessDenied implements Exception {
   };
 }
 
+/// Información de una compra vigente, independiente de otras concesiones Pro.
+class ProSubscriptionDetails {
+  const ProSubscriptionDetails({
+    required this.productIdentifier,
+    required this.store,
+    required this.validUntil,
+    this.lastPriceAmount,
+    this.lastPriceCurrency,
+  });
+
+  final String productIdentifier, store;
+  final DateTime validUntil;
+  final double? lastPriceAmount;
+  final String? lastPriceCurrency;
+
+  static ProSubscriptionDetails? fromJson(Object? value) {
+    if (value is! Map) return null;
+    final identifier = value['product_identifier'];
+    final store = value['store'];
+    final expiry = DateTime.tryParse(value['valid_until']?.toString() ?? '');
+    if (identifier is! String || store is! String || expiry == null) {
+      return null;
+    }
+    final amount = value['last_price_amount'];
+    final currency = value['last_price_currency'];
+    final hasPrice =
+        amount is num &&
+        amount.isFinite &&
+        amount >= 0 &&
+        currency is String &&
+        RegExp(r'^[A-Z]{3}$').hasMatch(currency);
+    return ProSubscriptionDetails(
+      productIdentifier: identifier,
+      store: store,
+      validUntil: expiry,
+      lastPriceAmount: hasPrice ? amount.toDouble() : null,
+      lastPriceCurrency: hasPrice ? currency : null,
+    );
+  }
+}
+
 /// Instantánea del servidor. El rol administrativo no concede acceso comercial.
 class ProAccess {
   const ProAccess({
@@ -41,6 +82,7 @@ class ProAccess {
     this.validUntil,
     this.source,
     this.billingEnvironment,
+    this.subscription,
   });
   final String userId;
   final bool isPro;
@@ -48,6 +90,7 @@ class ProAccess {
   final DateTime? validUntil;
   final String? source;
   final String? billingEnvironment;
+  final ProSubscriptionDetails? subscription;
   final int personalExercises, personalSessions;
   int? get exerciseLimit => isPro ? null : 8;
   int? get sessionLimit => isPro ? null : 4;
@@ -75,6 +118,9 @@ class ProAccess {
       validUntil: expiry,
       source: json['source'] as String?,
       billingEnvironment: json['billing_environment'] as String?,
+      subscription: tier == 'pro'
+          ? ProSubscriptionDetails.fromJson(json['subscription'])
+          : null,
       personalExercises: (json['personal_exercises'] as num).toInt(),
       personalSessions: (json['personal_sessions'] as num).toInt(),
     );

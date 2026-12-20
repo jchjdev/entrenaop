@@ -1393,6 +1393,10 @@ Desde Mi suscripción, el deportista puede abrir la gestión de la tienda donde
 contrató Pro para consultar o cancelar la renovación. Conserva el acceso hasta
 el vencimiento confirmado por el servidor, que la pantalla vuelve a consultar
 cuando llega ese momento.
+Al volver de la oferta de Pro se actualiza el acceso automáticamente y se
+realizan comprobaciones acotadas si la confirmación tarda. Mi suscripción
+identifica la modalidad vigente y el último importe confirmado por el proveedor
+cuando está disponible, incluso si hay una concesión gratuita adicional.
 En iPhone, para suscripciones de prueba, se explica la ruta alternativa de
 gestión desde Ajustes → Desarrollador → Cuenta Sandbox → Gestionar.
 

@@ -252,11 +252,22 @@ tras la acreditación militar. RevenueCat registró `PRODUCT_CHANGE` y
 concedió Pro SANDBOX. La consulta directa del proveedor confirmó el importe
 de 3,99 EUR. A las 19:42:50 UTC se renovó el mismo producto por 3,99 EUR,
 con vigencia hasta las 19:45:50 UTC y acceso Pro confirmado en Dev. No consta
-una compra del producto anual militar `entrenaop_pro_military_annual` en esta
-cuenta; su compra y su renovación de 34,95 EUR siguen pendientes de prueba.
+una compra del producto anual militar `entrenaop_pro_military_annual` hasta ese momento.
 Tras sucesivas renovaciones mensuales, RevenueCat registró `CANCELLATION`
 a las 19:56:51 UTC y `EXPIRATION` a las 19:58:06 UTC. La consulta de las
 19:58:47 UTC confirmó el retorno a Free tras el vencimiento mensual.
+
+**Compra anual militar del 20/12:** Apple confirmó la suscripción
+`entrenaop_pro_military_annual` a 34,95 EUR en Sandbox, iniciada a las
+20:02:46 UTC. Los eventos `PRODUCT_CHANGE` y `RENEWAL` llegaron a las
+20:02:51 UTC; la consulta de las 20:04:49 UTC confirmó Pro activo, con
+vigencia hasta las 20:38:46 UTC. El iPhone mostró 34,95 EUR/año en la hoja
+de gestión de Apple. Queda contrastar el importe de la primera renovación.
+Javier observó que Mi suscripción conservaba el estado Free al regresar de
+la compra. Se corrige el refresco al cerrar la oferta y se comprueba de nuevo
+si la confirmación tarda. La consulta de acceso incorpora los datos de la
+suscripción vigente y el último precio informado por RevenueCat; las funciones
+de conciliación Dev v22 los conservan sin intervenir en los derechos Pro.
 
 Javier identificó que la hoja de StoreKit puede abrir una cuenta distinta o
 fallar en Sandbox. Mi suscripción ofrece también la ruta manual de Apple.
