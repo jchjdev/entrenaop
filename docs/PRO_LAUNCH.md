@@ -226,8 +226,8 @@ un evento `RENEWAL` de RevenueCat y Pro activo en `app_store` con el producto
 `entrenaop_pro_annual`. El acceso se mantiene durante la vigencia confirmada
 por Apple. Para probar la cancelación, se desactiva la renovación en Ajustes
 del iPhone → Desarrollador → cuenta de Sandbox → Gestionar → Suscripciones.
-Quedan por acreditar la cancelación y la expiración de esa compra y la compra
-promocional completa en Android.
+La cancelación y expiración de esa compra se contrastan a continuación.
+Queda pendiente la compra promocional completa en Android.
 
 **Gestión desde Mi suscripción:** acceso a la hoja de gestión de StoreKit en
 iPhone y al enlace de la tienda de origen para Google Play o la gestión en
@@ -242,7 +242,9 @@ expiración de la tienda. La transacción se revertió íntegramente.
 En la cuenta real de prueba, Apple envió `RENEWAL` a las 18:33:25 UTC del
 20/12 y `CANCELLATION` a las 18:35:16 UTC. A las 18:38:16 UTC el servidor
 seguía concediendo Pro hasta las 19:09:21 UTC, la vigencia registrada de
-la compra de prueba. Queda contrastar la expiración real al llegar esa hora.
+la compra de prueba. RevenueCat recibió `EXPIRATION` a las 19:09:35 UTC.
+La consulta de solo lectura de las 19:12:28 UTC confirmó la cuenta en Free,
+con el estado de RevenueCat inactivo y sin otra fuente vigente de Pro.
 Javier identificó que la hoja de StoreKit puede abrir una cuenta distinta o
 fallar en Sandbox. Mi suscripción ofrece también la ruta manual de Apple.
 Los accesos públicos se llaman «Promociones»; la acreditación pasa a un
