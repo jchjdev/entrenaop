@@ -728,6 +728,11 @@ la tarifa y qué ocurre cuando caduca la acreditación, avisando al usuario y si
 cambiar silenciosamente una renovación contratada. No se crean productos,
 cupones ni descuentos militares automáticos en esta tarea.
 
+**Actualización del 19/12/2026:** Javier confirma el importe de 34,95 € cada
+año mientras se mantenga la condición militar y prefiere evitar solicitar
+fotografías de TMI de forma generalizada. Sigue pendiente acordar y validar el
+procedimiento de acreditación y la continuidad del precio en cada tienda.
+
 ## Preparación Stripe · COM-022 · 28/10/2026
 
 La web pública debe separar «Soy entrenador» (planes, registro e ingreso en

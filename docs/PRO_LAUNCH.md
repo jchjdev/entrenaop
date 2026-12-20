@@ -161,8 +161,9 @@ Test Store EUR actualizado y releído el 28/10: 39.990.000 microunidades anual y
 fallo previo era del perfil por defecto. La evidencia del 13/10 más abajo es
 histórica. No se simula otro precio encima del proveedor ni se modifican compras
 anteriores.
-34,95 € para militares es propuesta pendiente; no existe verificación ni oferta
-militar activa. Apple/Google reales y ventas continúan pendientes.
+El 19/12 Javier confirma 34,95 €/año para militares mientras mantengan esa
+condición. La acreditación y su renovación en las tiendas siguen pendientes;
+no existe verificación ni oferta militar activa. Las ventas siguen pendientes.
 
 
 ## Estado contrastado con código y Dev · 20/10/2026

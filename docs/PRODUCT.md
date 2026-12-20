@@ -1353,6 +1353,17 @@ derechos ni restricciones de servidor.
 
 ### Posible descuento militar · COM-005 · 10/10/2026
 
+**Actualización del 19/12/2026:** Javier confirma 34,95 €/año mientras se
+mantenga la condición militar y prefiere evitar pedir fotos de la TMI de forma
+generalizada. El descuento se renovará mientras siga acreditada la condición.
+Faltan acordar los beneficiarios específicos, la forma de acreditar y comprobar
+la vigencia, y el mecanismo de renovación en las dos tiendas. No se publica ni
+se implementa todavía. Como propuesta, se puede validar manualmente a personas
+conocidas, utilizar otros medios de acreditación suficientes cuando existan y
+revisar justificantes de forma puntual por un canal seguro, sin conservar copias
+por defecto. El estado de acreditación, su fecha y su vigencia se protegerán en
+el servidor. La aceptación de la propuesta de verificación sigue pendiente.
+
 Javier propone estudiar un descuento a militares, acreditando su condición con
 la TMI y aplicándolo mediante cupón u otro mecanismo. Aclara expresamente que
 debe valorarlo: no están aprobados el descuento, sus importes, beneficiarios,
