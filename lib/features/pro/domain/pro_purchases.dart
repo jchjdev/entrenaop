@@ -8,10 +8,12 @@ class ProStoreProduct {
     required this.price,
     required this.priceLabel,
     required this.currencyCode,
+    this.isMilitary = false,
   });
   final ProBillingPeriod period;
   final String identifier, priceLabel, currencyCode;
   final double price;
+  final bool isMilitary;
 }
 
 class ProPurchaseException implements Exception {
@@ -35,13 +37,38 @@ abstract class ProPurchaseRepository {
 
 enum ProNativeStore { apple, google }
 
+class MilitaryPromotionRequest {
+  const MilitaryPromotionRequest({
+    required this.status,
+    required this.eligible,
+    this.id,
+    this.verifiedUntil,
+  });
+
+  final String status;
+  final bool eligible;
+  final String? id;
+  final DateTime? verifiedUntil;
+
+  factory MilitaryPromotionRequest.fromJson(Map<String, dynamic> json) =>
+      MilitaryPromotionRequest(
+        status: json['status'] as String,
+        eligible: json['eligible'] == true,
+        id: json['id'] as String?,
+        verifiedUntil: DateTime.tryParse(
+          json['verified_until'] as String? ?? '',
+        ),
+      );
+}
+
 abstract interface class ProMilitaryPromotion {
   bool get militaryEnabled;
   ProNativeStore? get nativeStore;
   Future<bool> hasMilitaryPromotion();
   Future<bool> redeemMilitaryPromotion(String code);
-  Future<String?> appleOfferCode();
-  Future<void> presentAppleOffer();
+  Future<MilitaryPromotionRequest> militaryRequest();
+  Future<MilitaryPromotionRequest> submitMilitaryRequest();
+  Future<ProStoreProduct> militaryProduct();
   Future<ProAccess> buyMilitaryOffer();
   Future<ProAccess> synchronize();
 }
@@ -78,6 +105,10 @@ class ProPurchaseConfiguration {
         ? '$identifier:${period == ProBillingPeriod.annual ? 'annual' : 'monthly'}'
         : identifier;
   }
+
+  String get militaryProductIdentifier => nativeStore == ProNativeStore.google
+      ? 'entrenaop_pro_military_annual:annual'
+      : 'entrenaop_pro_military_annual';
 
   String get unavailableMessage => !mobile
       ? 'Las compras de prueba se realizan desde la app móvil.'

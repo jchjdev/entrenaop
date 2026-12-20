@@ -1353,6 +1353,35 @@ derechos ni restricciones de servidor.
 
 ### Posible descuento militar · COM-005 · 10/10/2026
 
+**Decisión vigente del 20/12/2026.** Solicitud desde la app con la declaración
+de condición militar y una referencia para contactar con EntrenaOP. Javier
+verifica las solicitudes pendientes y puede aprobar varias desde Admin,
+indicando el método: correo institucional, conocimiento previo o acreditación
+limitada a la información imprescindible. No hay videollamadas, integración
+con Defensa ni almacenamiento de fotografías en la app. Se registra la
+aprobación durante un año, y la cuenta presenta directamente la anualidad
+militar de 34,95 €; no necesita copiar códigos ni recibirlos por correo.
+El código de EntrenaOP individual sigue disponible para casos excepcionales.
+
+La suscripción recurrente de pruebas se identifica en ambas tiendas como
+`entrenaop_pro_military_annual` (plan `annual` en Google Play), con la oferta
+`military` de RevenueCat y el mismo derecho `pro`. La app verifica el permiso
+en el servidor y el precio anual real de la tienda antes de comprar. Los
+clientes con otra suscripción activa pueden contratarla tras acabar el periodo
+actual. Una aprobación no concede Pro. Cuando caduque la acreditación se
+pedirá una nueva y se bloquearán nuevas compras militares desde la app; el
+periodo abonado se respeta. Apple controla la renovación y el cambio externo
+de suscripciones: antes de vender hay que comprobar si el plan puede adquirirse
+por fuera de la app y acordar cómo actuar ante la pérdida de elegibilidad.
+La app no puede cancelar unilateralmente una suscripción individual de Apple.
+
+Los códigos promocionales se conservan para futuras campañas con condiciones
+propias (por ejemplo cupo de primeros usuarios, precio y vigencia o referidos).
+Las modalidades específicas requieren sus ofertas en cada tienda y validación
+de sus reglas por el servidor, y quedan fuera de esta prueba militar.
+
+**Contexto histórico de la primera prueba (sustituido por la decisión anterior):**
+
 **Actualización del 19/12/2026:** Javier confirma 34,95 €/año mientras se
 mantenga la condición militar y prefiere evitar pedir fotos de la TMI de forma
 generalizada. El descuento se renovará mientras siga acreditada la condición.

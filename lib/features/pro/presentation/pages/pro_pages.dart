@@ -114,7 +114,7 @@ class _ProOfferPageState extends State<ProOfferPage> {
               await context.push('/pro/promotion');
               if (mounted) setState(() => _accessVersion++);
             },
-            child: const Text('Canjear código promocional'),
+            child: const Text('Tarifa militar y códigos promocionales'),
           ),
       ] else ...[
         RadioGroup<ProBillingPeriod>(
@@ -399,7 +399,7 @@ class _ProSubscriptionPageState extends State<ProSubscriptionPage> {
                 await context.push('/pro/promotion');
                 if (mounted) setState(() => _accessVersion++);
               },
-              child: const Text('Canjear código promocional'),
+              child: const Text('Tarifa militar y códigos promocionales'),
             ),
         ],
         const SizedBox(height: 16),

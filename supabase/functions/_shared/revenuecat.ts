@@ -11,7 +11,7 @@ export type Config = {
 };
 type Fetcher = typeof fetch;
 type Json = Record<string, unknown>;
-const products = new Set(["entrenaop_pro_monthly", "entrenaop_pro_annual"]);
+const products = new Set(["entrenaop_pro_monthly", "entrenaop_pro_annual", "entrenaop_pro_military_annual"]);
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export class RequestError extends Error {
   status: number;
@@ -119,7 +119,7 @@ export function snapshot(payload: unknown, environment: string, now: number) {
   // En Google Play la API v1 devuelve el producto y el plan por separado.
   if (
     store === "play_store" && subscription.product_plan_identifier !==
-      (product === "entrenaop_pro_annual" ? "annual" : "monthly")
+      (product === "entrenaop_pro_monthly" ? "monthly" : "annual")
   ) {
     throw new RequestError(502, "unexpected_product");
   }

@@ -12,6 +12,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/admin_pro_access_repository.dart';
 import 'admin_military_promotion_card.dart';
+import 'admin_military_request_queue.dart';
 import '../../../core/app_config.dart';
 
 import 'package:trainer_access/trainer_access.dart';
@@ -424,6 +425,13 @@ class _AdminProAccessPageState extends State<AdminProAccessPage> {
               ],
             ),
             const SizedBox(height: 24),
+            if (_account == null &&
+                AppConfig.isDevelopment &&
+                widget.repository is AdminMilitaryPromotionRepository)
+              AdminMilitaryRequestQueue(
+                repository:
+                    widget.repository as AdminMilitaryPromotionRepository,
+              ),
             if (_account == null)
               ..._directoryWidgets(context)
             else
@@ -510,7 +518,11 @@ class _AdminProAccessPageState extends State<AdminProAccessPage> {
                       Text(
                         !account.subscriptionActive
                             ? 'Sin suscripción vigente.'
-                            : '${account.subscriptionEnvironment == 'SANDBOX' ? 'Suscripción de prueba' : 'Suscripción de tienda'} · ${account.subscriptionProduct == 'entrenaop_pro_annual' ? 'Anual' : 'Mensual'}',
+                            : '${account.subscriptionEnvironment == 'SANDBOX' ? 'Suscripción de prueba' : 'Suscripción de tienda'} · ${switch (account.subscriptionProduct) {
+                                'entrenaop_pro_military_annual' => 'Anual militar',
+                                'entrenaop_pro_annual' => 'Anual',
+                                _ => 'Mensual',
+                              }}',
                       ),
                       if (account.subscriptionActive &&
                           account.subscriptionValidUntil != null)

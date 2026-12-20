@@ -279,6 +279,26 @@ test("la suscripción anual de Google conserva su producto canónico", () => {
   assert.equal(result.p_product_identifier, "entrenaop_pro_annual");
   assert.equal(result.p_active, true);
 });
+test("la tarifa militar recurrente conserva su producto y admite el plan anual", () => {
+  const now = Date.now();
+  for (const store of ["app_store", "play_store"]) {
+    const example = payload(now, {store, product_plan_identifier: "annual"});
+    const military = {
+      ...example,
+      subscriber: {
+        entitlements: {
+          pro: {...example.subscriber.entitlements.pro, product_identifier: "entrenaop_pro_military_annual"},
+        },
+        subscriptions: {
+          entrenaop_pro_military_annual: example.subscriber.subscriptions.entrenaop_pro_monthly,
+        },
+      },
+    };
+    const result = snapshot(military, "SANDBOX", now);
+    assert.equal(result.p_active, true);
+    assert.equal(result.p_product_identifier, "entrenaop_pro_military_annual");
+  }
+});
 test("una cancelación concilia el estado real y mantiene el identificador idempotente", async () => {
   const f = fixture();
   const response = await handle(

@@ -61,7 +61,45 @@ abstract interface class AdminMilitaryPromotionRepository {
   Future<Map<String, dynamic>> militaryStatus(String userId);
   Future<String> issueMilitaryCode(String userId);
   Future<void> revokeMilitaryCode(String userId);
-  Future<int> importAppleCodes(List<String> codes, DateTime expiresAt);
+  Future<AdminMilitaryRequestDirectory> militaryRequests();
+  Future<int> reviewMilitaryRequests(
+    List<String> ids, {
+    required bool approve,
+    String? method,
+  });
+}
+
+class AdminMilitaryRequest {
+  const AdminMilitaryRequest({
+    required this.id,
+    required this.email,
+    required this.requestedAt,
+  });
+  final String id, email;
+  final DateTime requestedAt;
+  factory AdminMilitaryRequest.fromJson(Map<String, dynamic> json) =>
+      AdminMilitaryRequest(
+        id: json['id'] as String,
+        email: json['email'] as String,
+        requestedAt: DateTime.parse(json['requested_at'] as String),
+      );
+}
+
+class AdminMilitaryRequestDirectory {
+  const AdminMilitaryRequestDirectory(this.requests, this.count);
+  final List<AdminMilitaryRequest> requests;
+  final int count;
+  factory AdminMilitaryRequestDirectory.fromJson(Map<String, dynamic> json) =>
+      AdminMilitaryRequestDirectory(
+        (json['requests'] as List)
+            .map(
+              (value) => AdminMilitaryRequest.fromJson(
+                Map<String, dynamic>.from(value as Map),
+              ),
+            )
+            .toList(),
+        (json['count'] as num).toInt(),
+      );
 }
 
 class SupabaseAdminProAccessRepository
@@ -90,14 +128,21 @@ class SupabaseAdminProAccessRepository
   }
 
   @override
-  Future<int> importAppleCodes(List<String> codes, DateTime expiresAt) async =>
-      (await client.rpc(
-        'admin_import_military_apple_codes',
-        params: {
-          'p_codes': codes,
-          'p_expires_at': expiresAt.toUtc().toIso8601String(),
-        },
-      ) as num).toInt();
+  Future<AdminMilitaryRequestDirectory> militaryRequests() async =>
+      AdminMilitaryRequestDirectory.fromJson(
+        Map<String, dynamic>.from(
+          await client.rpc('admin_list_military_requests') as Map,
+        ),
+      );
+  @override
+  Future<int> reviewMilitaryRequests(
+    List<String> ids, {
+    required bool approve,
+    String? method,
+  }) async => (await client.rpc(
+    'admin_review_military_requests',
+    params: {'p_ids': ids, 'p_approve': approve, 'p_method': method},
+  ) as num).toInt();
   @override
   Future<bool> canManageAccounts() async =>
       await client.rpc('can_manage_pro_accounts') == true;

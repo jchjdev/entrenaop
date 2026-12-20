@@ -1,16 +1,52 @@
 import 'package:entrenaop/features/pro/domain/pro_access.dart';
 import 'package:entrenaop/features/pro/domain/pro_purchases.dart';
+import 'package:entrenaop/features/pro/domain/pro_offer.dart';
 import 'package:entrenaop/features/pro/presentation/pages/pro_military_promotion_page.dart';
+import 'package:entrenaop/features/pro/presentation/widgets/pro_purchase_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class _Promotion implements ProMilitaryPromotion {
+class _Promotion implements ProMilitaryPromotion, ProPurchaseRepository {
   @override
   bool get militaryEnabled => true;
   @override
   ProNativeStore get nativeStore => ProNativeStore.google;
   bool eligible = false;
+  MilitaryPromotionRequest request = const MilitaryPromotionRequest(
+    status: 'none',
+    eligible: false,
+  );
   int purchases = 0;
+  int ordinaryPurchases = 0;
+  @override
+  bool get enabled => true;
+  @override
+  String get unavailableMessage => '';
+  @override
+  Future<List<ProStoreProduct>> products() async => const [
+    ProStoreProduct(
+      period: ProBillingPeriod.annual,
+      identifier: 'annual',
+      price: 39.99,
+      priceLabel: '39,99 €',
+      currencyCode: 'EUR',
+    ),
+    ProStoreProduct(
+      period: ProBillingPeriod.monthly,
+      identifier: 'monthly',
+      price: 3.99,
+      priceLabel: '3,99 €',
+      currencyCode: 'EUR',
+    ),
+  ];
+  @override
+  Future<ProAccess> purchase(ProBillingPeriod period) async {
+    ordinaryPurchases++;
+    return synchronize();
+  }
+
+  @override
+  Future<ProAccess> restore() => synchronize();
 
   @override
   Future<bool> hasMilitaryPromotion() async => eligible;
@@ -18,9 +54,28 @@ class _Promotion implements ProMilitaryPromotion {
   Future<bool> redeemMilitaryPromotion(String code) async =>
       eligible = code == 'OP-CORRECTO';
   @override
-  Future<String?> appleOfferCode() async => null;
+  Future<MilitaryPromotionRequest> militaryRequest() async =>
+      MilitaryPromotionRequest(
+        status: request.status,
+        eligible: eligible,
+        id: request.id,
+      );
   @override
-  Future<void> presentAppleOffer() async {}
+  Future<MilitaryPromotionRequest> submitMilitaryRequest() async =>
+      request = const MilitaryPromotionRequest(
+        status: 'pending',
+        eligible: false,
+        id: 'ref-test',
+      );
+  @override
+  Future<ProStoreProduct> militaryProduct() async => const ProStoreProduct(
+    period: ProBillingPeriod.annual,
+    identifier: 'entrenaop_pro_military_annual:annual',
+    price: 34.95,
+    priceLabel: '34,95 €',
+    currencyCode: 'EUR',
+    isMilitary: true,
+  );
   @override
   Future<ProAccess> buyMilitaryOffer() async {
     purchases++;
@@ -38,6 +93,34 @@ class _Promotion implements ProMilitaryPromotion {
 }
 
 void main() {
+  testWidgets(
+    'la oferta principal reemplaza el precio anual al aprobar la tarifa',
+    (tester) async {
+      final repository = _Promotion()..eligible = true;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: ProPurchasePanel(
+                repository: repository,
+                onVerified: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Anual militar'), findsOneWidget);
+      expect(find.text('34,95 € / año'), findsOneWidget);
+      expect(find.text('39,99 € / año'), findsNothing);
+      final button = find.text('Probar por 34,95 €/año');
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(repository.purchases, 1);
+      expect(repository.ordinaryPurchases, 0);
+    },
+  );
   testWidgets(
     'el código válido muestra la oferta sin iniciar ni conceder Pro',
     (tester) async {
@@ -65,6 +148,33 @@ void main() {
         find.textContaining('Compra pendiente de confirmación'),
         findsOneWidget,
       );
+    },
+  );
+  testWidgets(
+    'la solicitud aprobada habilita el precio sin teclear otro código',
+    (tester) async {
+      final repository = _Promotion();
+      await tester.pumpWidget(
+        MaterialApp(home: ProMilitaryPromotionPage(repository: repository)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Declaro que actualmente soy militar.'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Solicitar tarifa militar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Solicitud pendiente'), findsOneWidget);
+      expect(find.text('Pro anual · 34,95 € de prueba'), findsNothing);
+      repository.eligible = true;
+      repository.request = const MilitaryPromotionRequest(
+        status: 'approved',
+        eligible: true,
+        id: 'ref-test',
+      );
+      await tester.ensureVisible(find.text('Actualizar solicitud'));
+      await tester.tap(find.text('Actualizar solicitud'));
+      await tester.pumpAndSettle();
+      expect(find.text('Pro anual · 34,95 € de prueba'), findsOneWidget);
+      expect(repository.purchases, 0);
     },
   );
 }

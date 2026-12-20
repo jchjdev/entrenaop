@@ -165,7 +165,25 @@ El 19/12 Javier confirma 34,95 €/año para militares mientras mantengan esa
 condición. La acreditación y su renovación en las tiendas siguen pendientes;
 las ventas siguen pendientes.
 
-El 20/12 se configura en Google Play la oferta `militar-anual` del plan
+**Actualización del 20/12:** se sustituye el descuento militar de un solo año
+por la tarifa recurrente de 34,95 €/año. El código local incorpora solicitudes,
+aprobaciones administrativas y la selección verificada del producto propio
+`entrenaop_pro_military_annual`. La migración de solicitudes se aplica en Dev
+y las pruebas SQL de aprobación, cobertura y conciliación pasan en rollback.
+Se configura el producto anual recurrente en App Store Connect (Apple ID
+`6849808387`, en preparación para el envío) y Google Play (`annual` activo),
+ambos en España a 34,95 €. Se desactivan las ofertas temporales anteriores
+de Apple (0 códigos comerciales, 10 de Sandbox) y Google Play. RevenueCat
+contiene el paquete `$rc_annual` en la oferta `military` (`ofrng5d7f0114f8`),
+con los dos productos vinculados al derecho `pro`; se mantiene `default` como
+oferta general. Las funciones de conciliación están desplegadas en Dev y pasan
+las pruebas de reconocimiento del nuevo producto. Antes de dar por cerrada
+la prueba queda comprobar el precio, compra y renovación en cada dispositivo,
+y la adquisición o cambio desde fuera de EntrenaOP.
+La verificación anual no implica cancelación automática de la tienda. No hay
+cobros comerciales, publicación móvil ni campañas de referidos habilitadas.
+
+**Primera prueba, sustituida:** el 20/12 se configura en Google Play la oferta `militar-anual` del plan
 `annual`, activa en España, 34,95 € por 12 meses, seguida del precio base.
 Etiqueta `rc-ignore-offer` para excluirla de la selección automática de
 RevenueCat; la app de pruebas selecciona explícitamente el plan normal o

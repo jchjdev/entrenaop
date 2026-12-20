@@ -46,7 +46,22 @@ class ProPurchaseCubit extends Cubit<ProPurchaseState> {
     _busy = true;
     emit(const ProPurchaseState(ProPurchasePhase.loading));
     try {
-      final products = await repository.products();
+      var products = await repository.products();
+      final promotion = repository is ProMilitaryPromotion
+          ? repository as ProMilitaryPromotion
+          : null;
+      if (promotion != null &&
+          promotion.militaryEnabled &&
+          await promotion.hasMilitaryPromotion()) {
+        final military = await promotion.militaryProduct();
+        products = [
+          for (final product in products)
+            if (product.period == ProBillingPeriod.annual)
+              military
+            else
+              product,
+        ];
+      }
       if (!isClosed) {
         emit(ProPurchaseState(ProPurchasePhase.ready, products: products));
       }
@@ -70,7 +85,15 @@ class ProPurchaseCubit extends Cubit<ProPurchaseState> {
         !state.products.any((product) => product.period == period)) {
       return;
     }
-    await _operate(() => repository.purchase(period), freeIsPending: true);
+    final product = state.products.firstWhere(
+      (product) => product.period == period,
+    );
+    await _operate(
+      () => product.isMilitary
+          ? (repository as ProMilitaryPromotion).buyMilitaryOffer()
+          : repository.purchase(period),
+      freeIsPending: true,
+    );
   }
 
   Future<void> restore() => _operate(repository.restore);

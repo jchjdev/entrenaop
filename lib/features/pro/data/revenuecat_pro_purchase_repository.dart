@@ -91,32 +91,67 @@ class RevenueCatStoreGateway implements ProStoreGateway {
     await Purchases.purchase(PurchaseParams.package(_packages[period]!));
   }
 
-  Future<void> buyMilitaryOffer() async {
-    await products();
-    final options =
-        _packages[ProBillingPeriod.annual]!.storeProduct.subscriptionOptions ??
-        [];
-    final eligible = options.where((option) {
-      if (option.id != 'annual:militar-anual' ||
-          option.isBasePlan ||
-          !option.tags.contains('rc-ignore-offer') ||
-          option.pricingPhases.length != 2) {
-        return false;
-      }
-      final first = option.pricingPhases.first;
-      return first.price.currencyCode == 'EUR' &&
-          first.price.amountMicros == 34950000 &&
-          ['P1Y', 'P12M'].contains(first.billingPeriod?.iso8601) &&
-          first.offerPaymentMode == OfferPaymentMode.singlePayment;
-    });
-    if (eligible.length != 1) {
-      throw const ProPurchaseException(
-        'La oferta militar de 34,95 € aún no está disponible en Google Play.',
-      );
-    }
-    await Purchases.purchase(
-      PurchaseParams.subscriptionOption(eligible.single),
+  Future<Package> _militaryPackage() async {
+    const unavailable = ProPurchaseException(
+      'La tarifa militar recurrente de 34,95 € aún no está disponible.',
     );
+    final package = (await Purchases.getOfferings()).all['military']?.annual;
+    final product = package?.storeProduct;
+    if (package == null ||
+        product == null ||
+        product.identifier != configuration.militaryProductIdentifier ||
+        product.currencyCode != 'EUR' ||
+        (product.price * 100).round() != 3495) {
+      throw unavailable;
+    }
+
+    if (configuration.nativeStore == ProNativeStore.google) {
+      final options = product.subscriptionOptions ?? [];
+      final eligible = options.where((option) {
+        if (!option.isBasePlan ||
+            option.id != 'annual' ||
+            option.pricingPhases.length != 1) {
+          return false;
+        }
+        final phase = option.pricingPhases.single;
+        return phase.price.currencyCode == 'EUR' &&
+            phase.price.amountMicros == 34950000 &&
+            ['P1Y', 'P12M'].contains(phase.billingPeriod?.iso8601) &&
+            phase.recurrenceMode == RecurrenceMode.infiniteRecurring;
+      });
+      if (eligible.length != 1) throw unavailable;
+      return package;
+    }
+    if (configuration.nativeStore != ProNativeStore.apple ||
+        !['P1Y', 'P12M'].contains(product.subscriptionPeriod) ||
+        product.introductoryPrice != null) {
+      throw unavailable;
+    }
+    return package;
+  }
+
+  Future<ProStoreProduct> militaryProduct() async {
+    final product = (await _militaryPackage()).storeProduct;
+    return ProStoreProduct(
+      period: ProBillingPeriod.annual,
+      identifier: product.identifier,
+      price: product.price,
+      priceLabel: product.priceString,
+      currencyCode: product.currencyCode,
+      isMilitary: true,
+    );
+  }
+
+  Future<void> buyMilitaryOffer() async {
+    final package = await _militaryPackage();
+    if (configuration.nativeStore == ProNativeStore.google) {
+      final base = package.storeProduct.subscriptionOptions!.singleWhere(
+        (option) => option.isBasePlan && option.id == 'annual',
+      );
+      await Purchases.purchase(PurchaseParams.subscriptionOption(base));
+    } else {
+      await Purchases.purchase(PurchaseParams.package(package));
+    }
   }
 
   @override
@@ -124,6 +159,12 @@ class RevenueCatStoreGateway implements ProStoreGateway {
       .entitlements
       .active
       .containsKey('pro');
+
+  Future<String?> activeProProductIdentifier() async =>
+      (await Purchases.getCustomerInfo())
+          .entitlements
+          .active['pro']
+          ?.productIdentifier;
   @override
   Future<void> restore() async {
     await Purchases.restorePurchases();
@@ -181,30 +222,52 @@ class RevenueCatProPurchaseRepository
         true,
   );
   @override
-  Future<String?> appleOfferCode() => _run((_) async {
-    if (nativeStore != ProNativeStore.apple) {
-      throw const ProPurchaseException('Oferta de Apple no disponible.');
-    }
-    return await _promotionRpc('claim_military_apple_code') as String?;
-  });
+  Future<MilitaryPromotionRequest> militaryRequest() => _run(
+    (_) async => MilitaryPromotionRequest.fromJson(
+      Map<String, dynamic>.from(
+        await _promotionRpc('get_my_military_request') as Map,
+      ),
+    ),
+  );
   @override
-  Future<void> presentAppleOffer() => _run((userId) async {
-    if (nativeStore != ProNativeStore.apple ||
-        await _promotionRpc('has_military_promotion') != true) {
-      throw const ProPurchaseException('El código ya no está vigente.');
+  Future<MilitaryPromotionRequest> submitMilitaryRequest() => _run(
+    (_) async => MilitaryPromotionRequest.fromJson(
+      Map<String, dynamic>.from(
+        await _promotionRpc('submit_military_request', {
+          'p_declared_active': true,
+        }) as Map,
+      ),
+    ),
+  );
+  @override
+  Future<ProStoreProduct> militaryProduct() => _run((userId) async {
+    if (await _promotionRpc('has_military_promotion') != true) {
+      throw const ProPurchaseException('La tarifa militar no está autorizada.');
     }
     _checkOwner(userId);
-    await Purchases.presentCodeRedemptionSheet();
+    return (store as RevenueCatStoreGateway).militaryProduct();
   });
   @override
   Future<ProAccess> buyMilitaryOffer() => _run((userId) async {
-    if (nativeStore != ProNativeStore.google ||
+    if (nativeStore == null ||
         await _promotionRpc('has_military_promotion') != true) {
-      throw const ProPurchaseException('El código ya no está vigente.');
+      throw const ProPurchaseException(
+        'La autorización de la tarifa ya no está vigente.',
+      );
     }
-    if (await store.hasActivePro()) return _confirmPurchase(userId);
+    final gateway = store as RevenueCatStoreGateway;
+    final active = await gateway.activeProProductIdentifier();
+    if (active == configuration.militaryProductIdentifier ||
+        active == 'entrenaop_pro_military_annual') {
+      return _confirmPurchase(userId);
+    }
+    if (active != null) {
+      throw const ProPurchaseException(
+        'Tu suscripción actual sigue activa. Podrás contratar la tarifa militar al terminar ese periodo.',
+      );
+    }
     _checkOwner(userId);
-    await (store as RevenueCatStoreGateway).buyMilitaryOffer();
+    await gateway.buyMilitaryOffer();
     return _confirmPurchase(userId);
   });
   final Future<void> Function() _waitBeforeConfirmationRetry;

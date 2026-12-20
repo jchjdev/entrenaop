@@ -42,9 +42,8 @@ begin
   if not public.redeem_military_promotion(lower(secret)) or not public.has_military_promotion()
     then raise exception 'Canje fallido'; end if;
   if public.get_my_pro_access()->>'tier'<>'free' then raise exception 'El código concede Pro'; end if;
-  if public.claim_military_apple_code() is distinct from 'FIXTUREAPPLECODE'
-     or public.claim_military_apple_code() is distinct from 'FIXTUREAPPLECODE' then
-    raise exception 'Asignación no idempotente';
+  if public.claim_military_apple_code() is not null then
+    raise exception 'La oferta temporal ha quedado habilitada';
   end if;
   perform set_config('request.jwt.claim.sub',current_setting('military.admin'),true);
   perform public.admin_revoke_military_promotion(current_setting('military.user')::uuid);

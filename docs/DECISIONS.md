@@ -1,5 +1,22 @@
 # Registro de decisiones vigentes
 
+**Tarifa militar recurrente y campañas · 20/12/2026.** Javier descarta la
+subida automática a 39,99 € después del primer año y las videollamadas para
+acreditarse. El deportista solicita la tarifa desde la app y Javier comprueba
+la condición manualmente, mediante correo institucional, conocimiento previo
+o acreditación limitada a lo imprescindible. Admin aprueba individualmente
+o por lotes y registra método, fecha y vigencia de un año; la cuenta muestra
+directamente 34,95 €/año, sin intervención adicional ni código de Apple.
+El descuento se contrata como una suscripción anual recurrente propia de cada
+tienda, conservando el derecho Pro común y el periodo ya pagado. Antes de
+producción deben verificarse la visibilidad fuera de la app y las posibilidades
+de retirada o cambio de plan cuando caduque la acreditación, especialmente en
+Apple, donde no se puede cancelar unilateralmente una suscripción individual.
+Los códigos manuales se mantienen como mecanismo excepcional. Javier quiere
+también campañas limitadas (primeros usuarios, referidos), cuyos precios,
+cupos y condiciones se definirán cuando se creen. No hay venta comercial.
+[Producto](PRODUCT.md#posible-descuento-militar--com-005--10102026).
+
 **Canje militar en pruebas · 20/12/2026.** Javier confirma implementar la
 emisión manual en Admin y el canje en la app, iniciar las pruebas nativas
 y agrupar la siguiente entrega móvil después de validarlas. El código de
