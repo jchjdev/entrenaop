@@ -1,10 +1,11 @@
+import 'package:trainer_access/repository_failure.dart';
+
 import 'dart:async';
 import 'dart:convert';
 
 import 'package:entrenaop_trainer/trainer_program_work_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:workout_editor_ui/guided_program_work.dart';
 
 import 'trainer_exercise_repository_test.dart' show ServerFixture, owner;
@@ -160,7 +161,7 @@ void main() {
       message = 'Estado de trabajo inválido.';
       await expectLater(
         repository.save(work, rawState()),
-        throwsA(isA<PostgrestException>()),
+        throwsA(isA<RepositoryFailure>()),
       );
     },
   );
@@ -297,7 +298,7 @@ void main() {
     );
     addTearDown(controller.dispose);
     controller.update(rawState('A'));
-    await expectLater(controller.flush(), throwsA(isA<PostgrestException>()));
+    await expectLater(controller.flush(), throwsA(isA<RepositoryFailure>()));
     controller.update(rawState('B'));
     await controller.flush();
     expect(server.calls.map((c) => c.params['p_revision']), [1, 1, 2]);
@@ -361,7 +362,7 @@ void main() {
       );
       await expectLater(
         repository.finalize(work, privateProgram),
-        throwsA(isA<PostgrestException>()),
+        throwsA(isA<RepositoryFailure>()),
       );
       fail = false;
       expect(
@@ -430,7 +431,11 @@ void main() {
           rawState('Datos de A'),
         ),
         throwsA(
-          isA<PostgrestException>().having((e) => e.code, 'code', '42501'),
+          isA<RepositoryFailure>().having(
+            (e) => e.kind,
+            'kind',
+            RepositoryFailureKind.forbidden,
+          ),
         ),
       );
       expect(server.client.auth.currentUser!.id, owner);

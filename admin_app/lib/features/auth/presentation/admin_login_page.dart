@@ -1,11 +1,10 @@
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AdminLoginPage extends StatefulWidget {
-  const AdminLoginPage({super.key, required this.client});
+  const AdminLoginPage({super.key, required this.signIn});
 
-  final SupabaseClient client;
+  final Future<void> Function(String email, String password) signIn;
 
   @override
   State<AdminLoginPage> createState() => _AdminLoginPageState();
@@ -33,10 +32,7 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
       _error = null;
     });
     try {
-      await widget.client.auth.signInWithPassword(
-        email: _email.text.trim(),
-        password: _password.text,
-      );
+      await widget.signIn(_email.text.trim(), _password.text);
     } catch (_) {
       if (mounted) {
         setState(() => _error = 'No se pudo iniciar sesión. Revisa tus datos.');

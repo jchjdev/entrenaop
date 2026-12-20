@@ -5,9 +5,9 @@ import 'package:workout_editor_ui/guided_program_work.dart';
 import 'package:workout_editor_ui/workout_editor_exercise.dart';
 import 'package:workout_editor_ui/workout_editor_work.dart';
 
-import 'trainer_operations_repository.dart';
+import 'application/trainer_operations_repository.dart';
 import 'trainer_session_work_editor.dart';
-import 'trainer_workout_repository.dart';
+import 'application/trainer_workout_repository.dart';
 
 class TrainerAssignmentWorkPage extends StatefulWidget {
   const TrainerAssignmentWorkPage({

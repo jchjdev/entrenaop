@@ -1,14 +1,14 @@
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
+import 'package:trainer_access/repository_failure.dart';
 
 import '../../../core/catalog_search.dart';
 import '../../../core/admin_management_table.dart';
 
 import '../../../core/app_config.dart';
 import '../../guided_programs/domain/admin_guided_work.dart';
-import '../data/admin_operations_repository.dart';
+import '../application/admin_operations_repository.dart';
 import 'admin_editorial_diff.dart';
 import 'admin_recovery_panel.dart';
 
@@ -246,13 +246,22 @@ class _AdminHistoryDetailPageState extends State<AdminHistoryDetailPage> {
         useBefore: useBefore,
       );
       if (mounted) setState(() => _restored = id);
-    } on PostgrestException catch (error) {
+    } on RepositoryFailure catch (error) {
       if (mounted) {
         setState(() {
-          _error = ['22023', 'P0002', '42501'].contains(error.code)
+          _error =
+              [
+                RepositoryFailureKind.invalidInput,
+                RepositoryFailureKind.notFound,
+                RepositoryFailureKind.forbidden,
+              ].contains(error.kind)
               ? error.message
               : 'No se pudo confirmar la recuperación. Reintenta el mismo estado.';
-          if (['22023', 'P0002', '42501'].contains(error.code)) {
+          if ([
+            RepositoryFailureKind.invalidInput,
+            RepositoryFailureKind.notFound,
+            RepositoryFailureKind.forbidden,
+          ].contains(error.kind)) {
             _request = null;
           }
         });

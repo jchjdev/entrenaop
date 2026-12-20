@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/trainer_access.dart' show trainerError;
 
-import 'trainer_workout_repository.dart';
+import 'application/trainer_workout_repository.dart';
 
 class TrainerAssignmentVisibilityFilter extends StatelessWidget {
   const TrainerAssignmentVisibilityFilter({

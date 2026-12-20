@@ -5,60 +5,13 @@ import 'package:workout_core/workout_template.dart';
 import 'package:workout_core/workout_template_model.dart';
 import 'package:workout_core/workout_template_query.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:trainer_access/repository_rpc.dart';
 
 export 'package:workout_editor_ui/program_session_catalog.dart'
     show ProgramSessionSummary, ProgramSessionUsage;
-import 'package:workout_editor_ui/program_session_catalog.dart';
 
-typedef AdminWorkoutSummary = ProgramSessionSummary;
-typedef AdminWorkoutProgramUsage = ProgramSessionUsage;
-
-class AdminExercise {
-  const AdminExercise({
-    required this.id,
-    required this.name,
-    this.muscleGroups = const [],
-    this.equipment = const [],
-    this.thumbnailUrl,
-    this.exerciseType,
-  });
-
-  final String id;
-  final String name;
-  final List<String> muscleGroups;
-  final List<String> equipment;
-  final String? thumbnailUrl;
-  final String? exerciseType;
-}
-
-abstract class AdminWorkoutRepository implements ProgramSessionCatalog {
-  Future<List<WorkoutTemplate>> warmups() async => [];
-  Future<List<AdminWorkoutSummary>> listForProgram(String programId);
-  @override
-  Future<List<AdminWorkoutSummary>> listGeneral();
-  Future<List<AdminExercise>> listPublicExercises();
-  @override
-  Future<WorkoutTemplate?> getTemplateById(String templateId);
-  Future<String> createDraft(
-    String? programId,
-    CreatePersonalWorkoutInput input, {
-    bool showInLibrary = true,
-  });
-  @override
-  Future<void> setLibraryVisibility(
-    String templateId,
-    bool value, {
-    required bool expected,
-  });
-  Future<void> publishDraft(String templateId);
-  Future<void> remove(String templateId);
-  Future<String> revise(String templateId, CreatePersonalWorkoutInput input);
-}
-
-/// Consulta los metadatos ya usados por un trabajo sin ofrecerlos como nuevos.
-abstract interface class AdminRetainedExerciseRepository {
-  Future<List<AdminExercise>> listRetainedExercises(Set<String> ids);
-}
+import '../application/admin_workout_repository.dart';
+export '../application/admin_workout_repository.dart';
 
 class SupabaseAdminWorkoutRepository
     implements AdminWorkoutRepository, AdminRetainedExerciseRepository {
@@ -73,23 +26,25 @@ class SupabaseAdminWorkoutRepository
   }
 
   @override
-  Future<List<AdminWorkoutSummary>> listForProgram(String programId) async {
-    final links = await _client
-        .from('program_workout_templates')
-        .select('template_id')
-        .eq('program_id', programId)
-        .eq('catalog_scope', 'program');
-    return _listFromLinks(links, 'program');
-  }
+  Future<List<AdminWorkoutSummary>> listForProgram(String programId) =>
+      mapRepositoryFailures(() async {
+        final links = await _client
+            .from('program_workout_templates')
+            .select('template_id')
+            .eq('program_id', programId)
+            .eq('catalog_scope', 'program');
+        return _listFromLinks(links, 'program');
+      });
 
   @override
-  Future<List<AdminWorkoutSummary>> listGeneral() async {
-    final links = await _client
-        .from('program_workout_templates')
-        .select('template_id')
-        .eq('catalog_scope', 'general');
-    return _listFromLinks(links, 'general');
-  }
+  Future<List<AdminWorkoutSummary>> listGeneral() =>
+      mapRepositoryFailures(() async {
+        final links = await _client
+            .from('program_workout_templates')
+            .select('template_id')
+            .eq('catalog_scope', 'general');
+        return _listFromLinks(links, 'general');
+      });
 
   Future<List<AdminWorkoutSummary>> _listFromLinks(
     List<Map<String, dynamic>> links,
@@ -230,7 +185,8 @@ class SupabaseAdminWorkoutRepository
     bool showInLibrary = true,
   }) async {
     validateWorkoutDraft(input);
-    final id = await _client.rpc(
+    final id = await repositoryRpc(
+      _client,
       'create_admin_workout_draft',
       params: {
         'p_program_id': programId,
@@ -249,7 +205,8 @@ class SupabaseAdminWorkoutRepository
     bool value, {
     required bool expected,
   }) async {
-    await _client.rpc(
+    await repositoryRpc(
+      _client,
       'set_admin_workout_library_visibility',
       params: {
         'p_template_id': templateId,
@@ -261,7 +218,8 @@ class SupabaseAdminWorkoutRepository
 
   @override
   Future<void> publishDraft(String templateId) async {
-    await _client.rpc(
+    await repositoryRpc(
+      _client,
       'publish_admin_workout_draft',
       params: {'p_template_id': templateId},
     );
@@ -269,7 +227,8 @@ class SupabaseAdminWorkoutRepository
 
   @override
   Future<void> remove(String templateId) async {
-    await _client.rpc(
+    await repositoryRpc(
+      _client,
       'remove_admin_workout',
       params: {'p_template_id': templateId},
     );
@@ -281,7 +240,8 @@ class SupabaseAdminWorkoutRepository
     CreatePersonalWorkoutInput input,
   ) async {
     validateWorkoutDraft(input);
-    final id = await _client.rpc(
+    final id = await repositoryRpc(
+      _client,
       'revise_admin_workout',
       params: {
         'p_template_id': templateId,

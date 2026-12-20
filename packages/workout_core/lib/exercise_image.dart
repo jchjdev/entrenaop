@@ -7,3 +7,15 @@ class ExerciseImageUpload {
   String get contentType => 'image/jpeg';
   String get extension => 'jpg';
 }
+
+class ExerciseFormSubmission<T> {
+  const ExerciseFormSubmission({
+    required this.draft,
+    this.image,
+    this.removeExistingImage = false,
+  });
+
+  final T draft;
+  final ExerciseImageUpload? image;
+  final bool removeExistingImage;
+}

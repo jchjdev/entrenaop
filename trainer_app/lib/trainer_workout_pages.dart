@@ -3,23 +3,24 @@ import 'trainer_guide_steps.dart';
 import 'trainer_catalog_search.dart';
 import 'trainer_assignment_lifecycle_actions.dart';
 import 'trainer_catalog_trash_page.dart';
-import 'trainer_catalog_trash_repository.dart';
+import 'application/trainer_catalog_trash_repository.dart';
 import 'trainer_assignment_client_field.dart';
 
 import 'package:workout_core/exercise_catalog_preferences.dart';
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/application/trainer_access.dart';
+import 'package:trainer_access/trainer_access.dart' show trainerError;
 import 'package:workout_core/workout_template.dart';
 import 'package:workout_editor_ui/workout_editor_page.dart';
 import 'package:workout_editor_ui/workout_editor_exercise.dart';
 import 'package:workout_editor_ui/workout_template_content.dart';
 import 'package:workout_editor_ui/workout_editor_work.dart';
 
-import 'trainer_workout_repository.dart';
+import 'application/trainer_workout_repository.dart';
 import 'trainer_workout_filters.dart';
-import 'trainer_program_repository.dart';
+import 'application/trainer_program_repository.dart';
 import 'trainer_program_pages.dart';
 
 class TrainerWorkoutLibraryPage extends StatefulWidget {

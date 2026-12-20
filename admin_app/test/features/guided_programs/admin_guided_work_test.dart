@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:workout_core/guided_program.dart';
 import 'package:workout_core/workout_template.dart';
+import 'package:workout_editor_ui/guided_program_work.dart' show GuidedWorkController;
 
 class _Work extends Fake implements AdminGuidedWorkRepository {
   final rows = <String, GuidedWork>{};

@@ -1,4 +1,4 @@
-import 'package:entrenaop/features/physical_assessment/data/repositories/builtin_assessment_reference_repository.dart';
+import 'package:entrenaop/features/physical_assessment/domain/repositories/builtin_assessment_reference_repository.dart';
 import 'package:entrenaop/features/physical_assessment/domain/catalogs/troop_assessment_reference.dart';
 import 'package:entrenaop/features/physical_assessment/domain/catalogs/armed_forces_2026_troop_catalog.dart';
 import 'package:entrenaop/features/physical_assessment/domain/entities/physical_assessment.dart';

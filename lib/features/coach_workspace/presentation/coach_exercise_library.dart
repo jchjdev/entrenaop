@@ -6,7 +6,7 @@ import 'package:workout_editor_ui/exercise_video_preview.dart';
 
 import '../domain/coach_planning_repository.dart';
 
-import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/trainer_access.dart' show trainerError;
 
 import 'coach_workspace_scope.dart';
 

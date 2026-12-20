@@ -1,10 +1,7 @@
 import 'package:trainer_access/published_warmup_catalog.dart';
-import 'package:workout_core/workout_result_review.dart';
-
-import 'dart:math';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:trainer_access/authenticated_rpc.dart';
+import 'package:trainer_access/repository_rpc.dart';
 import 'package:workout_core/workout_draft_codec.dart';
 import 'package:workout_core/workout_draft_validator.dart';
 import 'package:workout_core/workout_template.dart';
@@ -14,144 +11,9 @@ import 'package:workout_editor_ui/exercise_catalog_filters.dart';
 import 'package:workout_editor_ui/workout_editor_exercise.dart';
 
 import 'trainer_exercise_repository.dart';
-
-typedef WorkoutJson = Map<String, dynamic>;
-
-String trainerOperationId() {
-  final random = Random.secure();
-  final bytes = List.generate(16, (_) => random.nextInt(256));
-  bytes[6] = (bytes[6] & 15) | 64;
-  bytes[8] = (bytes[8] & 63) | 128;
-  final hex = bytes.map((v) => v.toRadixString(16).padLeft(2, '0')).join();
-  return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
-}
-
-class TrainerWorkout {
-  TrainerWorkout.fromJson(WorkoutJson row)
-    : id = row['id'] as String,
-      name = row['name'] as String,
-      version = row['version'] as int,
-      isRunning = row['is_running'] == true,
-      formats = List<String>.unmodifiable(
-        (row['formats'] as List? ?? const []).cast<String>(),
-      ),
-      searchContent = List<String>.unmodifiable(
-        (row['search_content'] as List? ?? const []).cast<String>(),
-      ),
-      createdAt = DateTime.parse(row['created_at'] as String);
-  final String id, name;
-  final int version;
-  final bool isRunning;
-  final List<String> formats, searchContent;
-  final DateTime createdAt;
-}
-
-enum TrainerAssignmentVisibility {
-  current('Habitual'),
-  withdrawn('Retiradas'),
-  archived('Archivadas'),
-  all('Todas');
-
-  const TrainerAssignmentVisibility(this.label);
-  final String label;
-
-  // El calendario compartido no expone el archivo interno del preparador.
-  bool includesSharedStatus(String status) => switch (this) {
-    current => status != 'cancelled',
-    withdrawn => status == 'cancelled',
-    archived => false,
-    all => true,
-  };
-}
-
-enum TrainerAssignmentLifecycleAction { archive, restore, delete }
-
-class TrainerAssignment {
-  TrainerAssignment.fromJson(WorkoutJson row)
-    : id = row['id'] as String,
-      templateId = row['template_id'] as String,
-      name = row['template_name'] as String,
-      version = row['template_version'] as int,
-      date = DateTime.parse(row['scheduled_date'] as String),
-      createdAt = DateTime.parse(row['created_at'] as String),
-      status = row['status'] as String,
-      executionId = row['execution_id'] as String?,
-      note = row['note'] as String?,
-      revision = (row['planning_revision'] as num?)?.toInt() ?? 0,
-      resultRevision = (row['result_revision'] as num?)?.toInt() ?? 0,
-      archiveRevision = (row['archive_revision'] as num?)?.toInt() ?? 0,
-      archivedAt = row['archived_at'] == null
-          ? null
-          : DateTime.parse(row['archived_at'] as String),
-      deleteBlockReason = row['delete_block_reason'] as String?;
-  final String id, templateId, name, status;
-  final String? executionId, note;
-  final int version, revision, resultRevision;
-  final DateTime date, createdAt;
-  final DateTime? archivedAt;
-  final int archiveRevision;
-  final String? deleteBlockReason;
-  bool get archived => archivedAt != null;
-  String? get deletionExplanation =>
-      executionId != null ||
-          resultRevision > 0 ||
-          deleteBlockReason == 'results'
-      ? 'Tiene una ejecución o resultados. Puedes archivarla.'
-      : switch (deleteBlockReason) {
-          'garmin' => 'Garmin no tiene la retirada confirmada o conserva operaciones pendientes. Puedes archivarla.',
-          'references' => 'Conserva conversaciones, vídeos u otras referencias. Puedes archivarla.',
-          null => status == 'cancelled' ? null : 'Retira primero la pauta.',
-          _ => 'Actualiza la planificación antes de continuar.',
-        };
-  String get statusLabel => switch (status) {
-    'planned' => 'Pendiente',
-    'in_progress' => 'En curso',
-    'completed' => 'Completada',
-    'abandoned' => 'Abandonada',
-    'skipped' => 'Omitida',
-    'cancelled' => 'Retirada',
-    _ => 'Estado desconocido',
-  };
-}
-
-abstract class TrainerWorkoutRepository {
-  Future<List<WorkoutTemplate>> warmups() async => [];
-  Future<List<WorkoutTemplate>> privateWarmups() async => [];
-  Future<List<TrainerWorkout>> workouts({
-    TrainerWorkout? before,
-    String query = '',
-    bool? running,
-    String? format,
-  });
-  Future<WorkoutTemplate?> template(String id);
-  Future<List<WorkoutEditorExercise>> exercises({
-    Set<String> retainedIds = const {},
-  });
-  Future<String> save(
-    String operationId,
-    CreatePersonalWorkoutInput input, {
-    String? previousId,
-  });
-  Future<void> assign({
-    required String id,
-    required String relationId,
-    required String templateId,
-    required DateTime date,
-    String? note,
-  });
-  Future<List<TrainerAssignment>> assignments(
-    String clientId, {
-    TrainerAssignment? before,
-    TrainerAssignmentVisibility visibility = TrainerAssignmentVisibility.all,
-  });
-  Future<WorkoutJson?> result(String assignmentId);
-  Future<void> cancel(String assignmentId);
-  Future<void> changeLifecycle({
-    required String operationId,
-    required TrainerAssignment assignment,
-    required TrainerAssignmentLifecycleAction action,
-  });
-}
+export 'domain/trainer_assignment.dart';
+import 'application/trainer_workout_repository.dart';
+export 'application/trainer_workout_repository.dart';
 
 class SupabaseTrainerWorkoutRepository implements TrainerWorkoutRepository {
   const SupabaseTrainerWorkoutRepository(this.client, this.userId);
@@ -198,7 +60,7 @@ class SupabaseTrainerWorkoutRepository implements TrainerWorkoutRepository {
 
   Future<dynamic> _rpc(String name, WorkoutJson params) async {
     _identity();
-    final value = await authenticatedTrainerRpc(
+    final value = await repositoryTrainerRpc(
       client,
       userId,
       name,
@@ -404,36 +266,4 @@ class SupabaseTrainerWorkoutRepository implements TrainerWorkoutRepository {
       'p_action': action.name,
     });
   }
-}
-
-/// Solo consulta pautas del alumno accesibles mediante el contrato profesional.
-Future<ReviewHistoryPage> loadTrainerComparisonPage(
-  TrainerWorkoutRepository repository,
-  WorkoutJson current,
-  Object? cursor,
-) async {
-  final clientId = current['user_id'] as String?;
-  if (clientId == null) throw StateError('Falta la identidad del alumno.');
-  final rows = await repository.assignments(
-    clientId,
-    before: cursor as TrainerAssignment?,
-  );
-  final snapshot = reviewSessionFromJson(current);
-  final sessions = <ReviewSession>[];
-  for (final assignment in rows) {
-    if (assignment.templateId != snapshot.templateId ||
-        assignment.version != snapshot.version ||
-        assignment.executionId == snapshot.id ||
-        !['completed', 'abandoned'].contains(assignment.status)) {
-      continue;
-    }
-    final result = await repository.result(assignment.id);
-    if (result == null || result['user_id'] != clientId) continue;
-    final session = reviewSessionFromJson(result);
-    if (snapshot.canCompare(session)) sessions.add(session);
-  }
-  return ReviewHistoryPage(
-    sessions,
-    nextCursor: rows.length == 50 ? rows.last : null,
-  );
 }

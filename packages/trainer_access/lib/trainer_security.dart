@@ -1,18 +1,8 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'authenticated_rpc.dart';
-
-class TrainerTotpSetup {
-  const TrainerTotpSetup(this.id, this.qr, this.secret);
-  final String id, qr, secret;
-}
-
-abstract class TrainerSecurity {
-  Future<bool> assured();
-  Future<List<String>> factors();
-  Future<TrainerTotpSetup> enroll();
-  Future<void> verify(String factor, String code);
-}
+import 'application/trainer_security.dart';
+export 'application/trainer_security.dart';
 
 class SupabaseTrainerSecurity implements TrainerSecurity {
   const SupabaseTrainerSecurity(this.client, this.userId);

@@ -1,21 +1,11 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:trainer_access/authenticated_rpc.dart';
+import 'package:trainer_access/repository_rpc.dart';
 import 'package:workout_core/professional_assessment.dart';
 import 'package:workout_core/professional_assessment_codec.dart';
 import 'package:workout_core/professional_opposition_goal.dart';
 
-abstract class TrainerClientGoalsRepository {
-  /// Un adaptador reconstruido para la misma cuenta no invalida un envío incierto.
-  Object get scope => this;
-  Future<ProfessionalOppositionGoal> get(String clientId);
-  Future<List<ProfessionalAssessmentTest>> protocols();
-  Future<int> save(
-    String operationId,
-    String clientId,
-    int expectedRevision,
-    ProfessionalOppositionGoalDraft draft,
-  );
-}
+import 'application/trainer_client_goals_repository.dart';
+export 'application/trainer_client_goals_repository.dart';
 
 class SupabaseTrainerClientGoalsRepository
     implements TrainerClientGoalsRepository {
@@ -29,7 +19,7 @@ class SupabaseTrainerClientGoalsRepository
     if (client.auth.currentUser?.id != userId) {
       throw StateError('La cuenta ha cambiado.');
     }
-    final result = await authenticatedTrainerRpc(
+    final result = await repositoryTrainerRpc(
       client,
       userId,
       name,

@@ -11,7 +11,6 @@ import 'package:http/testing.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:workout_core/exercise_draft.dart';
 import 'package:workout_core/exercise_image.dart';
-import 'package:workout_editor_ui/exercise_image_draft.dart';
 
 const owner = '10000000-0000-4000-8000-000000000001';
 const operation = '20000000-0000-4000-8000-000000000001';

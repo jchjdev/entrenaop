@@ -1,15 +1,14 @@
 import 'dart:math' as math;
 
 import 'package:entrenaop/core/presentation/running_pace_label.dart';
-import 'package:entrenaop/features/physical_assessment/data/fas_periodic_reference_asset.dart';
-import 'package:entrenaop/features/physical_assessment/data/repositories/builtin_assessment_reference_repository.dart';
-import 'package:entrenaop/features/physical_assessment/data/repositories/fas_periodic_assessment_repository.dart';
+import 'package:entrenaop/features/physical_assessment/domain/repositories/builtin_assessment_reference_repository.dart';
+import 'package:entrenaop/features/physical_assessment/domain/repositories/fas_periodic_assessment_repository.dart';
 import 'package:entrenaop/features/physical_assessment/domain/catalogs/fas_periodic_2027_reference.dart';
 import 'package:entrenaop/features/physical_assessment/domain/entities/physical_assessment.dart';
 import 'package:entrenaop/features/physical_assessment/domain/services/fas_air_level_targets.dart';
 import 'package:entrenaop/features/physical_assessment/presentation/utils/mark_input_parser.dart';
 import 'package:entrenaop/features/physical_assessment/presentation/utils/seconds_input_formatter.dart';
-import 'package:entrenaop/features/profile/data/profile_birth_date_repository.dart';
+import 'package:entrenaop/features/profile/domain/profile_birth_date_repository.dart';
 import 'package:entrenaop/features/profile/domain/age_on_date.dart';
 import 'package:entrenaop/features/profile/presentation/choose_birth_date.dart';
 import 'package:entrenaop/features/workouts/presentation/widgets/duration_input_formatter.dart';
@@ -17,7 +16,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../domain/repositories/assessment_save_failure.dart';
 
 enum _MarkPreset { minimum, maximum }
 
@@ -26,6 +26,7 @@ enum FasGuestAccountAction { save, history }
 class FasPeriodicCalculatorPage extends StatefulWidget {
   const FasPeriodicCalculatorPage({
     super.key,
+    required this.loadLegacyReference,
     required ProfileBirthDateRepository birthDateRepository,
     required FasPeriodicAssessmentRepository repository,
     this.reference,
@@ -37,6 +38,7 @@ class FasPeriodicCalculatorPage extends StatefulWidget {
 
   const FasPeriodicCalculatorPage.guest({
     super.key,
+    required this.loadLegacyReference,
     this.reference,
     required void Function(BuildContext, FasGuestAccountAction) onGuestAction,
   }) : birthDateRepository = null,
@@ -49,6 +51,7 @@ class FasPeriodicCalculatorPage extends StatefulWidget {
   final FasPeriodicAssessmentRepository? repository;
   final void Function(BuildContext, FasGuestAccountAction)? onGuestAction;
   final FasPeriodic2027Reference? reference;
+  final Future<FasPeriodic2027Reference> Function() loadLegacyReference;
   final BuiltinAssessmentReferenceRepository? references;
   final DateTime? today;
 
@@ -136,7 +139,7 @@ class _FasPeriodicCalculatorPageState extends State<FasPeriodicCalculatorPage> {
   Future<FasPeriodic2027Reference> _loadReference() async {
     if (widget.reference != null) return widget.reference!;
     final repository = widget.references;
-    if (repository == null) return loadFasPeriodicReferenceAsset();
+    if (repository == null) return widget.loadLegacyReference();
     return (await repository.load(programId: 'fas_periodic_assessment'))
         .asFas();
   }
@@ -374,12 +377,8 @@ class _FasPeriodicCalculatorPageState extends State<FasPeriodicCalculatorPage> {
       );
     } catch (error) {
       if (!mounted) return;
-      final indeterminate =
-          error is PostgrestException &&
-          error.details == 'fas_score_indeterminate';
-      final changed =
-          error is PostgrestException &&
-          error.details == 'builtin_reference_changed';
+      final indeterminate = error == AssessmentSaveFailure.indeterminateScore;
+      final changed = error == AssessmentSaveFailure.referenceChanged;
       if (changed) setState(() => _referenceChanged = true);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

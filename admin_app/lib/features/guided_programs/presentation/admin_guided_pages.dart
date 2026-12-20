@@ -2,7 +2,7 @@ import 'package:workout_editor_ui/workout_editor_work.dart';
 import 'package:workout_editor_ui/guided_program_editor_page.dart';
 import 'package:workout_editor_ui/guided_program_editor_adapter.dart';
 
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:trainer_access/repository_failure.dart';
 
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/material.dart';
@@ -15,7 +15,7 @@ import '../../../core/catalog_search.dart';
 import 'package:go_router/go_router.dart';
 import 'package:workout_core/guided_program.dart';
 
-import '../../workouts/data/admin_workout_repository.dart';
+import '../../workouts/application/admin_workout_repository.dart';
 import '../../workouts/presentation/admin_session_library_status.dart';
 import '../domain/admin_guided_repository.dart';
 import '../domain/admin_guided_work.dart';
@@ -25,8 +25,8 @@ import '../../editorial_covers/presentation/program_cover_editor.dart';
 import 'guided_category_editor.dart';
 import 'admin_guided_program_card.dart';
 import 'guided_session_workspace.dart';
-import '../../exercises/data/admin_exercise_repository.dart';
-import '../../exercises/data/admin_exercise_video_repository.dart';
+import '../../exercises/application/admin_exercise_repository.dart';
+import '../../exercises/application/admin_exercise_video_repository.dart';
 
 class AdminGuidedCatalogPage extends StatefulWidget {
   const AdminGuidedCatalogPage({
@@ -634,9 +634,13 @@ class _AdminProgramAdapter extends GuidedProgramEditorAdapter {
       AdminSessionLibraryStatus(session: session);
   @override
   bool definitiveError(Object error) =>
-      error is PostgrestException &&
-      ['22023', '23503', '42501'].contains(error.code);
+      error is RepositoryFailure &&
+      [
+        RepositoryFailureKind.invalidInput,
+        RepositoryFailureKind.missingReference,
+        RepositoryFailureKind.forbidden,
+      ].contains(error.kind);
   @override
   String? visibilityError(Object error) =>
-      error is PostgrestException ? error.message : null;
+      error is RepositoryFailure ? error.message : null;
 }

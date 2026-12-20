@@ -1,11 +1,15 @@
 import 'package:entrenaop/features/preparation_goal/domain/entities/running_test_result.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-class RunningTestRepository {
-  const RunningTestRepository(this.client);
+import '../../domain/repositories/running_test_repository.dart';
+export '../../domain/repositories/running_test_repository.dart';
+
+class SupabaseRunningTestRepository implements RunningTestRepository {
+  const SupabaseRunningTestRepository(this.client);
 
   final SupabaseClient client;
 
+  @override
   Future<List<RunningTestResult>> history(String goalId) async {
     final rows = await client
         .from('preparation_running_tests')
@@ -33,6 +37,7 @@ class RunningTestRepository {
         .toList(growable: false);
   }
 
+  @override
   Future<void> save(String goalId, RunningTestResult result) async {
     final error = result.validate();
     if (error != null) throw ArgumentError(error);

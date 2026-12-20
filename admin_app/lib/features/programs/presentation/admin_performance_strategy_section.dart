@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:entrenaop_admin/features/programs/data/admin_program_repository.dart';
+import 'package:entrenaop_admin/features/programs/application/admin_program_repository.dart';
 import 'package:workout_core/strength_exercise_catalog.dart';
 
 class AdminPerformanceStrategySection extends StatefulWidget {

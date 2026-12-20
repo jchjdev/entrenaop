@@ -4,9 +4,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:trainer_access/contact/domain.dart';
-import 'package:trainer_access/trainer_messages.dart';
-import 'package:trainer_access/trainer_notifications.dart';
-import 'package:trainer_access/trainer_security.dart';
+import 'package:trainer_access/application/trainer_messages.dart';
+import 'package:trainer_access/application/trainer_notifications.dart';
+import 'package:trainer_access/application/trainer_security.dart';
 import 'package:workout_editor_ui/exercise_video_source.dart';
 
 import '../domain/coach_workspace_repository.dart';

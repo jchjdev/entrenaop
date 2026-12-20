@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/application/trainer_access.dart';
+import 'package:trainer_access/trainer_access.dart' show trainerError;
 
 class ClientRelationHistory extends StatefulWidget {
   const ClientRelationHistory({

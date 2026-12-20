@@ -1,4 +1,4 @@
-import 'package:entrenaop/features/physical_assessment/data/repositories/fas_periodic_assessment_repository.dart';
+import 'package:entrenaop/features/physical_assessment/domain/repositories/fas_periodic_assessment_repository.dart';
 import 'package:entrenaop/features/physical_assessment/domain/entities/physical_assessment.dart';
 import 'package:entrenaop/features/physical_assessment/domain/repositories/physical_assessment_repository.dart';
 import 'package:entrenaop/features/preparation_goal/domain/entities/preparation_goal.dart';

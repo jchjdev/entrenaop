@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:trainer_access/trainer_appointments.dart';
+import 'package:trainer_access/application/trainer_appointments.dart';
 
 import 'trainer_month_calendar.dart';
 

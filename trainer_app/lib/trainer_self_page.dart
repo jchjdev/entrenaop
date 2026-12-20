@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/trainer_access.dart' show trainerError;
 
 /// La URL pública es estable; solo la respuesta confirmada abre la ficha propia.
 class TrainerSelfPage extends StatefulWidget {

@@ -1,7 +1,7 @@
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:trainer_access/trainer_access.dart';
-import 'package:trainer_access/trainer_appointments.dart';
+import 'package:trainer_access/application/trainer_access.dart';
+import 'package:trainer_access/application/trainer_appointments.dart';
 import 'package:uuid/uuid.dart';
 
 import 'trainer_agenda_client_picker.dart';

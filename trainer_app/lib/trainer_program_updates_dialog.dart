@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/trainer_access.dart' show trainerError;
 import 'package:workout_editor_ui/guided_program_work.dart';
 
-import 'trainer_program_repository.dart';
+import 'application/trainer_program_repository.dart';
 
 class TrainerProgramUpdatesDialog extends StatefulWidget {
   const TrainerProgramUpdatesDialog({

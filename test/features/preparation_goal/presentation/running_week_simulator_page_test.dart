@@ -18,7 +18,7 @@ void main() {
     goalId: 'goal-1',
     loadRunningTests: loadTests ?? (_) async => tests,
     loadPreferences: () async => preferences,
-    draft: Future.value(draft),
+    loadDraft: () async => draft,
   );
 
   testWidgets('sin historial ni marca explica por qué no propone semana', (

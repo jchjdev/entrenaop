@@ -233,6 +233,11 @@ ese nombre de arranque no autoriza publicar una rama adicional.
   contratos y los adaptadores de datos los implementan, con las dependencias
   inyectadas en la composición. No añadir capas, interfaces o casos de uso que
   no aporten valor solo para cumplir una plantilla.
+- Conservar la independencia de las tres aplicaciones. Compartir reglas,
+  contratos y componentes cuando su semántica sea común, mediante los paquetes
+  existentes. La comprobación `test/architecture/domain_dependencies_test.dart`
+  revisa también las dependencias transitivas del dominio y las conexiones
+  directas de las pantallas a infraestructura.
 - `Equatable`, repositorios abstractos y casos de uso con `call()` se mantienen
   donde aporten coherencia, pero no son dogmas.
 - Validar en Flutter para la experiencia de usuario y en PostgreSQL para la

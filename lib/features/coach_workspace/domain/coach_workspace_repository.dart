@@ -1,7 +1,7 @@
-import 'package:trainer_access/trainer_calendar.dart';
-import 'package:trainer_access/trainer_access.dart';
-import 'package:trainer_access/trainer_messages.dart';
-import 'package:trainer_access/trainer_technique_inbox.dart';
+import 'package:trainer_access/application/trainer_calendar.dart';
+import 'package:trainer_access/application/trainer_access.dart';
+import 'package:trainer_access/application/trainer_messages.dart';
+import 'package:trainer_access/application/trainer_technique_inbox.dart';
 import 'package:workout_core/professional_opposition_goal.dart';
 import 'package:workout_core/workout_template.dart';
 

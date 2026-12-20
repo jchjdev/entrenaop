@@ -1,9 +1,11 @@
-import 'package:entrenaop/features/preparation_goal/data/initial_week_draft_catalog.dart';
+import 'package:entrenaop/features/preparation_goal/application/initial_week_draft.dart';
 import 'package:flutter/material.dart';
 
 /// Vista de contenido deportivo en revisión; no prescribe ni agenda sesiones.
 class RunningWeekPrototypeCard extends StatefulWidget {
-  const RunningWeekPrototypeCard({super.key});
+  const RunningWeekPrototypeCard({super.key, required this.loadDraft});
+
+  final Future<InitialWeekDraft> Function() loadDraft;
 
   @override
   State<RunningWeekPrototypeCard> createState() =>
@@ -11,7 +13,7 @@ class RunningWeekPrototypeCard extends StatefulWidget {
 }
 
 class _RunningWeekPrototypeCardState extends State<RunningWeekPrototypeCard> {
-  late final Future<InitialWeekDraft> _draft = InitialWeekDraftCatalog.load();
+  late final Future<InitialWeekDraft> _draft = widget.loadDraft();
 
   @override
   Widget build(BuildContext context) {

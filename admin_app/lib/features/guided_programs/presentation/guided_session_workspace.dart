@@ -7,10 +7,10 @@ import 'package:flutter/material.dart';
 import 'package:workout_core/workout_template.dart';
 import 'package:workout_core/exercise_catalog_preferences.dart';
 
-import '../../workouts/data/admin_workout_repository.dart';
+import '../../workouts/application/admin_workout_repository.dart';
 import '../../workouts/presentation/admin_workout_editor_page.dart';
-import '../../exercises/data/admin_exercise_repository.dart';
-import '../../exercises/data/admin_exercise_video_repository.dart';
+import '../../exercises/application/admin_exercise_repository.dart';
+import '../../exercises/application/admin_exercise_video_repository.dart';
 
 /// Mantiene el programa montado y abre directamente el creador compartido.
 /// El guard local protege el panel sin reemplazar el guard de la página padre.

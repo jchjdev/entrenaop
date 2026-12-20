@@ -2,11 +2,11 @@ import 'trainer_message_inbox_scope.dart';
 import 'trainer_guide_steps.dart';
 import 'trainer_follow_up_repository.dart';
 import 'trainer_follow_up_scope.dart';
-import 'trainer_operations_repository.dart' show TrainerReviewItem;
+import 'application/trainer_operations_repository.dart' show TrainerReviewItem;
 
 import 'dart:async';
 
-import 'package:trainer_access/trainer_messages.dart';
+import 'package:trainer_access/application/trainer_messages.dart';
 import 'package:trainer_access/trainer_technique_inbox.dart';
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/material.dart';

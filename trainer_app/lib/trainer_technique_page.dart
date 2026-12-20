@@ -5,8 +5,8 @@ import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:workout_editor_ui/exercise_video_preview.dart';
 
-import 'trainer_media_repository.dart';
-import 'trainer_workout_repository.dart' show trainerOperationId;
+import 'application/trainer_media_repository.dart';
+import 'application/trainer_workout_repository.dart' show trainerOperationId;
 import 'trainer_follow_up_scope.dart';
 
 class TrainerTechniquePage extends StatefulWidget {

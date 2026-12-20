@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:trainer_access/contact/domain.dart';
 import 'package:trainer_access/contact/presentation.dart';
-import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/application/trainer_access.dart';
 
 import 'trainer_client_directories.dart';
 import 'trainer_message_inbox_scope.dart';

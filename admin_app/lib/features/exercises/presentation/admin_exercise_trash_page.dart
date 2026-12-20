@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:workout_editor_ui/guided_program_work.dart';
 
 import '../../../core/admin_shell.dart';
-import '../data/admin_exercise_trash_repository.dart';
+import '../application/admin_exercise_trash_repository.dart';
 
 class AdminExerciseTrashPage extends StatelessWidget {
   const AdminExerciseTrashPage({

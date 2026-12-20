@@ -1,3 +1,4 @@
+import 'package:entrenaop/features/physical_assessment/data/fas_periodic_reference_asset.dart';
 // Entrada local para filmación: widgets de producto y datos solo en memoria.
 // No inicializa Supabase, notificaciones, compras ni cuentas reales.
 import 'package:entrenaop/core/navigation/app_shell.dart';
@@ -152,6 +153,7 @@ class AthleteDemoState extends State<AthleteDemo> {
       GoRoute(
         path: '/assessment/fas-calculator',
         builder: (_, _) => FasPeriodicCalculatorPage(
+          loadLegacyReference: loadFasPeriodicReferenceAsset,
           birthDateRepository: birthDate,
           repository: fasResults,
           reference: fasReference,

@@ -4,8 +4,8 @@ import 'package:workout_editor_ui/workout_editor_work.dart';
 
 import '../../operations/presentation/admin_dashboard_page.dart';
 
-import 'package:entrenaop_admin/features/programs/data/admin_program_repository.dart';
-import 'package:entrenaop_admin/features/workouts/data/admin_workout_repository.dart';
+import 'package:entrenaop_admin/features/programs/application/admin_program_repository.dart';
+import 'package:entrenaop_admin/features/workouts/application/admin_workout_repository.dart';
 import 'package:go_router/go_router.dart';
 import 'package:entrenaop_admin/core/catalog_search.dart';
 import 'package:flutter/material.dart';

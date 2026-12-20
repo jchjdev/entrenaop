@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:workout_core/performance_time.dart';
 import 'package:workout_editor_ui/duration_input_formatter.dart';
 
-import '../data/admin_builtin_assessment_authoring_repository.dart';
+import '../application/admin_builtin_assessment_authoring_repository.dart';
 
 String builtinMark(int mark, String unit, String testId) {
   if (unit == 'repetitions') return '$mark repeticiones';

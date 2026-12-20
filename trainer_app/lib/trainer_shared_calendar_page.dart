@@ -1,7 +1,8 @@
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:trainer_access/trainer_access.dart';
-import 'package:trainer_access/trainer_calendar.dart';
+import 'package:trainer_access/application/trainer_access.dart';
+import 'package:trainer_access/trainer_access.dart' show trainerError;
+import 'package:trainer_access/application/trainer_calendar.dart';
 import 'package:workout_core/workout_template_model.dart';
 import 'package:workout_editor_ui/workout_template_content.dart';
 

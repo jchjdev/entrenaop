@@ -1,7 +1,7 @@
 import 'package:workout_editor_ui/workout_editor_work.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:entrenaop_admin/features/programs/data/admin_program_repository.dart';
-import 'package:entrenaop_admin/features/workouts/data/admin_workout_repository.dart';
+import 'package:trainer_access/repository_failure.dart';
+import 'package:entrenaop_admin/features/programs/application/admin_program_repository.dart';
+import 'package:entrenaop_admin/features/workouts/application/admin_workout_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:workout_core/workout_template.dart';
@@ -9,8 +9,8 @@ import 'package:workout_core/exercise_catalog_preferences.dart';
 import 'package:workout_editor_ui/workout_editor_exercise.dart';
 import 'package:workout_editor_ui/workout_editor_page.dart';
 
-import '../../exercises/data/admin_exercise_repository.dart';
-import '../../exercises/data/admin_exercise_video_repository.dart';
+import '../../exercises/application/admin_exercise_repository.dart';
+import '../../exercises/application/admin_exercise_video_repository.dart';
 import '../../exercises/presentation/admin_exercise_dialog.dart';
 
 /// Adaptador de autoría oficial. El creador común no conoce estos permisos,
@@ -255,5 +255,9 @@ class _AdminWorkBinding extends WorkoutEditorWorkBinding {
   Future<void> acknowledge(String resultId) => onSaved(resultId);
   @override
   bool definitiveError(Object error) =>
-      error is PostgrestException && ['22023', '23503'].contains(error.code);
+      error is RepositoryFailure &&
+      [
+        RepositoryFailureKind.invalidInput,
+        RepositoryFailureKind.missingReference,
+      ].contains(error.kind);
 }

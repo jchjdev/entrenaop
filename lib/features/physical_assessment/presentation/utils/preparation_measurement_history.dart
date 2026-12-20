@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:entrenaop/features/physical_assessment/data/repositories/fas_periodic_assessment_repository.dart';
+import 'package:entrenaop/features/physical_assessment/domain/repositories/fas_periodic_assessment_repository.dart';
 import 'package:entrenaop/features/physical_assessment/domain/catalogs/fas_periodic_2027_reference.dart';
 import 'package:entrenaop/features/physical_assessment/domain/entities/measurement_history.dart';
 import 'package:entrenaop/features/physical_assessment/domain/entities/physical_assessment.dart';

@@ -58,7 +58,7 @@ void main() {
       email: 'javier@example.com',
       password: 'fixture',
     );
-    final repository = ProfileNameRepository(client);
+    final repository = SupabaseProfileNameRepository(client);
     await expectLater(repository.save(owner, '  '), throwsFormatException);
     await expectLater(repository.save('other', 'Javier'), throwsStateError);
     expect(requests, isEmpty);

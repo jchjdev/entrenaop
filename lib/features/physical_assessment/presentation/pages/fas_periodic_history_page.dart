@@ -1,5 +1,6 @@
-import 'package:entrenaop/features/physical_assessment/data/repositories/builtin_assessment_reference_repository.dart';
-import 'package:entrenaop/features/physical_assessment/data/repositories/fas_periodic_assessment_repository.dart';
+import 'package:entrenaop/features/physical_assessment/application/fas_history_references.dart';
+import 'package:entrenaop/features/physical_assessment/domain/repositories/builtin_assessment_reference_repository.dart';
+import 'package:entrenaop/features/physical_assessment/domain/repositories/fas_periodic_assessment_repository.dart';
 import 'package:entrenaop/features/physical_assessment/domain/catalogs/fas_periodic_2027_reference.dart';
 import 'package:entrenaop/features/physical_assessment/domain/services/fas_periodic_score_calculator.dart';
 import 'package:entrenaop/features/physical_assessment/domain/entities/physical_assessment.dart';
@@ -9,6 +10,7 @@ import 'package:intl/intl.dart';
 class FasPeriodicHistoryPage extends StatefulWidget {
   const FasPeriodicHistoryPage({
     super.key,
+    required this.loadLegacyReference,
     required this.repository,
     this.reference,
     this.references,
@@ -16,6 +18,7 @@ class FasPeriodicHistoryPage extends StatefulWidget {
 
   final FasPeriodicAssessmentRepository repository;
   final FasPeriodic2027Reference? reference;
+  final Future<FasPeriodic2027Reference> Function() loadLegacyReference;
   final BuiltinAssessmentReferenceRepository? references;
 
   @override
@@ -38,6 +41,7 @@ class _FasPeriodicHistoryPageState extends State<FasPeriodicHistoryPage> {
     return _HistoryData(
       entries: entries,
       references: await loadFasHistoryReferences(
+        loadLegacyReference: widget.loadLegacyReference,
         versions: entries
             .where((e) => !e.marks.every((m) => m.points != null))
             .map((e) => e.scoringVersion),

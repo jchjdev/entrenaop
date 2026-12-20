@@ -1,8 +1,9 @@
 import 'package:trainer_access/trainer_invitation_link.dart';
 import 'package:flutter/material.dart';
 import 'package:entrena_ui/entrena_ui.dart';
-import 'package:trainer_access/trainer_access.dart';
-import 'package:trainer_access/trainer_calendar.dart';
+import 'package:trainer_access/application/trainer_access.dart';
+import 'package:trainer_access/trainer_access.dart' show trainerError;
+import 'package:trainer_access/application/trainer_calendar.dart';
 import 'package:trainer_access/trainer_followup_codec.dart';
 import 'package:go_router/go_router.dart';
 import 'package:workout_core/professional_assessment.dart';

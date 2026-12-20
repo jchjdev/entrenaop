@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:workout_editor_ui/program_session_picker.dart';
 
-import '../../workouts/data/admin_workout_repository.dart';
+import '../../workouts/application/admin_workout_repository.dart';
 import '../../workouts/presentation/admin_session_library_status.dart';
 
 /// Conserva la entrada oficial para consumidores existentes del selector.

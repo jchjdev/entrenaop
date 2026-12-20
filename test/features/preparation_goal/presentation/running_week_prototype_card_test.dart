@@ -1,3 +1,4 @@
+import 'package:entrenaop/features/preparation_goal/data/initial_week_draft_catalog.dart';
 import 'package:entrenaop/features/preparation_goal/presentation/widgets/running_week_prototype_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,9 +8,13 @@ void main() {
     'la maqueta se distingue de sesiones reales y muestra el detalle',
     (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
+        MaterialApp(
           home: Scaffold(
-            body: SingleChildScrollView(child: RunningWeekPrototypeCard()),
+            body: SingleChildScrollView(
+              child: RunningWeekPrototypeCard(
+                loadDraft: InitialWeekDraftCatalog.load,
+              ),
+            ),
           ),
         ),
       );

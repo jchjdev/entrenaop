@@ -1,5 +1,14 @@
 # Registro de decisiones vigentes
 
+**ARCH-001 · Auditoría transversal · 20/12/2026.** Javier pide cerrar la
+revisión de Clean Architecture antes de añadir funcionalidades. Se confirma
+la reutilización de reglas, contratos y creadores comunes a las tres apps.
+Se separan las fronteras de persistencia y presentación localizadas en la
+auditoría, se protegen las dependencias directas y transitivas del dominio
+y se conserva el comportamiento y los contratos existentes. Las nuevas
+funcionalidades deberán superar las comprobaciones de arquitectura junto
+con las pruebas pertinentes. [Auditoría](audits/CLEAN_ARCHITECTURE_2026_12_20.md).
+
 **Contacto directo y espacio profesional móvil · 20/12/2026.** Javier pide
 invitar como alumno a un contacto aceptado desde la misma conversación, sin
 introducir su correo. La invitación se asocia a la cuenta del contacto y la

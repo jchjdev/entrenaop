@@ -2,17 +2,10 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:trainer_access/repository_rpc.dart';
 
-abstract class AdminOperationsRepository {
-  Future<List<Map<String, dynamic>>> history({String? kind, int? beforeId});
-  Future<Map<String, dynamic>?> event(int id);
-  Future<String> restore(int id, String requestId, {required bool useBefore});
-  Future<List<Map<String, dynamic>>> quality();
-  Future<Map<String, dynamic>> status();
-  Future<Map<String, dynamic>> diagnostics();
-  Future<Map<String, dynamic>> support(String userId);
-  Future<Map<String, dynamic>?> deployment();
-}
+import '../application/admin_operations_repository.dart';
+export '../application/admin_operations_repository.dart';
 
 class SupabaseAdminOperationsRepository implements AdminOperationsRepository {
   const SupabaseAdminOperationsRepository(this.client);
@@ -26,14 +19,16 @@ class SupabaseAdminOperationsRepository implements AdminOperationsRepository {
     String? kind,
     int? beforeId,
   }) async => _rows(
-    await client.rpc(
+    await repositoryRpc(
+      client,
       'admin_editorial_history',
       params: {'p_kind': kind, 'p_before_id': beforeId},
     ),
   );
   @override
   Future<Map<String, dynamic>?> event(int id) async {
-    final data = await client.rpc(
+    final data = await repositoryRpc(
+      client,
       'admin_editorial_event',
       params: {'p_event_id': id},
     );
@@ -45,7 +40,8 @@ class SupabaseAdminOperationsRepository implements AdminOperationsRepository {
     int id,
     String requestId, {
     required bool useBefore,
-  }) async => await client.rpc(
+  }) async => await repositoryRpc(
+    client,
     'restore_admin_editorial_event',
     params: {
       'p_event_id': id,
@@ -55,20 +51,23 @@ class SupabaseAdminOperationsRepository implements AdminOperationsRepository {
   ) as String;
   @override
   Future<List<Map<String, dynamic>>> quality() async =>
-      _rows(await client.rpc('admin_catalog_quality'));
+      _rows(await repositoryRpc(client, 'admin_catalog_quality'));
   @override
   Future<Map<String, dynamic>> status() async => Map<String, dynamic>.from(
-    await client.rpc('admin_operations_status') as Map,
+    await repositoryRpc(client, 'admin_operations_status') as Map,
   );
   @override
   Future<Map<String, dynamic>> diagnostics() async => Map<String, dynamic>.from(
-    await client.rpc('admin_recovery_diagnostics') as Map,
+    await repositoryRpc(client, 'admin_recovery_diagnostics') as Map,
   );
   @override
   Future<Map<String, dynamic>> support(String userId) async =>
       Map<String, dynamic>.from(
-        await client.rpc('admin_account_support', params: {'p_user_id': userId})
-            as Map,
+        await repositoryRpc(
+          client,
+          'admin_account_support',
+          params: {'p_user_id': userId},
+        ) as Map,
       );
   @override
   Future<Map<String, dynamic>?> deployment() async {

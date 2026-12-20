@@ -1,3 +1,5 @@
+import 'package:trainer_access/repository_failure.dart';
+
 import 'dart:convert';
 
 import 'package:entrenaop_trainer/trainer_calendar_date.dart';
@@ -6,7 +8,6 @@ import 'package:entrenaop_trainer/trainer_recurrence_page.dart';
 import 'package:entrenaop_trainer/trainer_recurrence_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'trainer_groups_flow_test.dart' show access, app, tap;
 import 'trainer_workout_flow_test.dart' show WorkoutFixture;
@@ -128,7 +129,10 @@ class RecurrenceFixture extends TrainerRecurrenceRepository {
       fingerprint: fingerprint,
     ));
     if (staleWithdraw) {
-      throw const PostgrestException(message: 'Ha cambiado', code: '40001');
+      throw const RepositoryFailure(
+        RepositoryFailureKind.conflict,
+        'Ha cambiado',
+      );
     }
     if (failWithdraw) throw StateError('Incierto');
     return 2;

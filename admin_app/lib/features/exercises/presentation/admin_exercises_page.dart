@@ -1,7 +1,7 @@
 import '../../../core/admin_guide_steps.dart';
 
 import 'package:entrena_ui/entrena_ui.dart';
-import 'package:entrenaop_admin/features/exercises/data/admin_exercise_repository.dart';
+import 'package:entrenaop_admin/features/exercises/application/admin_exercise_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:entrenaop_admin/core/catalog_search.dart';
@@ -17,8 +17,8 @@ import 'package:workout_editor_ui/manage_exercise_collection_dialog.dart';
 
 import '../../../core/admin_shell.dart';
 
-import '../data/admin_exercise_video_repository.dart';
-import '../data/admin_exercise_trash_repository.dart';
+import '../application/admin_exercise_video_repository.dart';
+import '../application/admin_exercise_trash_repository.dart';
 import 'admin_exercise_dialog.dart';
 
 class AdminExercisesPage extends StatefulWidget {

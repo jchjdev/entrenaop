@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:workout_editor_ui/catalog_search.dart';
 
-import 'trainer_workout_repository.dart';
+import 'application/trainer_workout_repository.dart';
 
 const trainerWorkoutFormats = {
   'straight_sets': 'Series convencionales',

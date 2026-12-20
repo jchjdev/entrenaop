@@ -5,10 +5,10 @@ import 'package:workout_editor_ui/professional_workout_result.dart';
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/trainer_access.dart' show trainerError;
 
-import 'trainer_workout_repository.dart';
-import 'trainer_operations_repository.dart';
+import 'application/trainer_workout_repository.dart';
+import 'application/trainer_operations_repository.dart';
 import 'trainer_operations_pages.dart';
 import 'trainer_review_navigation.dart';
 import 'trainer_calendar_date.dart';

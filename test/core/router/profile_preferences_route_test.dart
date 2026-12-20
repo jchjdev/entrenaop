@@ -39,7 +39,7 @@ void main() {
       sl.registerSingleton<TrainingContextRepository>(preferences);
       sl.registerSingleton<ProfileBirthDateRepository>(_BirthDate());
       sl.registerSingleton<ProfileNameRepository>(
-        ProfileNameRepository(_ClientWithoutSession()),
+        SupabaseProfileNameRepository(_ClientWithoutSession()),
       );
       sl.registerSingleton<ProAccessRepository>(ProAccessFixture(isPro: true));
       sl.registerFactory<DashboardCubit>(
@@ -111,7 +111,7 @@ void main() {
       sl.registerSingleton<PreparationGoalRepository>(_Goals());
       sl.registerSingleton<ProfileBirthDateRepository>(_BirthDate());
       sl.registerSingleton<ProfileNameRepository>(
-        ProfileNameRepository(_ClientWithoutSession()),
+        SupabaseProfileNameRepository(_ClientWithoutSession()),
       );
       addTearDown(sl.reset);
       final auth = _Auth();
@@ -210,7 +210,7 @@ void main() {
       sl.registerSingleton<PreparationGoalRepository>(_Goals());
       sl.registerSingleton<ProfileBirthDateRepository>(_BirthDate());
       sl.registerSingleton<ProfileNameRepository>(
-        ProfileNameRepository(_ClientWithoutSession()),
+        SupabaseProfileNameRepository(_ClientWithoutSession()),
       );
       sl.registerSingleton<TrainingContextRepository>(preferences);
       addTearDown(sl.reset);
@@ -256,7 +256,7 @@ void main() {
       sl.registerSingleton<PreparationGoalRepository>(_Goals());
       sl.registerSingleton<ProfileBirthDateRepository>(_BirthDate());
       sl.registerSingleton<ProfileNameRepository>(
-        ProfileNameRepository(_ClientWithoutSession()),
+        SupabaseProfileNameRepository(_ClientWithoutSession()),
       );
       addTearDown(sl.reset);
       final auth = _Auth();

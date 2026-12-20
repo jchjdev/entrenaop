@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../data/profile_name_repository.dart';
+import '../domain/profile_name_repository.dart';
 
 /// El borrador y su error permanecen abiertos hasta confirmar el guardado.
 Future<String?> editProfileName(

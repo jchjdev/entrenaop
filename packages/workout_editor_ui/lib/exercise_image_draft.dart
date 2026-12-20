@@ -2,20 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as image;
 import 'package:workout_core/exercise_image.dart';
 
+export 'package:workout_core/exercise_image.dart' show ExerciseFormSubmission;
+
 const exerciseImageMaxBytes = 500 * 1024;
-
-@immutable
-class ExerciseFormSubmission<T> {
-  const ExerciseFormSubmission({
-    required this.draft,
-    this.image,
-    this.removeExistingImage = false,
-  });
-
-  final T draft;
-  final ExerciseImageUpload? image;
-  final bool removeExistingImage;
-}
 
 Future<ExerciseImageUpload> optimizeExerciseImage(Uint8List source) async {
   final bytes = await compute(_encodeExerciseImage, source);

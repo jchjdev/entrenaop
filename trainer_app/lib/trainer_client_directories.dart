@@ -3,9 +3,10 @@ import 'trainer_message_inbox_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/application/trainer_access.dart';
+import 'package:trainer_access/trainer_access.dart' show trainerError;
 
-import 'trainer_client_workspace_repository.dart';
+import 'application/trainer_client_workspace_repository.dart';
 
 class TrainerClientConversationRoute extends StatefulWidget {
   const TrainerClientConversationRoute({

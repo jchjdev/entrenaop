@@ -1,4 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:trainer_access/repository_rpc.dart';
+import 'package:trainer_access/repository_failure.dart';
 import 'package:workout_core/guided_program.dart';
 import 'package:workout_core/guided_program_codec.dart';
 
@@ -34,7 +36,8 @@ class SupabaseAdminGuidedWorkRepository implements AdminGuidedWorkRepository {
           .toList();
   @override
   Future<GuidedWork?> load(String id) async {
-    final result = await client.rpc(
+    final result = await repositoryRpc(
+      client,
       'load_admin_guided_work',
       params: {'p_id': id},
     );
@@ -51,7 +54,8 @@ class SupabaseAdminGuidedWorkRepository implements AdminGuidedWorkRepository {
     try {
       return _decode(
         Map<String, dynamic>.from(
-          await client.rpc(
+          await repositoryRpc(
+            client,
             'save_admin_guided_work',
             params: {
               'p_id': work.id,
@@ -62,15 +66,18 @@ class SupabaseAdminGuidedWorkRepository implements AdminGuidedWorkRepository {
           ) as Map,
         ),
       );
-    } on PostgrestException catch (e) {
-      if (e.code == '40001') throw const GuidedWorkConflict();
+    } on RepositoryFailure catch (e) {
+      if (e.kind == RepositoryFailureKind.conflict) {
+        throw const GuidedWorkConflict();
+      }
       rethrow;
     }
   }
 
   @override
   Future<String> finalize(GuidedWork work, GuidedProgram program) async =>
-      (await client.rpc(
+      (await repositoryRpc(
+        client,
         'finalize_admin_guided_work',
         params: {
           'p_id': work.id,
@@ -82,7 +89,8 @@ class SupabaseAdminGuidedWorkRepository implements AdminGuidedWorkRepository {
       )) as String;
   @override
   Future<void> discard(GuidedWork work) async {
-    await client.rpc(
+    await repositoryRpc(
+      client,
       'discard_admin_guided_work',
       params: {'p_id': work.id, 'p_revision': work.revision},
     );

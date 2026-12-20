@@ -13,7 +13,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:entrena_ui/entrena_ui.dart';
-import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/application/trainer_access.dart';
+import 'package:trainer_access/trainer_access.dart' show trainerError;
 import 'package:trainer_access/profile_photo/presentation.dart';
 
 class TrainerClientsPage extends StatefulWidget {

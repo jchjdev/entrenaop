@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:workout_editor_ui/workout_editor_work.dart';
 
 import '../../guided_programs/domain/admin_guided_work.dart';
-import '../data/admin_operations_repository.dart';
+import '../application/admin_operations_repository.dart';
 
 class AdminDashboardPage extends StatefulWidget {
   const AdminDashboardPage({

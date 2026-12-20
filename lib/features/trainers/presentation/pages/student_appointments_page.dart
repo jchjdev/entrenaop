@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:entrenaop/core/presentation/app_dates.dart';
-import 'package:trainer_access/trainer_appointments.dart';
+import 'package:trainer_access/application/trainer_appointments.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class StudentAppointmentsPage extends StatefulWidget {

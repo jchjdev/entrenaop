@@ -1,6 +1,9 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../application/exercise_video_playback.dart';
+export '../../application/exercise_video_playback.dart';
+
 import 'exercise_video_controller_web.dart'
     if (dart.library.io) 'exercise_video_controller_io.dart'
     as platform;
@@ -55,10 +58,11 @@ class ExerciseVideoAuthorization {
   }
 }
 
-class ExerciseVideoPlayback {
-  const ExerciseVideoPlayback(this.client);
+class SupabaseExerciseVideoPlayback implements ExerciseVideoPlayback {
+  const SupabaseExerciseVideoPlayback(this.client);
   final SupabaseClient client;
 
+  @override
   Future<VideoPlayerController> createController(Uri reference) async {
     final owner = client.auth.currentUser?.id;
     if (owner == null) {

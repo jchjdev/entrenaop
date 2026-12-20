@@ -1,8 +1,8 @@
 import 'coach_workspace_repository.dart';
 
-import 'package:trainer_access/trainer_access.dart';
-import 'package:trainer_access/trainer_assignment_changes.dart';
-import 'package:trainer_access/trainer_appointments.dart';
+import 'package:trainer_access/application/trainer_access.dart';
+import 'package:trainer_access/application/trainer_assignment_changes.dart';
+import 'package:trainer_access/application/trainer_appointments.dart';
 import 'package:trainer_access/trainer_followup.dart';
 import 'package:trainer_access/trainer_followup_codec.dart';
 import 'package:workout_core/workout_template.dart';

@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:trainer_access/authenticated_rpc.dart';
+
+import 'domain/trainer_agenda_color_repository.dart';
 
 import 'trainer_month_calendar.dart';
 
 class TrainerAgendaColors extends ChangeNotifier {
-  TrainerAgendaColors(this._client, this._owner);
+  TrainerAgendaColors(this.repository);
 
-  final SupabaseClient _client;
-  final String _owner;
+  final TrainerAgendaColorRepository repository;
   Map<String, TrainerAgendaColor> _colors = const {};
   Future<void>? _refreshing;
   int _writes = 0;
@@ -21,27 +20,17 @@ class TrainerAgendaColors extends ChangeNotifier {
 
   Future<void> _read() async {
     final writes = _writes;
-    final response = await authenticatedTrainerRpc(
-      _client,
-      _owner,
-      'list_trainer_agenda_colors',
-    ) as Map;
+    final response = await repository.load();
     if (writes != _writes) return;
     final palette = TrainerAgendaColor.values.asNameMap();
     _colors = {
-      for (final entry in response.entries)
-        entry.key as String: ?palette[entry.value],
+      for (final entry in response.entries) entry.key: ?palette[entry.value],
     };
     notifyListeners();
   }
 
   Future<void> save(String clientId, TrainerAgendaColor? color) async {
-    await authenticatedTrainerRpc(
-      _client,
-      _owner,
-      'set_trainer_agenda_color',
-      params: {'p_client_id': clientId, 'p_color': color?.name},
-    );
+    await repository.save(clientId, color?.name);
     _writes++;
     if (color == null) {
       _colors = {..._colors}..remove(clientId);

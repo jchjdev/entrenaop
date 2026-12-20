@@ -9,8 +9,8 @@ import '../../../auth/domain/entities/user_entity.dart';
 import '../../../auth/presentation/bloc/auth_cubit.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
 import '../../../coach_workspace/presentation/coach_workspace_scope.dart';
-import '../../data/profile_birth_date_repository.dart';
-import '../../data/profile_name_repository.dart';
+import '../../domain/profile_birth_date_repository.dart';
+import '../../domain/profile_name_repository.dart';
 import '../profile_photo_control.dart';
 
 class ProfilePage extends StatelessWidget {

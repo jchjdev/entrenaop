@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:trainer_access/trainer_access.dart' show trainerError;
-import 'package:trainer_access/trainer_notifications.dart';
+import 'package:trainer_access/application/trainer_notifications.dart';
 
 import '../../notifications/push_notifications_scope.dart';
 

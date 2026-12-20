@@ -1,6 +1,6 @@
 import 'package:workout_core/guided_program.dart';
 
-import 'trainer_program_repository.dart';
+import 'application/trainer_program_repository.dart';
 
 /// Propuesta de presentación ya usada en el envío individual: una pasada,
 /// separando dos días civiles. No desarrolla semanas ni prescribe cargas.

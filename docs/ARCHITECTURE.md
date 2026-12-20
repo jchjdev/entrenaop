@@ -1552,18 +1552,16 @@ Los criterios son:
 - Las reglas críticas se probarán sin widgets ni red. Las integraciones se
   cubrirán con pruebas en sus fronteras.
 
-**Revisión de dependencias · 20/12/2026:** se confirma la vigencia de ARCH-001
-en el punto de guardado del 06/10 (`236f8b70`) y el trabajo posterior. Se añade
-una prueba de dependencias directas de las capas de dominio de deportista,
-ADMIN, Trainer y paquetes internos, incluidos los núcleos puros de entrenamiento
-y actividades. El criterio es impedir que el dominio importe la presentación,
-Flutter o los adaptadores de infraestructura. Se documenta el límite de esta
-comprobación: varias interfaces de repositorio antiguas conviven con sus
-adaptadores; algunas pantallas de ADMIN y Trainer tratan excepciones del SDK,
-y en el deportista la calculadora periódica FAS trata `PostgrestException` y la
-sección de vídeos de técnica construye su repositorio concreto. Estas fronteras
-requieren una revisión localizada y migración progresiva de los contratos sin
-alterar las reglas deportivas ni comerciales, con pruebas de cada recorrido.
+**Auditoría de dependencias · 20/12/2026:** se confirma la vigencia de ARCH-001
+en el punto de guardado del 06/10 (`236f8b70`) y el trabajo posterior. Se
+separan los contratos de los adaptadores en las tres aplicaciones, se retiran
+las conexiones directas a Supabase de las pantallas detectadas y se traducen
+los rechazos de persistencia en sus fronteras. Los contratos de edición
+compartidos que necesitaban ser puros se trasladan a `workout_core`. La prueba
+de arquitectura comprueba tanto dependencias directas como transitivas de
+dominio y la independencia entre aplicaciones. Se mantienen los contratos
+de servidor, las reglas deportivas, comerciales y los puntos de importación
+compatibles. [Auditoría y límites](audits/CLEAN_ARCHITECTURE_2026_12_20.md).
 
 La escalabilidad buscada consiste en poder añadir oposiciones, formatos de
 sesión, entrenadores, derechos comerciales y organizaciones sin reescribir el

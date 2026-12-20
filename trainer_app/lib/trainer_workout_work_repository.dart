@@ -1,7 +1,8 @@
 import 'dart:convert';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:trainer_access/authenticated_rpc.dart';
+import 'package:trainer_access/repository_rpc.dart';
+import 'package:trainer_access/repository_failure.dart';
 import 'package:workout_editor_ui/editor_work_checkpoint.dart';
 import 'package:workout_editor_ui/workout_editor_work.dart';
 
@@ -14,9 +15,9 @@ Map<String, dynamic> _snapshot(Map<String, dynamic> value) =>
 bool _sameJson(Map<String, dynamic> a, Map<String, dynamic> b) =>
     canonicalEditorState(a) == canonicalEditorState(b);
 
-bool _conflict(PostgrestException error) =>
-    error.code == '40001' ||
-    error.code == '22023' &&
+bool _conflict(RepositoryFailure error) =>
+    error.kind == RepositoryFailureKind.conflict ||
+    error.kind == RepositoryFailureKind.invalidInput &&
         error.message ==
             'El reintento no coincide con la petición de trabajo original.';
 
@@ -30,7 +31,7 @@ class SupabaseTrainerWorkoutWorkRepository
   final String userId;
 
   Future<dynamic> _rpc(String name, Map<String, dynamic> params) =>
-      authenticatedTrainerRpc(
+      repositoryTrainerRpc(
         client,
         userId,
         name,
@@ -87,7 +88,7 @@ class SupabaseTrainerWorkoutWorkRepository
   Future<T> _operation<T>(Future<T> Function() run) async {
     try {
       return await run();
-    } on PostgrestException catch (error) {
+    } on RepositoryFailure catch (error) {
       if (_conflict(error)) throw const WorkoutWorkConflict();
       rethrow;
     }

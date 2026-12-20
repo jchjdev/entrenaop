@@ -3,11 +3,7 @@ import 'package:workout_core/guided_program.dart';
 
 import 'program_session_catalog.dart';
 
-abstract interface class GuidedProgramCompositionRepository {
-  Future<List<GuidedWarmup>> warmups();
-  Future<List<GuidedProgramCategory>> categories();
-  Future<String> save(GuidedProgram program, {String? id});
-}
+export 'package:workout_core/guided_program_composition.dart';
 
 /// Las pantallas y permisos del contexto se inyectan; la composición es única.
 abstract class GuidedProgramEditorAdapter {

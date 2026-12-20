@@ -10,7 +10,7 @@ import 'package:entrenaop/core/theme/entrena_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
+import 'package:entrenaop/features/physical_assessment/domain/repositories/assessment_save_failure.dart';
 
 import '../../../helpers/builtin_assessment_fixtures.dart';
 
@@ -25,6 +25,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: FasPeriodicCalculatorPage(
+            loadLegacyReference: loadFasPeriodicReferenceAsset,
             birthDateRepository: profile,
             repository: _Repository(),
             reference: reference,
@@ -65,6 +66,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: FasPeriodicCalculatorPage(
+          loadLegacyReference: loadFasPeriodicReferenceAsset,
           birthDateRepository: profile,
           repository: _Repository(),
           reference: reference,
@@ -95,6 +97,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: FasPeriodicCalculatorPage.guest(
+          loadLegacyReference: loadFasPeriodicReferenceAsset,
           onGuestAction: (_, action) => actions.add(action),
           reference: reference,
         ),
@@ -320,6 +323,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: FasPeriodicCalculatorPage(
+          loadLegacyReference: loadFasPeriodicReferenceAsset,
           birthDateRepository: profile,
           repository: legacy,
           references: references,
@@ -366,6 +370,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: FasPeriodicCalculatorPage(
+          loadLegacyReference: loadFasPeriodicReferenceAsset,
           birthDateRepository: _BirthDateRepository(DateTime(2001, 1, 1)),
           repository: _Repository(),
           references: references,
@@ -376,11 +381,7 @@ void main() {
     await tester.pumpAndSettle();
     await _enterMarks(tester);
     references.current = next;
-    references.recordError = const PostgrestException(
-      message: 'Recarga antes de guardar.',
-      code: '22023',
-      details: 'builtin_reference_changed',
-    );
+    references.recordError = AssessmentSaveFailure.referenceChanged;
     await tester.tap(find.text('Guardar test'));
     await tester.pumpAndSettle();
     expect(find.text('Actualizar baremo'), findsOneWidget);
@@ -421,6 +422,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: FasPeriodicCalculatorPage(
+          loadLegacyReference: loadFasPeriodicReferenceAsset,
           birthDateRepository: profile,
           repository: _Repository(),
           reference: reference,
@@ -700,6 +702,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: FasPeriodicCalculatorPage(
+          loadLegacyReference: loadFasPeriodicReferenceAsset,
           birthDateRepository: _BirthDateRepository(DateTime(1981, 9, 24)),
           repository: _Repository(),
           reference: reference,
@@ -730,6 +733,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: FasPeriodicCalculatorPage(
+          loadLegacyReference: loadFasPeriodicReferenceAsset,
           birthDateRepository: _BirthDateRepository(DateTime(2001, 1, 1)),
           repository: _Repository(),
           reference: reference,
@@ -794,6 +798,7 @@ void main() {
               child: child!,
             ),
             home: FasPeriodicCalculatorPage(
+              loadLegacyReference: loadFasPeriodicReferenceAsset,
               birthDateRepository: _BirthDateRepository(DateTime(2001, 1, 1)),
               repository: _Repository(),
               reference: reference,
@@ -847,6 +852,7 @@ void main() {
       MaterialApp(
         theme: EntrenaTheme.dark,
         home: FasPeriodicCalculatorPage(
+          loadLegacyReference: loadFasPeriodicReferenceAsset,
           birthDateRepository: _BirthDateRepository(DateTime(2001, 1, 1)),
           repository: _Repository(),
           reference: reference,
@@ -911,6 +917,7 @@ void main() {
         GoRoute(
           path: '/calculator',
           builder: (_, _) => FasPeriodicCalculatorPage(
+            loadLegacyReference: loadFasPeriodicReferenceAsset,
             birthDateRepository: _BirthDateRepository(DateTime(2001, 1, 1)),
             repository: _Repository(),
             reference: reference,
@@ -951,6 +958,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: FasPeriodicCalculatorPage(
+          loadLegacyReference: loadFasPeriodicReferenceAsset,
           birthDateRepository: _BirthDateRepository(DateTime(2001, 1, 1)),
           repository: repository,
           reference: reference,
@@ -1037,6 +1045,7 @@ Future<void> _showCalculator(
   await tester.pumpWidget(
     MaterialApp(
       home: FasPeriodicCalculatorPage(
+        loadLegacyReference: loadFasPeriodicReferenceAsset,
         birthDateRepository: profile,
         repository: repository,
         reference: reference,

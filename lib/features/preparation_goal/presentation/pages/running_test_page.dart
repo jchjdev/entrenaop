@@ -1,5 +1,5 @@
 import 'package:workout_editor_ui/responsive_field_group.dart';
-import 'package:entrenaop/features/preparation_goal/data/repositories/running_test_repository.dart';
+import 'package:entrenaop/features/preparation_goal/domain/repositories/running_test_repository.dart';
 import 'package:entrenaop/core/navigation/workflow_exit_guard.dart';
 import 'package:entrenaop/features/preparation_goal/domain/entities/running_test_result.dart';
 import 'package:entrenaop/features/workouts/presentation/widgets/duration_input_formatter.dart';

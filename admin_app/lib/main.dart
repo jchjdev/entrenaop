@@ -184,7 +184,14 @@ class _AdminAppState extends State<AdminApp> {
       onSignOut: () => unawaited(client.auth.signOut()),
       authChanges: _authChanges,
       isAuthenticated: () => client.auth.currentSession != null,
-      loginBuilder: (_) => AdminLoginPage(client: client),
+      loginBuilder: (_) => AdminLoginPage(
+        signIn: (email, password) async {
+          await client.auth.signInWithPassword(
+            email: email,
+            password: password,
+          );
+        },
+      ),
       needsSecurity: () async {
         try {
           return (await security.status()).needsSetupOrChallenge;

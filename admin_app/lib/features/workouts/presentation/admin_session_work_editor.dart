@@ -4,9 +4,9 @@ import 'package:workout_editor_ui/editor_work_checkpoint.dart';
 import 'package:workout_core/workout_template.dart';
 import 'package:workout_core/exercise_catalog_preferences.dart';
 
-import '../data/admin_workout_repository.dart';
-import '../../exercises/data/admin_exercise_repository.dart';
-import '../../exercises/data/admin_exercise_video_repository.dart';
+import '../application/admin_workout_repository.dart';
+import '../../exercises/application/admin_exercise_repository.dart';
+import '../../exercises/application/admin_exercise_video_repository.dart';
 import 'admin_workout_editor_page.dart';
 
 /// Carga el trabajo antes de montar el editor; un fallo nunca abre un formulario vacío.

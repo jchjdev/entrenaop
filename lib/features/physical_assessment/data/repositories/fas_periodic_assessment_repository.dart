@@ -1,62 +1,16 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-class FasPeriodicAssessmentEntry {
-  const FasPeriodicAssessmentEntry({
-    required this.id,
-    required this.goalId,
-    required this.scoringVersion,
-    required this.completedAt,
-    required this.category,
-    required this.age,
-    required this.isPreEffectiveReference,
-    required this.marks,
-    this.revisionId,
-    this.scoringPolicy,
-  });
+import '../../domain/repositories/fas_periodic_assessment_repository.dart';
+import 'assessment_save_errors.dart';
+export '../../domain/repositories/fas_periodic_assessment_repository.dart';
 
-  final String id;
-  final String? revisionId;
-  final String? scoringPolicy;
-  final String? goalId;
-  final String scoringVersion;
-  final DateTime completedAt;
-  final String category;
-  final int age;
-  final bool isPreEffectiveReference;
-  final List<FasPeriodicAssessmentMark> marks;
-
-  bool get meetsAllMinimums => marks.every((mark) => mark.meetsMinimum);
-}
-
-class FasPeriodicAssessmentMark {
-  const FasPeriodicAssessmentMark({
-    required this.testId,
-    required this.testName,
-    required this.unit,
-    required this.value,
-    required this.threshold,
-    required this.meetsMinimum,
-    this.points,
-    this.scoredValue,
-    this.betterDirection,
-  });
-
-  final String testId;
-  final String testName;
-  final String unit;
-  final int value;
-  final int threshold;
-  final bool meetsMinimum;
-  final int? points;
-  final int? scoredValue;
-  final String? betterDirection;
-}
-
-class FasPeriodicAssessmentRepository {
-  const FasPeriodicAssessmentRepository(this._client);
+class SupabaseFasPeriodicAssessmentRepository
+    implements FasPeriodicAssessmentRepository {
+  const SupabaseFasPeriodicAssessmentRepository(this._client);
 
   final SupabaseClient _client;
 
+  @override
   Future<List<FasPeriodicAssessmentEntry>> history({String? goalId}) async {
     var query = _client.from('fas_periodic_results').select();
     if (goalId != null) {
@@ -127,6 +81,7 @@ class FasPeriodicAssessmentRepository {
     }).toList()..sort((a, b) => b.completedAt.compareTo(a.completedAt));
   }
 
+  @override
   Future<String> save({
     String? goalId,
     required String category,
@@ -134,19 +89,21 @@ class FasPeriodicAssessmentRepository {
     required Map<String, int> marks,
     DateTime? completedAt,
   }) async {
-    final id = await _client.rpc(
-      'record_fas_periodic_assessment',
-      params: {
-        'p_preparation_goal_id': goalId,
-        'p_category': category,
-        'p_age': age,
-        'p_marks': marks.entries
-            .map((mark) => {'test_id': mark.key, 'value': mark.value})
-            .toList(growable: false),
-        'p_completed_at': (completedAt ?? DateTime.now())
-            .toUtc()
-            .toIso8601String(),
-      },
+    final id = await mapAssessmentSaveErrors(
+      () => _client.rpc(
+        'record_fas_periodic_assessment',
+        params: {
+          'p_preparation_goal_id': goalId,
+          'p_category': category,
+          'p_age': age,
+          'p_marks': marks.entries
+              .map((mark) => {'test_id': mark.key, 'value': mark.value})
+              .toList(growable: false),
+          'p_completed_at': (completedAt ?? DateTime.now())
+              .toUtc()
+              .toIso8601String(),
+        },
+      ),
     );
     if (id is! String || id.isEmpty) {
       throw const FormatException('No se pudo guardar la evaluación.');
@@ -154,6 +111,7 @@ class FasPeriodicAssessmentRepository {
     return id;
   }
 
+  @override
   Future<void> linkRecentToGoal({
     required String assessmentId,
     required String goalId,
@@ -164,6 +122,7 @@ class FasPeriodicAssessmentRepository {
     );
   }
 
+  @override
   Future<bool> deleteIndependent(String assessmentId) async {
     final deleted = await _client.rpc(
       'delete_independent_fas_assessment',

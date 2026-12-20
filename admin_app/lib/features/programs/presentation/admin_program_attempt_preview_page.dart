@@ -1,5 +1,5 @@
 import 'package:entrena_ui/entrena_ui.dart';
-import 'package:entrenaop_admin/features/programs/data/admin_program_repository.dart';
+import 'package:entrenaop_admin/features/programs/application/admin_program_repository.dart';
 import 'package:entrenaop_admin/features/programs/presentation/admin_program_scoring_editor.dart';
 import 'package:workout_editor_ui/duration_input_formatter.dart';
 import 'package:workout_core/performance_time.dart';

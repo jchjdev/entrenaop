@@ -6,15 +6,16 @@ import 'trainer_catalog_search.dart';
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/repository_failure.dart';
+import 'package:trainer_access/application/trainer_access.dart';
+import 'package:trainer_access/trainer_access.dart' show trainerError;
 import 'package:workout_core/guided_program.dart';
 import 'package:workout_editor_ui/workout_template_content.dart';
 
-import 'trainer_groups_repository.dart';
-import 'trainer_program_repository.dart';
+import 'application/trainer_groups_repository.dart';
+import 'application/trainer_program_repository.dart';
 import 'trainer_program_date_plan.dart';
-import 'trainer_workout_repository.dart';
+import 'application/trainer_workout_repository.dart';
 
 class TrainerGroupsPage extends StatefulWidget {
   const TrainerGroupsPage({
@@ -746,7 +747,8 @@ class _TrainerBatchAssignmentDialogState
       if (mounted) setState(() => _receipt = receipt);
     } catch (e) {
       if (mounted) {
-        if (e is PostgrestException && e.code == '40001') {
+        if (e is RepositoryFailure &&
+            e.kind == RepositoryFailureKind.conflict) {
           setState(() {
             _operation = null;
             _request = null;

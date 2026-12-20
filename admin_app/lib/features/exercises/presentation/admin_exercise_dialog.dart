@@ -4,8 +4,8 @@ import 'package:workout_core/exercise_draft.dart';
 import 'package:workout_editor_ui/exercise_form.dart';
 import 'package:workout_editor_ui/exercise_image_draft.dart';
 
-import '../data/admin_exercise_repository.dart';
-import '../data/admin_exercise_video_repository.dart';
+import '../application/admin_exercise_repository.dart';
+import '../application/admin_exercise_video_repository.dart';
 import 'admin_exercise_video_field.dart';
 
 /// El catálogo y la sesión usan el mismo formulario y la misma operación oficial.

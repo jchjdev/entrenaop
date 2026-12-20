@@ -3,7 +3,7 @@ import '../domain/coach_workspace_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:trainer_access/authenticated_rpc.dart';
 import 'package:trainer_access/published_warmup_catalog.dart';
-import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/application/trainer_access.dart';
 import 'package:trainer_access/trainer_assignment_changes.dart';
 import 'package:trainer_access/trainer_appointments.dart';
 import 'package:trainer_access/trainer_followup.dart';

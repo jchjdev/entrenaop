@@ -4,31 +4,8 @@ import 'package:uuid/uuid.dart';
 import 'package:workout_editor_ui/exercise_video_client.dart';
 import 'package:workout_editor_ui/exercise_video_source.dart';
 
-typedef ClientTechniqueClip = Map<String, dynamic>;
-
-class ClientTechniqueContext {
-  ClientTechniqueContext.fromJson(Map<String, dynamic> row)
-    : assignmentId = row['assignment_id'] as String,
-      executionId = row['execution_id'] as String,
-      canUpload = row['can_upload'] as bool,
-      sourceLimit = row['source_limit'] as int,
-      durationLimit = row['duration_limit'] as int;
-  final String assignmentId, executionId;
-  final bool canUpload;
-  final int sourceLimit, durationLimit;
-}
-
-abstract class ClientTechniqueRepository {
-  Future<ClientTechniqueContext?> context(String executionId);
-  Future<List<ClientTechniqueClip>> clips(String assignmentId);
-  ExerciseVideoSource uploader(
-    ClientTechniqueContext context, {
-    String? executionSetId,
-    ClientTechniqueClip? resume,
-  });
-  Future<void> setShared(String operation, String clipId, bool shared);
-  Future<void> check(String clipId);
-}
+import '../../application/client_technique_repository.dart';
+export '../../application/client_technique_repository.dart';
 
 class SupabaseClientTechniqueRepository implements ClientTechniqueRepository {
   const SupabaseClientTechniqueRepository(this.client, this.userId);
@@ -84,11 +61,15 @@ class SupabaseClientTechniqueRepository implements ClientTechniqueRepository {
     final result = await _rpc('get_client_technique_context', {
       'p_execution_id': executionId,
     });
-    return result == null
-        ? null
-        : ClientTechniqueContext.fromJson(
-            Map<String, dynamic>.from(result as Map),
-          );
+    if (result == null) return null;
+    final row = result as Map;
+    return ClientTechniqueContext(
+      assignmentId: row['assignment_id'] as String,
+      executionId: row['execution_id'] as String,
+      canUpload: row['can_upload'] as bool,
+      sourceLimit: row['source_limit'] as int,
+      durationLimit: row['duration_limit'] as int,
+    );
   }
 
   @override

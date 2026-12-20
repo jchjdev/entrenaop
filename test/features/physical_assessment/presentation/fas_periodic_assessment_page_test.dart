@@ -18,6 +18,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: FasPeriodicAssessmentPage(
+          loadLegacyReference: loadFasPeriodicReferenceAsset,
           goalId: 'goal-fas',
           repository: repository,
           birthDateRepository: _FakeBirthDateRepository(DateTime(2001, 1, 1)),
@@ -51,6 +52,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: FasPeriodicAssessmentPage(
+          loadLegacyReference: loadFasPeriodicReferenceAsset,
           goalId: 'goal-fas',
           repository: _FakeRepository(),
           birthDateRepository: _FakeBirthDateRepository(null),
@@ -80,6 +82,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: FasPeriodicAssessmentPage(
+          loadLegacyReference: loadFasPeriodicReferenceAsset,
           goalId: 'goal-fas',
           repository: repository,
           birthDateRepository: profile,
@@ -107,6 +110,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: FasPeriodicAssessmentPage(
+          loadLegacyReference: loadFasPeriodicReferenceAsset,
           key: const ValueKey('age-45'),
           goalId: 'goal-fas',
           repository: repository,
@@ -168,6 +172,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: FasPeriodicAssessmentPage(
+          loadLegacyReference: loadFasPeriodicReferenceAsset,
           goalId: 'goal-fas',
           repository: repository,
           birthDateRepository: _FakeBirthDateRepository(null),

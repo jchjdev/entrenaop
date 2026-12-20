@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:get_it/get_it.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../data/services/exercise_video_playback.dart';
+import '../../application/exercise_video_playback.dart';
 
 /// Carga bajo demanda: consultar un ejercicio no inicia descargas ni reproducción.
 class ExerciseReferenceVideo extends StatefulWidget {
@@ -70,7 +70,7 @@ class _ExerciseReferenceVideoState extends State<ExerciseReferenceVideo> {
       candidate = widget.createController != null
           ? widget.createController!(uri)
           : uri.host.endsWith('.b-cdn.net')
-          ? await GetIt.instance<ExerciseVideoPlayback>().createController(uri)
+          ? await context.read<ExerciseVideoPlayback>().createController(uri)
           : VideoPlayerController.networkUrl(uri);
       await candidate.initialize();
       if (!mounted || request != _request) {

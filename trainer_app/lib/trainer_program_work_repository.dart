@@ -1,7 +1,8 @@
 import 'dart:convert';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:trainer_access/authenticated_rpc.dart';
+import 'package:trainer_access/repository_rpc.dart';
+import 'package:trainer_access/repository_failure.dart';
 import 'package:workout_core/guided_program.dart';
 import 'package:workout_core/guided_program_codec.dart';
 import 'package:workout_editor_ui/guided_program_work.dart';
@@ -24,9 +25,9 @@ bool _sameJson(Object? a, Object? b) {
   return a == b;
 }
 
-bool _isWorkConflict(PostgrestException error) =>
-    error.code == '40001' ||
-    (error.code == '22023' &&
+bool _isWorkConflict(RepositoryFailure error) =>
+    error.kind == RepositoryFailureKind.conflict ||
+    (error.kind == RepositoryFailureKind.invalidInput &&
         error.message ==
             'El reintento no coincide con la petición de trabajo original.');
 
@@ -37,7 +38,7 @@ class SupabaseTrainerProgramWorkRepository implements GuidedWorkRepository {
   final String userId;
 
   Future<dynamic> _rpc(String name, Map<String, dynamic> params) =>
-      authenticatedTrainerRpc(
+      repositoryTrainerRpc(
         client,
         userId,
         name,
@@ -127,7 +128,7 @@ class SupabaseTrainerProgramWorkRepository implements GuidedWorkRepository {
         lifecycle: 'open',
         state: sent,
       );
-    } on PostgrestException catch (error) {
+    } on RepositoryFailure catch (error) {
       if (_isWorkConflict(error)) throw const GuidedWorkConflict();
       rethrow;
     }
@@ -142,7 +143,7 @@ class SupabaseTrainerProgramWorkRepository implements GuidedWorkRepository {
         'p_revision': work.revision,
         'p_content': _snapshot(guidedProgramToJson(program)),
       })) as String;
-    } on PostgrestException catch (error) {
+    } on RepositoryFailure catch (error) {
       if (_isWorkConflict(error)) throw const GuidedWorkConflict();
       rethrow;
     }
@@ -159,7 +160,7 @@ class SupabaseTrainerProgramWorkRepository implements GuidedWorkRepository {
         work,
         lifecycle: 'discarded',
       );
-    } on PostgrestException catch (error) {
+    } on RepositoryFailure catch (error) {
       if (_isWorkConflict(error)) throw const GuidedWorkConflict();
       rethrow;
     }

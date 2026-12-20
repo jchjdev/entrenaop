@@ -1,3 +1,5 @@
+import 'package:trainer_access/repository_failure.dart';
+
 import 'dart:convert';
 
 import 'package:entrena_ui/entrena_ui.dart';
@@ -6,7 +8,6 @@ import 'package:entrenaop_trainer/trainer_groups_repository.dart';
 import 'package:entrenaop_trainer/trainer_week_copy_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:trainer_access/trainer_access.dart';
 import 'package:workout_core/workout_template.dart';
 
@@ -121,9 +122,9 @@ class GroupsFixture extends TrainerGroupsRepository {
     ));
     if (failBatch) throw StateError('Incierto');
     if (staleBatch) {
-      throw const PostgrestException(
-        message: 'Cambió la agenda',
-        code: '40001',
+      throw const RepositoryFailure(
+        RepositoryFailureKind.conflict,
+        'Cambió la agenda',
       );
     }
     return TrainerBatchReceipt.fromJson({
@@ -187,7 +188,10 @@ class GroupsFixture extends TrainerGroupsRepository {
       offset: offsetDays,
     ));
     if (staleCopy) {
-      throw const PostgrestException(message: 'Actualiza', code: '40001');
+      throw const RepositoryFailure(
+        RepositoryFailureKind.conflict,
+        'Actualiza',
+      );
     }
     if (failCopy) throw StateError('Incierto');
     return TrainerWeekCopyReceipt.fromJson({

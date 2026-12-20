@@ -1,3 +1,6 @@
+import 'data/supabase_trainer_agenda_repository.dart';
+import 'data/supabase_trainer_agenda_color_repository.dart';
+import 'data/supabase_trainer_subscription_repository.dart';
 import 'trainer_invitation_landing.dart';
 import 'trainer_conversations_hub.dart';
 import 'trainer_directory_editor.dart';
@@ -218,7 +221,9 @@ class _TrainerAppState extends State<TrainerApp> {
         ? null
         : ProfessionalGuideController(panel: 'trainer', accountId: identity);
     final exits = WorkflowExitRegistry();
-    late final agendaColors = TrainerAgendaColors(widget.client, identity!);
+    late final agendaColors = TrainerAgendaColors(
+      SupabaseTrainerAgendaColorRepository(widget.client, identity!),
+    );
     GoRouter.optionURLReflectsImperativeAPIs = true;
     // Estas instancias pertenecen a la identidad del router. Una renovación
     // de sesión no debe reiniciar el trabajo abierto ni sus campos pendientes.

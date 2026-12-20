@@ -1,3 +1,4 @@
+import 'package:entrenaop/features/physical_assessment/data/fas_periodic_reference_asset.dart';
 import 'package:entrenaop/features/physical_assessment/data/repositories/fas_periodic_assessment_repository.dart';
 import 'package:entrenaop/features/physical_assessment/domain/repositories/physical_assessment_repository.dart';
 import 'package:entrenaop/features/physical_assessment/domain/services/assessment_evaluator.dart';
@@ -13,7 +14,7 @@ import 'package:entrenaop/features/profile/data/profile_birth_date_repository.da
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:entrenaop/features/physical_assessment/domain/repositories/assessment_save_failure.dart';
 
 import '../../../helpers/builtin_assessment_fixtures.dart';
 
@@ -137,6 +138,7 @@ void main() {
       await t.pumpWidget(
         MaterialApp(
           home: FasPeriodicCalculatorPage(
+            loadLegacyReference: loadFasPeriodicReferenceAsset,
             birthDateRepository: BirthDate(),
             repository: LegacyFas(),
             references: references,
@@ -196,6 +198,7 @@ void main() {
         await t.pumpWidget(
           MaterialApp(
             home: FasPeriodicCalculatorPage(
+              loadLegacyReference: loadFasPeriodicReferenceAsset,
               birthDateRepository: BirthDate(),
               repository: LegacyFas(),
               references: references,
@@ -230,11 +233,7 @@ void main() {
         };
         references.current = next;
         references.recordError = changed
-            ? const PostgrestException(
-                message: 'Recarga antes de guardar.',
-                code: '22023',
-                details: 'builtin_reference_changed',
-              )
+            ? AssessmentSaveFailure.referenceChanged
             : StateError('sin conexión');
         await t.ensureVisible(find.text('Guardar test'));
         await t.tap(find.text('Guardar test'));
@@ -329,6 +328,7 @@ void main() {
       await t.pumpWidget(
         MaterialApp(
           home: FasPeriodicAssessmentPage(
+            loadLegacyReference: loadFasPeriodicReferenceAsset,
             goalId: 'fas-goal',
             birthDateRepository: BirthDate(),
             repository: LegacyFas(),

@@ -2,7 +2,7 @@ import 'trainer_message_inbox_scope.dart';
 import 'trainer_follow_up_page.dart';
 
 import 'package:flutter/material.dart';
-import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/application/trainer_access.dart';
 import 'package:trainer_access/profile_photo/presentation.dart';
 
 enum TrainerClientAction { history, deactivate, archive, restore }

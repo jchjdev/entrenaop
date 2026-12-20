@@ -3,28 +3,8 @@ import 'package:trainer_access/authenticated_rpc.dart';
 import 'package:workout_core/professional_assessment.dart';
 import 'package:workout_core/professional_assessment_codec.dart';
 
-abstract class TrainerAssessmentRepository {
-  Future<List<ProfessionalAssessmentVersion>> list();
-  Future<ProfessionalAssessmentVersion> get(String id);
-  Future<List<ProfessionalAssessmentTest>> catalog();
-  Future<String> save(
-    String operationId,
-    ProfessionalAssessmentVersion form, {
-    String? previousId,
-    int expectedRevision = 0,
-  });
-  Future<void> assign(
-    String operationId,
-    String relationId,
-    String assessmentId,
-    DateTime date,
-  );
-  Future<List<ProfessionalAssessmentDelivery>> deliveries(
-    String clientId, {
-    ProfessionalAssessmentDelivery? before,
-  });
-  Future<ProfessionalAssessmentDelivery> delivery(String id);
-}
+import 'application/trainer_assessment_repository.dart';
+export 'application/trainer_assessment_repository.dart';
 
 class SupabaseTrainerAssessmentRepository
     implements

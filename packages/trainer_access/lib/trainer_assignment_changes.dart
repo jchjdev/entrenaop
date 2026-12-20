@@ -5,11 +5,8 @@ import 'package:workout_core/workout_template.dart';
 
 import 'authenticated_rpc.dart';
 import 'trainer_appointments.dart';
-
-typedef TrainerAssignmentChangeReview = ({
-  String fingerprint,
-  bool hasDateCoincidence,
-});
+import 'application/trainer_assignment_changes.dart';
+export 'application/trainer_assignment_changes.dart';
 
 class SupabaseTrainerAssignmentChanges {
   const SupabaseTrainerAssignmentChanges(this.client, this.owner);

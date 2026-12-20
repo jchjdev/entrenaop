@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/trainer_access.dart' show trainerError;
 
-import 'trainer_client_workspace_repository.dart';
+import 'application/trainer_client_workspace_repository.dart';
 import 'trainer_form_pages.dart';
-import 'trainer_form_repository.dart';
+import 'application/trainer_form_repository.dart';
 import 'trainer_assessment_pages.dart';
-import 'trainer_assessment_repository.dart';
+import 'application/trainer_assessment_repository.dart';
 
 /// La ruta se resuelve por identidad persistida, incluso al recargar el navegador.
 class TrainerClientContentRoute extends StatefulWidget {

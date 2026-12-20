@@ -2,12 +2,12 @@ import 'dart:convert';
 
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
+import 'package:trainer_access/repository_failure.dart';
 import 'package:workout_editor_ui/guided_program_work.dart'
     show newGuidedWorkId;
 
 import '../../operations/presentation/admin_editorial_diff.dart';
-import '../data/admin_builtin_assessment_authoring_repository.dart';
+import '../application/admin_builtin_assessment_authoring_repository.dart';
 import 'admin_builtin_assessment_authoring_preview.dart';
 import 'admin_builtin_assessment_authoring_values.dart';
 
@@ -176,12 +176,19 @@ class _AdminBuiltinAssessmentAuthoringPanelState
       false;
 
   String _failure(Object error, String fallback) {
-    if (error is PostgrestException &&
-        ['40001', '23505'].contains(error.code)) {
+    if (error is RepositoryFailure &&
+        [
+          RepositoryFailureKind.conflict,
+          RepositoryFailureKind.duplicate,
+        ].contains(error.kind)) {
       return 'La versión cambió en otra pestaña. Tus cambios se conservan aquí; consulta la versión guardada antes de volver a intentarlo.';
     }
-    if (error is PostgrestException &&
-        ['22023', '42501', 'P0002'].contains(error.code)) {
+    if (error is RepositoryFailure &&
+        [
+          RepositoryFailureKind.invalidInput,
+          RepositoryFailureKind.forbidden,
+          RepositoryFailureKind.notFound,
+        ].contains(error.kind)) {
       return error.message;
     }
     return fallback;

@@ -1,11 +1,10 @@
-import 'package:entrenaop/features/physical_assessment/data/fas_periodic_reference_asset.dart';
-import 'package:entrenaop/features/physical_assessment/data/repositories/builtin_assessment_reference_repository.dart';
-import 'package:entrenaop/features/physical_assessment/data/repositories/fas_periodic_assessment_repository.dart';
+import 'package:entrenaop/features/physical_assessment/domain/repositories/builtin_assessment_reference_repository.dart';
+import 'package:entrenaop/features/physical_assessment/domain/repositories/fas_periodic_assessment_repository.dart';
 import 'package:entrenaop/features/physical_assessment/domain/catalogs/fas_periodic_2027_reference.dart';
 import 'package:entrenaop/features/physical_assessment/domain/entities/physical_assessment.dart';
 import 'package:entrenaop/features/physical_assessment/presentation/utils/mark_input_parser.dart';
 import 'package:entrenaop/features/physical_assessment/presentation/utils/seconds_input_formatter.dart';
-import 'package:entrenaop/features/profile/data/profile_birth_date_repository.dart';
+import 'package:entrenaop/features/profile/domain/profile_birth_date_repository.dart';
 import 'package:entrenaop/features/profile/domain/age_on_date.dart';
 import 'package:entrenaop/features/profile/presentation/choose_birth_date.dart';
 import 'package:workout_editor_ui/duration_input_formatter.dart';
@@ -16,6 +15,7 @@ import 'package:intl/intl.dart';
 class FasPeriodicAssessmentPage extends StatefulWidget {
   const FasPeriodicAssessmentPage({
     super.key,
+    required this.loadLegacyReference,
     required this.goalId,
     required this.repository,
     required this.birthDateRepository,
@@ -27,6 +27,7 @@ class FasPeriodicAssessmentPage extends StatefulWidget {
   final FasPeriodicAssessmentRepository repository;
   final ProfileBirthDateRepository birthDateRepository;
   final FasPeriodic2027Reference? reference;
+  final Future<FasPeriodic2027Reference> Function() loadLegacyReference;
   final BuiltinAssessmentReferenceRepository? references;
 
   @override
@@ -56,7 +57,7 @@ class _FasPeriodicAssessmentPageState extends State<FasPeriodicAssessmentPage> {
   Future<FasPeriodic2027Reference> _loadReference() async {
     if (widget.reference != null) return widget.reference!;
     final repository = widget.references;
-    if (repository == null) return loadFasPeriodicReferenceAsset();
+    if (repository == null) return widget.loadLegacyReference();
     return (await repository.load(
       programId: 'fas_periodic_assessment',
       goalId: widget.goalId,

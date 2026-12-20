@@ -3,14 +3,14 @@ import 'dart:convert';
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/trainer_access.dart' show trainerError;
 import 'package:trainer_access/profile_photo/presentation.dart';
 import 'package:workout_core/trainer_progress.dart';
 import 'package:workout_core/performance_time.dart';
 
-import 'trainer_client_workspace_repository.dart';
+import 'application/trainer_client_workspace_repository.dart';
 import 'trainer_csv_export.dart';
-import 'trainer_workout_repository.dart';
+import 'application/trainer_workout_repository.dart';
 
 String _error(Object error) =>
     error is FormatException ? error.message : trainerError(error);

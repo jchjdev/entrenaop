@@ -1,3 +1,5 @@
+import 'domain/trainer_agenda_repository.dart';
+export 'domain/trainer_agenda_repository.dart';
 import 'trainer_guide_steps.dart';
 
 import 'trainer_catalog_search.dart';
@@ -5,17 +7,16 @@ import 'trainer_catalog_search.dart';
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:trainer_access/authenticated_rpc.dart';
-import 'package:trainer_access/trainer_access.dart';
-import 'package:trainer_access/trainer_appointments.dart';
-import 'package:trainer_access/trainer_calendar.dart';
+import 'package:trainer_access/application/trainer_access.dart';
+import 'package:trainer_access/trainer_access.dart' show trainerError;
+import 'package:trainer_access/application/trainer_appointments.dart';
+import 'package:trainer_access/application/trainer_calendar.dart';
 import 'package:workout_core/workout_template_model.dart';
 
 import 'trainer_appointment_dialog.dart';
 import 'trainer_appointment_week.dart';
 
-import 'trainer_workout_repository.dart';
+import 'application/trainer_workout_repository.dart';
 import 'trainer_workout_filters.dart';
 import 'trainer_workout_pages.dart';
 import 'trainer_month_calendar.dart';
@@ -25,72 +26,6 @@ import 'trainer_assignment_lifecycle_actions.dart';
 import 'trainer_agenda_session_panel.dart';
 
 import 'package:workout_core/professional_assessment.dart';
-
-String agendaDate(DateTime d) =>
-    '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-
-class TrainerAgendaItem {
-  TrainerAgendaItem.fromJson(Map<String, dynamic> row)
-    : assignment = TrainerAssignment.fromJson(row),
-      clientId = row['client_id'] as String,
-      clientName = row['client_name'] as String;
-  final TrainerAssignment assignment;
-  final String clientId, clientName;
-}
-
-abstract class TrainerAgendaRepository {
-  Future<List<TrainerAgendaItem>> range(
-    DateTime from,
-    DateTime to, {
-    TrainerAgendaItem? after,
-    TrainerAssignmentVisibility visibility =
-        TrainerAssignmentVisibility.current,
-  });
-}
-
-class SupabaseTrainerAgendaRepository implements TrainerAgendaRepository {
-  const SupabaseTrainerAgendaRepository(this.client, this.userId);
-  final SupabaseClient client;
-  final String userId;
-  void _identity() {
-    if (client.auth.currentUser?.id != userId) {
-      throw StateError('La cuenta ha cambiado.');
-    }
-  }
-
-  @override
-  Future<List<TrainerAgendaItem>> range(
-    DateTime from,
-    DateTime to, {
-    TrainerAgendaItem? after,
-    TrainerAssignmentVisibility visibility =
-        TrainerAssignmentVisibility.current,
-  }) async {
-    _identity();
-    final rows = await authenticatedTrainerRpc(
-      client,
-      userId,
-      'list_trainer_agenda_filtered',
-      params: {
-        'p_visibility': visibility.name,
-        'p_expected_owner': userId,
-        'p_from': agendaDate(from),
-        'p_to': agendaDate(to),
-        'p_after_date': after == null
-            ? null
-            : agendaDate(after.assignment.date),
-        'p_after_id': after?.assignment.id,
-      },
-    );
-    _identity();
-    return (rows as List)
-        .map(
-          (row) =>
-              TrainerAgendaItem.fromJson(Map<String, dynamic>.from(row as Map)),
-        )
-        .toList();
-  }
-}
 
 enum _AgendaView { month, week, day, list }
 

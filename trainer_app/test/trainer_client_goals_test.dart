@@ -1,10 +1,11 @@
+import 'package:trainer_access/repository_failure.dart';
+
 import 'dart:async';
 
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:workout_core/professional_assessment.dart';
 import 'package:workout_core/professional_opposition_goal.dart';
 import 'package:entrenaop_trainer/trainer_client_goals.dart';
@@ -537,7 +538,7 @@ void main() {
       );
       await expectLater(
         repository.get('student'),
-        throwsA(isA<PostgrestException>()),
+        throwsA(isA<RepositoryFailure>()),
       );
       expect(server.calls.single.params['p_expected_owner'], owner);
     },

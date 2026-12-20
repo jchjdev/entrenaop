@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/admin_shell.dart';
-import '../../exercises/data/admin_exercise_repository.dart';
+import '../../exercises/application/admin_exercise_repository.dart';
 import 'admin_performance_progression_lab.dart';
 import 'admin_push_up_policy_lab.dart';
 import 'admin_pull_up_lab.dart';

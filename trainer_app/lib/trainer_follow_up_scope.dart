@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:trainer_access/trainer_technique_inbox.dart';
 
 import 'trainer_follow_up_repository.dart';
-import 'trainer_operations_repository.dart';
+import 'application/trainer_operations_repository.dart';
 
 class TrainerFollowUpScope extends InheritedWidget {
   const TrainerFollowUpScope({

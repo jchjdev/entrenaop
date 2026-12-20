@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../data/admin_pro_access_repository.dart';
+import '../application/admin_pro_access_repository.dart';
 
 class AdminMilitaryRequestQueue extends StatefulWidget {
   const AdminMilitaryRequestQueue({required this.repository, super.key});

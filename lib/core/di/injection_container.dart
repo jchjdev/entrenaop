@@ -138,7 +138,9 @@ final sl = GetIt.instance;
 
 Future<void> initDependencies() async {
   sl.registerLazySingleton(() => Supabase.instance.client);
-  sl.registerLazySingleton(() => ExerciseVideoPlayback(sl()));
+  sl.registerLazySingleton<ExerciseVideoPlayback>(
+    () => SupabaseExerciseVideoPlayback(sl()),
+  );
   sl.registerLazySingleton<ProPurchaseRepository>(() {
     final nativeKey = AppConfig.revenuecatNativeKey;
     final nativeStore = nativeKey.isEmpty || kIsWeb
@@ -304,12 +306,18 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton<PhysicalAssessmentRepository>(
     () => PhysicalAssessmentRepositoryImpl(remoteDataSource: sl()),
   );
-  sl.registerLazySingleton(() => FasPeriodicAssessmentRepository(sl()));
+  sl.registerLazySingleton<FasPeriodicAssessmentRepository>(
+    () => SupabaseFasPeriodicAssessmentRepository(sl()),
+  );
   sl.registerLazySingleton<BuiltinAssessmentReferenceRepository>(
     () => SupabaseBuiltinAssessmentReferenceRepository(sl()),
   );
-  sl.registerLazySingleton(() => ProfileBirthDateRepository(sl()));
-  sl.registerLazySingleton(() => ProfileNameRepository(sl()));
+  sl.registerLazySingleton<ProfileBirthDateRepository>(
+    () => SupabaseProfileBirthDateRepository(sl()),
+  );
+  sl.registerLazySingleton<ProfileNameRepository>(
+    () => SupabaseProfileNameRepository(sl()),
+  );
   sl.registerFactory<ProfilePhotoRepository>(() {
     final client = sl<SupabaseClient>();
     final owner = client.auth.currentUser?.id;
@@ -356,7 +364,9 @@ Future<void> initDependencies() async {
     () => PreparationGoalRepositoryImpl(remoteDataSource: sl()),
   );
   sl.registerFactory(() => PreparationGoalCubit(repository: sl())..load());
-  sl.registerLazySingleton(() => RunningTestRepository(sl()));
+  sl.registerLazySingleton<RunningTestRepository>(
+    () => SupabaseRunningTestRepository(sl()),
+  );
   sl.registerLazySingleton(() => RunningIntakeContextRepository(sl()));
   sl.registerLazySingleton(() => RunningWeekPlanRepository(sl()));
   sl.registerLazySingleton<PreparationTrainingRepository>(

@@ -2,25 +2,15 @@ import 'package:entrena_ui/entrena_ui.dart';
 import 'package:entrenaop_admin/features/auth/presentation/admin_login_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
-  late SupabaseClient client;
-  setUp(() {
-    client = SupabaseClient(
-      'https://example.supabase.co',
-      'test-key',
-      authOptions: const AuthClientOptions(autoRefreshToken: false),
-    );
-  });
-  tearDown(() => client.dispose());
   testWidgets(
     'acceso admin con marca, validación y visibilidad de contraseña',
     (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: EntrenaTheme.dark,
-          home: AdminLoginPage(client: client),
+          home: AdminLoginPage(signIn: (_, _) async {}),
         ),
       );
       await tester.pumpAndSettle();
@@ -56,7 +46,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: EntrenaTheme.dark,
-        home: AdminLoginPage(client: client),
+        home: AdminLoginPage(signIn: (_, _) async {}),
       ),
     );
     await tester.pumpAndSettle();

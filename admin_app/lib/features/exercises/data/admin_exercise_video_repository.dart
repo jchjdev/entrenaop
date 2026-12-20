@@ -2,13 +2,12 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:workout_editor_ui/exercise_video_source.dart';
 import 'package:workout_editor_ui/exercise_video_transport.dart';
 
 // Compatibilidad de ADMIN: la UI común recibe un puerto, no este cliente oficial.
-typedef AdminVideoUpload = ExerciseVideoUpload;
-typedef AdminVideoStatus = ExerciseVideoStatus;
-typedef AdminExerciseVideoRepository = ExerciseVideoSource;
+
+import '../application/admin_exercise_video_repository.dart';
+export '../application/admin_exercise_video_repository.dart';
 
 class SupabaseAdminExerciseVideoRepository
     implements AdminExerciseVideoRepository {

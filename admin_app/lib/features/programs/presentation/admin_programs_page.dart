@@ -1,8 +1,8 @@
 import 'package:entrenaop_admin/core/admin_shell.dart';
 import 'package:entrena_ui/entrena_ui.dart';
-import 'package:entrenaop_admin/features/exercises/data/admin_exercise_repository.dart';
-import 'package:entrenaop_admin/features/programs/data/admin_program_repository.dart';
-import 'package:entrenaop_admin/features/workouts/data/admin_workout_repository.dart';
+import 'package:entrenaop_admin/features/exercises/application/admin_exercise_repository.dart';
+import 'package:entrenaop_admin/features/programs/application/admin_program_repository.dart';
+import 'package:entrenaop_admin/features/workouts/application/admin_workout_repository.dart';
 import 'package:go_router/go_router.dart';
 import 'package:entrenaop_admin/core/catalog_search.dart';
 import 'package:flutter/material.dart';

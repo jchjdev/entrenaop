@@ -1,3 +1,4 @@
+import 'package:entrenaop/features/physical_assessment/data/fas_periodic_reference_asset.dart';
 // Capturas de las pantallas actuales. Los datos son ficticios; no usa cuentas.
 import 'package:entrenaop/core/navigation/app_shell.dart';
 import 'package:entrenaop/core/theme/entrena_theme.dart';
@@ -158,6 +159,7 @@ void main() {
           theme: EntrenaTheme.dark,
           debugShowCheckedModeBanner: false,
           home: FasPeriodicHistoryPage(
+            loadLegacyReference: loadFasPeriodicReferenceAsset,
             repository: repo,
             reference: data.fasReference,
           ),

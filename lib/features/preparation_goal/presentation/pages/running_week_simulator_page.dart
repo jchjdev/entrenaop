@@ -1,4 +1,4 @@
-import 'package:entrenaop/features/preparation_goal/data/initial_week_draft_catalog.dart';
+import 'package:entrenaop/features/preparation_goal/application/initial_week_draft.dart';
 import 'package:entrenaop/core/presentation/app_dates.dart';
 import 'package:entrenaop/features/preparation_goal/domain/entities/preparation_goal.dart';
 import 'package:entrenaop/features/preparation_goal/domain/entities/running_test_result.dart';
@@ -17,14 +17,14 @@ class RunningWeekSimulatorPage extends StatefulWidget {
     required this.goalId,
     required this.loadRunningTests,
     required this.loadPreferences,
-    this.draft,
+    required this.loadDraft,
   });
 
   final String goalId;
   final Future<List<RunningTestResult>> Function(String goalId)
   loadRunningTests;
   final Future<TrainingPreferences?> Function() loadPreferences;
-  final Future<InitialWeekDraft>? draft;
+  final Future<InitialWeekDraft> Function() loadDraft;
 
   @override
   State<RunningWeekSimulatorPage> createState() =>
@@ -34,8 +34,7 @@ class RunningWeekSimulatorPage extends StatefulWidget {
 class _RunningWeekSimulatorPageState extends State<RunningWeekSimulatorPage> {
   static const _planner = InitialRunningWeekPlanner();
 
-  late final Future<InitialWeekDraft> _draft =
-      widget.draft ?? InitialWeekDraftCatalog.load();
+  late final Future<InitialWeekDraft> _draft = widget.loadDraft();
   late final Future<void> _savedInputs = _loadSavedInputs();
   final _testTime = TextEditingController();
   final _targetTime = TextEditingController();

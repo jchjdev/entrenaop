@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:get_it/get_it.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 import 'package:workout_editor_ui/exercise_video_field.dart';
 
 import '../../../exercises/presentation/widgets/exercise_reference_video.dart';
-import '../../data/services/client_technique_repository.dart';
+import '../../application/client_technique_repository.dart';
 import '../../domain/entities/workout_execution.dart';
 
 /// El historial solo muestra esta sección cuando existe una ejecución pautada
@@ -34,23 +32,20 @@ class _WorkoutTechniqueSectionState extends State<WorkoutTechniqueSection> {
   void initState() {
     super.initState();
     _repository = widget.repository;
-    if (_repository == null && GetIt.instance.isRegistered<SupabaseClient>()) {
-      final client = GetIt.instance<SupabaseClient>();
-      final owner = client.auth.currentUser?.id;
-      if (owner != null) {
-        _repository = SupabaseClientTechniqueRepository(client, owner);
-      }
-    }
     if (_repository != null) _load();
   }
 
   @override
   void didUpdateWidget(covariant WorkoutTechniqueSection oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.execution.id != widget.execution.id) {
+    if (oldWidget.execution.id != widget.execution.id ||
+        oldWidget.repository != widget.repository) {
+      _repository = widget.repository;
       _context = null;
       _clips = [];
       _shareOperations.clear();
+      _busy = false;
+      _error = null;
       _load();
     }
   }
@@ -68,7 +63,7 @@ class _WorkoutTechniqueSectionState extends State<WorkoutTechniqueSection> {
       final clips = context == null
           ? <ClientTechniqueClip>[]
           : await repository.clips(context.assignmentId);
-      if (mounted && widget.execution.id == executionId) {
+      if (_isCurrent(repository, executionId)) {
         setState(() {
           _context = context;
           _clips = clips;
@@ -76,7 +71,7 @@ class _WorkoutTechniqueSectionState extends State<WorkoutTechniqueSection> {
         });
       }
     } catch (_) {
-      if (mounted && widget.execution.id == executionId) {
+      if (_isCurrent(repository, executionId)) {
         setState(() {
           _busy = false;
           _error = 'No se pudieron actualizar los vídeos.';
@@ -87,9 +82,11 @@ class _WorkoutTechniqueSectionState extends State<WorkoutTechniqueSection> {
 
   Future<void> _upload([ClientTechniqueClip? resume]) async {
     final data = _context!;
+    final repository = _repository!;
+    final executionId = widget.execution.id;
     final controller = TextEditingController();
     String? selectedSet = resume?['execution_set_id'] as String?;
-    var source = _repository!.uploader(
+    var source = repository.uploader(
       data,
       executionSetId: selectedSet,
       resume: resume,
@@ -146,7 +143,7 @@ class _WorkoutTechniqueSectionState extends State<WorkoutTechniqueSection> {
                               ? null
                               : (value) => update(() {
                                   selectedSet = value;
-                                  source = _repository!.uploader(
+                                  source = repository.uploader(
                                     data,
                                     executionSetId: value,
                                   );
@@ -190,10 +187,17 @@ class _WorkoutTechniqueSectionState extends State<WorkoutTechniqueSection> {
     } finally {
       controller.dispose();
     }
-    if (mounted) await _load();
+    if (_isCurrent(repository, executionId)) await _load();
   }
 
+  bool _isCurrent(ClientTechniqueRepository repository, String executionId) =>
+      mounted &&
+      identical(repository, _repository) &&
+      executionId == widget.execution.id;
+
   Future<void> _toggle(ClientTechniqueClip clip) async {
+    final repository = _repository!;
+    final executionId = widget.execution.id;
     final id = clip['id'] as String;
     final operation = _shareOperations.putIfAbsent(id, const Uuid().v4);
     setState(() {
@@ -201,11 +205,12 @@ class _WorkoutTechniqueSectionState extends State<WorkoutTechniqueSection> {
       _error = null;
     });
     try {
-      await _repository!.setShared(operation, id, !(clip['shared'] as bool));
+      await repository.setShared(operation, id, !(clip['shared'] as bool));
+      if (!_isCurrent(repository, executionId)) return;
       _shareOperations.remove(id);
       await _load();
     } catch (_) {
-      if (mounted) {
+      if (_isCurrent(repository, executionId)) {
         setState(() {
           _busy = false;
           _error = 'No se pudo confirmar la compartición. Reintenta.';
@@ -215,12 +220,14 @@ class _WorkoutTechniqueSectionState extends State<WorkoutTechniqueSection> {
   }
 
   Future<void> _check(ClientTechniqueClip clip) async {
+    final repository = _repository!;
+    final executionId = widget.execution.id;
     setState(() => _busy = true);
     try {
-      await _repository!.check(clip['id'] as String);
-      await _load();
+      await repository.check(clip['id'] as String);
+      if (_isCurrent(repository, executionId)) await _load();
     } catch (_) {
-      if (mounted) {
+      if (_isCurrent(repository, executionId)) {
         setState(() {
           _busy = false;
           _error = 'No se pudo comprobar. Puedes reintentar.';

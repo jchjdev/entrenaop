@@ -1,6 +1,6 @@
 import 'package:entrena_ui/entrena_ui.dart';
-import 'package:entrenaop_admin/features/workouts/data/admin_workout_repository.dart';
-import 'package:entrenaop_admin/features/programs/data/admin_program_repository.dart';
+import 'package:entrenaop_admin/features/workouts/application/admin_workout_repository.dart';
+import 'package:entrenaop_admin/features/programs/application/admin_program_repository.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 import 'package:workout_core/workout_template.dart';
@@ -8,7 +8,7 @@ import 'package:workout_core/workout_template.dart';
 import 'admin_workout_content.dart';
 import '../../publication/presentation/publication_review_panel.dart';
 
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:trainer_access/repository_failure.dart';
 
 class AdminWorkoutPreviewPage extends StatefulWidget {
   const AdminWorkoutPreviewPage({
@@ -63,7 +63,7 @@ class _AdminWorkoutPreviewPageState extends State<AdminWorkoutPreviewPage> {
         expected: _showInLibrary,
       );
       if (mounted) setState(() => _showInLibrary = value);
-    } on PostgrestException catch (error) {
+    } on RepositoryFailure catch (error) {
       if (mounted) setState(() => _error = error.message);
     } catch (_) {
       if (mounted) {
@@ -139,7 +139,7 @@ class _AdminWorkoutPreviewPageState extends State<AdminWorkoutPreviewPage> {
         setState(() => _publishing = false);
         context.pop<Object>(widget.returnSavedId ? widget.workout.id : true);
       }
-    } on PostgrestException catch (error) {
+    } on RepositoryFailure catch (error) {
       if (mounted) {
         setState(() => _error = error.message);
       }
@@ -186,7 +186,7 @@ class _AdminWorkoutPreviewPageState extends State<AdminWorkoutPreviewPage> {
     try {
       await widget.repository.remove(widget.workout.id);
       if (mounted) context.pop<Object?>(widget.returnSavedId ? null : true);
-    } on PostgrestException catch (error) {
+    } on RepositoryFailure catch (error) {
       if (mounted) {
         setState(() => _error = error.message);
       }

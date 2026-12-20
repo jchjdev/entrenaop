@@ -1,4 +1,4 @@
-import 'package:entrenaop_admin/features/exercises/data/admin_exercise_repository.dart';
+import 'package:entrenaop_admin/features/exercises/application/admin_exercise_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:workout_core/performance_training_contract.dart';
 import 'package:workout_core/push_up_performance_proposal.dart';

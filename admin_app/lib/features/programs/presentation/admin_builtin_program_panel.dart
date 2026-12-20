@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
-import '../data/admin_builtin_program_repository.dart';
-import '../data/admin_builtin_assessment_authoring_repository.dart';
+import '../application/admin_builtin_program_repository.dart';
+import '../application/admin_builtin_assessment_authoring_repository.dart';
 import 'admin_builtin_assessment_authoring_panel.dart';
 
 class AdminBuiltinProgramPanel extends StatefulWidget {

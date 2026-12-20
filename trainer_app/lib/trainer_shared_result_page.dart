@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:trainer_access/trainer_calendar.dart';
+import 'package:trainer_access/application/trainer_calendar.dart';
 import 'package:workout_editor_ui/professional_workout_result.dart';
 
 /// Lectura con permiso propio: no usa el repositorio de edición del autor.

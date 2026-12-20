@@ -1,3 +1,5 @@
+import 'package:trainer_access/repository_failure.dart';
+
 import 'dart:convert';
 
 import 'package:entrenaop_admin/features/workouts/data/admin_workout_repository.dart';
@@ -130,7 +132,7 @@ void main() {
     failUsages = true;
     await expectLater(
       repository.listGeneral(),
-      throwsA(isA<PostgrestException>()),
+      throwsA(isA<RepositoryFailure>()),
     );
   });
 

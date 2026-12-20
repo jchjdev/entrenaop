@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:trainer_access/trainer_messages.dart';
+import 'package:trainer_access/application/trainer_messages.dart';
 
 /// Comparte una sola consulta de avisos con todas las tarjetas visibles.
 class TrainerMessageInboxScope extends InheritedWidget {

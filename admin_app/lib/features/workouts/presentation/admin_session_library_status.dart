@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../data/admin_workout_repository.dart';
+import '../application/admin_workout_repository.dart';
 
 class AdminSessionLibraryStatus extends StatelessWidget {
   const AdminSessionLibraryStatus({super.key, required this.session});

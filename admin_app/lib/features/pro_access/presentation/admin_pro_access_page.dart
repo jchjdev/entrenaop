@@ -1,6 +1,6 @@
 import 'package:entrena_ui/entrena_ui.dart';
 
-import '../../operations/data/admin_operations_repository.dart';
+import '../../operations/application/admin_operations_repository.dart';
 import '../../operations/presentation/admin_operations_pages.dart';
 
 import 'package:flutter/material.dart';
@@ -8,15 +8,15 @@ import 'package:flutter/material.dart';
 import '../../../core/admin_shell.dart';
 import '../../../core/admin_management_table.dart';
 
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:trainer_access/repository_failure.dart';
 
-import '../data/admin_pro_access_repository.dart';
+import '../application/admin_pro_access_repository.dart';
 import 'admin_military_promotion_card.dart';
 import 'admin_military_request_queue.dart';
 import 'admin_pro_campaigns_card.dart';
 import '../../../core/app_config.dart';
 
-import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/application/trainer_access.dart';
 
 import '../../trainer_access/presentation/admin_trainer_access_card.dart';
 
@@ -86,11 +86,15 @@ class _AdminProAccessPageState extends State<AdminProAccessPage> {
         _previousCursors = previous ?? _previousCursors;
       });
       _scrollToTop();
-    } on PostgrestException catch (error) {
+    } on RepositoryFailure catch (error) {
       if (mounted) {
         setState(() {
-          if (error.code == '42501') _directory = null;
-          _error = ['42501', '22023'].contains(error.code)
+          if (error.kind == RepositoryFailureKind.forbidden) _directory = null;
+          _error =
+              [
+                RepositoryFailureKind.forbidden,
+                RepositoryFailureKind.invalidInput,
+              ].contains(error.kind)
               ? error.message
               : 'No se han podido cargar las cuentas. Vuelve a intentarlo.';
         });
@@ -114,10 +118,9 @@ class _AdminProAccessPageState extends State<AdminProAccessPage> {
       final account = await widget.repository.find(summary.email);
       // Un correo cambiado/reasignado no debe abrir otra identidad de la lista.
       if (account.userId != summary.userId) {
-        throw const PostgrestException(
-          message:
-              'La cuenta ha cambiado. Actualiza la lista antes de continuar.',
-          code: '22023',
+        throw const RepositoryFailure(
+          RepositoryFailureKind.invalidInput,
+          'La cuenta ha cambiado. Actualiza la lista antes de continuar.',
         );
       }
       return account;
@@ -267,15 +270,19 @@ class _AdminProAccessPageState extends State<AdminProAccessPage> {
     try {
       final account = await operation();
       if (mounted) setState(() => _account = account);
-    } on PostgrestException catch (error) {
+    } on RepositoryFailure catch (error) {
       if (mounted) {
         setState(() {
-          if (error.code == '42501') {
+          if (error.kind == RepositoryFailureKind.forbidden) {
             _account = null;
             _directory = null;
             _resolvedEmail = null;
           }
-          _error = const ['42501', '22023'].contains(error.code)
+          _error =
+              const [
+                RepositoryFailureKind.forbidden,
+                RepositoryFailureKind.invalidInput,
+              ].contains(error.kind)
               ? error.message
               : 'No se ha podido gestionar el acceso. Vuelve a intentarlo.';
         });

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:entrena_ui/entrena_ui.dart';
-import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/application/trainer_access.dart';
+import 'package:trainer_access/trainer_access.dart' show trainerError;
 
 class AdminTrainerAccessCard extends StatefulWidget {
   const AdminTrainerAccessCard({

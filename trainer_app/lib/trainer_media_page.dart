@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:workout_core/exercise_draft.dart';
 import 'package:workout_editor_ui/exercise_video_field.dart';
 import 'package:workout_editor_ui/exercise_video_preview.dart';
-import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/application/trainer_access.dart';
 
-import 'trainer_media_repository.dart';
+import 'application/trainer_media_repository.dart';
 import 'trainer_follow_up_page.dart';
 import 'trainer_follow_up_scope.dart';
 

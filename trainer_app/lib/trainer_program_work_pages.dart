@@ -6,8 +6,8 @@ import 'package:workout_editor_ui/workout_editor_exercise.dart';
 import 'package:workout_editor_ui/workout_editor_work.dart';
 
 import 'trainer_program_pages.dart';
-import 'trainer_program_repository.dart';
-import 'trainer_workout_repository.dart';
+import 'application/trainer_program_repository.dart';
+import 'application/trainer_workout_repository.dart';
 
 /// La ruta recibe un UUID ya creado por su lanzador. `base` solo es semilla
 /// mientras no existe checkpoint; nunca reemplaza la base guardada en servidor.

@@ -1,7 +1,7 @@
 import 'package:entrena_ui/conversation_view.dart';
 import 'package:flutter/material.dart';
-import 'package:trainer_access/trainer_access.dart';
-import 'package:trainer_access/trainer_messages.dart';
+import 'package:trainer_access/trainer_access.dart' show trainerError;
+import 'package:trainer_access/application/trainer_messages.dart';
 
 class TrainerStudentConversationPage extends StatelessWidget {
   const TrainerStudentConversationPage({

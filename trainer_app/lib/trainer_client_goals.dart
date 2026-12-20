@@ -1,13 +1,13 @@
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/repository_failure.dart';
+import 'package:trainer_access/trainer_access.dart' show trainerError;
 import 'package:workout_core/performance_time.dart';
 import 'package:workout_core/professional_assessment.dart';
 import 'package:workout_core/professional_opposition_goal.dart';
 
-import 'trainer_client_goals_repository.dart';
-import 'trainer_workout_repository.dart';
+import 'application/trainer_client_goals_repository.dart';
+import 'application/trainer_workout_repository.dart';
 
 String _mark(double value, ProfessionalMarkUnit unit) => switch (unit) {
   ProfessionalMarkUnit.seconds => formatPerformanceTime(value),
@@ -158,8 +158,13 @@ class _TrainerClientGoalsPanelState extends State<TrainerClientGoalsPanel> {
       if (mounted && request == _request) {
         // Un rechazo transaccional es definitivo. Un fallo de transporte no
         // autoriza otra operación ni otro contenido hasta recuperar el recibo.
-        if (e is PostgrestException &&
-            ['22023', '42501', '40001', '22P02'].contains(e.code)) {
+        if (e is RepositoryFailure &&
+            [
+              RepositoryFailureKind.invalidInput,
+              RepositoryFailureKind.forbidden,
+              RepositoryFailureKind.conflict,
+              RepositoryFailureKind.invalidFormat,
+            ].contains(e.kind)) {
           _pending = null;
         }
         setState(() => _message = _error(e));

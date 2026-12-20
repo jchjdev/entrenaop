@@ -5,12 +5,13 @@ import 'coach_planning_pages.dart';
 import 'coach_notification_settings.dart';
 import 'coach_mobile_style.dart';
 
-import 'package:trainer_access/trainer_calendar.dart';
+import 'package:trainer_access/application/trainer_calendar.dart';
 import 'package:workout_core/performance_time.dart';
 import 'package:workout_core/professional_assessment.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/application/trainer_access.dart';
+import 'package:trainer_access/trainer_access.dart' show trainerError;
 
 import '../domain/coach_workspace_repository.dart';
 import 'coach_workspace_scope.dart';

@@ -3,13 +3,14 @@ import 'trainer_guide_steps.dart';
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/application/trainer_access.dart';
+import 'package:trainer_access/trainer_access.dart' show trainerError;
 import 'package:trainer_access/trainer_followup.dart';
 import 'package:trainer_access/trainer_followup_codec.dart';
 
-import 'trainer_form_repository.dart';
+import 'application/trainer_form_repository.dart';
 import 'trainer_catalog_page.dart';
-import 'trainer_workout_repository.dart';
+import 'application/trainer_workout_repository.dart';
 
 String trainerFormError(Object error) =>
     error is FormatException ? error.message : trainerError(error);

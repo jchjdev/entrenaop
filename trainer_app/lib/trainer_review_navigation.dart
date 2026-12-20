@@ -1,4 +1,4 @@
-import 'trainer_operations_repository.dart';
+import 'application/trainer_operations_repository.dart';
 
 class TrainerNextReviewPage {
   const TrainerNextReviewPage({this.next, this.cursor, required this.hasMore});

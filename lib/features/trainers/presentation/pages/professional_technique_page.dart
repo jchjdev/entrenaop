@@ -1,5 +1,5 @@
 import 'package:entrenaop/core/navigation/section_refresh_boundary.dart';
-import 'package:entrenaop/features/workouts/data/services/client_technique_repository.dart';
+import 'package:entrenaop/features/workouts/application/client_technique_repository.dart';
 import 'package:entrenaop/features/workouts/domain/entities/workout_execution.dart';
 import 'package:entrenaop/features/workouts/domain/repositories/workout_repository.dart';
 import 'package:entrenaop/features/workouts/presentation/widgets/workout_technique_section.dart';

@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:trainer_access/trainer_security.dart';
-import 'package:trainer_access/trainer_messages.dart';
+import 'package:trainer_access/application/trainer_security.dart';
+import 'package:trainer_access/application/trainer_messages.dart';
 
 import '../domain/coach_workspace_repository.dart';
 

@@ -1,10 +1,10 @@
+import 'package:trainer_access/repository_failure.dart';
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:entrenaop_admin/core/admin_management_table.dart';
 import 'package:entrenaop_admin/features/pro_access/data/admin_pro_access_repository.dart';
 import 'package:entrenaop_admin/features/pro_access/presentation/admin_pro_access_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 Future<void> searchAccount(
   WidgetTester tester,
@@ -347,9 +347,9 @@ class _Repository implements AdminProAccessRepository {
     after = afterId;
     if (failList) throw StateError('Sin conexión');
     if (denied) {
-      throw const PostgrestException(
-        message: 'Solo administración puede gestionar Cuentas y Pro.',
-        code: '42501',
+      throw const RepositoryFailure(
+        RepositoryFailureKind.forbidden,
+        'Solo administración puede gestionar Cuentas y Pro.',
       );
     }
     if (paginate && afterId != null) {
@@ -391,9 +391,9 @@ class _Repository implements AdminProAccessRepository {
   Future<AdminAccountAccess> find(String email) async {
     this.email = email;
     if (denied) {
-      throw const PostgrestException(
-        message: 'Solo administración puede gestionar Cuentas y Pro.',
-        code: '42501',
+      throw const RepositoryFailure(
+        RepositoryFailureKind.forbidden,
+        'Solo administración puede gestionar Cuentas y Pro.',
       );
     }
     return account;

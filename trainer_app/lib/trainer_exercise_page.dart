@@ -3,7 +3,7 @@ import 'trainer_guide_steps.dart';
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/application/trainer_access.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:workout_core/exercise_draft.dart';
 import 'package:workout_core/exercise_catalog_preferences.dart';
@@ -22,12 +22,13 @@ import 'package:workout_editor_ui/workout_editor_exercise.dart';
 import 'package:workout_editor_ui/exercise_video_field.dart';
 import 'package:workout_editor_ui/exercise_video_source.dart';
 
-import 'trainer_exercise_repository.dart';
+import 'application/trainer_exercise_repository.dart';
+import 'trainer_exercise_repository.dart' show trainerExerciseError;
 import 'trainer_catalog_trash_page.dart';
-import 'trainer_catalog_trash_repository.dart';
-import 'trainer_workout_repository.dart';
+import 'application/trainer_catalog_trash_repository.dart';
+import 'application/trainer_workout_repository.dart';
 import 'trainer_media_page.dart';
-import 'trainer_media_repository.dart';
+import 'application/trainer_media_repository.dart';
 
 /// El creador común recibe únicamente un ejercicio privado ya confirmado.
 Future<WorkoutEditorExercise?> showTrainerExerciseEditor(

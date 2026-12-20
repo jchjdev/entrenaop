@@ -5,9 +5,10 @@ import 'trainer_guide_steps.dart';
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/application/trainer_access.dart';
+import 'package:trainer_access/trainer_access.dart' show trainerError;
 import 'package:trainer_access/profile_photo/presentation.dart';
-import 'package:trainer_access/trainer_calendar.dart';
+import 'package:trainer_access/application/trainer_calendar.dart';
 import 'package:workout_core/workout_template.dart';
 import 'package:workout_core/guided_program_codec.dart';
 import 'package:workout_core/workout_template_model.dart';
@@ -16,16 +17,16 @@ import 'package:workout_core/device_activity_inbox.dart';
 import 'package:workout_editor_ui/device_training_progress_tile.dart';
 import 'package:workout_editor_ui/workout_template_content.dart';
 
-import 'trainer_client_planning_repository.dart';
+import 'application/trainer_client_planning_repository.dart';
 import 'trainer_agenda_colors.dart';
 import 'trainer_assignment_lifecycle_actions.dart';
-import 'trainer_client_workspace_repository.dart';
+import 'application/trainer_client_workspace_repository.dart';
 import 'trainer_operations_pages.dart';
-import 'trainer_operations_repository.dart';
+import 'application/trainer_operations_repository.dart';
 import 'trainer_program_pages.dart';
-import 'trainer_program_repository.dart';
+import 'application/trainer_program_repository.dart';
 import 'trainer_workout_pages.dart';
-import 'trainer_workout_repository.dart';
+import 'application/trainer_workout_repository.dart';
 import 'trainer_workout_filters.dart';
 
 DateTime _civil(DateTime d, int offset) =>

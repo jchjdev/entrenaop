@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:workout_core/workout_template.dart';
 import 'package:workout_editor_ui/workout_template_content.dart';
 import 'package:workout_editor_ui/professional_workout_result.dart';
-import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/trainer_access.dart' show trainerError;
 
-import 'trainer_workout_repository.dart';
+import 'application/trainer_workout_repository.dart';
 
 /// Una ruta superpuesta mantiene montada la agenda: semana, filtros y scroll.
 Future<T?> showTrainerAgendaPanel<T>(

@@ -5,13 +5,14 @@ import 'trainer_catalog_search.dart';
 
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/repository_failure.dart';
+import 'package:trainer_access/application/trainer_access.dart';
+import 'package:trainer_access/trainer_access.dart' show trainerError;
 import 'package:workout_editor_ui/workout_template_content.dart';
 
-import 'trainer_groups_repository.dart';
-import 'trainer_recurrence_repository.dart';
-import 'trainer_workout_repository.dart';
+import 'application/trainer_groups_repository.dart';
+import 'application/trainer_recurrence_repository.dart';
+import 'application/trainer_workout_repository.dart';
 
 const _weekdays = [
   'Lunes',
@@ -24,8 +25,14 @@ const _weekdays = [
 ];
 String _date(DateTime date) => '${date.day}/${date.month}/${date.year}';
 bool _definitive(Object e) =>
-    e is PostgrestException &&
-    ['22023', '42501', '40001', '23503', '23514'].contains(e.code);
+    e is RepositoryFailure &&
+    [
+      RepositoryFailureKind.invalidInput,
+      RepositoryFailureKind.forbidden,
+      RepositoryFailureKind.conflict,
+      RepositoryFailureKind.missingReference,
+      RepositoryFailureKind.constraint,
+    ].contains(e.kind);
 
 class TrainerRecurrencePage extends StatefulWidget {
   const TrainerRecurrencePage({

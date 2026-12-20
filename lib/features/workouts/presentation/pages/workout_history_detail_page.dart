@@ -14,6 +14,7 @@ import '../widgets/workout_execution_labels.dart';
 import '../widgets/workout_effort_field.dart';
 import '../widgets/workout_result_fields.dart';
 import '../widgets/workout_technique_section.dart';
+import '../../application/client_technique_repository.dart';
 
 import 'package:entrenaop/features/workouts/domain/services/running_execution_assessment.dart';
 import 'package:entrenaop/features/workouts/domain/entities/workout_template.dart';
@@ -31,12 +32,14 @@ class WorkoutHistoryDetailPage extends StatelessWidget {
     this.resultAction,
     this.timerStore,
     this.cueService,
+    this.technique,
     super.key,
   });
 
   final Widget? resultAction;
   final WorkoutTimerStore? timerStore;
   final WorkoutCueService? cueService;
+  final ClientTechniqueRepository? technique;
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +73,7 @@ class WorkoutHistoryDetailPage extends StatelessWidget {
             isCorrecting: state.isCorrecting,
             timerStore: timerStore,
             cueService: cueService,
+            technique: technique,
           ),
         },
       ),
@@ -83,12 +87,14 @@ class _DetailContent extends StatefulWidget {
     required this.isCorrecting,
     this.timerStore,
     this.cueService,
+    this.technique,
   });
 
   final WorkoutExecution execution;
   final bool isCorrecting;
   final WorkoutTimerStore? timerStore;
   final WorkoutCueService? cueService;
+  final ClientTechniqueRepository? technique;
 
   @override
   State<_DetailContent> createState() => _DetailContentState();
@@ -338,7 +344,10 @@ class _DetailContentState extends State<_DetailContent> {
                       ],
                     ),
                   ),
-                WorkoutTechniqueSection(execution: execution),
+                WorkoutTechniqueSection(
+                  execution: execution,
+                  repository: widget.technique,
+                ),
                 if (execution.notes case final notes?
                     when notes.trim().isNotEmpty) ...[
                   const SizedBox(height: 12),

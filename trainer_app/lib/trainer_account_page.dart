@@ -4,8 +4,8 @@ import 'trainer_catalog_page.dart';
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:trainer_access/trainer_access.dart';
-import 'package:trainer_access/trainer_security.dart';
+import 'package:trainer_access/application/trainer_access.dart';
+import 'package:trainer_access/application/trainer_security.dart';
 
 class TrainerAccountPage extends StatefulWidget {
   const TrainerAccountPage({

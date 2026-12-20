@@ -1,3 +1,4 @@
+import 'package:entrenaop/features/physical_assessment/data/fas_periodic_reference_asset.dart';
 import 'package:entrenaop/core/theme/entrena_theme.dart';
 import 'package:entrenaop/features/physical_assessment/data/repositories/fas_periodic_assessment_repository.dart';
 import 'package:entrenaop/features/physical_assessment/presentation/pages/fas_periodic_history_page.dart';
@@ -17,6 +18,7 @@ void main() {
     await t.pumpWidget(
       MaterialApp(
         home: FasPeriodicHistoryPage(
+          loadLegacyReference: loadFasPeriodicReferenceAsset,
           repository: repository,
           reference: data.fasReference,
         ),
@@ -70,6 +72,7 @@ void main() {
     await t.pumpWidget(
       MaterialApp(
         home: FasPeriodicHistoryPage(
+          loadLegacyReference: loadFasPeriodicReferenceAsset,
           repository: repository,
           reference: data.fasReference,
         ),
@@ -154,6 +157,7 @@ void main() {
         MaterialApp(
           theme: EntrenaTheme.dark,
           home: FasPeriodicHistoryPage(
+            loadLegacyReference: loadFasPeriodicReferenceAsset,
             repository: repository,
             reference: data.fasReference,
           ),
@@ -195,6 +199,7 @@ void main() {
     await t.pumpWidget(
       MaterialApp(
         home: FasPeriodicHistoryPage(
+          loadLegacyReference: loadFasPeriodicReferenceAsset,
           repository: repository,
           reference: data.fasReference,
         ),

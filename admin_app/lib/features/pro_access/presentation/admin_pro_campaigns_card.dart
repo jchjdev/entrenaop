@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../data/admin_pro_access_repository.dart';
+import '../application/admin_pro_access_repository.dart';
 
 class AdminProCampaignsCard extends StatefulWidget {
   const AdminProCampaignsCard({required this.repository, super.key});

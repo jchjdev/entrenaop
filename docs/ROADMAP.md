@@ -1,5 +1,16 @@
 # Roadmap de EntrenaOP
 
+**Clean Architecture · auditoría transversal · 20/12/2026:** se ha
+revisado la estructura de las tres aplicaciones, los paquetes compartidos,
+las fronteras de servicios y la web. Se han separado los contratos de los
+adaptadores localizados, retirado los acoplamientos directos de presentación
+y protegido el dominio frente a dependencias directas e indirectas. La
+revisión conserva las reglas deportivas y comerciales existentes.
+[Auditoría, validaciones y límites](audits/CLEAN_ARCHITECTURE_2026_12_20.md).
+Siguiente bloque recomendado: completar en Google Play la compra, renovación,
+cancelación y retorno a Free del deportista, antes de habilitar los cobros
+reales y preparar la publicación de la web comercial ya existente.
+
 **Pagos Pro y próxima comprobación · 20/12/2026:** se ha acreditado en
 Apple Sandbox la compra mensual, renovación, cancelación y retorno a Free, y
 la contratación y primera renovación de la anualidad militar por 34,95 EUR

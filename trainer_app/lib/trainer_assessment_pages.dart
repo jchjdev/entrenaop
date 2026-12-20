@@ -3,13 +3,14 @@ import 'trainer_guide_steps.dart';
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/application/trainer_access.dart';
+import 'package:trainer_access/trainer_access.dart' show trainerError;
 import 'package:workout_core/professional_assessment.dart';
 import 'package:workout_editor_ui/assessment_capture_fields.dart';
 
-import 'trainer_assessment_repository.dart';
+import 'application/trainer_assessment_repository.dart';
 import 'trainer_catalog_page.dart';
-import 'trainer_workout_repository.dart';
+import 'application/trainer_workout_repository.dart';
 
 String _error(Object e) => e is FormatException ? e.message : trainerError(e);
 String _date(DateTime d) => '${d.day}/${d.month}/${d.year}';

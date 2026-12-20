@@ -1,3 +1,4 @@
+import 'package:entrenaop/features/physical_assessment/data/fas_periodic_reference_asset.dart';
 import 'package:entrenaop/core/di/injection_container.dart';
 import 'package:entrenaop/core/navigation/app_shell.dart';
 import 'package:entrenaop/features/dashboard/presentation/pages/tool_clock_page.dart';
@@ -112,6 +113,7 @@ List<RouteBase> guestRoutes(
                   path: '$_toolsSegment/tgcf',
                   parentNavigatorKey: rootNavigatorKey,
                   builder: (_, _) => FasPeriodicCalculatorPage.guest(
+                    loadLegacyReference: loadFasPeriodicReferenceAsset,
                     onGuestAction: (context, action) => account.show(
                       context,
                       message: switch (action) {

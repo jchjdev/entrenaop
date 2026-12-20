@@ -9,7 +9,7 @@ import 'package:workout_core/workout_template.dart';
 
 import '../../editorial_covers/domain/program_cover.dart';
 import '../../publication/presentation/publication_review_panel.dart';
-import '../../workouts/data/admin_workout_repository.dart';
+import '../../workouts/application/admin_workout_repository.dart';
 import '../../workouts/presentation/admin_workout_content.dart';
 import '../domain/admin_guided_repository.dart';
 

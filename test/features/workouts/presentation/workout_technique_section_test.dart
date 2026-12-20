@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:entrenaop/features/workouts/data/services/client_technique_repository.dart';
 import 'package:entrenaop/features/workouts/domain/entities/workout_execution.dart';
 import 'package:entrenaop/features/workouts/presentation/widgets/workout_technique_section.dart';
@@ -12,13 +14,13 @@ class TechniqueFixture extends ClientTechniqueRepository {
   final rows = <ClientTechniqueClip>[];
   @override
   Future<ClientTechniqueContext?> context(String executionId) async => assigned
-      ? ClientTechniqueContext.fromJson({
-          'assignment_id': 'assignment',
-          'execution_id': executionId,
-          'can_upload': active,
-          'source_limit': 100 * 1024 * 1024,
-          'duration_limit': 180,
-        })
+      ? ClientTechniqueContext(
+          assignmentId: 'assignment',
+          executionId: executionId,
+          canUpload: active,
+          sourceLimit: 100 * 1024 * 1024,
+          durationLimit: 180,
+        )
       : null;
   @override
   Future<List<ClientTechniqueClip>> clips(String assignmentId) async => rows;
@@ -42,6 +44,13 @@ class TechniqueFixture extends ClientTechniqueRepository {
 }
 
 class _Source extends Fake implements ExerciseVideoSource {}
+
+class _DelayedTechniqueFixture extends TechniqueFixture {
+  final pending = Completer<ClientTechniqueContext?>();
+
+  @override
+  Future<ClientTechniqueContext?> context(String executionId) => pending.future;
+}
 
 final execution = WorkoutExecution(
   id: 'execution',
@@ -74,6 +83,31 @@ Widget app(
 );
 
 void main() {
+  testWidgets(
+    'una respuesta de otro repositorio no restaura el acceso anterior',
+    (tester) async {
+      final previous = _DelayedTechniqueFixture();
+      await tester.pumpWidget(app(previous));
+      await tester.pump();
+
+      await tester.pumpWidget(app(TechniqueFixture()..assigned = false));
+      await tester.pumpAndSettle();
+      previous.pending.complete(
+        ClientTechniqueContext(
+          assignmentId: 'old-assignment',
+          executionId: execution.id,
+          canUpload: true,
+          sourceLimit: 100,
+          durationLimit: 180,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Enviar vídeo de técnica'), findsNothing);
+      expect(find.text('Técnica con tu preparador'), findsNothing);
+    },
+  );
+
   testWidgets('sin asignación profesional no aparece ninguna sección vacía', (
     tester,
   ) async {

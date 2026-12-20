@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../data/admin_operations_repository.dart';
+import '../application/admin_operations_repository.dart';
 import 'operations_link.dart';
 
 const _workflow =

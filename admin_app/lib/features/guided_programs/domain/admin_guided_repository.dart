@@ -1,7 +1,7 @@
 import 'package:workout_core/guided_program.dart';
 import 'package:workout_core/workout_template.dart';
 
-import 'package:workout_editor_ui/guided_program_editor_adapter.dart';
+import 'package:workout_core/guided_program_composition.dart';
 
 abstract class AdminGuidedRepository
     implements GuidedProgramCompositionRepository {

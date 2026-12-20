@@ -1,11 +1,15 @@
 import 'package:entrenaop/features/profile/domain/age_on_date.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-class ProfileBirthDateRepository {
-  const ProfileBirthDateRepository(this._client);
+import '../domain/profile_birth_date_repository.dart';
+export '../domain/profile_birth_date_repository.dart';
+
+class SupabaseProfileBirthDateRepository implements ProfileBirthDateRepository {
+  const SupabaseProfileBirthDateRepository(this._client);
 
   final SupabaseClient _client;
 
+  @override
   Future<DateTime?> get() async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) throw StateError('Inicia sesión para ver tu perfil.');
@@ -18,6 +22,7 @@ class ProfileBirthDateRepository {
     return raw == null ? null : DateTime.parse(raw);
   }
 
+  @override
   Future<void> save(DateTime birthDate) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {

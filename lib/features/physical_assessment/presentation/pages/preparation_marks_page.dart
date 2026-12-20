@@ -1,5 +1,5 @@
 import 'package:entrenaop/core/presentation/widgets/entrena_card.dart';
-import 'package:entrenaop/features/physical_assessment/data/repositories/fas_periodic_assessment_repository.dart';
+import 'package:entrenaop/features/physical_assessment/domain/repositories/fas_periodic_assessment_repository.dart';
 import 'package:entrenaop/features/physical_assessment/domain/catalogs/fas_periodic_2027_reference.dart';
 import 'package:entrenaop/features/physical_assessment/domain/entities/physical_assessment.dart';
 import 'package:entrenaop/features/physical_assessment/presentation/pages/fas_periodic_history_page.dart';
@@ -9,7 +9,7 @@ import 'package:entrenaop/features/physical_assessment/presentation/widgets/meas
 import 'package:entrenaop/features/preparation_goal/domain/entities/preparation_goal.dart';
 import 'package:entrenaop/features/preparation_goal/domain/entities/running_test_result.dart';
 import 'package:entrenaop/core/presentation/images/editorial_cover_provider.dart';
-import 'package:entrenaop/features/program_assessment/data/program_assessment_repository.dart';
+import 'package:entrenaop/features/program_assessment/application/program_assessment_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';

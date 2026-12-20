@@ -312,7 +312,7 @@ void main() {
             request: request,
           ),
         );
-        final mark = (await FasPeriodicAssessmentRepository(
+        final mark = (await SupabaseFasPeriodicAssessmentRepository(
           c,
         ).history()).single.marks.single;
         expect(mark.value, 16299);

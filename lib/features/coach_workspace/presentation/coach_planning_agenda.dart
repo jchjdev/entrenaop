@@ -2,11 +2,12 @@ import '../../../core/navigation/workspace_navigation_scope.dart';
 
 import 'dart:async';
 
-import 'package:trainer_access/trainer_calendar.dart';
-import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/application/trainer_calendar.dart';
+import 'package:trainer_access/application/trainer_access.dart';
+import 'package:trainer_access/trainer_access.dart' show trainerError;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:trainer_access/trainer_appointments.dart';
+import 'package:trainer_access/application/trainer_appointments.dart';
 
 import '../domain/coach_workspace_repository.dart';
 import 'coach_assignment_actions.dart';

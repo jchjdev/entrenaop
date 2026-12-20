@@ -121,7 +121,10 @@ void main() {
       expect(find.text('Técnica con tu preparador'), findsOneWidget);
       expect(find.text('Enviar vídeo de técnica'), findsOneWidget);
       expect(technique.uploads, 0);
-      await tester.scrollUntilVisible(find.text('Ver resultados de la sesión'), 250);
+      await tester.scrollUntilVisible(
+        find.text('Ver resultados de la sesión'),
+        250,
+      );
       expect(tester.takeException(), isNull);
     },
   );
@@ -142,13 +145,13 @@ void main() {
     );
     await tester.pumpAndSettle();
     waiting.complete(
-      ClientTechniqueContext.fromJson({
-        'assignment_id': 'private-old',
-        'execution_id': 'execution',
-        'can_upload': true,
-        'source_limit': 100,
-        'duration_limit': 180,
-      }),
+      ClientTechniqueContext(
+        assignmentId: 'private-old',
+        executionId: 'execution',
+        canUpload: true,
+        sourceLimit: 100,
+        durationLimit: 180,
+      ),
     );
     await tester.pumpAndSettle();
     expect(oldWorkouts.loads, 0);

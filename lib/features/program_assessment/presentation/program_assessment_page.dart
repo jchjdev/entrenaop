@@ -6,7 +6,7 @@ import 'package:workout_core/performance_time.dart';
 import 'package:entrenaop/core/navigation/workflow_exit_guard.dart';
 import 'package:entrenaop/features/profile/presentation/choose_birth_date.dart';
 import 'package:entrenaop/features/preparation_goal/domain/entities/preparation_goal.dart';
-import 'package:entrenaop/features/program_assessment/data/program_assessment_repository.dart';
+import 'package:entrenaop/features/program_assessment/application/program_assessment_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 

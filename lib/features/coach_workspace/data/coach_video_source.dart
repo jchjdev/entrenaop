@@ -1,5 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:trainer_access/trainer_messages.dart';
+import 'package:trainer_access/application/trainer_messages.dart';
 import 'package:workout_editor_ui/exercise_video_client.dart';
 
 /// Solo se expone reproducción en la UI móvil; el servidor autoriza cada recurso.

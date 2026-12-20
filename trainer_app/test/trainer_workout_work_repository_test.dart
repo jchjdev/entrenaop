@@ -1,9 +1,10 @@
+import 'package:trainer_access/repository_failure.dart';
+
 import 'dart:async';
 
 import 'package:entrenaop_trainer/trainer_workout_work_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:workout_editor_ui/workout_editor_work.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'trainer_exercise_repository_test.dart' show owner;
 import 'trainer_program_work_repository_test.dart' show ProgramWorkServer;
@@ -250,7 +251,7 @@ void main() {
     message = 'Receta inválida';
     await expectLater(
       repository.finalize(work),
-      throwsA(isA<PostgrestException>()),
+      throwsA(isA<RepositoryFailure>()),
     );
   });
 
@@ -270,7 +271,7 @@ void main() {
           return null;
         },
       ]) {
-        await expectLater(run(), throwsA(isA<PostgrestException>()));
+        await expectLater(run(), throwsA(isA<RepositoryFailure>()));
       }
       expect(server.calls.length, 6);
       expect(

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:trainer_access/repository_failure.dart';
 import 'package:workout_core/exercise_catalog_preferences.dart';
 import 'package:workout_core/workout_template.dart';
 import 'package:workout_editor_ui/editor_work_checkpoint.dart';
@@ -7,7 +7,7 @@ import 'package:workout_editor_ui/workout_editor_exercise.dart';
 import 'package:workout_editor_ui/workout_editor_page.dart';
 import 'package:workout_editor_ui/workout_editor_work.dart';
 
-import 'trainer_workout_repository.dart';
+import 'application/trainer_workout_repository.dart';
 
 Map<String, dynamic> trainerSessionWorkOrigin({
   String? baseId,
@@ -234,6 +234,11 @@ class _TrainerSessionWorkBinding extends WorkoutEditorWorkBinding {
   @override
   bool definitiveError(Object error) =>
       error is WorkoutWorkConflict ||
-      error is PostgrestException &&
-          {'22023', '23503', '42501', '40001'}.contains(error.code);
+      error is RepositoryFailure &&
+          {
+            RepositoryFailureKind.invalidInput,
+            RepositoryFailureKind.missingReference,
+            RepositoryFailureKind.forbidden,
+            RepositoryFailureKind.conflict,
+          }.contains(error.kind);
 }

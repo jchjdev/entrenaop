@@ -40,7 +40,7 @@ import '../features/guided_programs/presentation/admin_guided_review_page.dart';
 
 import 'admin_shell.dart';
 
-import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/application/trainer_access.dart';
 
 import '../features/trainer_access/presentation/admin_trainers_page.dart';
 import '../features/guided_programs/domain/admin_guided_work.dart';

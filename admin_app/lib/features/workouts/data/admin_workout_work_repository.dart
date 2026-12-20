@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:trainer_access/authenticated_rpc.dart';
+import 'package:trainer_access/repository_rpc.dart';
+import 'package:trainer_access/repository_failure.dart';
 import 'package:workout_editor_ui/workout_editor_work.dart';
 
 class SupabaseAdminWorkoutWorkRepository
@@ -8,7 +9,7 @@ class SupabaseAdminWorkoutWorkRepository
   final SupabaseClient client;
   final String userId;
   Future<dynamic> _rpc(String name, Map<String, dynamic> params) =>
-      authenticatedTrainerRpc(
+      repositoryTrainerRpc(
         client,
         userId,
         name,
@@ -50,8 +51,10 @@ class SupabaseAdminWorkoutWorkRepository
           'p_state': state,
         }),
       );
-    } on PostgrestException catch (e) {
-      if (e.code == '40001') throw const WorkoutWorkConflict();
+    } on RepositoryFailure catch (e) {
+      if (e.kind == RepositoryFailureKind.conflict) {
+        throw const WorkoutWorkConflict();
+      }
       rethrow;
     }
   }

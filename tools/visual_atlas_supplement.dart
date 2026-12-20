@@ -144,6 +144,7 @@ void main() {
     await mount(
       tester,
       FasPeriodicHistoryPage(
+        loadLegacyReference: loadFasPeriodicReferenceAsset,
         repository: _PeriodicRepository(client),
         reference: reference,
       ),
@@ -187,7 +188,7 @@ class _Preferences implements TrainingPreferencesRepository {
   Future<void> save(TrainingPreferences preferences) async {}
 }
 
-class _RunningRepository extends RunningTestRepository {
+class _RunningRepository extends SupabaseRunningTestRepository {
   _RunningRepository(super.client);
   @override
   Future<List<RunningTestResult>> history(String goalId) async => [
@@ -203,7 +204,7 @@ class _RunningRepository extends RunningTestRepository {
   Future<void> save(String goalId, RunningTestResult result) async {}
 }
 
-class _PeriodicRepository extends FasPeriodicAssessmentRepository {
+class _PeriodicRepository extends SupabaseFasPeriodicAssessmentRepository {
   _PeriodicRepository(super.client);
   @override
   Future<List<FasPeriodicAssessmentEntry>> history({String? goalId}) async => [

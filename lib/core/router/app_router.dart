@@ -1,3 +1,6 @@
+import 'package:entrenaop/features/physical_assessment/application/fas_history_references.dart';
+import 'package:entrenaop/features/physical_assessment/data/fas_periodic_reference_asset.dart';
+import 'package:entrenaop/features/preparation_goal/data/initial_week_draft_catalog.dart';
 import 'package:entrenaop/features/physical_assessment/data/repositories/builtin_assessment_reference_repository.dart';
 
 import '../../features/coach_workspace/data/supabase_coach_planning_repository.dart';
@@ -1020,6 +1023,8 @@ class AppRouter {
                               path: 'periodic-assessment',
                               builder: (context, state) =>
                                   FasPeriodicAssessmentPage(
+                                    loadLegacyReference:
+                                        loadFasPeriodicReferenceAsset,
                                     key: ValueKey(
                                       'fas-assessment-${state.pathParameters['goalId']}',
                                     ),
@@ -1037,6 +1042,7 @@ class AppRouter {
                               path: 'week-simulator',
                               builder: (context, state) =>
                                   RunningWeekSimulatorPage(
+                                    loadDraft: InitialWeekDraftCatalog.load,
                                     goalId: state.pathParameters['goalId']!,
                                     loadRunningTests:
                                         sl<RunningTestRepository>().history,
@@ -1631,6 +1637,8 @@ class AppRouter {
                                       goal: goal,
                                       fas: history,
                                       fasReferences: await loadFasHistoryReferences(
+                                        loadLegacyReference:
+                                            loadFasPeriodicReferenceAsset,
                                         versions: history
                                             .where(
                                               (e) => !e.marks.every(
@@ -1692,26 +1700,34 @@ class AppRouter {
                     ),
                     materialAppRoute(
                       path: 'workouts/:executionId',
-                      builder: (context, state) =>
-                          BlocBuilder<AuthCubit, AuthState>(
-                            bloc: authCubit,
-                            buildWhen: (_, next) =>
-                                next is AuthAuthenticated ||
-                                next is AuthUnauthenticated,
-                            builder: (_, auth) => auth is! AuthAuthenticated
-                                ? const SizedBox.shrink()
-                                : BlocProvider(
-                                    key: ValueKey(
-                                      'history-detail-${auth.user.id}-${state.pathParameters['executionId']}',
-                                    ),
-                                    create: (_) =>
-                                        sl<WorkoutHistoryDetailCubit>(
-                                          param1: state
-                                              .pathParameters['executionId']!,
-                                        ),
-                                    child: WorkoutHistoryDetailPage(
+                      builder: (context, state) => BlocBuilder<AuthCubit, AuthState>(
+                        bloc: authCubit,
+                        buildWhen: (_, next) =>
+                            next is AuthAuthenticated ||
+                            next is AuthUnauthenticated,
+                        builder: (_, auth) => auth is! AuthAuthenticated
+                            ? const SizedBox.shrink()
+                            : BlocProvider(
+                                key: ValueKey(
+                                  'history-detail-${auth.user.id}-${state.pathParameters['executionId']}',
+                                ),
+                                create: (_) => sl<WorkoutHistoryDetailCubit>(
+                                  param1: state.pathParameters['executionId']!,
+                                ),
+                                child: RepositoryProvider<ClientTechniqueRepository?>(
+                                  create: (_) =>
+                                      sl.isRegistered<SupabaseClient>()
+                                      ? SupabaseClientTechniqueRepository(
+                                          sl<SupabaseClient>(),
+                                          auth.user.id,
+                                        )
+                                      : null,
+                                  child: Builder(
+                                    builder: (context) => WorkoutHistoryDetailPage(
                                       timerStore: sl(),
                                       cueService: sl(),
+                                      technique: context
+                                          .read<ClientTechniqueRepository?>(),
                                       resultAction:
                                           ScheduledWorkoutResultRepeatAction(
                                             executionId: state
@@ -1721,7 +1737,9 @@ class AppRouter {
                                           ),
                                     ),
                                   ),
-                          ),
+                                ),
+                              ),
+                      ),
                     ),
                   ],
                 ),
@@ -1821,6 +1839,7 @@ class AppRouter {
         materialAppRoute(
           path: '/assessment/fas-calculator',
           builder: (context, state) => FasPeriodicCalculatorPage(
+            loadLegacyReference: loadFasPeriodicReferenceAsset,
             references: sl<BuiltinAssessmentReferenceRepository>(),
             birthDateRepository: sl(),
             repository: sl(),
@@ -1872,16 +1891,21 @@ class AppRouter {
             bloc: authCubit,
             builder: (_, auth) => auth is! AuthAuthenticated
                 ? const SizedBox.shrink()
-                : ProfessionalTechniquePage(
+                : RepositoryProvider<ClientTechniqueRepository>(
                     key: ValueKey(
                       'professional-technique-${auth.user.id}-${state.pathParameters['executionId']}',
                     ),
-                    userId: auth.user.id,
-                    executionId: state.pathParameters['executionId']!,
-                    workouts: sl<WorkoutRepository>(),
-                    technique: SupabaseClientTechniqueRepository(
+                    create: (_) => SupabaseClientTechniqueRepository(
                       sl<SupabaseClient>(),
                       auth.user.id,
+                    ),
+                    child: Builder(
+                      builder: (context) => ProfessionalTechniquePage(
+                        userId: auth.user.id,
+                        executionId: state.pathParameters['executionId']!,
+                        workouts: sl<WorkoutRepository>(),
+                        technique: context.read<ClientTechniqueRepository>(),
+                      ),
                     ),
                   ),
           ),
@@ -1980,6 +2004,7 @@ class AppRouter {
             builder: (_, auth) => auth is! AuthAuthenticated
                 ? const SizedBox.shrink()
                 : FasPeriodicHistoryPage(
+                    loadLegacyReference: loadFasPeriodicReferenceAsset,
                     key: ValueKey('fas-history-${auth.user.id}'),
                     references: sl<BuiltinAssessmentReferenceRepository>(),
                     repository: sl(),

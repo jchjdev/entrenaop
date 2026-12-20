@@ -6,8 +6,9 @@ import 'package:workout_core/exercise_catalog_preferences.dart';
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:trainer_access/trainer_access.dart';
+import 'package:trainer_access/repository_failure.dart';
+import 'package:trainer_access/application/trainer_access.dart';
+import 'package:trainer_access/trainer_access.dart' show trainerError;
 import 'package:workout_core/guided_program.dart';
 import 'package:workout_editor_ui/guided_program_editor_page.dart';
 import 'package:workout_editor_ui/guided_program_editor_adapter.dart';
@@ -19,13 +20,13 @@ import 'package:workout_editor_ui/workout_editor_exercise.dart';
 import 'package:workout_editor_ui/workout_template_content.dart';
 import 'package:workout_core/workout_template.dart';
 
-import 'trainer_program_repository.dart';
+import 'application/trainer_program_repository.dart';
 import 'trainer_program_updates_dialog.dart';
 import 'trainer_program_date_plan.dart';
-import 'trainer_workout_repository.dart';
+import 'application/trainer_workout_repository.dart';
 import 'trainer_session_work_editor.dart';
 import 'trainer_catalog_trash_page.dart';
-import 'trainer_catalog_trash_repository.dart';
+import 'application/trainer_catalog_trash_repository.dart';
 
 class TrainerProgramDetailPage extends StatefulWidget {
   const TrainerProgramDetailPage({
@@ -809,8 +810,13 @@ class _TrainerProgramAdapter extends GuidedProgramEditorAdapter {
   @override
   bool definitiveError(Object error) =>
       error is GuidedWorkConflict ||
-      error is PostgrestException &&
-          ['22023', '23503', '42501', '40001'].contains(error.code);
+      error is RepositoryFailure &&
+          [
+            RepositoryFailureKind.invalidInput,
+            RepositoryFailureKind.missingReference,
+            RepositoryFailureKind.forbidden,
+            RepositoryFailureKind.conflict,
+          ].contains(error.kind);
 }
 
 class _PrivateSessionWorkspace extends StatefulWidget {
