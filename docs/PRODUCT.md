@@ -1357,8 +1357,7 @@ derechos ni restricciones de servidor.
 mantenga la condición militar y prefiere evitar pedir fotos de la TMI de forma
 generalizada. El descuento se renovará mientras siga acreditada la condición.
 Faltan acordar los beneficiarios específicos, la forma de acreditar y comprobar
-la vigencia, y el mecanismo de renovación en las dos tiendas. No se publica ni
-se implementa todavía. Como propuesta, se puede validar manualmente a personas
+la vigencia, y el mecanismo de renovación en las dos tiendas. Como propuesta, se puede validar manualmente a personas
 conocidas, utilizar otros medios de acreditación suficientes cuando existan y
 revisar justificantes de forma puntual por un canal seguro, sin conservar copias
 por defecto. El estado de acreditación, su fecha y su vigencia se protegerán en
@@ -1372,17 +1371,27 @@ casos en que haga falta. El código no sustituye la compra: la tienda aplica
 su precio y RevenueCat confirma el acceso. La modalidad de renovación anual
 en cada tienda queda pendiente de acordar y probar.
 
-El campo existente «Canjear código promocional» en Ajustes será el punto de
-entrada a reutilizar cuando se implemente. La propuesta incluye un código
-generado desde la ficha de cuenta en Admin, vinculado a su UUID, de un solo uso
-y con caducidad; se entrega manualmente por correo. Una aprobación no activa
+El campo «Canjear código promocional» en Ajustes es el punto de entrada en la
+compilación local de pruebas. Un código generado desde la ficha de cuenta en
+Admin se vincula al UUID, caduca a los 30 días y se entrega manualmente por
+correo. Se almacena su hash y el mismo usuario puede retomar un canje válido.
+Admin puede emitir otro código o invalidarlo. Una aprobación no activa
 Pro por sí misma. Apple permite ofertas con una duración definida y códigos
 individuales; tras la oferta puede renovar al precio ordinario. Google Play
 limita sus códigos nativos de suscripción a pruebas gratuitas y dispone de
-ofertas con elegibilidad del desarrollador y planes de transición. Antes de
-implementar el canje debe acordarse cómo revalidar el descuento antes de cada
-renovación en las dos tiendas y confirmar la disponibilidad del precio exacto
-en Apple. [Códigos de Apple](https://developer.apple.com/help/app-store-connect/manage-subscriptions/set-up-subscription-offer-codes),
+ofertas con elegibilidad del desarrollador y planes de transición. El código
+de prueba Android habilita la oferta `annual:militar-anual`, que tiene un pago
+único de 34,95 € por 12 meses en España y después vuelve al plan base. La
+selección normal de compra excluye la oferta. Para Apple Admin importa un lote
+de códigos de un solo uso de Sandbox, el servidor asigna uno al canje y el
+deportista lo copia al diálogo nativo. El 20/12 se configura la oferta de Apple
+«Militar anual» a 34,95 € el primer año en España y se importan diez códigos
+Sandbox con vencimiento el 31/01/2027. Una vez entregado, el código de Apple
+queda bajo las reglas de la tienda y no puede retirarse desde la app.
+Antes de habilitar ventas debe acordarse y probarse cómo revalidar el descuento
+antes de cada renovación. Ambas ofertas de prueba vuelven al precio ordinario
+cuando termina el primer año si el cliente no cancela.
+[Códigos de Apple](https://developer.apple.com/help/app-store-connect/manage-subscriptions/set-up-subscription-offer-codes),
 [ofertas de Google Play](https://www.revenuecat.com/docs/subscription-guidance/subscription-offers/google-play-offers),
 [planes de transición](https://support.google.com/googleplay/android-developer/answer/18920203?hl=es).
 

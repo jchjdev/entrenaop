@@ -35,6 +35,17 @@ abstract class ProPurchaseRepository {
 
 enum ProNativeStore { apple, google }
 
+abstract interface class ProMilitaryPromotion {
+  bool get militaryEnabled;
+  ProNativeStore? get nativeStore;
+  Future<bool> hasMilitaryPromotion();
+  Future<bool> redeemMilitaryPromotion(String code);
+  Future<String?> appleOfferCode();
+  Future<void> presentAppleOffer();
+  Future<ProAccess> buyMilitaryOffer();
+  Future<ProAccess> synchronize();
+}
+
 /// Las pruebas de compras requieren una compilación móvil debug de Dev.
 class ProPurchaseConfiguration {
   const ProPurchaseConfiguration({

@@ -105,6 +105,7 @@ import 'package:entrenaop/features/profile/presentation/pages/profile_support_pa
 import 'package:entrenaop/features/profile/presentation/pages/profile_legal_page.dart';
 import 'package:entrenaop/features/pro/domain/pro_offer.dart';
 import 'package:entrenaop/features/pro/presentation/pages/pro_pages.dart';
+import 'package:entrenaop/features/pro/presentation/pages/pro_military_promotion_page.dart';
 import 'package:entrenaop/features/pro/domain/pro_access.dart';
 import 'package:entrenaop/features/pro/domain/pro_purchases.dart';
 import 'package:entrenaop/features/pro/presentation/widgets/pro_access_widgets.dart';
@@ -377,6 +378,29 @@ class AppRouter {
           path: '/pro/example',
           builder: (_, state) =>
               ProExamplePage(offerContext: ProOfferContext.fromUri(state.uri)),
+        ),
+        materialAppRoute(
+          path: '/pro/promotion',
+          builder: (_, _) => BlocBuilder<AuthCubit, AuthState>(
+            bloc: authCubit,
+            builder: (_, auth) {
+              final repository = _purchases;
+              if (auth is AuthAuthenticated &&
+                  repository is ProMilitaryPromotion &&
+                  (repository as ProMilitaryPromotion).militaryEnabled) {
+                return ProMilitaryPromotionPage(
+                  key: ValueKey(auth.user.id),
+                  repository: repository as ProMilitaryPromotion,
+                );
+              }
+              return Scaffold(
+                appBar: AppBar(title: const Text('Código promocional')),
+                body: const Center(
+                  child: Text('Oferta de prueba no disponible.'),
+                ),
+              );
+            },
+          ),
         ),
         materialAppRoute(
           path: '/pro/subscription',
@@ -1328,6 +1352,10 @@ class AppRouter {
                                 ? const SizedBox.shrink()
                                 : ProfileSettingsPage(
                                     key: ValueKey('settings-${auth.user.id}'),
+                                    showNativePromotion:
+                                        _purchases is ProMilitaryPromotion &&
+                                        (_purchases as ProMilitaryPromotion)
+                                            .militaryEnabled,
                                     resources: PlatformAppSupport.resources,
                                     openLink: PlatformAppSupport.open,
                                   ),

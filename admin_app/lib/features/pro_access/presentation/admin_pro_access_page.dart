@@ -11,6 +11,8 @@ import '../../../core/admin_management_table.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/admin_pro_access_repository.dart';
+import 'admin_military_promotion_card.dart';
+import '../../../core/app_config.dart';
 
 import 'package:trainer_access/trainer_access.dart';
 
@@ -453,6 +455,14 @@ class _AdminProAccessPageState extends State<AdminProAccessPage> {
                 child: Text(_error!),
               ),
             if (_account case final account?) ...[
+              if (AppConfig.isDevelopment &&
+                  widget.repository is AdminMilitaryPromotionRepository)
+                AdminMilitaryPromotionCard(
+                  key: ValueKey('military-${account.userId}'),
+                  repository:
+                      widget.repository as AdminMilitaryPromotionRepository,
+                  userId: account.userId,
+                ),
               if (widget.trainers case final trainers?)
                 AdminTrainerAccessCard(
                   key: ValueKey('trainer-${account.userId}'),

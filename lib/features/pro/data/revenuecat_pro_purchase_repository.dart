@@ -77,7 +77,46 @@ class RevenueCatStoreGateway implements ProStoreGateway {
   @override
   Future<void> purchase(ProBillingPeriod period) async {
     if (!_packages.containsKey(period)) await products();
+    if (configuration.nativeStore == ProNativeStore.google) {
+      final options = _packages[period]!.storeProduct.subscriptionOptions ?? [];
+      final base = options.where((option) => option.isBasePlan);
+      if (base.length != 1) {
+        throw const ProPurchaseException(
+          'El plan habitual no está disponible.',
+        );
+      }
+      await Purchases.purchase(PurchaseParams.subscriptionOption(base.single));
+      return;
+    }
     await Purchases.purchase(PurchaseParams.package(_packages[period]!));
+  }
+
+  Future<void> buyMilitaryOffer() async {
+    await products();
+    final options =
+        _packages[ProBillingPeriod.annual]!.storeProduct.subscriptionOptions ??
+        [];
+    final eligible = options.where((option) {
+      if (option.id != 'annual:militar-anual' ||
+          option.isBasePlan ||
+          !option.tags.contains('rc-ignore-offer') ||
+          option.pricingPhases.length != 2) {
+        return false;
+      }
+      final first = option.pricingPhases.first;
+      return first.price.currencyCode == 'EUR' &&
+          first.price.amountMicros == 34950000 &&
+          ['P1Y', 'P12M'].contains(first.billingPeriod?.iso8601) &&
+          first.offerPaymentMode == OfferPaymentMode.singlePayment;
+    });
+    if (eligible.length != 1) {
+      throw const ProPurchaseException(
+        'La oferta militar de 34,95 € aún no está disponible en Google Play.',
+      );
+    }
+    await Purchases.purchase(
+      PurchaseParams.subscriptionOption(eligible.single),
+    );
   }
 
   @override
@@ -91,12 +130,14 @@ class RevenueCatStoreGateway implements ProStoreGateway {
   }
 }
 
-class RevenueCatProPurchaseRepository implements ProPurchaseRepository {
+class RevenueCatProPurchaseRepository
+    implements ProPurchaseRepository, ProMilitaryPromotion {
   RevenueCatProPurchaseRepository({
     required this.configuration,
     required this.store,
     required this.owner,
     required this.confirm,
+    this.promotionClient,
     Future<void> Function()? waitBeforeConfirmationRetry,
   }) : _waitBeforeConfirmationRetry =
            waitBeforeConfirmationRetry ?? _waitForConfirmation;
@@ -104,6 +145,68 @@ class RevenueCatProPurchaseRepository implements ProPurchaseRepository {
   final ProStoreGateway store;
   final String? Function() owner;
   final Future<ProAccess> Function(String userId) confirm;
+  final SupabaseClient? promotionClient;
+  @override
+  ProNativeStore? get nativeStore => configuration.nativeStore;
+  @override
+  bool get militaryEnabled =>
+      enabled &&
+      nativeStore != null &&
+      promotionClient != null &&
+      store is RevenueCatStoreGateway;
+
+  Future<dynamic> _promotionRpc(
+    String function, [
+    Map<String, dynamic>? params,
+  ]) async {
+    if (!militaryEnabled) {
+      throw const ProPurchaseException('Oferta de prueba no disponible.');
+    }
+    try {
+      return await promotionClient!.rpc(function, params: params);
+    } on PostgrestException {
+      throw const ProPurchaseException(
+        'No se pudo validar la oferta militar. Vuelve a intentarlo.',
+      );
+    }
+  }
+
+  @override
+  Future<bool> hasMilitaryPromotion() =>
+      _run((_) async => await _promotionRpc('has_military_promotion') == true);
+  @override
+  Future<bool> redeemMilitaryPromotion(String code) => _run(
+    (_) async =>
+        await _promotionRpc('redeem_military_promotion', {'p_code': code}) ==
+        true,
+  );
+  @override
+  Future<String?> appleOfferCode() => _run((_) async {
+    if (nativeStore != ProNativeStore.apple) {
+      throw const ProPurchaseException('Oferta de Apple no disponible.');
+    }
+    return await _promotionRpc('claim_military_apple_code') as String?;
+  });
+  @override
+  Future<void> presentAppleOffer() => _run((userId) async {
+    if (nativeStore != ProNativeStore.apple ||
+        await _promotionRpc('has_military_promotion') != true) {
+      throw const ProPurchaseException('El código ya no está vigente.');
+    }
+    _checkOwner(userId);
+    await Purchases.presentCodeRedemptionSheet();
+  });
+  @override
+  Future<ProAccess> buyMilitaryOffer() => _run((userId) async {
+    if (nativeStore != ProNativeStore.google ||
+        await _promotionRpc('has_military_promotion') != true) {
+      throw const ProPurchaseException('El código ya no está vigente.');
+    }
+    if (await store.hasActivePro()) return _confirmPurchase(userId);
+    _checkOwner(userId);
+    await (store as RevenueCatStoreGateway).buyMilitaryOffer();
+    return _confirmPurchase(userId);
+  });
   final Future<void> Function() _waitBeforeConfirmationRetry;
   static Future<void> _waitForConfirmation() =>
       Future<void>.delayed(const Duration(seconds: 6));

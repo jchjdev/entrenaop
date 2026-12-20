@@ -106,6 +106,12 @@ class _ProOfferPageState extends State<ProOfferPage> {
           repository: widget.purchases!,
           onVerified: () => setState(() => _accessVersion++),
         ),
+        if (widget.purchases is ProMilitaryPromotion &&
+            (widget.purchases as ProMilitaryPromotion).militaryEnabled)
+          TextButton(
+            onPressed: () => context.push('/pro/promotion'),
+            child: const Text('Canjear código promocional'),
+          ),
       ] else ...[
         RadioGroup<ProBillingPeriod>(
           groupValue: _period,
@@ -382,6 +388,12 @@ class _ProSubscriptionPageState extends State<ProSubscriptionPage> {
             showPlans: false,
             onVerified: () => setState(() => _accessVersion++),
           ),
+          if (widget.purchases is ProMilitaryPromotion &&
+              (widget.purchases as ProMilitaryPromotion).militaryEnabled)
+            TextButton(
+              onPressed: () => context.push('/pro/promotion'),
+              child: const Text('Canjear código promocional'),
+            ),
         ],
         const SizedBox(height: 16),
         const Text('Tus preparaciones, resultados e historial se conservan.'),

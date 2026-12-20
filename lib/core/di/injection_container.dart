@@ -161,6 +161,7 @@ Future<void> initDependencies() async {
     return RevenueCatProPurchaseRepository(
       configuration: configuration,
       store: RevenueCatStoreGateway(configuration),
+      promotionClient: sl<SupabaseClient>(),
       owner: () => sl<SupabaseClient>().auth.currentUser?.id,
       confirm: (userId) =>
           RevenueCatProPurchaseRepository.confirmWithSupabase(sl(), userId),

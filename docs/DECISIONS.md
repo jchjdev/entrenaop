@@ -1,5 +1,15 @@
 # Registro de decisiones vigentes
 
+**Canje militar en pruebas · 20/12/2026.** Javier confirma implementar la
+emisión manual en Admin y el canje en la app, iniciar las pruebas nativas
+y agrupar la siguiente entrega móvil después de validarlas. El código de
+EntrenaOP se vincula a una cuenta, caduca a los 30 días y puede invalidarse.
+La tienda realiza la compra y RevenueCat confirma el derecho Pro. La primera
+prueba es un único periodo anual a 34,95 €, configurado en ambas tiendas;
+aún falta acordar y probar la renovación anual del descuento.
+No se habilitan cobros comerciales ni la oferta en la app publicada.
+[Producto](PRODUCT.md#posible-descuento-militar--com-005--10102026).
+
 **Código promocional militar · 19/12/2026.** Javier propone tramitar el acceso a
 la tarifa militar manualmente, mediante solicitud al correo de EntrenaOP con
 datos mínimos y envío de un código individual. El importe y la recurrencia

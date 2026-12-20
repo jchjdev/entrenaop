@@ -163,7 +163,21 @@ histórica. No se simula otro precio encima del proveedor ni se modifican compra
 anteriores.
 El 19/12 Javier confirma 34,95 €/año para militares mientras mantengan esa
 condición. La acreditación y su renovación en las tiendas siguen pendientes;
-no existe verificación ni oferta militar activa. Las ventas siguen pendientes.
+las ventas siguen pendientes.
+
+El 20/12 se configura en Google Play la oferta `militar-anual` del plan
+`annual`, activa en España, 34,95 € por 12 meses, seguida del precio base.
+Etiqueta `rc-ignore-offer` para excluirla de la selección automática de
+RevenueCat; la app de pruebas selecciona explícitamente el plan normal o
+la oferta militar después de validar el código con el servidor. La migración
+de códigos militares está aplicada únicamente en Dev y la prueba SQL termina
+en rollback. Admin emite códigos individuales y puede importar códigos nativos
+de Apple. La oferta «Militar anual» de Apple también está configurada en
+España con 34,95 € el primer año; se generan e importan diez códigos de
+Sandbox con caducidad 31/01/2027 y cero códigos de producción. Queda pendiente
+crear la cuenta Sandbox, ejecutar ambas compras en móviles y acordar la renovación de
+la tarifa militar en años sucesivos. La oferta de prueba no habilita ventas
+ni modifica la versión de producción.
 
 
 ## Estado contrastado con código y Dev · 20/10/2026

@@ -57,9 +57,47 @@ abstract class AdminProAccessRepository {
   });
 }
 
-class SupabaseAdminProAccessRepository implements AdminProAccessRepository {
+abstract interface class AdminMilitaryPromotionRepository {
+  Future<Map<String, dynamic>> militaryStatus(String userId);
+  Future<String> issueMilitaryCode(String userId);
+  Future<void> revokeMilitaryCode(String userId);
+  Future<int> importAppleCodes(List<String> codes, DateTime expiresAt);
+}
+
+class SupabaseAdminProAccessRepository
+    implements AdminProAccessRepository, AdminMilitaryPromotionRepository {
   const SupabaseAdminProAccessRepository(this.client);
   final SupabaseClient client;
+  @override
+  Future<Map<String, dynamic>> militaryStatus(String userId) async =>
+      Map<String, dynamic>.from(
+        await client.rpc(
+          'admin_military_promotion_status',
+          params: {'p_user_id': userId},
+        ) as Map,
+      );
+  @override
+  Future<String> issueMilitaryCode(String userId) async => await client.rpc(
+    'admin_issue_military_promotion',
+    params: {'p_user_id': userId},
+  ) as String;
+  @override
+  Future<void> revokeMilitaryCode(String userId) async {
+    await client.rpc(
+      'admin_revoke_military_promotion',
+      params: {'p_user_id': userId},
+    );
+  }
+
+  @override
+  Future<int> importAppleCodes(List<String> codes, DateTime expiresAt) async =>
+      (await client.rpc(
+        'admin_import_military_apple_codes',
+        params: {
+          'p_codes': codes,
+          'p_expires_at': expiresAt.toUtc().toIso8601String(),
+        },
+      ) as num).toInt();
   @override
   Future<bool> canManageAccounts() async =>
       await client.rpc('can_manage_pro_accounts') == true;

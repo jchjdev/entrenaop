@@ -12,10 +12,12 @@ class ProfileSettingsPage extends StatelessWidget {
   const ProfileSettingsPage({
     this.resources = const AppSupportResources(),
     this.openLink,
+    this.showNativePromotion = false,
     super.key,
   });
   final AppSupportResources resources;
   final OpenSupportLink? openLink;
+  final bool showNativePromotion;
 
   Future<void> _open(BuildContext context, Uri uri) async {
     var opened = false;
@@ -114,7 +116,14 @@ class ProfileSettingsPage extends StatelessWidget {
                       'Notificaciones',
                       '/profile/settings/notifications',
                     ),
-                    if (resources.promotion case final uri?)
+                    if (showNativePromotion)
+                      _option(
+                        context,
+                        Icons.redeem_outlined,
+                        'Canjear código promocional',
+                        '/pro/promotion',
+                      )
+                    else if (resources.promotion case final uri?)
                       _link(
                         context,
                         Icons.redeem_outlined,
