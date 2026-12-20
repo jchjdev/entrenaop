@@ -254,6 +254,9 @@ de 3,99 EUR. A las 19:42:50 UTC se renovó el mismo producto por 3,99 EUR,
 con vigencia hasta las 19:45:50 UTC y acceso Pro confirmado en Dev. No consta
 una compra del producto anual militar `entrenaop_pro_military_annual` en esta
 cuenta; su compra y su renovación de 34,95 EUR siguen pendientes de prueba.
+Tras sucesivas renovaciones mensuales, RevenueCat registró `CANCELLATION`
+a las 19:56:51 UTC y `EXPIRATION` a las 19:58:06 UTC. La consulta de las
+19:58:47 UTC confirmó el retorno a Free tras el vencimiento mensual.
 
 Javier identificó que la hoja de StoreKit puede abrir una cuenta distinta o
 fallar en Sandbox. Mi suscripción ofrece también la ruta manual de Apple.

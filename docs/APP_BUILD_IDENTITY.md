@@ -97,6 +97,14 @@ servicio de depuración de Dart y confirmó la inicialización de Supabase Dev.
 Mantener la sesión de Flutter abierta durante la prueba. Este recorrido no
 requiere otra compilación firmada ni una publicación en TestFlight.
 
+Al volver a pulsar Run en Xcode se reprodujo el bloqueo. Se comprobó que
+puede mantenerse el depurador del CLI en una sesión local del Mac, incluso
+tras cerrar la conexión remota, mediante `screen -dmS entrenaop-ios-debug`
+seguido del comando anterior. El arranque volvió a completar la conexión
+al servicio de Dart y la inicialización de Supabase. Mientras se prueba esa
+instalación, usar la app en el iPhone y evitar iniciar otra sesión Run desde
+Xcode; esta sustituye el proceso que está gestionando Flutter.
+
 ## Compilar o instalar con identidad
 
 Desde la raíz, con Dart del SDK Flutter en PATH:
