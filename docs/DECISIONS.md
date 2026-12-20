@@ -1,5 +1,13 @@
 # Registro de decisiones vigentes
 
+**Código promocional militar · 19/12/2026.** Javier propone tramitar el acceso a
+la tarifa militar manualmente, mediante solicitud al correo de EntrenaOP con
+datos mínimos y envío de un código individual. El importe y la recurrencia
+siguen siendo los acordados en COM-005/COM-021. Está pendiente concretar los
+datos de la solicitud, la renovación de códigos y el mecanismo de las tiendas.
+El código será un medio para ofrecer el precio, sujeto a verificación y a una
+compra válida de la tienda. [Producto](PRODUCT.md#posible-descuento-militar--com-005--10102026).
+
 **Precio anual militar de Pro · 19/12/2026.** Javier confirma 34,95 € cada
 año mientras se mantenga la condición militar y expresa su preferencia por
 evitar solicitar fotografías de la TMI de forma generalizada. Esta decisión

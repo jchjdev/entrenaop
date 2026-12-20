@@ -1364,6 +1364,28 @@ revisar justificantes de forma puntual por un canal seguro, sin conservar copias
 por defecto. El estado de acreditación, su fecha y su vigencia se protegerán en
 el servidor. La aceptación de la propuesta de verificación sigue pendiente.
 
+Javier propone gestionar las solicitudes por correo de EntrenaOP y responder
+mediante un código promocional individual. El código se vinculará a la cuenta,
+con vigencia definida. La propuesta es solicitar el correo de la cuenta y una
+declaración de condición militar, dejando la comprobación manual para los
+casos en que haga falta. El código no sustituye la compra: la tienda aplica
+su precio y RevenueCat confirma el acceso. La modalidad de renovación anual
+en cada tienda queda pendiente de acordar y probar.
+
+El campo existente «Canjear código promocional» en Ajustes será el punto de
+entrada a reutilizar cuando se implemente. La propuesta incluye un código
+generado desde la ficha de cuenta en Admin, vinculado a su UUID, de un solo uso
+y con caducidad; se entrega manualmente por correo. Una aprobación no activa
+Pro por sí misma. Apple permite ofertas con una duración definida y códigos
+individuales; tras la oferta puede renovar al precio ordinario. Google Play
+limita sus códigos nativos de suscripción a pruebas gratuitas y dispone de
+ofertas con elegibilidad del desarrollador y planes de transición. Antes de
+implementar el canje debe acordarse cómo revalidar el descuento antes de cada
+renovación en las dos tiendas y confirmar la disponibilidad del precio exacto
+en Apple. [Códigos de Apple](https://developer.apple.com/help/app-store-connect/manage-subscriptions/set-up-subscription-offer-codes),
+[ofertas de Google Play](https://www.revenuecat.com/docs/subscription-guidance/subscription-offers/google-play-offers),
+[planes de transición](https://support.google.com/googleplay/android-developer/answer/18920203?hl=es).
+
 Javier propone estudiar un descuento a militares, acreditando su condición con
 la TMI y aplicándolo mediante cupón u otro mecanismo. Aclara expresamente que
 debe valorarlo: no están aprobados el descuento, sus importes, beneficiarios,
