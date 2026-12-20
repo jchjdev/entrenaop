@@ -59,6 +59,7 @@ abstract class AdminProAccessRepository {
 
 abstract interface class AdminMilitaryPromotionRepository {
   Future<Map<String, dynamic>> militaryStatus(String userId);
+  Future<void> authorizeMilitaryAccount(String userId, String method);
   Future<String> issueMilitaryCode(String userId);
   Future<void> revokeMilitaryCode(String userId);
   Future<AdminMilitaryRequestDirectory> militaryRequests();
@@ -106,6 +107,14 @@ class SupabaseAdminProAccessRepository
     implements AdminProAccessRepository, AdminMilitaryPromotionRepository {
   const SupabaseAdminProAccessRepository(this.client);
   final SupabaseClient client;
+  @override
+  Future<void> authorizeMilitaryAccount(String userId, String method) async {
+    await client.rpc(
+      'admin_authorize_military_account',
+      params: {'p_user_id': userId, 'p_method': method},
+    );
+  }
+
   @override
   Future<Map<String, dynamic>> militaryStatus(String userId) async =>
       Map<String, dynamic>.from(

@@ -11,6 +11,11 @@ deberá respetar la validez de los códigos nativos ya entregados. Queda acordad
 el criterio de producto; las campañas generales aún no están implementadas.
 [Producto](PRODUCT.md#posible-descuento-militar--com-005--10102026).
 
+**Autorización directa de la tarifa militar · 20/12/2026.** Javier pide
+autorizar directamente una cuenta conocida desde su ficha de Admin. Se utiliza
+la misma verificación auditada de las solicitudes, incluida la vigencia anual
+y el método de acreditación. No concede Pro hasta que se confirme la compra.
+
 **Tarifa militar recurrente y campañas · 20/12/2026.** Javier descarta la
 subida automática a 39,99 € después del primer año y las videollamadas para
 acreditarse. El deportista solicita la tarifa desde la app y Javier comprueba

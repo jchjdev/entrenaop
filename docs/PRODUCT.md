@@ -1361,6 +1361,8 @@ limitada a la información imprescindible. No hay videollamadas, integración
 con Defensa ni almacenamiento de fotografías en la app. Se registra la
 aprobación durante un año, y la cuenta presenta directamente la anualidad
 militar de 34,95 €; no necesita copiar códigos ni recibirlos por correo.
+También puede autorizarse directamente una cuenta conocida desde su ficha
+de Admin, indicando el método de comprobación.
 El código de EntrenaOP individual sigue disponible para casos excepcionales.
 
 La suscripción recurrente de pruebas se identifica en ambas tiendas como

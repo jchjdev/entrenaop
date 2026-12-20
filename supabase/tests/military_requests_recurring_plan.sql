@@ -23,6 +23,7 @@ begin
  if public.submit_military_request(true)->>'id'<>one::text or public.has_military_promotion() then
    raise exception 'Solicitud duplicada o elegibilidad prematura';end if;
  begin perform public.admin_review_military_requests(array[one],true,'institutional_email');raise exception 'Autoaprobación';exception when insufficient_privilege then null;end;
+ begin perform public.admin_authorize_military_account(current_setting('military.review.user')::uuid,'known_person');raise exception 'Autorización directa sin permiso';exception when insufficient_privilege then null;end;
  begin perform public.admin_list_military_requests();raise exception 'Listado expuesto';exception when insufficient_privilege then null;end;
  perform set_config('request.jwt.claim.sub',current_setting('military.review.other'),true);
  two:=(public.submit_military_request(true)->>'id')::uuid;
@@ -43,6 +44,11 @@ begin
  perform set_config('request.jwt.claim.sub',current_setting('military.review.rejected'),true);
  if public.has_military_promotion() or public.get_my_military_request()->>'status'<>'rejected' then raise exception 'Rechazo incorrecto';end if;
  begin perform 1 from public.pro_military_requests;raise exception 'Lectura directa';exception when insufficient_privilege then null;end;
+ perform set_config('request.jwt.claim.sub',current_setting('military.review.admin'),true);
+ perform public.admin_authorize_military_account(current_setting('military.review.rejected')::uuid,'known_person');
+ perform public.admin_authorize_military_account(current_setting('military.review.rejected')::uuid,'known_person');
+ perform set_config('request.jwt.claim.sub',current_setting('military.review.rejected'),true);
+ if not public.has_military_promotion() or public.get_my_pro_access()->>'tier'<>'free' then raise exception 'Autorización directa incorrecta';end if;
 end $$;
 reset role;
 -- Tras los 30 días del código, una verificación anual aún habilita la tarifa.

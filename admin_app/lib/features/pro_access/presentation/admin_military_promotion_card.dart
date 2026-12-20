@@ -72,6 +72,70 @@ class _AdminMilitaryPromotionCardState
     });
   }
 
+  Future<void> _authorize() async {
+    String? method;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, update) => AlertDialog(
+          title: const Text('Autorizar tarifa militar'),
+          content: SizedBox(
+            width: 440,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Confirma que has comprobado que esta cuenta corresponde a un militar. Podrá contratar Pro por 34,95 € al año durante la vigencia de su acreditación.',
+                ),
+                const SizedBox(height: 16),
+                DropdownButtonFormField<String>(
+                  initialValue: method,
+                  decoration: const InputDecoration(
+                    labelText: 'Método de comprobación',
+                  ),
+                  items: const [
+                    DropdownMenuItem(
+                      value: 'known_person',
+                      child: Text('Conocimiento directo'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'institutional_email',
+                      child: Text('Correo institucional'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'redacted_evidence',
+                      child: Text('Acreditación con datos ocultos'),
+                    ),
+                  ],
+                  onChanged: (value) => update(() => method = value),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancelar'),
+            ),
+            FilledButton(
+              onPressed: method == null
+                  ? null
+                  : () => Navigator.pop(context, true),
+              child: const Text('Autorizar'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (confirmed != true || !mounted || method == null) return;
+    await _run(() async {
+      await widget.repository.authorizeMilitaryAccount(widget.userId, method!);
+      _code = null;
+      _message = 'Tarifa militar autorizada. Ya puede aparecer en la app.';
+    });
+  }
+
   @override
   Widget build(BuildContext context) => Card(
     child: Padding(
@@ -106,6 +170,13 @@ class _AdminMilitaryPromotionCardState
               spacing: 8,
               runSpacing: 8,
               children: [
+                FilledButton.icon(
+                  onPressed: _busy || _status!['status'] == 'approved'
+                      ? null
+                      : _authorize,
+                  icon: const Icon(Icons.verified_user_outlined),
+                  label: const Text('Autorizar tarifa militar'),
+                ),
                 FilledButton(
                   onPressed: _busy || _status!['status'] == 'approved'
                       ? null
