@@ -162,16 +162,17 @@ class _ProMilitaryPromotionPageState extends State<ProMilitaryPromotionPage>
     final sameStore =
         apple == (widget.repository.nativeStore == ProNativeStore.apple);
     return Card(
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 10,
           children: [
             Text(
               campaign.name ?? 'Promoción',
               style: Theme.of(context).textTheme.titleLarge,
             ),
-            const SizedBox(height: 8),
             Text(
               '${_euros(campaign.firstPriceCents!)} el primer año',
               style: Theme.of(context).textTheme.titleMedium,
@@ -183,7 +184,6 @@ class _ProMilitaryPromotionPageState extends State<ProMilitaryPromotionPage>
               Text(
                 'Hasta el ${MaterialLocalizations.of(context).formatCompactDate(end.toLocal())}.',
               ),
-            const SizedBox(height: 8),
             if (campaign.status == 'confirmed')
               const Text('Compra promocional confirmada.')
             else if (campaign.status == 'expired')
@@ -197,7 +197,6 @@ class _ProMilitaryPromotionPageState extends State<ProMilitaryPromotionPage>
                 const Text(
                   'Se copiará tu código personal de Apple. Pégalo en el diálogo de App Store y comprueba el importe antes de confirmar.',
                 ),
-              const SizedBox(height: 12),
               FilledButton(
                 onPressed: _busy ? null : () => _buyCampaign(campaign),
                 child: Text(
@@ -219,123 +218,156 @@ class _ProMilitaryPromotionPageState extends State<ProMilitaryPromotionPage>
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Tarifa militar y promociones')),
+    appBar: AppBar(title: const Text('Promociones')),
     body: SafeArea(
       child: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: [
-          Text(
-            'Tarifa militar de Pro',
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            '34,95 € al año con renovación al mismo precio. Disponible para militares con solicitud aprobada.',
-          ),
-          const SizedBox(height: 16),
-          if (_eligible) ...[
-            const Text(
-              'Tu tarifa está autorizada. Ya puedes contratar Pro a 34,95 € por año en la tienda.',
-            ),
-            if (_request?.verifiedUntil case final date?)
-              Text(
-                'Verificación vigente hasta el ${MaterialLocalizations.of(context).formatCompactDate(date.toLocal())}.',
+          Card(
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 12,
+                children: [
+                  Text(
+                    'Tarifa militar de Pro',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const Text(
+                    '34,95 € al año con renovación al mismo precio para militares acreditados.',
+                  ),
+                  if (_eligible) ...[
+                    const Text(
+                      'Tu tarifa está autorizada. Ya puedes contratar Pro a 34,95 € por año en la tienda.',
+                    ),
+                    if (_request?.verifiedUntil case final date?)
+                      Text(
+                        'Verificación vigente hasta el ${MaterialLocalizations.of(context).formatCompactDate(date.toLocal())}.',
+                      ),
+                    FilledButton(
+                      onPressed: _busy ? null : _purchase,
+                      child: const Text('Pro anual · 34,95 € de prueba'),
+                    ),
+                    OutlinedButton(
+                      onPressed: _busy ? null : _checkAccess,
+                      child: const Text('Comprobar acceso'),
+                    ),
+                  ] else if (_request?.status == 'pending') ...[
+                    Text(
+                      'Solicitud pendiente',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const Text(
+                      'Contacta con ayuda@entrenaop.es desde tu correo institucional si dispones de él. Podemos indicarte otras formas de acreditación. Oculta los datos que no necesitemos verificar.',
+                    ),
+                    if (_request?.id case final reference?) ...[
+                      FilledButton(
+                        onPressed: _busy ? null : _sendVerification,
+                        child: const Text('Contactar para verificar'),
+                      ),
+                      Text(
+                        'Referencia de solicitud',
+                        style: Theme.of(context).textTheme.labelMedium,
+                      ),
+                      SelectableText(
+                        reference,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: _busy
+                            ? null
+                            : () async {
+                                await Clipboard.setData(
+                                  ClipboardData(text: reference),
+                                );
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Referencia copiada.'),
+                                    ),
+                                  );
+                                }
+                              },
+                        icon: const Icon(Icons.copy),
+                        label: const Text('Copiar referencia'),
+                      ),
+                    ],
+                    TextButton(
+                      onPressed: _busy ? null : _refresh,
+                      child: const Text('Actualizar solicitud'),
+                    ),
+                    const Text(
+                      'Cuando se apruebe, la tarifa se habilitará directamente en tu cuenta.',
+                    ),
+                  ] else if (_request != null) ...[
+                    if (_request!.status == 'rejected')
+                      const Text(
+                        'La solicitud anterior no se ha aprobado. Puedes solicitar una nueva revisión.',
+                      ),
+                    if (_request!.status == 'expired')
+                      const Text(
+                        'La verificación anterior ha caducado. Solicita una nueva comprobación.',
+                      ),
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Declaro que actualmente soy militar.'),
+                      value: _declared,
+                      onChanged: _busy
+                          ? null
+                          : (value) =>
+                                setState(() => _declared = value ?? false),
+                    ),
+                    FilledButton(
+                      onPressed: _busy || !_declared ? null : _submit,
+                      child: const Text('Solicitar tarifa militar'),
+                    ),
+                  ],
+                ],
               ),
+            ),
+          ),
+          if (_campaignRepository != null) ...[
             const SizedBox(height: 16),
-            FilledButton(
-              onPressed: _busy ? null : _purchase,
-              child: const Text('Pro anual · 34,95 € de prueba'),
-            ),
-            OutlinedButton(
-              onPressed: _busy ? null : _checkAccess,
-              child: const Text('Comprobar acceso'),
-            ),
-          ] else if (_request?.status == 'pending') ...[
-            Text(
-              'Solicitud pendiente',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Escribe a ayuda@entrenaop.es desde tu correo institucional si dispones de él. Si necesitas otra forma de acreditar tu condición, te indicaremos por correo qué información es suficiente. Oculta los datos que no hagan falta para verificarla.',
-            ),
-            const SizedBox(height: 12),
-            if (_request?.id case final reference?) ...[
-              SelectableText(reference),
-              OutlinedButton.icon(
-                onPressed: _busy
-                    ? null
-                    : () => Clipboard.setData(ClipboardData(text: reference)),
-                icon: const Icon(Icons.copy),
-                label: const Text('Copiar referencia'),
+            Card(
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 12,
+                  children: [
+                    Text(
+                      'Campañas promocionales',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    const Text(
+                      'Introduce tu código para reservar una plaza. Cada cuenta puede utilizar la campaña una vez.',
+                    ),
+                    TextField(
+                      controller: _code,
+                      enabled: !_busy,
+                      autocorrect: false,
+                      enableSuggestions: false,
+                      textCapitalization: TextCapitalization.characters,
+                      maxLength: 100,
+                      decoration: const InputDecoration(
+                        labelText: 'Código promocional',
+                      ),
+                    ),
+                    FilledButton(
+                      onPressed: _busy ? null : _redeem,
+                      child: const Text('Validar código'),
+                    ),
+                  ],
+                ),
               ),
-              FilledButton(
-                onPressed: _busy ? null : _sendVerification,
-                child: const Text('Contactar para verificar'),
-              ),
+            ),
+            for (final campaign in _campaigns) ...[
+              const SizedBox(height: 12),
+              _campaignCard(campaign),
             ],
-            TextButton(
-              onPressed: _busy ? null : _refresh,
-              child: const Text('Actualizar solicitud'),
-            ),
-            const Text(
-              'Cuando se apruebe, la tarifa se habilitará directamente en tu cuenta.',
-            ),
-          ] else if (_request != null) ...[
-            if (_request!.status == 'rejected')
-              const Text(
-                'La solicitud anterior no se ha aprobado. Puedes solicitar una nueva revisión.',
-              ),
-            if (_request!.status == 'expired')
-              const Text(
-                'La verificación anterior ha caducado. Solicita una nueva comprobación.',
-              ),
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Declaro que actualmente soy militar.'),
-              value: _declared,
-              onChanged: _busy
-                  ? null
-                  : (value) => setState(() => _declared = value ?? false),
-            ),
-            FilledButton(
-              onPressed: _busy || !_declared ? null : _submit,
-              child: const Text('Solicitar tarifa militar'),
-            ),
-            const SizedBox(height: 24),
-          ],
-          if (_campaignRepository != null) ...[
-            const SizedBox(height: 24),
-            Text(
-              'Campañas promocionales',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            for (final campaign in _campaigns) _campaignCard(campaign),
-            const Text(
-              'Introduce tu código para reservar una plaza de la campaña. Cada cuenta puede usarla una vez.',
-            ),
-          ],
-          if (_campaignRepository != null) ...[
-            Text(
-              '¿Ya tienes un código?',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _code,
-              enabled: !_busy,
-              autocorrect: false,
-              enableSuggestions: false,
-              textCapitalization: TextCapitalization.characters,
-              maxLength: 100,
-              decoration: const InputDecoration(
-                labelText: 'Código promocional',
-              ),
-            ),
-            OutlinedButton(
-              onPressed: _busy ? null : _redeem,
-              child: const Text('Validar código'),
-            ),
           ],
           if (_busy) const LinearProgressIndicator(),
           if (_message != null) ...[

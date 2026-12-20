@@ -1,5 +1,14 @@
 # Registro de decisiones vigentes
 
+**Gestión de suscripción y promociones · 20/12/2026.** Javier pide que
+Mi suscripción incluya un acceso directo para gestionar o cancelar las compras
+de Pro. La gestión se abre en el proveedor de la compra, mediante la hoja
+nativa de Apple cuando procede o el enlace de la tienda correspondiente.
+Cancelar la renovación conserva Pro durante su vigencia confirmada; Mi
+suscripción vuelve a consultar el servidor al caducar. La pantalla de
+promociones utiliza tarjetas separadas, título corto y controles espaciados.
+[Producto](PRODUCT.md#posible-descuento-militar--com-005--10102026).
+
 **Campañas de Pro y verificación militar · 20/12/2026.** Javier confirma que
 los códigos se destinan a promociones comerciales, mientras la tarifa militar
 se concede por acreditación aprobada. Los códigos de la primera prueba militar

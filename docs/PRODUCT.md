@@ -1379,6 +1379,10 @@ periodo abonado se respeta. Apple controla la renovación y el cambio externo
 de suscripciones: antes de vender hay que comprobar si el plan puede adquirirse
 por fuera de la app y acordar cómo actuar ante la pérdida de elegibilidad.
 La app no puede cancelar unilateralmente una suscripción individual de Apple.
+Desde Mi suscripción, el deportista puede abrir la gestión de la tienda donde
+contrató Pro para consultar o cancelar la renovación. Conserva el acceso hasta
+el vencimiento confirmado por el servidor, que la pantalla vuelve a consultar
+cuando llega ese momento.
 
 Los códigos promocionales se conservan para futuras campañas con condiciones
 propias (por ejemplo cupo de primeros usuarios, precio y vigencia o referidos).

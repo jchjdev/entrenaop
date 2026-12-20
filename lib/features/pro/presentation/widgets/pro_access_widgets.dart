@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -14,12 +16,14 @@ class ProAccessBuilder extends StatefulWidget {
     required this.load,
     required this.builder,
     this.showRefresh = false,
+    this.refreshAtExpiry = false,
     this.keepFreeContentWhileRefreshing = false,
     super.key,
   });
   final LoadProAccess load;
   final Widget Function(BuildContext, ProAccess) builder;
   final bool showRefresh;
+  final bool refreshAtExpiry;
   final bool keepFreeContentWhileRefreshing;
   @override
   State<ProAccessBuilder> createState() => _ProAccessBuilderState();
@@ -28,6 +32,7 @@ class ProAccessBuilder extends StatefulWidget {
 class _ProAccessBuilderState extends State<ProAccessBuilder>
     with WidgetsBindingObserver {
   late Future<ProAccess> _access;
+  Timer? _expiryTimer;
   @override
   void initState() {
     super.initState();
@@ -36,13 +41,32 @@ class _ProAccessBuilderState extends State<ProAccessBuilder>
   }
 
   void _reload() {
-    _access = Future.sync(widget.load);
+    _expiryTimer?.cancel();
+    final request = Future<ProAccess>.sync(widget.load);
+    _access = request;
+    if (widget.refreshAtExpiry) {
+      unawaited(
+        request.then<void>((access) {
+          if (!mounted || !identical(_access, request) || !access.isPro) return;
+          final expiry = access.validUntil;
+          if (expiry == null) return;
+          final remaining = expiry.difference(access.checkedAt);
+          if (remaining <= Duration.zero) return;
+          _expiryTimer = Timer(remaining + const Duration(seconds: 1), () {
+            if (mounted) setState(_reload);
+          });
+        }, onError: (Object _, StackTrace _) {}),
+      );
+    }
   }
 
   @override
   void didUpdateWidget(covariant ProAccessBuilder oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.load != widget.load) _reload();
+    if (oldWidget.load != widget.load ||
+        oldWidget.refreshAtExpiry != widget.refreshAtExpiry) {
+      _reload();
+    }
   }
 
   @override
@@ -52,6 +76,7 @@ class _ProAccessBuilderState extends State<ProAccessBuilder>
 
   @override
   void dispose() {
+    _expiryTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }

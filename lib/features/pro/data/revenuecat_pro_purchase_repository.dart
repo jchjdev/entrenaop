@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../domain/pro_access.dart';
 import '../domain/pro_offer.dart';
@@ -18,8 +19,14 @@ abstract class ProStoreGateway {
 }
 
 class RevenueCatStoreGateway implements ProStoreGateway {
-  RevenueCatStoreGateway(this.configuration);
+  RevenueCatStoreGateway(
+    this.configuration, {
+    Future<bool> Function(Uri)? openManagementUrl,
+  }) : _openManagementUrl =
+           openManagementUrl ??
+           ((uri) => launchUrl(uri, mode: LaunchMode.externalApplication));
   final ProPurchaseConfiguration configuration;
+  final Future<bool> Function(Uri) _openManagementUrl;
   bool _configured = false;
   final _packages = <ProBillingPeriod, Package>{};
 
@@ -219,6 +226,65 @@ class RevenueCatStoreGateway implements ProStoreGateway {
           .entitlements
           .active['pro']
           ?.productIdentifier;
+
+  Future<void> manageSubscription(void Function() checkOwner) async {
+    final customer = await Purchases.getCustomerInfo();
+    final entitlement =
+        customer.entitlements.active['pro'] ?? customer.entitlements.all['pro'];
+    final purchaseStore =
+        entitlement?.store ??
+        switch (configuration.nativeStore) {
+          ProNativeStore.apple => Store.appStore,
+          ProNativeStore.google => Store.playStore,
+          null => null,
+        };
+    final subscription = entitlement == null
+        ? null
+        : customer.subscriptionsByProductIdentifier[entitlement
+              .productIdentifier];
+    checkOwner();
+    if (configuration.nativeStore == ProNativeStore.apple &&
+        purchaseStore == Store.appStore) {
+      try {
+        // La hoja nativa también muestra la suscripción del Sandbox.
+        await const MethodChannel('es.entrenaop/subscriptions')
+            .invokeMethod<void>('manage');
+        return;
+      } on PlatformException {
+        if (entitlement?.isSandbox ?? configuration.debug) {
+          throw const ProPurchaseException(
+            'No se pudo abrir la suscripción. En el iPhone, entra en Ajustes → Desarrollador → cuenta Sandbox → Gestionar.',
+          );
+        }
+      }
+    }
+    checkOwner();
+    final link = Uri.tryParse(
+      subscription?.managementURL ?? customer.managementURL ?? '',
+    );
+    final fallback = switch (purchaseStore) {
+      Store.appStore => Uri.https('apps.apple.com', '/account/subscriptions'),
+      Store.playStore => Uri.https(
+        'play.google.com',
+        '/store/account/subscriptions',
+        {'package': 'com.entrenaOp.entrenaop'},
+      ),
+      _ => null,
+    };
+    final uri =
+        link != null &&
+            link.scheme == 'https' &&
+            fallback != null &&
+            link.host == fallback.host
+        ? link
+        : fallback;
+    if (uri == null || !await _openManagementUrl(uri)) {
+      throw const ProPurchaseException(
+        'No se pudo abrir la gestión de tu suscripción. Consulta las suscripciones en la tienda donde la contrataste.',
+      );
+    }
+  }
+
   @override
   Future<void> restore() async {
     await Purchases.restorePurchases();
@@ -228,6 +294,7 @@ class RevenueCatStoreGateway implements ProStoreGateway {
 class RevenueCatProPurchaseRepository
     implements
         ProPurchaseRepository,
+        ProSubscriptionManagement,
         ProMilitaryPromotion,
         ProCampaignPromotion {
   RevenueCatProPurchaseRepository({
@@ -252,6 +319,20 @@ class RevenueCatProPurchaseRepository
       nativeStore != null &&
       promotionClient != null &&
       store is RevenueCatStoreGateway;
+
+  @override
+  bool get managementEnabled =>
+      enabled && nativeStore != null && store is RevenueCatStoreGateway;
+
+  @override
+  Future<void> manageSubscription() => _run((userId) async {
+    if (!managementEnabled) {
+      throw const ProPurchaseException('Gestión de suscripción no disponible.');
+    }
+    await (store as RevenueCatStoreGateway).manageSubscription(
+      () => _checkOwner(userId),
+    );
+  });
 
   Future<dynamic> _promotionRpc(
     String function, [

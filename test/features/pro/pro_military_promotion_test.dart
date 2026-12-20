@@ -127,6 +127,47 @@ class _CampaignPromotion extends _Promotion implements ProCampaignPromotion {
 
 void main() {
   testWidgets(
+    'promociones mantiene botones separados y texto legible a 320 px',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(320, 720));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final repository = _CampaignPromotion()
+        ..request = const MilitaryPromotionRequest(
+          status: 'pending',
+          eligible: false,
+          id: '00000000-0000-4000-8000-000000000001',
+        );
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(2)),
+            child: child!,
+          ),
+          home: ProMilitaryPromotionPage(repository: repository),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final contact = find.text('Contactar para verificar');
+      final copy = find.text('Copiar referencia');
+      expect(find.text('Promociones'), findsOneWidget);
+      await tester.ensureVisible(contact);
+      await tester.ensureVisible(copy);
+      expect(
+        tester.getRect(copy).top,
+        greaterThan(tester.getRect(contact).bottom),
+      );
+      await tester.scrollUntilVisible(
+        find.text('Validar código'),
+        240,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Campañas promocionales'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
     'las campañas muestran el precio inicial y la renovación y requieren otra acción para comprar',
     (tester) async {
       final repository = _CampaignPromotion();
@@ -154,7 +195,11 @@ void main() {
         find.text('Después 39,99 € al año. Renovación automática.'),
         findsOneWidget,
       );
-      await tester.ensureVisible(find.text('Contratar por 24,99 €'));
+      await tester.scrollUntilVisible(
+        find.text('Contratar por 24,99 €').hitTestable(),
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.text('Contratar por 24,99 €'));
       await tester.pumpAndSettle();
       expect(repository.campaignPurchases, 1);

@@ -229,6 +229,13 @@ del iPhone → Desarrollador → cuenta de Sandbox → Gestionar → Suscripcion
 Quedan por acreditar la cancelación y la expiración de esa compra y la compra
 promocional completa en Android.
 
+**Gestión desde Mi suscripción:** acceso a la hoja de gestión de StoreKit en
+iPhone y al enlace de la tienda de origen para Google Play o la gestión en
+otra plataforma. El botón no concede ni revoca acceso; al regresar y al
+vencimiento se consulta el servidor. La pantalla Promociones agrupa la
+acreditación y el canje en tarjetas independientes, con espacio entre
+acciones y una referencia de solicitud más compacta.
+
 **Primera prueba, sustituida:** el 20/12 se configura en Google Play la oferta `militar-anual` del plan
 `annual`, activa en España, 34,95 € por 12 meses, seguida del precio base.
 Etiqueta `rc-ignore-offer` para excluirla de la selección automática de

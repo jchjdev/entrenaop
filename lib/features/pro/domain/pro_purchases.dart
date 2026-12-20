@@ -35,6 +35,11 @@ abstract class ProPurchaseRepository {
   Future<ProAccess> synchronize();
 }
 
+abstract interface class ProSubscriptionManagement {
+  bool get managementEnabled;
+  Future<void> manageSubscription();
+}
+
 enum ProNativeStore { apple, google }
 
 class MilitaryPromotionRequest {

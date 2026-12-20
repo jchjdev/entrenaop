@@ -354,6 +354,35 @@ class ProSubscriptionPage extends StatefulWidget {
 
 class _ProSubscriptionPageState extends State<ProSubscriptionPage> {
   int _accessVersion = 0;
+  bool _managingSubscription = false;
+
+  Future<void> _manageSubscription(ProSubscriptionManagement management) async {
+    if (_managingSubscription) return;
+    setState(() => _managingSubscription = true);
+    try {
+      await management.manageSubscription();
+    } on ProPurchaseException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.message)));
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('No se pudo abrir la gestión de tu suscripción.'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _managingSubscription = false;
+          _accessVersion++;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) => _ProScaffold(
@@ -372,10 +401,39 @@ class _ProSubscriptionPageState extends State<ProSubscriptionPage> {
             key: ValueKey(_accessVersion),
             load: widget.loadAccess!,
             showRefresh: true,
-            builder: (_, access) => _AccessDetails(
-              access,
-              showUnavailable: !(widget.purchases?.enabled ?? false),
-            ),
+            refreshAtExpiry: true,
+            builder: (_, access) {
+              final purchases = widget.purchases;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _AccessDetails(
+                    access,
+                    showUnavailable: !(purchases?.enabled ?? false),
+                  ),
+                  if (purchases is ProSubscriptionManagement &&
+                      (purchases as ProSubscriptionManagement)
+                          .managementEnabled) ...[
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: _managingSubscription
+                          ? null
+                          : () => _manageSubscription(
+                              purchases as ProSubscriptionManagement,
+                            ),
+                      icon: const Icon(Icons.manage_accounts_outlined),
+                      label: const Text('Gestionar o cancelar suscripción'),
+                    ),
+                    if (access.isPro && access.source == 'revenuecat') ...[
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Si cancelas la renovación, conservarás Pro hasta el final de tu periodo actual.',
+                      ),
+                    ],
+                  ],
+                ],
+              );
+            },
           )
         else
           const _UnavailableNotice(),

@@ -81,7 +81,146 @@ class Store extends ProStoreGateway {
   }
 }
 
+class _ManagePurchases
+    implements ProPurchaseRepository, ProSubscriptionManagement {
+  int openings = 0;
+  @override
+  bool get enabled => true;
+  @override
+  bool get managementEnabled => true;
+  @override
+  String get unavailableMessage => '';
+  @override
+  Future<void> manageSubscription() async {
+    openings++;
+  }
+
+  @override
+  Future<List<ProStoreProduct>> products() async => catalogProducts;
+  @override
+  Future<ProAccess> purchase(ProBillingPeriod period) async => access();
+  @override
+  Future<ProAccess> restore() async => access();
+  @override
+  Future<ProAccess> synchronize() async => access();
+}
+
 void main() {
+  testWidgets('Mi suscripción abre la gestión y vuelve a Free al caducar', (
+    tester,
+  ) async {
+    final purchases = _ManagePurchases();
+    var pro = true;
+    final checkedAt = DateTime.utc(2026, 12, 20);
+    Future<ProAccess> load() async => ProAccess(
+      userId: 'athlete',
+      isPro: pro,
+      checkedAt: checkedAt,
+      validUntil: pro ? checkedAt.add(const Duration(seconds: 30)) : null,
+      source: pro ? 'revenuecat' : null,
+      billingEnvironment: pro ? 'SANDBOX' : null,
+      personalExercises: 9,
+      personalSessions: 5,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ProSubscriptionPage(loadAccess: load, purchases: purchases),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final manage = find.text('Gestionar o cancelar suscripción');
+    await tester.ensureVisible(manage);
+    await tester.tap(manage);
+    await tester.pumpAndSettle();
+    expect(purchases.openings, 1);
+    expect(find.text('Pro activo'), findsOneWidget);
+    pro = false;
+    await tester.pump(const Duration(seconds: 32));
+    await tester.pumpAndSettle();
+    expect(find.text('Cuenta Free'), findsOneWidget);
+    expect(manage, findsOneWidget);
+    expect(find.text('Ejercicios propios: 9/8'), findsOneWidget);
+  });
+
+  testWidgets(
+    'la gestión abre la tienda de origen, incluso desde otro sistema',
+    (tester) async {
+      final messenger = tester.binding.defaultBinaryMessenger;
+      const sdk = MethodChannel('purchases_flutter');
+      const native = MethodChannel('es.entrenaop/subscriptions');
+      final entitlement = {
+        'identifier': 'pro',
+        'isActive': true,
+        'willRenew': true,
+        'latestPurchaseDate': '2026-12-20T12:00:00Z',
+        'originalPurchaseDate': '2026-12-20T12:00:00Z',
+        'productIdentifier': 'entrenaop_pro_annual',
+        'isSandbox': true,
+        'store': 'APP_STORE',
+      };
+      messenger.setMockMethodCallHandler(sdk, (call) async {
+        expect(call.method, 'getCustomerInfo');
+        return {
+          'entitlements': {
+            'all': {'pro': entitlement},
+            'active': {'pro': entitlement},
+          },
+          'allPurchaseDates': {},
+          'activeSubscriptions': ['entrenaop_pro_annual'],
+          'allPurchasedProductIdentifiers': ['entrenaop_pro_annual'],
+          'nonSubscriptionTransactions': [],
+          'firstSeen': '2026-12-20T12:00:00Z',
+          'originalAppUserId': 'athlete',
+          'allExpirationDates': {},
+          'requestDate': '2026-12-20T12:00:00Z',
+          'managementURL': 'https://apps.apple.com/account/subscriptions',
+        };
+      });
+      var shown = 0;
+      messenger.setMockMethodCallHandler(native, (call) async {
+        expect(call.method, 'manage');
+        shown++;
+        return null;
+      });
+      addTearDown(() {
+        messenger.setMockMethodCallHandler(sdk, null);
+        messenger.setMockMethodCallHandler(native, null);
+      });
+      final opened = <Uri>[];
+      final gateway = RevenueCatStoreGateway(
+        const ProPurchaseConfiguration(
+          key: 'appl_fixture',
+          development: true,
+          debug: true,
+          mobile: true,
+          nativeStore: ProNativeStore.apple,
+        ),
+        openManagementUrl: (uri) async {
+          opened.add(uri);
+          return true;
+        },
+      );
+      await gateway.manageSubscription(() {});
+      expect(shown, 1);
+      await expectLater(
+        gateway.manageSubscription(() {
+          throw const ProPurchaseException('Cuenta distinta');
+        }),
+        throwsA(isA<ProPurchaseException>()),
+      );
+      expect(shown, 1);
+      expect(opened, isEmpty);
+      entitlement['store'] = 'PLAY_STORE';
+      await gateway.manageSubscription(() {});
+      expect(shown, 1);
+      expect(opened.single.host, 'play.google.com');
+      expect(
+        opened.single.queryParameters['package'],
+        'com.entrenaOp.entrenaop',
+      );
+    },
+  );
+
   testWidgets(
     'una confirmación sin respuesta termina pendiente con un único intento de compra',
     (tester) async {

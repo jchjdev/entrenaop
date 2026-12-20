@@ -1,6 +1,7 @@
 import Flutter
 import UIKit
 import UserNotifications
+import StoreKit
 import firebase_messaging
 import device_health
 
@@ -21,6 +22,31 @@ import device_health
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ProSubscriptions") {
+      let channel = FlutterMethodChannel(
+        name: "es.entrenaop/subscriptions", binaryMessenger: registrar.messenger())
+      channel.setMethodCallHandler { call, result in
+        guard call.method == "manage" else {
+          result(FlutterMethodNotImplemented)
+          return
+        }
+        Task { @MainActor in
+          guard #available(iOS 15.0, *),
+            let scene = UIApplication.shared.connectedScenes
+              .compactMap({ $0 as? UIWindowScene })
+              .first(where: { $0.activationState == .foregroundActive }) else {
+            result(FlutterError(code: "subscription_management_unavailable", message: nil, details: nil))
+            return
+          }
+          do {
+            try await AppStore.showManageSubscriptions(in: scene)
+            result(nil)
+          } catch {
+            result(FlutterError(code: "subscription_management_failed", message: error.localizedDescription, details: nil))
+          }
+        }
+      }
+    }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "NotificationBadge") {
       let channel = FlutterMethodChannel(
         name: "es.entrenaop/notification_badge", binaryMessenger: registrar.messenger())
