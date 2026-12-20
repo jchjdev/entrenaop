@@ -245,6 +245,16 @@ seguía concediendo Pro hasta las 19:09:21 UTC, la vigencia registrada de
 la compra de prueba. RevenueCat recibió `EXPIRATION` a las 19:09:35 UTC.
 La consulta de solo lectura de las 19:12:28 UTC confirmó la cuenta en Free,
 con el estado de RevenueCat inactivo y sin otra fuente vigente de Pro.
+
+**Compra mensual de prueba del 20/12:** Javier realizó una compra en iPhone
+tras la acreditación militar. RevenueCat registró `PRODUCT_CHANGE` y
+`RENEWAL` a las 19:39:56 UTC para `entrenaop_pro_monthly`, y el servidor
+concedió Pro SANDBOX. La consulta directa del proveedor confirmó el importe
+de 3,99 EUR. A las 19:42:50 UTC se renovó el mismo producto por 3,99 EUR,
+con vigencia hasta las 19:45:50 UTC y acceso Pro confirmado en Dev. No consta
+una compra del producto anual militar `entrenaop_pro_military_annual` en esta
+cuenta; su compra y su renovación de 34,95 EUR siguen pendientes de prueba.
+
 Javier identificó que la hoja de StoreKit puede abrir una cuenta distinta o
 fallar en Sandbox. Mi suscripción ofrece también la ruta manual de Apple.
 Los accesos públicos se llaman «Promociones»; la acreditación pasa a un
