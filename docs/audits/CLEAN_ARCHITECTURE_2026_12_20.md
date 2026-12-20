@@ -97,6 +97,28 @@ incidencias en la raíz, ADMIN y Trainer; también en los paquetes afectados
 `trainer_access` y `workout_editor_ui`. Se comprueba el diff y se conservan
 las versiones acordadas de las aplicaciones.
 
+### Compilaciones de desarrollo
+
+Revisión de código `29c238e2` publicada en main y actualizada también en el
+Mac mini:
+
+- Android: APK Debug Dev 1.52.2 (127), firmado para depuración, instalado
+  correctamente por reemplazo en el dispositivo conectado. La actividad
+  principal arrancó y el proceso quedó activo.
+- iOS: Flutter 3.47.5 y Xcode 27.0 compilaron 1.52.2 (127), instalada y
+  arrancada en el simulador iOS 27 del Mac. El Mac conserva los cambios
+  locales de esquemas y metadatos de Xcode que ya tenía antes del pull.
+  El iPhone físico figura como no disponible para esta comprobación.
+- ADMIN y Trainer: compilaciones web release Dev correctas en el equipo
+  local, con la revisión de código indicada.
+- El flujo de publicación ADMIN Dev de GitHub falló en la comprobación
+  inicial de conexión FTPS, antes de compilar; los tres reintentos de
+  conexión expiraron. El análisis y las pruebas locales sí están completos.
+  La publicación automática de Trainer seguía en curso al finalizar las
+  comprobaciones locales.
+- Android emite un aviso de compatibilidad futura de Kotlin por el plugin
+  Firebase existente. La compilación actual termina correctamente.
+
 ## Límites
 
 La comprobación automatizada cubre los recorridos y contratos existentes;
