@@ -1380,6 +1380,22 @@ propias (por ejemplo cupo de primeros usuarios, precio y vigencia o referidos).
 Las modalidades específicas requieren sus ofertas en cada tienda y validación
 de sus reglas por el servidor, y quedan fuera de esta prueba militar.
 
+Javier confirma que las campañas podrán limitar realmente el número de usos.
+Por ejemplo, una promoción de lanzamiento con 200 plazas tendrá un único
+cupo para iPhone y Android, un canje por cuenta, fecha límite, precio y
+duración del descuento, incluido el precio de renovación. La asignación del
+cupo deberá ser atómica en el servidor para impedir que solicitudes simultáneas
+superen el límite. Admin podrá consultar el total, asignaciones pendientes y
+compras verificadas, y detener nuevas asignaciones. Si se entregó un código
+nativo de Apple que puede canjearse fuera de la app, su plaza contará como
+asignada hasta confirmar que ya no puede usarse. Los códigos personalizados
+de Apple admiten un límite nativo de canjes; para un cupo común se gestionarán
+asignaciones individuales vinculadas a la campaña. En Android se emplearán
+ofertas con elegibilidad del desarrollador para aplicar precios con descuento.
+Las reglas de referidos, importes concretos y campañas activas aún se definirán.
+[Códigos de oferta de Apple](https://developer.apple.com/help/app-store-connect/manage-subscriptions/set-up-subscription-offer-codes/),
+[ofertas de Google Play](https://support.google.com/googleplay/android-developer/answer/12154973).
+
 **Contexto histórico de la primera prueba (sustituido por la decisión anterior):**
 
 **Actualización del 19/12/2026:** Javier confirma 34,95 €/año mientras se

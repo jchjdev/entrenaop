@@ -1,5 +1,16 @@
 # Registro de decisiones vigentes
 
+**Cupo real de campañas promocionales · 20/12/2026.** Javier confirma la
+tarifa militar directa asociada a la cuenta y pide que las futuras campañas
+puedan limitar los usos de sus códigos de verdad. Cada campaña podrá tener
+cupo total compartido entre plataformas, código personal de un uso o código
+de campaña con varios usos, vigencia y condiciones de contratación. La
+asignación se limitará en el servidor, con una por cuenta, y se distinguirán
+los códigos asignados de las compras confirmadas. La recuperación de cupos
+deberá respetar la validez de los códigos nativos ya entregados. Queda acordado
+el criterio de producto; las campañas generales aún no están implementadas.
+[Producto](PRODUCT.md#posible-descuento-militar--com-005--10102026).
+
 **Tarifa militar recurrente y campañas · 20/12/2026.** Javier descarta la
 subida automática a 39,99 € después del primer año y las videollamadas para
 acreditarse. El deportista solicita la tarifa desde la app y Javier comprueba
