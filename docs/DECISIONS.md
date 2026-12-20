@@ -4,6 +4,8 @@
 accesos de Ajustes y Pro se denominen «Promociones». El canje de códigos es
 la opción principal; la acreditación militar se consulta al desplegar
 «Tarifas especiales» y su importe se muestra tras autorizar la cuenta.
+Dentro del desplegable se especifica que la acreditación se dirige a miembros
+en activo de las Fuerzas Armadas y que el correo institucional debe ser militar.
 Las campañas reservadas o confirmadas se muestran a la cuenta que las canjeó.
 En las compras de prueba de Apple, Mi suscripción incluye los pasos alternativos
 de gestión desde Ajustes del iPhone, porque la hoja de Apple puede fallar.

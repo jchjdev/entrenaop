@@ -141,7 +141,7 @@ class _ProMilitaryPromotionPageState extends State<ProMilitaryPromotionPage>
       scheme: 'mailto',
       path: 'ayuda@entrenaop.es',
       query:
-          'subject=${Uri.encodeComponent('Solicitud tarifa militar · $id')}&body=${Uri.encodeComponent('Referencia: $id\nCorreo de mi cuenta de EntrenaOP: ')}',
+          'subject=${Uri.encodeComponent('Solicitud tarifa militar · $id')}&body=${Uri.encodeComponent('Solicito acreditar mi condición de militar en activo de las Fuerzas Armadas.\n\nReferencia: $id\nCorreo de mi cuenta de EntrenaOP: ')}',
     );
     if (!await launchUrl(uri)) {
       _message = 'Escribe a ayuda@entrenaop.es indicando la referencia de tu solicitud.';
@@ -372,7 +372,7 @@ class _ProMilitaryPromotionPageState extends State<ProMilitaryPromotionPage>
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       const Text(
-                        'Contacta con ayuda@entrenaop.es desde tu correo institucional si dispones de él. Podemos indicarte otras formas de acreditación. Oculta los datos que no necesitemos verificar.',
+                        'Si eres miembro en activo de las Fuerzas Armadas, contacta con ayuda@entrenaop.es desde tu correo institucional militar, si dispones de él. Si necesitas otra vía de acreditación, te indicaremos qué información es suficiente. Comparte únicamente los datos imprescindibles.',
                       ),
                       if (_request?.id case final reference?) ...[
                         FilledButton(
@@ -414,7 +414,9 @@ class _ProMilitaryPromotionPageState extends State<ProMilitaryPromotionPage>
                         'Cuando se apruebe, la tarifa se habilitará directamente en tu cuenta.',
                       ),
                     ] else if (_request != null) ...[
-                      const Text('Acreditación de condición militar.'),
+                      const Text(
+                        'Acreditación reservada a miembros en activo de las Fuerzas Armadas.',
+                      ),
                       if (_request!.status == 'rejected')
                         const Text(
                           'La solicitud anterior no se ha aprobado. Puedes solicitar una nueva revisión.',
@@ -426,7 +428,7 @@ class _ProMilitaryPromotionPageState extends State<ProMilitaryPromotionPage>
                       CheckboxListTile(
                         contentPadding: EdgeInsets.zero,
                         title: const Text(
-                          'Declaro que actualmente soy militar.',
+                          'Declaro que soy militar en activo de las Fuerzas Armadas.',
                         ),
                         value: _declared,
                         onChanged: _busy

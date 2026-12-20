@@ -373,16 +373,31 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Tarifas especiales'), findsOneWidget);
-      expect(find.text('Declaro que actualmente soy militar.'), findsNothing);
+      final declaration = find.text(
+        'Declaro que soy militar en activo de las Fuerzas Armadas.',
+      );
+      expect(declaration, findsNothing);
       expect(find.textContaining('34,95 €'), findsNothing);
       await tester.tap(find.text('Tarifas especiales'));
       await tester.pumpAndSettle();
       expect(find.textContaining('34,95 €'), findsNothing);
-      await tester.tap(find.text('Declaro que actualmente soy militar.'));
+      expect(
+        find.text(
+          'Acreditación reservada a miembros en activo de las Fuerzas Armadas.',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(declaration);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Solicitar acreditación'));
       await tester.pumpAndSettle();
       expect(find.text('Solicitud pendiente'), findsOneWidget);
+      expect(
+        find.textContaining(
+          'Si eres miembro en activo de las Fuerzas Armadas, contacta con ayuda@entrenaop.es',
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Pro anual · 34,95 € de prueba'), findsNothing);
       repository.eligible = true;
       repository.request = const MilitaryPromotionRequest(
