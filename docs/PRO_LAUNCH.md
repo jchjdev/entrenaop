@@ -217,6 +217,18 @@ compilación local 1.52.2 (127), revisión `63bdaa71`, quedó instalada y abiert
 en el Android de prueba; se sustituyó la versión de Google Play con la
 autorización de Javier debido a la diferencia de firmas.
 
+**Canje iOS confirmado el 20/12:** ambas cuentas reservan el código compartido,
+Javier Test en Google Play y Javier en Apple. Javier confirma que ambos
+dispositivos muestran la rebaja. Tras resolver la autenticación de la cuenta
+Sandbox de Apple, canjea el código personal que la app copia en la hoja de
+App Store. Dev registra la confirmación de la campaña a las 17:57:21 UTC,
+un evento `RENEWAL` de RevenueCat y Pro activo en `app_store` con el producto
+`entrenaop_pro_annual`. El acceso se mantiene durante la vigencia confirmada
+por Apple. Para probar la cancelación, se desactiva la renovación en Ajustes
+del iPhone → Desarrollador → cuenta de Sandbox → Gestionar → Suscripciones.
+Quedan por acreditar la cancelación y la expiración de esa compra y la compra
+promocional completa en Android.
+
 **Primera prueba, sustituida:** el 20/12 se configura en Google Play la oferta `militar-anual` del plan
 `annual`, activa en España, 34,95 € por 12 meses, seguida del precio base.
 Etiqueta `rc-ignore-offer` para excluirla de la selección automática de
