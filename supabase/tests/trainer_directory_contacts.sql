@@ -102,13 +102,13 @@ begin
  if (public.list_directory_contacts()->>'pending_count')::integer<>1 then raise exception 'No llega solicitud a preparador';end if;
  begin perform public.invite_directory_contact(threads[1]);raise exception 'Invita antes de aceptar contacto';
    exception when insufficient_privilege then null;end;
- if public.resolve_my_coach_notice(coaches[1],'coachMessage')->>'target_id'<>threads[1]::text then raise exception 'El aviso no abre el contacto';end if;
+ if (public.resolve_my_coach_notice(coaches[1],'coachMessage')->>'target_id') is distinct from threads[1]::text then raise exception 'El aviso no abre el contacto';end if;
  j:=public.get_trainer_message_inbox(coaches[1]);
  if (j->>'contact_pending_count')::integer<>1 or (j->>'contact_unread_count')::integer<>1 then raise exception 'La campana no incorpora el primer contacto';end if;
  perform public.decide_directory_contact(threads[1],'accepted');
  direct_invitation:=public.invite_directory_contact(threads[1]);
- if public.invite_directory_contact(threads[1])<>direct_invitation then raise exception 'Duplica invitación al reintentar';end if;
- if public.get_directory_contact(threads[1])->>'invitation_id'<>direct_invitation::text then raise exception 'No muestra invitación en conversación';end if;
+ if direct_invitation is null or public.invite_directory_contact(threads[1]) is distinct from direct_invitation then raise exception 'Duplica invitación al reintentar';end if;
+ if (public.get_directory_contact(threads[1])->>'invitation_id') is distinct from direct_invitation::text then raise exception 'No muestra invitación en conversación';end if;
  if (select recipient_email from public.trainer_invitations where id=direct_invitation) is not null then raise exception 'Expone correo privado';end if;
  begin perform public.accept_directory_contact_invitation(threads[1],direct_invitation);raise exception 'El entrenador acepta por el alumno';
    exception when insufficient_privilege then null;end;
@@ -148,9 +148,9 @@ begin
  perform set_config('request.jwt.claim.sub',pupil::text,true);
  perform set_config('request.jwt.claims',jsonb_build_object('sub',pupil,'role','authenticated','aal','aal1')::text,true);
  set local role authenticated;
- if public.get_directory_contact(threads[1])->>'invitation_id'<>direct_invitation::text then raise exception 'No llega invitación al deportista';end if;
+ if (public.get_directory_contact(threads[1])->>'invitation_id') is distinct from direct_invitation::text then raise exception 'No llega invitación al deportista';end if;
  relation:=public.accept_directory_contact_invitation(threads[1],direct_invitation);
- if public.accept_directory_contact_invitation(threads[1],direct_invitation)<>relation then raise exception 'No acepta el reintento';end if;
+ if relation is null or public.accept_directory_contact_invitation(threads[1],direct_invitation) is distinct from relation then raise exception 'No acepta el reintento';end if;
  reset role;
  if (select count(*) from trainer_private.messages where relation_id=relation)<>2
    or exists(select 1 from trainer_private.messages where contact_id=threads[1]) then raise exception 'No continúa el mismo historial';end if;

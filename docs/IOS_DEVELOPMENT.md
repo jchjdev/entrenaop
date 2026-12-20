@@ -110,6 +110,15 @@ mensaje de una cuenta vinculada llega con la app en segundo plano y abre la
 bandeja correcta. La IPA de la 92 se ha verificado. La instalación y la
 recepción física quedan pendientes.
 
+**Prueba local de contactos · 20/12/2026:** se confirma que el Mac tiene un
+perfil de desarrollo vigente para el identificador de EntrenaOP con
+`aps-environment=development`. Debug solicita ese permiso mediante
+`RunnerDebugPush.entitlements` y conserva los dos permisos de Salud. Para
+probar el transporte, compilar con los datos públicos del plist de Firebase
+iOS Dev y el entorno de compras de prueba. La entrega TestFlight utiliza
+su configuración de firma de distribución. La recepción física requiere
+la instalación firmada y el permiso de avisos profesionales en el dispositivo.
+
 La actividad de carrera y fuerza usa ActivityKit local con
 `NSSupportsLiveActivities`. El GPS de la sesión en segundo plano se configura
 con `UIBackgroundModes` y Core Location. Estas funciones ya están configuradas
