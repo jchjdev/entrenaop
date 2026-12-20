@@ -3,6 +3,7 @@ import 'package:entrenaop/features/pro/domain/pro_purchases.dart';
 import 'package:entrenaop/features/pro/domain/pro_offer.dart';
 import 'package:entrenaop/features/pro/presentation/pages/pro_military_promotion_page.dart';
 import 'package:entrenaop/features/pro/presentation/widgets/pro_purchase_panel.dart';
+import 'package:entrenaop/core/theme/entrena_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -92,6 +93,20 @@ class _Promotion implements ProMilitaryPromotion, ProPurchaseRepository {
 class _CampaignPromotion extends _Promotion implements ProCampaignPromotion {
   final List<ProCampaignRedemption> redemptions = [];
   int campaignPurchases = 0;
+  bool confirmed = false;
+  @override
+  Future<ProAccess> synchronize() async {
+    final checkedAt = DateTime.utc(2026, 12, 20);
+    return ProAccess(
+      userId: 'athlete',
+      isPro: confirmed,
+      checkedAt: checkedAt,
+      validUntil: confirmed ? checkedAt.add(const Duration(hours: 1)) : null,
+      personalExercises: 0,
+      personalSessions: 0,
+    );
+  }
+
   @override
   Future<List<ProCampaignRedemption>> campaignRedemptions() async => [
     ...redemptions,
@@ -126,6 +141,45 @@ class _CampaignPromotion extends _Promotion implements ProCampaignPromotion {
 }
 
 void main() {
+  for (final delayed in [false, true]) {
+    testWidgets(
+      'la campaña vuelve al origen solo tras confirmar Pro (retraso: $delayed)',
+      (tester) async {
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        final repository = _CampaignPromotion()..confirmed = !delayed;
+        await repository.redeemCampaign('ENTRENA200');
+        var returns = 0;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: ProMilitaryPromotionPage(
+              repository: repository,
+              onVerified: () => returns++,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final buy = find.text('Contratar por 24,99 €');
+        await tester.scrollUntilVisible(
+          buy.hitTestable(),
+          180,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.tap(buy);
+        await tester.pumpAndSettle();
+        if (delayed) {
+          expect(returns, 0);
+          repository.confirmed = true;
+          await tester.pump(const Duration(seconds: 6));
+          await tester.pumpAndSettle();
+        }
+        expect(returns, 1);
+        expect(repository.campaignPurchases, 1);
+        await tester.pump(const Duration(seconds: 6));
+        expect(returns, 1);
+      },
+    );
+  }
+
   testWidgets(
     'promociones mantiene botones separados y texto legible a 320 px',
     (tester) async {
@@ -139,6 +193,7 @@ void main() {
         );
       await tester.pumpWidget(
         MaterialApp(
+          theme: EntrenaTheme.dark,
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context)
                 .copyWith(textScaler: TextScaler.linear(2)),

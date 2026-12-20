@@ -236,6 +236,13 @@ vencimiento se consulta el servidor. La pantalla Promociones agrupa la
 acreditación y el canje en tarjetas independientes, con espacio entre
 acciones y una referencia de solicitud más compacta.
 
+Javier confirma que al completar el canje de Apple tenía que volver atrás
+manualmente para ver Pro. La pantalla Promociones retorna al origen cuando
+la compra y el acceso Pro están confirmados por el servidor. Si llega una
+confirmación tardía, vuelve a comprobarse automáticamente durante un periodo
+acotado sin repetir la compra. Si se abrió por enlace directo, muestra Mi
+suscripción tras confirmar. Se prueba el retorno inmediato y diferido.
+
 **Primera prueba, sustituida:** el 20/12 se configura en Google Play la oferta `militar-anual` del plan
 `annual`, activa en España, 34,95 € por 12 meses, seguida del precio base.
 Etiqueta `rc-ignore-offer` para excluirla de la selección automática de

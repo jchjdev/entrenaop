@@ -383,7 +383,7 @@ class AppRouter {
           path: '/pro/promotion',
           builder: (_, _) => BlocBuilder<AuthCubit, AuthState>(
             bloc: authCubit,
-            builder: (_, auth) {
+            builder: (context, auth) {
               final repository = _purchases;
               if (auth is AuthAuthenticated &&
                   repository is ProMilitaryPromotion &&
@@ -391,6 +391,13 @@ class AppRouter {
                 return ProMilitaryPromotionPage(
                   key: ValueKey(auth.user.id),
                   repository: repository as ProMilitaryPromotion,
+                  onVerified: () {
+                    if (context.canPop()) {
+                      context.pop();
+                    } else {
+                      context.go('/pro/subscription');
+                    }
+                  },
                 );
               }
               return Scaffold(

@@ -4,12 +4,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../domain/pro_access.dart';
 import '../../domain/pro_purchases.dart';
 
 class ProMilitaryPromotionPage extends StatefulWidget {
-  const ProMilitaryPromotionPage({required this.repository, super.key});
+  const ProMilitaryPromotionPage({
+    required this.repository,
+    this.onVerified,
+    super.key,
+  });
 
   final ProMilitaryPromotion repository;
+  final VoidCallback? onVerified;
 
   @override
   State<ProMilitaryPromotionPage> createState() =>
@@ -26,6 +32,8 @@ class _ProMilitaryPromotionPageState extends State<ProMilitaryPromotionPage>
       : null;
   MilitaryPromotionRequest? _request;
   Timer? _refreshTimer;
+  Timer? _purchaseCheckTimer;
+  bool _verifiedPurchase = false;
   bool _eligible = false;
   bool _busy = false;
   bool _declared = false;
@@ -39,6 +47,7 @@ class _ProMilitaryPromotionPageState extends State<ProMilitaryPromotionPage>
     _refreshTimer = Timer.periodic(const Duration(seconds: 20), (_) {
       if (_request != null &&
           !_busy &&
+          _purchaseCheckTimer == null &&
           (ModalRoute.of(context)?.isCurrent ?? true) &&
           WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
         _refresh();
@@ -48,13 +57,21 @@ class _ProMilitaryPromotionPageState extends State<ProMilitaryPromotionPage>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && !_busy) _refresh();
+    if (state != AppLifecycleState.resumed || _busy) return;
+    if (_verifiedPurchase) {
+      _returnAfterPurchase();
+    } else if (_purchaseCheckTimer != null) {
+      _checkAccess();
+    } else {
+      _refresh();
+    }
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _refreshTimer?.cancel();
+    _purchaseCheckTimer?.cancel();
     _code.dispose();
     super.dispose();
   }
@@ -131,28 +148,76 @@ class _ProMilitaryPromotionPageState extends State<ProMilitaryPromotionPage>
     }
   });
 
-  Future<void> _purchase() => _run(() async {
-    final access = await widget.repository.buyMilitaryOffer();
-    _message = access.isPro
-        ? 'Tu acceso Pro está activo.'
-        : 'Compra pendiente de confirmación. Comprueba el acceso.';
-  });
+  void _returnAfterPurchase() {
+    if (!mounted ||
+        !_verifiedPurchase ||
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed ||
+        ModalRoute.of(context)?.isCurrent == false) {
+      return;
+    }
+    _verifiedPurchase = false;
+    widget.onVerified?.call();
+  }
+
+  bool _verified(ProAccess access) {
+    if (!access.isPro) return false;
+    _purchaseCheckTimer?.cancel();
+    _purchaseCheckTimer = null;
+    _message = 'Tu acceso Pro está activo.';
+    _verifiedPurchase = true;
+    _returnAfterPurchase();
+    return true;
+  }
+
+  void _schedulePurchaseChecks() {
+    if (!mounted) return;
+    _purchaseCheckTimer?.cancel();
+    var attempts = 0;
+    // La confirmación puede llegar después de cerrar la hoja de la tienda.
+    _purchaseCheckTimer = Timer.periodic(const Duration(seconds: 6), (timer) {
+      if (_busy ||
+          !mounted ||
+          WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed ||
+          ModalRoute.of(context)?.isCurrent == false) {
+        return;
+      }
+      if (++attempts >= 4) {
+        timer.cancel();
+        _purchaseCheckTimer = null;
+      }
+      unawaited(_checkAccess());
+    });
+  }
+
+  Future<void> _completePurchase(Future<ProAccess> Function() purchase) =>
+      _run(() async {
+        try {
+          final access = await purchase();
+          if (_verified(access)) return;
+          _message = 'Compra pendiente de confirmación. Comprobaremos tu acceso automáticamente.';
+          _schedulePurchaseChecks();
+        } on ProPurchaseException catch (error) {
+          if (error.pending) _schedulePurchaseChecks();
+          rethrow;
+        }
+      });
+
+  Future<void> _purchase() =>
+      _completePurchase(widget.repository.buyMilitaryOffer);
 
   Future<void> _checkAccess() => _run(() async {
     final access = await widget.repository.synchronize();
+    if (_verified(access)) return;
     if (_campaignRepository case final repository?) {
       _campaigns = await repository.campaignRedemptions();
     }
-    _message = access.isPro
-        ? 'Tu acceso Pro está activo.'
-        : 'Todavía no hay una compra confirmada.';
+    _message = _purchaseCheckTimer == null
+        ? 'Todavía no hay una compra confirmada.'
+        : 'Compra pendiente de confirmación. Comprobaremos tu acceso automáticamente.';
   });
 
-  Future<void> _buyCampaign(ProCampaignRedemption campaign) => _run(() async {
-    final access = await _campaignRepository!.buyCampaign(campaign.id!);
-    _campaigns = await _campaignRepository!.campaignRedemptions();
-    _message = access.isPro ? 'Tu acceso Pro está activo.' : 'No hay todavía una compra confirmada. Comprueba el acceso tras cerrar la tienda.';
-  });
+  Future<void> _buyCampaign(ProCampaignRedemption campaign) =>
+      _completePurchase(() => _campaignRepository!.buyCampaign(campaign.id!));
 
   String _euros(int cents) =>
       '${(cents / 100).toStringAsFixed(2).replaceAll('.', ',')} €';
@@ -198,7 +263,9 @@ class _ProMilitaryPromotionPageState extends State<ProMilitaryPromotionPage>
                   'Se copiará tu código personal de Apple. Pégalo en el diálogo de App Store y comprueba el importe antes de confirmar.',
                 ),
               FilledButton(
-                onPressed: _busy ? null : () => _buyCampaign(campaign),
+                onPressed: _busy || _purchaseCheckTimer != null
+                    ? null
+                    : () => _buyCampaign(campaign),
                 child: Text(
                   apple
                       ? 'Canjear en App Store'
@@ -247,7 +314,9 @@ class _ProMilitaryPromotionPageState extends State<ProMilitaryPromotionPage>
                         'Verificación vigente hasta el ${MaterialLocalizations.of(context).formatCompactDate(date.toLocal())}.',
                       ),
                     FilledButton(
-                      onPressed: _busy ? null : _purchase,
+                      onPressed: _busy || _purchaseCheckTimer != null
+                          ? null
+                          : _purchase,
                       child: const Text('Pro anual · 34,95 € de prueba'),
                     ),
                     OutlinedButton(
