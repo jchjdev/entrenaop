@@ -374,7 +374,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Tarifas especiales'), findsOneWidget);
       final declaration = find.text(
-        'Declaro que soy militar en activo de las Fuerzas Armadas.',
+        'Declaro que soy militar de las Fuerzas Armadas.',
       );
       expect(declaration, findsNothing);
       expect(find.textContaining('34,95 €'), findsNothing);
@@ -382,9 +382,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('34,95 €'), findsNothing);
       expect(
-        find.text(
-          'Acreditación reservada a miembros en activo de las Fuerzas Armadas.',
-        ),
+        find.text('Acreditación reservada a miembros de las Fuerzas Armadas.'),
         findsOneWidget,
       );
       await tester.tap(declaration);
@@ -394,7 +392,7 @@ void main() {
       expect(find.text('Solicitud pendiente'), findsOneWidget);
       expect(
         find.textContaining(
-          'Si eres miembro en activo de las Fuerzas Armadas, contacta con ayuda@entrenaop.es',
+          'Si eres miembro de las Fuerzas Armadas, contacta con ayuda@entrenaop.es',
         ),
         findsOneWidget,
       );

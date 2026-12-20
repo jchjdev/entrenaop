@@ -1369,7 +1369,8 @@ La app presenta «Promociones» desde Ajustes y la oferta Pro, con el canje
 de códigos en primer lugar y la acreditación en «Tarifas especiales»,
 desplegable. El importe especial se muestra a la cuenta acreditada.
 Antes de solicitar la acreditación y al contactar con ayuda@entrenaop.es se
-identifican sus destinatarios: miembros en activo de las Fuerzas Armadas.
+identifican sus destinatarios: miembros de las Fuerzas Armadas. La condición
+de reservista también permite solicitar esta acreditación.
 Se pide utilizar el correo institucional militar si se dispone de él; se
 mantiene la alternativa de acreditación con los datos imprescindibles.
 La oferta de Pro se actualiza al consultar la pantalla, volver a primer plano
