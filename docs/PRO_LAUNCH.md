@@ -268,7 +268,11 @@ de la anualidad de campaña a las 23:08:45 UTC del 20/12 y su `EXPIRATION` a
 las 23:33:42 UTC. Javier aprueba la solicitud militar de Javier Test y realiza
 la compra nativa de `entrenaop_pro_military_annual`. Dev recibe
 `INITIAL_PURCHASE` a las 06:06:33 UTC y verifica Pro activo en SANDBOX
-por 34,95 EUR. Pendiente comprobar la renovación al mismo precio.
+por 34,95 EUR. RevenueCat registra `RENEWAL` a las 06:37:35 UTC. La consulta
+de las 06:42:12 UTC confirma el mismo producto, importe de 34,95 EUR,
+Pro activo y vigencia ampliada hasta las 07:06:27 UTC. Se verifica la primera
+renovación militar en Google Play, igual que en Apple Sandbox. Los cobros
+reales continúan desactivados.
 
 **Campañas desactivadas y listado ADMIN · 20/12/2026:** detener una campaña
 oculta su oferta de Promociones incluso si ya se había reservado. Las reservas

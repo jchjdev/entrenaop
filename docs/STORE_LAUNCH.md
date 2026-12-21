@@ -1,5 +1,24 @@
 # Preparación del lanzamiento en tiendas
 
+## Estado de las compras nativas · 21/12/2026
+
+En Dev, se reciben compras nativas de Apple y Google Play vía RevenueCat.
+La mensualidad de 3,99 EUR se compra, renueva, cancela y caduca con retorno a
+Free en ambas plataformas. Se confirma la anualidad ordinaria en iOS, el canje
+promocional en ambas plataformas y, en Google Play, la campaña de 24,99 EUR
+renueva a 39,99 EUR. La anualidad militar de 34,95 EUR mantiene su precio en
+la primera renovación de las dos tiendas. [Evidencia](PRO_LAUNCH.md).
+
+Antes de habilitar ventas faltan aceptar los casos de devolución e incidencias
+de pago, comprobar las modalidades y la elegibilidad militar desde la gestión
+externa de suscripciones, revisar las condiciones comerciales definitivas y
+preparar y validar la configuración de producción independiente. La última
+comprobación de las cuentas comerciales (19/12) mostró Apple activo y la
+verificación bancaria de Google pendiente; se debe revisar esta última y el
+acceso a producción de Play. La primera suscripción de Apple debe enviarse
+a revisión junto con una versión de la app. Trainer mantiene su cierre de
+tarifas, fiscalidad y configuración de Stripe real por separado.
+
 ## Estado comercial y web · 19/12/2026
 
 Javier confirma que la aplicación móvil funciona en la 126 y pide preparar
