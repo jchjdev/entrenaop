@@ -56,6 +56,20 @@ Distribuir esta configuración exclusivamente como TestFlight interno. Apple
 permite utilizar una cuenta Sandbox en TestFlight para simular incidencias de
 cobro y devoluciones. [Procedimiento de Apple](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testing-subscriptions-and-in-app-purchases-in-testflight).
 
+**Entrega interna 129 · 21/12/2026:** `1.53.0+129`, revisión
+`761d826494490fbdaad6a814ea6ed047faebb9a4`. Flutter 3.47.5, Xcode 27.0,
+análisis limpio, 2.033 pruebas del deportista correctas (una omisión previa) y
+verificación de la API nativa de StoreKit con el SDK de iOS. Se compila en una
+copia aislada del Mac mini con Dev, Firebase y `APPLE_SANDBOX_DISTRIBUTION=true`.
+El IPA pasa las comprobaciones de firma, versión, compilación, Salud, APNs,
+actividades en directo, widget y ausencia de depuración. SHA-256:
+`1453c770f2cc71a57357fc8f2bd5c76e44395d98376f51035f2d586278213ddb`.
+Apple confirma `4f5da2a8-b71a-4af7-8831-f8b827ddd47f`, `VALID`, `INTERNAL_ONLY`,
+`IN_BETA_TESTING` y pertenencia automática al grupo interno habitual tras
+confirmar la misma declaración de cifrado de la 128. Instalación y aceptación
+de compras, impagos y devoluciones en iPhone pendientes de Javier. Android no
+se vuelve a distribuir para esta prueba específica de Apple.
+
 ## Distribución interna con la API de App Store Connect · 19/12/2026
 
 La 125 (`1.52.1`) se exportó firmada y se subió desde el Mac mini con una

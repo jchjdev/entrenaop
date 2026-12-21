@@ -10,11 +10,31 @@ dentro de la transacción y se confirma SANDBOX al finalizar. La compra real de
 prueba y los eventos de las tiendas siguen siendo comprobaciones distintas.
 
 La beta interna 128 no permite iniciar compras. Para el ensayo remoto en iPhone
-se prepara la compilación 129 con el modo Apple Sandbox explícito descrito en
+está disponible la compilación interna 129 con el modo Apple Sandbox explícito descrito en
 [iOS](IOS_DEVELOPMENT.md#pruebas-nativas-de-compra-en-una-beta-interna).
 Las pruebas de Flutter verifican que el SDK se bloquea sin una transacción de
 aplicación Sandbox confirmada. La compra y devolución en dispositivo quedan
 pendientes. Android todavía no está conectado al equipo de pruebas.
+
+App Store Connect confirma el grupo `22728014`: mensual y anual ordinarias
+en nivel 1, anual militar en nivel 2, sin compras promocionadas. Apple expone
+las opciones de renovación del grupo en su hoja de gestión; se debe comprobar
+la presentación y posibilidad de selección desde una cuenta sin acreditación
+antes de aprobar la configuración comercial.
+[Gestión de suscripciones de Apple](https://developer.apple.com/documentation/storekit/handling-subscriptions-billing).
+Se habilita exclusivamente en Sandbox una gracia de tres días para renovaciones
+de pago a pago, con `optIn=false` y `sandboxOptIn=true` releídos desde Apple.
+La duración real de los ensayos depende de la velocidad de renovación Sandbox.
+
+Recorrido pendiente de aceptación física en iPhone: usar la beta interna 129,
+una cuenta EntrenaOP Free sin acreditación y una cuenta Sandbox de España sin
+suscripción vigente. Rechazar la compra deshabilitando compras y renovaciones,
+reactivar esa opción y comprar la mensualidad. Comprobar el listado de planes
+en gestión de Apple, solicitar una devolución rechazada (`Other`, `DECLINE`)
+y después una aprobada. En otra compra, deshabilitar renovaciones, observar la
+gracia y rehabilitar la renovación para comprobar la recuperación.
+[Incidencias](https://developer.apple.com/documentation/storekit/testing-failing-subscription-renewals-and-in-app-purchases),
+[devoluciones](https://developer.apple.com/documentation/storekit/testing-refund-requests).
 
 ## Pro incluido en Trainer · 21/12/2026
 
