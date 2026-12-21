@@ -1278,3 +1278,56 @@ debe recibir un contexto profesional explícito, con acceso autorizado a la
 evidencia pertinente, disponibilidad y material acordados. La propuesta se revisa
 en Trainer y se publica mediante el flujo existente de asignaciones. No se debe
 ejecutar como el alumno, alterar su programa autónomo ni duplicar el algoritmo.
+
+### Aceptación de Profesional y Completo en Stripe sandbox · 21/12/2026
+
+Con cuatro cuentas ficticias nuevas y sesiones autenticadas (MFA en las dos
+cuentas de preparador), se abrió el Checkout de Dev desde `trainer-commerce`.
+Stripe confirmó ambos pedidos pagados: Profesional de cinco plazas, 19,90 EUR
+mensuales, y Completo de cinco plazas, 24,90 EUR mensuales. Dev registró un
+recibo por pedido, cobertura pagada y el cupo de cinco; antes del pago los
+pedidos estaban abiertos sin cobertura.
+
+Se enviaron y aceptaron invitaciones reales desde las sesiones de esos usuarios.
+Profesional habilitó Pro del preparador y mantuvo al alumno en Free (8 ejercicios
+y 4 sesiones propias). Completo habilitó Pro del preparador y del alumno vinculado
+con sus fuentes comerciales respectivas. Se finalizó el vínculo de Completo y se
+verificó el retorno del alumno a Free; una nueva invitación aceptada restauró Pro.
+Desde el portal de Stripe se canceló la renovación de Completo: el servidor
+conserva ambos accesos hasta el 21/01/2027 y el vínculo activo. Queda la aceptación
+visual en el móvil y la comprobación de la expiración real de ese pedido.
+
+En la entrega inicial de eventos, Stripe registró HTTP 503 para cinco intentos
+concurrentes. Dos se recuperaron mediante reintento automático y los tres
+restantes mediante reenvío individual desde el destino de webhooks de Dev.
+Los nueve identificadores de evento del ensayo inicial quedaron completados,
+con un solo asiento de recibo por pedido. Los reenvíos no duplicaron cobertura
+ni plazas. Los eventos históricos del 14/12 y 02/11 se tratan por separado.
+
+Profesional pasó a Básico en la renovación. Se alineó el fin del periodo del
+reloj de Stripe con el reloj de Dev (13:15:41 UTC del 21/12), se confirmó el
+cambio a cero EUR inmediatos y se conservó el Pro del propietario hasta dicho
+vencimiento. Stripe emitió y pagó la factura de renovación por 12,90 EUR;
+Dev aplicó Básico, amplió la cobertura a 21/01/2027 y retiró el Pro incluido del
+preparador, preservando el vínculo, las cinco plazas y el alumno Free. Los dos
+eventos de renovación se completaron. Se anuló una nueva revisión de precio
+que devolvió un error al calcularse con el reloj adelantado.
+
+En una tercera cuenta de preparación, sin reloj acelerado, se contrató Básico
+de cinco plazas por 12,90 EUR. El paso a Profesional cobró 7 EUR de prorrateo y
+concedió Pro al preparador. Se vinculó un alumno Free y se ascendió a Completo
+por 5 EUR de prorrateo, concediendo Pro al alumno ya vinculado. El importe y
+la fecha de renovación quedaron en 24,90 EUR y 21/01/2027, respectivamente.
+
+Los refrescos posteriores a los prorrateos devolvían HTTP 503. Una prueba SQL
+transaccional reprodujo `42702`: el alias `c` de `change_evidence` colisionaba con
+la variable de plan de la función. La migración Dev `20261221132500` renombra
+únicamente ese alias, preservando la validación de factura y los permisos.
+El contrato de cambios comprueba evidencia pendiente, aplicada y desconocida,
+con una nueva conciliación tras aplicar. Falla antes de la migración y pasa
+después con ROLLBACK. El refresco autenticado del pedido real de prueba volvió
+a responder correctamente y los seis eventos de alta/cambio pendientes se
+reenviaron con éxito. Dev confirma los 18 eventos nuevos completados y los seis
+recibos correspondientes a los tres pedidos, sin duplicados. El contrato de
+Pro incluido también pasa con ROLLBACK. Las 350 migraciones locales coinciden
+con Dev.

@@ -5,9 +5,13 @@ niveles. Dev resuelve Pro personal en Profesional/Completo y Pro de alumnos en
 Completo a partir de cobertura pagada y vínculo. Se comprueba la convivencia con
 regalos y compras, la expiración y el cupo mínimo de los tres planes, incluyendo nuevas
 altas durante una reducción programada. Las tres aplicaciones pasan análisis y
-pruebas; queda la aceptación integrada con Stripe sandbox y móvil actualizado.
-Precios actuales conservados; propuesta de Completo revisada. Siguiente bloque:
-asistente profesional reutilizando el motor deportivo y el flujo de asignaciones.
+pruebas. La aceptación en Stripe sandbox del 21/12 acredita la compra de los
+dos planes, Pro por vínculo, cancelación con cobertura, bajada de Profesional a
+Básico y subida de Básico a Profesional y Completo. Corregida la conciliación de
+prorrateos y recuperados sus eventos. Quedan la presentación en móvil actualizado,
+la expiración del pedido Completo cancelado y la decisión de precios y fiscalidad.
+Siguiente bloque de prestaciones: asistente profesional reutilizando el motor
+deportivo y el flujo de asignaciones.
 [Contrato y validación](TRAINER_COMMERCIAL_CONTRACT.md#pro-incluido-y-cupo-de-los-tres-planes--21122026).
 
 **Trainer y Stripe · 21/12/2026:** se retoma la contratación profesional

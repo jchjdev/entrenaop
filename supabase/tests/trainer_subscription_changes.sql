@@ -95,6 +95,8 @@ begin
   'proration_at',extract(epoch from now())::bigint,'item_id','si_ChangesFixture'));
  perform public.trainer_commerce_server('change_start',args);
  perform public.trainer_commerce_server('change_invoice',args||jsonb_build_object('invoice_id','in_ChangesUpgrade'));
+ if public.trainer_commerce_server('change_evidence',args||jsonb_build_object('invoice_id','in_ChangesUpgrade'))<>'{"known":false}'::jsonb then
+  raise exception 'Una factura pendiente no acredita el cambio';end if;
  reset role;
  if (select client_limit from public.trainer_access where trainer_id=owner)<>5 then raise exception 'Pago pendiente concede plazas';end if;
  -- Incluso un pago válido no levanta la suspensión administrativa.
@@ -102,6 +104,12 @@ begin
  set local role service_role;
  perform public.trainer_commerce_server('change_apply',args||jsonb_build_object('invoice_id','in_ChangesUpgrade','paid_until',period_end));
  perform public.trainer_commerce_server('change_apply',args||jsonb_build_object('invoice_id','in_ChangesUpgrade','paid_until',period_end));
+ if public.trainer_commerce_server('change_evidence',args||jsonb_build_object('invoice_id','in_ChangesUpgrade'))<>'{"known":true}'::jsonb then
+  raise exception 'La conciliación no reconoce el prorrateo aplicado';end if;
+ if public.trainer_commerce_server('change_evidence',args||jsonb_build_object('invoice_id','in_UnknownChangesUpgrade'))<>'{"known":false}'::jsonb then
+  raise exception 'La conciliación acepta una factura desconocida';end if;
+ perform public.trainer_commerce_server('apply',args||jsonb_build_object('subscription_id','sub_ChangesFixture',
+  'state','active','cancel_at_period_end',false,'invoice_id',null,'paid_until',null));
  perform public.trainer_commerce_server('release',args);
  reset role;
  if not exists(select 1 from public.trainer_access where trainer_id=owner and suspended and not enabled and client_limit=50)
