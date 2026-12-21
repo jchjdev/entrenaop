@@ -309,6 +309,24 @@ tarifas ni se retiran derechos de compras válidas durante esta comprobación.
 [Apple, suscripciones](https://developer.apple.com/app-store/subscriptions/),
 [Google Play, planes base](https://support.google.com/googleplay/android-developer/answer/140504).
 
+En la consulta directa del 21/12, el plan militar `annual` de Google Play
+tiene 34,95 EUR en España, renovación automática, 14 días de gracia y 46 de
+suspensión. «Volver a suscribirse» está permitido: una cuenta con una compra
+caducada puede contratar de nuevo desde Play Store. Se propone deshabilitar
+esa vía para exigir la comprobación de elegibilidad en EntrenaOP al volver
+a contratar. La renovación automática vigente es una opción independiente.
+Google Play también ofrece planes de transición por pérdida de elegibilidad;
+el plan militar actual está marcado como retrocompatible y por ello no permite
+configurar un destino. Queda por estudiar el contrato de un plan de transición
+al anual ordinario y su programación por servidor, antes de modificar el
+esquema comercial. [Planes de transición de Google](https://support.google.com/googleplay/android-developer/answer/18920203).
+
+En Android, tras elegir el método de prueba rechazado, forzar la renovación
+en Play Billing Lab volvió a registrar `RENEWAL` a las 07:16:31 UTC por
+34,95 EUR. No acredita un impago. Se pide volver a seleccionar el método que
+rechaza y esperar a la renovación natural, con vigencia hasta las 07:45:50
+UTC. La aceptación nativa de incidencias sigue abierta.
+
 **Campañas desactivadas y listado ADMIN · 20/12/2026:** detener una campaña
 oculta su oferta de Promociones incluso si ya se había reservado. Las reservas
 quedan conservadas y, al reactivar, se recupera la misma asignación. Una

@@ -19,6 +19,16 @@ acceso a producción de Play. La primera suscripción de Apple debe enviarse
 a revisión junto con una versión de la app. Trainer mantiene su cierre de
 tarifas, fiscalidad y configuración de Stripe real por separado.
 
+**Revisión directa de Play Console · 21/12/2026:** se confirma que el perfil de
+pagos mantiene pendiente la verificación de la cuenta bancaria. El panel
+de EntrenaOP muestra 1 de 12 tareas de configuración completadas (la ficha
+de Play Store), 0 participantes en prueba cerrada y acceso a producción
+bloqueado. Antes de abrir la cerrada faltan política de privacidad, acceso
+para revisión, anuncios, clasificación, público, seguridad de los datos,
+declaraciones gubernamentales, financieras y de salud, estado de comerciante,
+categoría y contacto. Se consultó el estado sin enviar declaraciones ni
+publicar una versión.
+
 ## Estado comercial y web · 19/12/2026
 
 Javier confirma que la aplicación móvil funciona en la 126 y pide preparar
