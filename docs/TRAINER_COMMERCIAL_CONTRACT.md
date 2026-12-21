@@ -1209,3 +1209,28 @@ Pasaron las 53 pruebas del servidor y el contrato SQL de cambios contra Dev con
 ROLLBACK. Se reutilizaron el portal, el cobro y la conciliación existentes.
 El siguiente paso comercial es cerrar tarifas y fiscalidad antes de pasar a
 cobros reales.
+
+### Revisión del catálogo y cobros de Trainer Dev · 21/12/2026
+
+Contrastado el catálogo de Dev con Stripe sandbox: las 384 ofertas de los
+cuatro tipos comerciales (96 cupos por tipo) y la oferta histórica de 1 EUR
+coinciden por identificador, importe, moneda y periodicidad mensual. Stripe
+conserva además los 16 precios históricos de la versión inicial, retirados del
+catálogo de contratación actual de EntrenaOP. Se conservan para historial y
+contratos anteriores.
+
+De los 55 eventos registrados quedan 16 sin completar. Siete corresponden al
+ensayo del 02/11 ya documentado. Los nueve restantes corresponden todos al
+pedido del primer reloj del 14/12: se han cotejado las facturas, suscripción y
+fase con Stripe. El reloj adelantó la renovación al 14/01/2027; Stripe muestra
+el tramo futuro de siete plazas y EntrenaOP mantiene diez plazas con cobertura
+hasta esa fecha. Los eventos conservan su estado original; queda por comprobar
+la recuperación de entregas pendientes con una cronología realista antes de
+aprobar el circuito para cobros reales. La segunda prueba de reducción, con el
+vencimiento alineado, sí aplicó siete plazas y el periodo siguiente.
+
+Las 53 pruebas del servidor de comercio pasan de nuevo. El piloto utiliza
+exclusivamente Stripe de prueba. El catálogo definitivo y su fiscalidad siguen
+pendientes, así como las prestaciones Pro por contratación profesional y el
+asistente de planificación. El siguiente paso de producto es acordar qué niveles
+se ofrecerán al inicio y completar sus prestaciones antes de activar la venta.

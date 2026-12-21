@@ -1,5 +1,14 @@
 # Roadmap de EntrenaOP
 
+**Trainer y Stripe · 21/12/2026:** se retoma la contratación profesional
+durante la pausa de las pruebas físicas de tiendas. Contrastadas las 384
+ofertas actuales y la histórica con Stripe sandbox, y ejecutadas de nuevo las
+53 pruebas del servidor. Identificados nueve eventos sin completar del primer
+reloj de prueba del 14/12, con renovación adelantada respecto a Dev. La
+recuperación de entregas pendientes queda abierta. Siguiente paso: concretar
+los niveles que se venderán inicialmente, completar sus prestaciones y cerrar
+precios y fiscalidad. [Evidencia](TRAINER_COMMERCIAL_CONTRACT.md#revisión-del-catálogo-y-cobros-de-trainer-dev--21122026).
+
 **Google Play, compra y restauración · 20/12/2026:** se confirma en el móvil
 de prueba la mensualidad de 3,99 EUR, su restauración y cinco renovaciones
 verificadas por RevenueCat y Dev. Se añade la reconciliación al vencimiento
