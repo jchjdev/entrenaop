@@ -1390,9 +1390,12 @@ La suscripción recurrente de pruebas se identifica en ambas tiendas como
 `military` de RevenueCat y el mismo derecho `pro`. La app verifica el permiso
 en el servidor y el precio anual real de la tienda antes de comprar. Los
 clientes con otra suscripción activa pueden contratarla tras acabar el periodo
-actual. Una aprobación no concede Pro. Cuando caduque la acreditación se
-pedirá una nueva y se bloquearán nuevas compras militares desde la app; el
-periodo abonado se respeta. Apple controla la renovación y el cambio externo
+actual. Google Play tiene deshabilitada la resuscripción externa del plan
+militar, de modo que una nueva contratación después de caducar debe pasar
+por la comprobación de EntrenaOP. Una aprobación no concede Pro. Cuando
+caduque la acreditación se pedirá una nueva y se bloquearán nuevas compras
+militares desde la app; el periodo abonado se respeta. Apple controla la
+renovación y el cambio externo
 de suscripciones: antes de vender hay que comprobar si el plan puede adquirirse
 por fuera de la app y acordar cómo actuar ante la pérdida de elegibilidad.
 La app no puede cancelar unilateralmente una suscripción individual de Apple.

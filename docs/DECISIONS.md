@@ -1,5 +1,12 @@
 # Registro de decisiones vigentes
 
+**Resuscripción militar en Google Play · 21/12/2026.** Javier confirma
+desactivar la nueva contratación desde la gestión externa de suscripciones
+de Google Play después de cancelar o caducar el plan militar. Las cuentas
+acreditadas podrán adquirirlo de nuevo desde EntrenaOP, con la comprobación
+habitual de elegibilidad. Se mantiene la renovación automática de las compras
+militares vigentes. [Contrato](PRO_LAUNCH.md).
+
 **Aviso de solicitudes militares en ADMIN · 21/12/2026.** Javier solicita
 un globo en «Cuentas y Pro» con el número de solicitudes pendientes para
 identificarlas desde cualquier sección. El recuento se actualiza al entrar,

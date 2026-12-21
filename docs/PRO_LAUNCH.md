@@ -311,10 +311,12 @@ tarifas ni se retiran derechos de compras válidas durante esta comprobación.
 
 En la consulta directa del 21/12, el plan militar `annual` de Google Play
 tiene 34,95 EUR en España, renovación automática, 14 días de gracia y 46 de
-suspensión. «Volver a suscribirse» está permitido: una cuenta con una compra
-caducada puede contratar de nuevo desde Play Store. Se propone deshabilitar
+suspensión. «Volver a suscribirse» estaba permitido: una cuenta con una compra
+caducada podía contratar de nuevo desde Play Store. Javier confirma desactivar
 esa vía para exigir la comprobación de elegibilidad en EntrenaOP al volver
-a contratar. La renovación automática vigente es una opción independiente.
+a contratar. Play Console confirma el guardado con «No permitir», conservando
+el plan activo, la renovación automática y 34,95 EUR en España. Queda por
+comprobar la ausencia de esa vía en el dispositivo tras caducar la compra.
 Google Play también ofrece planes de transición por pérdida de elegibilidad;
 el plan militar actual está marcado como retrocompatible y por ello no permite
 configurar un destino. Queda por estudiar el contrato de un plan de transición
