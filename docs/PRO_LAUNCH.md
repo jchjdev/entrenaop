@@ -36,6 +36,24 @@ gracia y rehabilitar la renovación para comprobar la recuperación.
 [Incidencias](https://developer.apple.com/documentation/storekit/testing-failing-subscription-renewals-and-in-app-purchases),
 [devoluciones](https://developer.apple.com/documentation/storekit/testing-refund-requests).
 
+**Ensayo físico de iPhone · 21/12/2026, 23:15–23:20 (CET):** Javier confirma
+el rechazo de la compra con renovaciones y compras deshabilitadas. Dev conserva
+`free128` en Free y sin suscripción. Al reactivarlas, se registra
+`INITIAL_PURCHASE` a las 22:14:56 UTC: mensualidad Apple Sandbox de 3,99 EUR,
+con Pro efectivo. La hoja nativa «Planes disponibles» muestra la tarifa anual
+militar de 34,95 EUR junto a la mensualidad y anualidad general, aun sin la
+acreditación de EntrenaOP. Esta exposición del grupo bloquea la configuración
+actual de oferta militar para ventas reales. No se contrató la opción militar.
+
+Javier informa de un fallo al abrir la devolución nativa y de un funcionamiento
+intermitente de «Gestionar o cancelar suscripción». No consta evento de devolución
+en Dev; ambos recorridos requieren nueva comprobación. Finalmente pudo gestionar
+y cancelar la mensualidad. Se recibe `CANCELLATION` a las 22:18:58 UTC, se conserva
+Pro hasta las 22:19:51 UTC y se comprueba Free con `EXPIRATION` a las 22:19:55 UTC.
+Quedan recuperación de cobro y devolución nativa. Se estudia aislar el producto
+militar en Apple en un grupo propio, manteniendo el pago recurrente, la prevención
+de compras simultáneas y la comprobación de la resuscripción desde el historial.
+
 ## Pro incluido en Trainer · 21/12/2026
 
 En Dev, la suscripción profesional pagada puede incluir Pro personal del

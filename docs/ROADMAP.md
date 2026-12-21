@@ -6,10 +6,12 @@ SDK en la beta. Pasan 79 pruebas de las funciones de cobro, los contratos SQL
 de conciliación, prestaciones y cambios, y 2.033 pruebas del deportista. Se
 comprueba el vencimiento de Completo mediante ROLLBACK sobre el pedido de
 prueba, cuya cancelación real programada vence el 21/01/2027. Apple confirma la
-gracia solo en Sandbox y el grupo común de las tres suscripciones, pendiente
-de aceptar la elegibilidad militar desde la gestión externa. Falta la prueba
-física de incidencias y devoluciones en iPhone y Android, antes de cerrar las
-tarifas y preparar ventas. [Evidencia](PRO_LAUNCH.md).
+gracia solo en Sandbox. El ensayo físico posterior acredita pago rechazado,
+compra mensual, cancelación y retorno a Free. La hoja nativa de Apple muestra
+la tarifa militar a la cuenta sin acreditar; la configuración actual del grupo
+impide abrir ventas. La devolución nativa dio error y la gestión de suscripción
+fue intermitente. Pendientes recuperación y devolución en iPhone, incidencias
+de Android y aislamiento de la tarifa militar. [Evidencia](PRO_LAUNCH.md).
 
 **Prestaciones por plan de Trainer · 21/12/2026:** se confirma mantener los tres
 niveles. Dev resuelve Pro personal en Profesional/Completo y Pro de alumnos en
