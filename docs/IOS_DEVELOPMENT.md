@@ -14,6 +14,34 @@ enviar a Apple por indicación de Javier. La 126 (`1.52.2`) queda como punto de
 partida del nuevo flujo, publicada en las dos pruebas internas y con la firma
 y subida de iOS verificadas mediante la API de App Store Connect.
 
+## TestFlight interno para validar Pro incluido · 21/12/2026
+
+Javier solicita excepcionalmente distribuir la siguiente revisión al estar su
+iPhone fuera del alcance de Xcode. Se prepara `1.53.0+128`, revisión
+`07bf6b323e108fd66fb0dc75980b2562fa4d15a1`, con Supabase y Firebase Dev, avisos
+habilitados y compras nativas deshabilitadas. Análisis Flutter limpio y 2.030
+pruebas raíz correctas (una omisión previa). La revisión permite comprobar
+Pro incluido por Trainer sin iniciar una compra personal.
+
+El Mac mini tenía la sesión bloqueada; el primer Archive firmado devolvió
+`errSecInternalComponent` en PhoneRunWidget. Un Archive sin firma pudo exportarse
+por API, pero perdió los permisos de Salud y APNs. Se conservó ese Archive y
+se preparó una copia con firma ad hoc de preparación y los entitlements de los
+dos productos del Archive 127, comprobados contra la configuración vigente.
+Xcode exportó la copia con la firma oficial Apple Distribution por API. Antes de
+subir se verificaron la firma profunda, versión, compilación, revisión limpia,
+entorno Dev, APNs de producción, Salud y entrega en segundo plano, widget
+128, actividades en directo y ausencia de permiso de depuración. SHA-256 de la
+IPA verificada: `99b2afc74cb8755103180abb1f8015b7916ca293332c3f02b2d60ac3f3b72f5a`.
+La copia de compilación aislada preserva las modificaciones locales de Xcode.
+
+Apple recibió la entrega `8330b459-4548-4b6e-84ae-874e4fc3392f` y completó su
+procesamiento sin errores ni avisos. Se mantuvo la declaración de cifrado no
+exento de 126/127, `false`, tras cotejar dependencias y cambios de criptografía.
+App Store Connect confirma `VALID`, `INTERNAL_ONLY`, `IN_BETA_TESTING`, avisos
+automáticos y pertenencia al grupo «Beta Testers EntrenaOp Interno». La instalación
+física queda pendiente de Javier. Android no se distribuyó en esta entrega.
+
 ## Distribución interna con la API de App Store Connect · 19/12/2026
 
 La 125 (`1.52.1`) se exportó firmada y se subió desde el Mac mini con una
