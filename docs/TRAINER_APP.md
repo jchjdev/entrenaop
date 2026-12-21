@@ -28,6 +28,21 @@ Pro personal del preparador y Completo incluye Pro de sus alumnos activos. La
 aceptación integrada y el asistente de planificación siguen abiertos.
 [Contrato comercial](TRAINER_COMMERCIAL_CONTRACT.md).
 
+**Dirección de producto · 21/12/2026:** Javier pide mejorar sustancialmente el
+algoritmo adaptativo. Antes de ofrecerlo como asistente de Trainer, conviene
+validar sus propuestas por preparación, resultados, disponibilidad y casos de
+entrenamiento reales. La propuesta profesional se revisará y podrá modificarse
+por el entrenador, reutilizando el motor y sus contratos versionados.
+
+**Propuesta de identidad profesional para estudiar:** permitir configurar el
+nombre comercial, logotipo y color de acento de cada preparador. Se mostrarían
+en su ficha, invitaciones, espacio de seguimiento del alumno y asignaciones
+de ese profesional, conservando el diseño compartido, el origen de cada
+contenido y la coexistencia de varios preparadores en una misma cuenta. Las
+preferencias de marca se validarían en servidor y la presentación las consumiría
+mediante los contratos existentes. La asignación a planes y su alcance visual
+quedan pendientes de decisión e implementación.
+
 ## Planificación propia · TRN-033 · 26/10/2026
 
 «Para mí» reutiliza la ficha y la planificación para asignarse sesiones/programas

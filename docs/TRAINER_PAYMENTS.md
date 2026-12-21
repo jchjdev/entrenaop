@@ -20,6 +20,11 @@ Javier pide una pasarela en el espacio profesional para que los alumnos paguen
 a los entrenadores. Es un objetivo de producto confirmado; este bloque publica
 el piloto de acceso y clientes, sin implementar ni activar cobros.
 
+El 21/12/2026 Javier confirma que utilizar la pasarela será voluntario para el
+preparador. Podrá seguir cobrando sus servicios por sus propios medios y utilizar
+las herramientas de Trainer. El circuito integrado podrá ofrecerse cuando se
+concreten la configuración, las comisiones y la gestión de incidencias.
+
 ## Circuitos separados
 
 1. **Preparador → EntrenaOP:** contratación del acceso profesional y su cupo.

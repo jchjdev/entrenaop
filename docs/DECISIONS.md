@@ -1,5 +1,14 @@
 # Registro de decisiones vigentes
 
+**Estrategia comercial de Trainer · 21/12/2026.** Javier prioriza una entrada
+asequible para captar preparadores y pide mejorar sustancialmente el motor
+adaptativo antes de convertirlo en asistente profesional. Los cobros del alumno
+al preparador serán una prestación voluntaria. Se estudiarán la identidad de
+marca dentro de EntrenaOP y una cuota plana para carteras grandes, sin fijar
+aún precios, umbrales, derechos de marca ni capacidad ilimitada.
+[Tarifas](TRAINER_PRICING_DRAFT.md), [desarrollo de Trainer](TRAINER_APP.md),
+[cobros opcionales](TRAINER_PAYMENTS.md).
+
 **Tres planes profesionales · 21/12/2026.** Javier confirma mantener Básico,
 Profesional y Completo, terminar sus prestaciones y probar el circuito antes
 de activar pagos reales. Solicita revisar las tarifas. Pro personal del

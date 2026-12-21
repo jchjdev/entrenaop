@@ -6,6 +6,20 @@ Javier confirma mantener Básico, Profesional y Completo para el lanzamiento,
 terminar sus prestaciones y ensayar el circuito completo antes de habilitar los
 cobros. Pide revisar las tarifas. Los importes de v3 siguen siendo de prueba.
 
+**Estrategia posterior confirmada:** Javier prefiere una entrada asequible que
+facilite captar entrenadores, teniendo en cuenta las diferencias de prestaciones
+frente a plataformas consolidadas. Propone estudiar una tarifa plana para
+carteras grandes. Como referencia, TrainerStudio publica una tarifa de 149 EUR
+mensuales antes de IVA para alumnos ilimitados en España.
+[Tarifas oficiales](https://www.trainerstudio.es/es/llm-info).
+
+Se estudiará a partir de 100 alumnos un plan para grandes carteras, con posible
+cuota máxima de Básico y Profesional cuando el uso real lo permita. En Completo
+el Pro autónomo incluido por alumno hace necesario revisar por separado su
+coste y los derechos que concedería una contratación ilimitada. Los límites de
+medios, seguridad y uso técnico siguen siendo independientes. No se ha aprobado
+el umbral, importe ni modalidad comercial de este plan futuro.
+
 ### Comparación de tarifas mensuales
 
 Referencias públicas consultadas el 21/12/2026, en EUR y antes de IVA para las
