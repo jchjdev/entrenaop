@@ -66,8 +66,8 @@ La compra de la tarifa especial conserva la comprobación de acreditación.
 Desplegada en Dev la migración `20261221222527` y las funciones de conciliación
 `revenuecat-sync` y `revenuecat-webhook` (versión 23). Pasa el contrato SQL
 militar con ROLLBACK, 27 pruebas de conciliación, 2.034 del deportista y 423 de
-Admin, además de los dos análisis Flutter. Se mantiene la compilación 129
-publicada hasta preparar la siguiente entrega verificada.
+Admin, además de los dos análisis Flutter. La [beta interna de iOS 130](IOS_DEVELOPMENT.md#pruebas-nativas-de-compra-en-una-beta-interna)
+queda disponible con la nueva suscripción para la aceptación física.
 
 RevenueCat confirma el nuevo producto `prod2975690169` asociado al derecho
 `pro` y al paquete `$rc_annual` de la oferta `military`. Se comprueba que en el

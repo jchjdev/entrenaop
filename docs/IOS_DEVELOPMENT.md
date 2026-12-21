@@ -70,6 +70,22 @@ confirmar la misma declaración de cifrado de la 128. Instalación y aceptación
 de compras, impagos y devoluciones en iPhone pendientes de Javier. Android no
 se vuelve a distribuir para esta prueba específica de Apple.
 
+**Entrega interna 130 · 21/12/2026:** `1.53.0+130`, revisión
+`d659ca1582c4eb524d211bb8ac9fd5e9d3f61cbc`. Nuevo producto Apple de tarifa
+especial y comprobación de suscripciones vigentes antes de un segundo cobro.
+Archive de la copia aislada del Mac con Flutter 3.47.5 y configuración Dev /
+Sandbox, exportado con firma de distribución Apple. IPA comprobada con firma
+profunda, versión, compilación del widget, Salud, APNs, Live Activities, ausencia
+de depuración y revisión e identificador nuevos presentes en la compilación AOT.
+SHA-256: `6450d3ef314904138aed3624fb193eff711988aa2f0c5ec168de6ced75353507`.
+Apple confirma la recepción de la subida interna a las 23:57:52 CET y
+posteriormente `02c80d87-d6e9-403d-99ab-e0f65b852985` como `COMPLETE`,
+`VALID`, `INTERNAL_ONLY` e `IN_BETA_TESTING`, con aviso automático y pertenencia
+al grupo «Beta Testers EntrenaOp Interno». Se conserva la declaración de cifrado
+no exento `false` de la 129 tras comprobar que no cambiaron criptografía ni
+dependencias. Instalación y aceptación física pendientes de Javier.
+La prueba específica es de iOS; Android no se vuelve a distribuir.
+
 ## Distribución interna con la API de App Store Connect · 19/12/2026
 
 La 125 (`1.52.1`) se exportó firmada y se subió desde el Mac mini con una

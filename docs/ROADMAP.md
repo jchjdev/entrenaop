@@ -13,7 +13,8 @@ impide abrir ventas. La devolución nativa dio error y la gestión de suscripci�
 fue intermitente. Javier aprueba el grupo separado para tarifa especial de Apple:
 grupo y producto anual de 34,95 EUR creados, reconocimiento desplegado en Dev
 y guardas de compra verificadas localmente. La oferta de RevenueCat ya apunta
-al nuevo producto y el anterior queda sin territorios en Apple. Pendientes
+al nuevo producto y el anterior queda sin territorios en Apple. Se publica la
+130 exclusivamente en TestFlight interno para verificar el recorrido. Pendientes
 aceptación física del aislamiento, recuperación y
 devolución en iPhone e incidencias de Android. [Evidencia](PRO_LAUNCH.md).
 
