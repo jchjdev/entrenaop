@@ -1,5 +1,16 @@
 # Registro de decisiones vigentes
 
+**Grupo propio de tarifa especial Apple · 21/12/2026.** Javier confirma en
+TestFlight que la hoja de gestión del grupo general ofrece la anualidad militar
+a una cuenta no acreditada y aprueba separar el producto en Apple. La tarifa
+mantiene 34,95 EUR de renovación anual. EntrenaOP comprueba la acreditación al
+contratar y la presencia de cualquier suscripción personal vigente, incluida la
+del Apple Account local, antes de abrir un nuevo cobro. Apple permite cobros
+independientes por grupo, por lo que la prueba de cambios, resuscripciones desde
+el historial y ausencia de doble cobro queda como requisito de aceptación antes
+de vender. El identificador anterior se conserva para transacciones existentes.
+[Contrato y verificación](PRO_LAUNCH.md#cierre-de-incidencias-de-pago--21122026).
+
 **Pruebas nativas de iOS a distancia · 21/12/2026.** Para terminar las pruebas
 de cobros rechazados, recuperación y devolución solicitadas por Javier con el
 iPhone fuera del alcance de Xcode, se habilita una configuración específica para

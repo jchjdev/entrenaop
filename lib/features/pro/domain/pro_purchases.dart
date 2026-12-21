@@ -122,6 +122,10 @@ abstract interface class ProCampaignPromotion {
 
 /// Las pruebas de compras requieren una compilación móvil debug de Dev.
 class ProPurchaseConfiguration {
+  static const militaryAnnualProduct = 'entrenaop_pro_military_annual';
+  static const appleMilitaryAnnualProduct =
+      'entrenaop_pro_military_annual_apple';
+
   const ProPurchaseConfiguration({
     required this.key,
     required this.development,
@@ -157,9 +161,23 @@ class ProPurchaseConfiguration {
         : identifier;
   }
 
-  String get militaryProductIdentifier => nativeStore == ProNativeStore.google
-      ? 'entrenaop_pro_military_annual:annual'
-      : 'entrenaop_pro_military_annual';
+  String get militaryProductIdentifier => switch (nativeStore) {
+    ProNativeStore.apple => appleMilitaryAnnualProduct,
+    ProNativeStore.google => '$militaryAnnualProduct:annual',
+    null => militaryAnnualProduct,
+  };
+
+  static bool isMilitaryProduct(String? identifier) =>
+      identifier == militaryAnnualProduct ||
+      identifier == appleMilitaryAnnualProduct ||
+      identifier == '$militaryAnnualProduct:annual';
+
+  static const appleProProductIdentifiers = [
+    'entrenaop_pro_monthly',
+    'entrenaop_pro_annual',
+    militaryAnnualProduct,
+    appleMilitaryAnnualProduct,
+  ];
 
   String get unavailableMessage => !mobile
       ? 'Las compras de prueba se realizan desde la app móvil.'

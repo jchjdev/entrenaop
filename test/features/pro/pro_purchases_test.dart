@@ -81,6 +81,22 @@ class Store extends ProStoreGateway {
   }
 }
 
+class _AppleStoreForPurchase extends RevenueCatStoreGateway {
+  _AppleStoreForPurchase(super.configuration);
+  int purchases = 0;
+
+  @override
+  Future<void> identify(String userId) async {}
+
+  @override
+  Future<bool> hasActivePro() async => false;
+
+  @override
+  Future<void> purchase(ProBillingPeriod period) async {
+    purchases++;
+  }
+}
+
 class _ManagePurchases
     implements ProPurchaseRepository, ProSubscriptionManagement {
   int openings = 0;
@@ -123,6 +139,60 @@ class _SandboxRefundPurchases extends _ManagePurchases
 }
 
 void main() {
+  testWidgets(
+    'la compra de Apple comprueba ambos grupos incluso con otra cuenta de EntrenaOP',
+    (tester) async {
+      const apple = ProPurchaseConfiguration(
+        key: 'appl_fixture',
+        development: true,
+        debug: true,
+        mobile: true,
+        nativeStore: ProNativeStore.apple,
+      );
+      const channel = MethodChannel('es.entrenaop/subscriptions');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      bool? active = true;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        expect(call.method, 'hasActiveAppleSubscription');
+        expect(
+          call.arguments,
+          containsAll([
+            'entrenaop_pro_monthly',
+            'entrenaop_pro_annual',
+            'entrenaop_pro_military_annual',
+            'entrenaop_pro_military_annual_apple',
+          ]),
+        );
+        return active;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      final store = _AppleStoreForPurchase(apple);
+      final repository = RevenueCatProPurchaseRepository(
+        configuration: apple,
+        store: store,
+        owner: () => 'a',
+        confirm: (_) async => access(),
+      );
+      await expectLater(
+        repository.purchase(ProBillingPeriod.monthly),
+        throwsA(isA<ProPurchaseException>()),
+      );
+      expect(store.purchases, 0);
+      active = null;
+      await expectLater(
+        repository.purchase(ProBillingPeriod.annual),
+        throwsA(isA<ProPurchaseException>()),
+      );
+      expect(store.purchases, 0);
+      active = false;
+      expect(
+        (await repository.purchase(ProBillingPeriod.annual)).isPro,
+        isTrue,
+      );
+      expect(store.purchases, 1);
+    },
+  );
+
   testWidgets(
     'una beta Apple exige Sandbox verificado antes de iniciar el SDK',
     (tester) async {
@@ -346,7 +416,9 @@ void main() {
           personalSessions: 19,
           subscription: confirmed
               ? ProSubscriptionDetails(
-                  productIdentifier: 'entrenaop_pro_military_annual',
+                  productIdentifier: delayed
+                      ? ProPurchaseConfiguration.appleMilitaryAnnualProduct
+                      : ProPurchaseConfiguration.militaryAnnualProduct,
                   store: 'app_store',
                   validUntil: checkedAt.add(const Duration(hours: 1)),
                   lastPriceAmount: 34.95,
@@ -986,6 +1058,26 @@ void main() {
       );
       expect(google.enabled, isTrue);
       expect(apple.enabled, isTrue);
+      expect(
+        google.militaryProductIdentifier,
+        'entrenaop_pro_military_annual:annual',
+      );
+      expect(
+        apple.militaryProductIdentifier,
+        'entrenaop_pro_military_annual_apple',
+      );
+      expect(
+        ProPurchaseConfiguration.isMilitaryProduct(
+          'entrenaop_pro_military_annual',
+        ),
+        isTrue,
+      );
+      expect(
+        ProPurchaseConfiguration.isMilitaryProduct(
+          apple.militaryProductIdentifier,
+        ),
+        isTrue,
+      );
       expect(
         google.productIdentifier(ProBillingPeriod.monthly),
         'entrenaop_pro_monthly:monthly',

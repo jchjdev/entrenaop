@@ -577,7 +577,7 @@ class _AdminProAccessPageState extends State<AdminProAccessPage> {
                         !account.subscriptionActive
                             ? 'Sin suscripción vigente.'
                             : '${account.subscriptionEnvironment == 'SANDBOX' ? 'Suscripción de prueba' : 'Suscripción de tienda'} · ${switch (account.subscriptionProduct) {
-                                'entrenaop_pro_military_annual' => 'Anual militar',
+                                'entrenaop_pro_military_annual' || 'entrenaop_pro_military_annual_apple' => 'Anual militar',
                                 'entrenaop_pro_annual' => 'Anual',
                                 _ => 'Mensual',
                               }}',

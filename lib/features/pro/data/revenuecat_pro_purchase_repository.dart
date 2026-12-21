@@ -243,6 +243,35 @@ class RevenueCatStoreGateway implements ProStoreGateway {
     return Purchases.getCustomerInfo();
   }
 
+  Future<void> ensureNoAppleSubscription() async {
+    if (configuration.nativeStore != ProNativeStore.apple) return;
+    bool? active;
+    try {
+      active = await const MethodChannel('es.entrenaop/subscriptions')
+          .invokeMethod<bool>(
+            'hasActiveAppleSubscription',
+            ProPurchaseConfiguration.appleProProductIdentifiers,
+          )
+          .timeout(const Duration(seconds: 10));
+    } on PlatformException {
+      // Si no conocemos las compras de la cuenta de Apple, no arriesgamos otro cobro.
+    } on MissingPluginException {
+      // La comprobación nativa es necesaria para abrir una compra de Apple.
+    } on TimeoutException {
+      // Se puede volver a intentar cuando StoreKit responda.
+    }
+    if (active == null) {
+      throw const ProPurchaseException(
+        'No se han podido comprobar tus suscripciones de Apple. Inténtalo de nuevo.',
+      );
+    }
+    if (active) {
+      throw const ProPurchaseException(
+        'Ya existe una suscripción de EntrenaOP activa en tu cuenta de Apple. Restaura tus compras o gestiona esa suscripción antes de contratar otra.',
+      );
+    }
+  }
+
   @override
   Future<bool> hasActivePro() async =>
       (await _currentCustomerInfo()).entitlements.active.containsKey('pro');
@@ -455,8 +484,7 @@ class RevenueCatProPurchaseRepository
     }
     final gateway = store as RevenueCatStoreGateway;
     final active = await gateway.activeProProductIdentifier();
-    if (active == configuration.militaryProductIdentifier ||
-        active == 'entrenaop_pro_military_annual') {
+    if (ProPurchaseConfiguration.isMilitaryProduct(active)) {
       return _confirmPurchase(userId);
     }
     if (active != null) {
@@ -464,6 +492,7 @@ class RevenueCatProPurchaseRepository
         'Tu suscripción actual sigue activa. Podrás contratar la tarifa militar al terminar ese periodo.',
       );
     }
+    await gateway.ensureNoAppleSubscription();
     _checkOwner(userId);
     await gateway.buyMilitaryOffer();
     return _confirmPurchase(userId);
@@ -511,6 +540,7 @@ class RevenueCatProPurchaseRepository
     if (redemption.status != 'assigned') {
       throw const ProPurchaseException('La promoción ya no está disponible.');
     }
+    await gateway.ensureNoAppleSubscription();
     _checkOwner(userId);
     await gateway.buyCampaign(redemption);
     return _confirmPurchase(userId);
@@ -630,6 +660,9 @@ class RevenueCatProPurchaseRepository
       throw const ProPurchaseException(
         'Tu tarifa ha cambiado. Actualiza las modalidades antes de comprar.',
       );
+    }
+    if (store case final RevenueCatStoreGateway gateway) {
+      await gateway.ensureNoAppleSubscription();
     }
     _checkOwner(userId);
     await store.purchase(period);

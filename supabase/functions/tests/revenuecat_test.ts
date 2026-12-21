@@ -333,6 +333,29 @@ test("la tarifa militar recurrente conserva su producto y admite el plan anual",
     assert.equal(result.p_product_identifier, "entrenaop_pro_military_annual");
   }
 });
+test("el producto del grupo especial de Apple se acepta solo con App Store", () => {
+  const now = Date.now();
+  const product = "entrenaop_pro_military_annual_apple";
+  for (const store of ["app_store", "play_store", "test_store"]) {
+    const example = payload(now, {store, product_plan_identifier: "annual"});
+    const military = {
+      ...example,
+      subscriber: {
+        entitlements: {
+          pro: {...example.subscriber.entitlements.pro, product_identifier: product},
+        },
+        subscriptions: {[product]: example.subscriber.subscriptions.entrenaop_pro_monthly},
+      },
+    };
+    if (store === "app_store") {
+      const result = snapshot(military, "SANDBOX", now);
+      assert.equal(result.p_active, true);
+      assert.equal(result.p_product_identifier, product);
+    } else {
+      assert.throws(() => snapshot(military, "SANDBOX", now));
+    }
+  }
+});
 test("una cancelación concilia el estado real y mantiene el identificador idempotente", async () => {
   const f = fixture();
   const response = await handle(

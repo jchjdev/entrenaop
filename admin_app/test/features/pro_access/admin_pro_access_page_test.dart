@@ -273,6 +273,15 @@ void main() {
       isNull,
     );
   });
+  testWidgets('la anualidad del grupo Apple se muestra como tarifa militar', (
+    tester,
+  ) async {
+    final repository = _Repository()
+      ..paid = true
+      ..subscriptionProduct = 'entrenaop_pro_military_annual_apple';
+    await searchAccount(tester, repository);
+    expect(find.text('Suscripción de tienda · Anual militar'), findsOneWidget);
+  });
   testWidgets('volver conserva la lista y buscar no modifica accesos', (
     tester,
   ) async {
@@ -390,6 +399,7 @@ class _Repository implements AdminProAccessRepository {
   String? search, after;
   AdminTrainerStatus trainerStatus = AdminTrainerStatus.none;
   bool militaryEligible = false;
+  String subscriptionProduct = 'entrenaop_pro_monthly';
   @override
   Future<bool> canManageAccounts() async => !denied;
   @override
@@ -440,7 +450,7 @@ class _Repository implements AdminProAccessRepository {
     giftManagementEnabled: management,
     subscriptionActive: paid,
     subscriptionEnvironment: paid ? 'PRODUCTION' : null,
-    subscriptionProduct: paid ? 'entrenaop_pro_monthly' : null,
+    subscriptionProduct: paid ? subscriptionProduct : null,
     subscriptionValidUntil: paid ? DateTime.utc(2027, 1, 1) : null,
   );
   @override

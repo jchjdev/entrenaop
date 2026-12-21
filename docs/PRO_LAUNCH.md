@@ -50,9 +50,30 @@ intermitente de «Gestionar o cancelar suscripción». No consta evento de devol
 en Dev; ambos recorridos requieren nueva comprobación. Finalmente pudo gestionar
 y cancelar la mensualidad. Se recibe `CANCELLATION` a las 22:18:58 UTC, se conserva
 Pro hasta las 22:19:51 UTC y se comprueba Free con `EXPIRATION` a las 22:19:55 UTC.
-Quedan recuperación de cobro y devolución nativa. Se estudia aislar el producto
-militar en Apple en un grupo propio, manteniendo el pago recurrente, la prevención
-de compras simultáneas y la comprobación de la resuscripción desde el historial.
+Quedan recuperación de cobro y devolución nativa.
+
+**Aislamiento de la tarifa especial en Apple · 21/12/2026:** Javier aprueba
+un grupo independiente. App Store Connect confirma el grupo `22737199` y el
+producto `6850413487` (`entrenaop_pro_military_annual_apple`), anual renovable,
+localizado como EntrenaOP Pro especial anual. Se configura España y el punto
+de precio de 34,95 EUR, comprobado mediante su relación con el nuevo producto.
+Google conserva su producto y plan actuales. Se mantiene la conciliación de
+recibos anteriores y se comprueba que el identificador nuevo solo se admite
+desde Apple. La aplicación consulta las suscripciones activas de StoreKit
+antes de abrir otra compra, incluso si se ha cambiado de cuenta EntrenaOP.
+La compra de la tarifa especial conserva la comprobación de acreditación.
+
+Desplegada en Dev la migración `20261221222527` y las funciones de conciliación
+`revenuecat-sync` y `revenuecat-webhook` (versión 23). Pasa el contrato SQL
+militar con ROLLBACK, 27 pruebas de conciliación, 2.034 del deportista y 423 de
+Admin, además de los dos análisis Flutter. Se mantiene la compilación 129
+publicada hasta preparar la siguiente entrega verificada.
+
+Pendiente vincular el nuevo producto al derecho `pro` y la oferta `military`
+en RevenueCat, retirar la disponibilidad del producto Apple anterior y
+comprobar físicamente el listado ordinario, la compra y renovación especial,
+la prevención de doble contratación y la resuscripción desde el historial.
+La configuración comercial permanece cerrada hasta esta aceptación.
 
 ## Pro incluido en Trainer · 21/12/2026
 

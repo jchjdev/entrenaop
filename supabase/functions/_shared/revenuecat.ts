@@ -11,7 +11,8 @@ export type Config = {
 };
 type Fetcher = typeof fetch;
 type Json = Record<string, unknown>;
-const products = new Set(["entrenaop_pro_monthly", "entrenaop_pro_annual", "entrenaop_pro_military_annual"]);
+const appleMilitaryProduct = "entrenaop_pro_military_annual_apple";
+const products = new Set(["entrenaop_pro_monthly", "entrenaop_pro_annual", "entrenaop_pro_military_annual", appleMilitaryProduct]);
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export class RequestError extends Error {
   status: number;
@@ -110,6 +111,9 @@ export function snapshot(payload: unknown, environment: string, now: number) {
   }
   const subscription = object(object(subscriber.subscriptions)[product]);
   const store = subscription.store;
+  if (product === appleMilitaryProduct && store !== "app_store") {
+    throw new RequestError(502, "unexpected_product");
+  }
   if (
     !["test_store", "app_store", "play_store"].includes(String(store)) ||
     typeof subscription.is_sandbox !== "boolean" ||

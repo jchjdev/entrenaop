@@ -621,7 +621,9 @@ class _AccessDetails extends StatelessWidget {
           if (subscription != null) ...[
             const SizedBox(height: 12),
             Text(switch (subscription.productIdentifier) {
-              'entrenaop_pro_military_annual' => 'Anual · tarifa especial',
+              ProPurchaseConfiguration.militaryAnnualProduct ||
+              ProPurchaseConfiguration.appleMilitaryAnnualProduct =>
+                'Anual · tarifa especial',
               'entrenaop_pro_annual' => 'Plan anual',
               'entrenaop_pro_monthly' => 'Plan mensual',
               _ => 'Suscripción Pro',

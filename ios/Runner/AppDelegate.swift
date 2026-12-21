@@ -26,6 +26,25 @@ import device_health
       let channel = FlutterMethodChannel(
         name: "es.entrenaop/subscriptions", binaryMessenger: registrar.messenger())
       channel.setMethodCallHandler { call, result in
+        if call.method == "hasActiveAppleSubscription" {
+          guard let products = call.arguments as? [String], !products.isEmpty else {
+            result(FlutterError(code: "subscription_products_unavailable", message: nil, details: nil))
+            return
+          }
+          Task { @MainActor in
+            for await entitlement in StoreKit.Transaction.currentEntitlements {
+              switch entitlement {
+              case .verified(let transaction), .unverified(let transaction, _):
+                if products.contains(transaction.productID) {
+                  result(true)
+                  return
+                }
+              }
+            }
+            result(false)
+          }
+          return
+        }
         if call.method == "isVerifiedSandbox" {
           Task { @MainActor in
             guard #available(iOS 16.0, *) else {

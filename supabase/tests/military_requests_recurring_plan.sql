@@ -63,6 +63,21 @@ select public.apply_revenuecat_pro_snapshot(current_setting('military.review.use
 set local role authenticated;
 do $$ begin if public.get_my_pro_access()->>'tier'<>'pro' then raise exception 'Producto militar no reconocido';end if;end $$;
 reset role;
+do $$ begin
+  begin
+    perform public.apply_revenuecat_pro_snapshot(current_setting('military.review.user')::uuid,'SANDBOX',true,
+      'entrenaop_pro_military_annual_apple','play_store',now()+interval '1 day',clock_timestamp(),null,null);
+    raise exception 'Producto Apple aceptado en Google Play';
+  exception when invalid_parameter_value then null;end;
+end $$;
+select public.apply_revenuecat_pro_snapshot(current_setting('military.review.user')::uuid,'SANDBOX',true,
+ 'entrenaop_pro_military_annual_apple','app_store',now()+interval '1 day',clock_timestamp(),null,null);
+set local role authenticated;
+do $$ begin
+ if public.get_my_pro_access()->>'tier'<>'pro' or public.get_my_pro_access()->'subscription'->>'product_identifier'<>'entrenaop_pro_military_annual_apple'
+ then raise exception 'Producto Apple del grupo especial no reconocido';end if;
+end $$;
+reset role;
 update public.pro_military_requests set verified_until=now()-interval '1 second'
  where user_id=current_setting('military.review.user')::uuid;
 set local role authenticated;
