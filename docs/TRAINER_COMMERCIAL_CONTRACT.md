@@ -1234,3 +1234,43 @@ exclusivamente Stripe de prueba. El catálogo definitivo y su fiscalidad siguen
 pendientes, así como las prestaciones Pro por contratación profesional y el
 asistente de planificación. El siguiente paso de producto es acordar qué niveles
 se ofrecerán al inicio y completar sus prestaciones antes de activar la venta.
+
+### Pro incluido y cupo de los tres planes · 21/12/2026
+
+Javier confirma los tres niveles. La migración Dev `20261221104500` centraliza
+las fuentes vigentes en servidor. La oferta actual pagada habilita Pro personal
+del preparador en Profesional y Completo; Completo da también acceso autónomo a
+los alumnos externos con vínculo aceptado vigente. No se crean regalos ni
+suscripciones de tienda al adquirir o finalizar el servicio. Las compras
+personales, los regalos y las cuotas de medios mantienen sus reglas.
+
+Javier confirma extender la protección de cupo a los tres planes. La migración
+Dev `20261221105900` bloquea contratación y cambio si el destino es insuficiente,
+con revalidación al confirmar y reserva del cupo desde la confirmación. Anular
+recupera la capacidad de incorporación. El preparador finaliza primero el servicio
+de los alumnos que ya no entrena, preservando el historial. Esto sustituye la
+regla del 02/11 que permitía una reducción inferior al número de alumnos activos.
+Cambiar de nivel retira solo la prestación incluida que corresponda. Cancelar
+mantiene la cobertura pagada; caducidad, suspensión o fin del vínculo eliminan
+su fuente específica. Para mí no ocupa plaza ni concede otro origen. Los permisos
+no dependen de Flutter.
+
+Las tres aplicaciones distinguen las fuentes comerciales y mantienen la ficha y
+gestión de compras de tienda. Pasan el contrato SQL nuevo y las regresiones de
+regalos, cuotas, compras, catálogo, suspensión y cambios, con ROLLBACK. Las 349
+migraciones coinciden con Dev. Análisis limpio en las tres aplicaciones; baterías
+completas de 2.030 pruebas raíz (una omisión previa), 422 ADMIN (dos previas) y
+473 Trainer correctas. También se comprueba la confirmación de una compra
+personal mientras existe Pro incluido y la aceptación de invitaciones antes y
+después de cancelar o aplicar una reducción programada.
+La aceptación con pedidos reales de sandbox y dispositivos actualizados sigue
+pendiente. El catálogo permanece de prueba; se incluye una propuesta de ajuste
+del suplemento de Completo en [precios](TRAINER_PRICING_DRAFT.md).
+
+El siguiente bloque de prestaciones es el asistente profesional. El motor actual
+trabaja con preparación y estado propios del deportista; la meta profesional es
+un contrato versionado por pareja entrenador/alumno. Para reutilizar el motor,
+debe recibir un contexto profesional explícito, con acceso autorizado a la
+evidencia pertinente, disponibilidad y material acordados. La propuesta se revisa
+en Trainer y se publica mediante el flujo existente de asignaciones. No se debe
+ejecutar como el alumno, alterar su programa autónomo ni duplicar el algoritmo.

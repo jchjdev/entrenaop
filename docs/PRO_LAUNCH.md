@@ -1,5 +1,17 @@
 # Pro: interfaz inicial y conexión de pagos
 
+## Pro incluido en Trainer · 21/12/2026
+
+En Dev, la suscripción profesional pagada puede incluir Pro personal del
+preparador (Profesional/Completo) o de sus alumnos activos (Completo).
+Las cuotas y el acceso al algoritmo personal consultan las mismas fuentes del
+servidor. La pantalla Mi suscripción muestra la cobertura incluida y conserva
+los datos de una compra de tienda simultánea. Una compra personal iniciada debe
+confirmar su propia suscripción y no se considera validada por el Pro incluido
+o un regalo independiente. Terminar el vínculo, cambiar de nivel o caducar la
+cobertura profesional no retira una compra personal vigente.
+[Contrato de Trainer](TRAINER_COMMERCIAL_CONTRACT.md#pro-incluido-y-cupo-de-los-tres-planes--21122026).
+
 **19/12/2026 · preparación comercial:** la comprobación de las tiendas y del
 código confirma que Pro mantiene Test Store para desarrollo y el acceso de
 prueba, mientras que los cobros nativos de Apple y Google siguen pendientes.

@@ -190,8 +190,12 @@ void main() {
       'free_pro_active': true,
       'subscription_active': true,
       'subscription_environment': 'SANDBOX',
+      'trainer_pro_active': true,
     });
-    expect(summary.description, 'Pro gratuito · Suscripción de prueba');
+    expect(
+      summary.description,
+      'Pro gratuito · Pro incluido en Trainer · Suscripción de prueba',
+    );
   });
   testWidgets(
     'admin confirma un regalo temporal y lo retira conservando la cuenta',

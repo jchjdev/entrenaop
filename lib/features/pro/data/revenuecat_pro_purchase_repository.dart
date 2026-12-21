@@ -581,12 +581,18 @@ class RevenueCatProPurchaseRepository
       }
       try {
         lastAccess = await _confirm(userId);
-        if (lastAccess.isPro) return lastAccess;
+        if (lastAccess.hasPersonalSubscription) return lastAccess;
       } on ProPurchaseException catch (error) {
         if (!error.pending || attempt == 2) rethrow;
       }
     }
-    return lastAccess!;
+    if (lastAccess!.isPro) {
+      throw const ProPurchaseException(
+        'Tu acceso Pro incluido está activo. Aún falta confirmar la compra personal.',
+        pending: true,
+      );
+    }
+    return lastAccess;
   }
 
   @override

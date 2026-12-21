@@ -28,6 +28,12 @@ begin
  perform set_config('request.jwt.claims',jsonb_build_object('sub',owner,'role','authenticated','aal','aal2')::text,true);
  begin perform public.prepare_trainer_plan_change(other,smaller);raise exception 'Modifica otra cuenta';exception when insufficient_privilege then null;end;
  begin perform public.trainer_commerce_server('change_apply','{}');raise exception 'El cliente acredita cambios';exception when insufficient_privilege then null;end;
+ begin perform public.prepare_trainer_plan_change(owner,smaller);raise exception 'Básico permite reducir por debajo de alumnos activos';exception when check_violation then null;end;
+ reset role;
+ -- Se preservan las ocho relaciones históricas. Tres han dejado el servicio.
+ update public.trainer_client_relations set ended_at=clock_timestamp(),ended_by=owner
+  where trainer_id=owner and client_id=any(pupils[6:8]);
+ set local role authenticated;
  j:=public.prepare_trainer_plan_change(owner,smaller);change_id:=(j->>'change_id')::uuid;
  if public.prepare_trainer_plan_change(owner,smaller)<>j then raise exception 'Duplica intento';end if;
  reset role;
@@ -45,6 +51,15 @@ begin
  raise exception 'Reduce antes de renovar';exception when serialization_failure then null;end;
  perform public.trainer_commerce_server('release',args);
  reset role;
+ if commerce_private.contracted_client_limit(owner)<>5 then raise exception 'La reducción de Básico no protege el cupo futuro';end if;
+ set local role authenticated;
+ perform public.create_trainer_invitation(gen_random_uuid(),repeat('b',64));
+ perform set_config('request.jwt.claim.sub',other::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',other,'role','authenticated','aal','aal1')::text,true);
+ begin perform public.accept_trainer_invitation(repeat('b',64));raise exception 'Alta por encima del cupo programado';exception when check_violation then null;end;
+ perform set_config('request.jwt.claim.sub',owner::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',owner,'role','authenticated','aal','aal2')::text,true);
+ reset role;
  -- Simula el paso del tiempo sin cambiar el reloj ni dejar datos del ensayo.
  update commerce_private.plan_changes set effective_at=now()-interval '1 second' where id=change_id;
  update commerce_private.orders set paid_until=now()-interval '1 second' where id=order_id;
@@ -54,12 +69,13 @@ begin
  perform public.trainer_commerce_server('release',args);
  reset role;
  if (select client_limit from public.trainer_access where trainer_id=owner)<>5
-  or (select count(*) from public.trainer_client_relations where trainer_id=owner and ended_at is null)<>8
-  then raise exception 'No reduce cupo o expulsa alumnos';end if;
+  or (select count(*) from public.trainer_client_relations where trainer_id=owner and ended_at is null)<>5
+  or (select count(*) from public.trainer_client_relations where trainer_id=owner)<>8
+  then raise exception 'No reduce cupo o pierde historial';end if;
  if (select offer_id from commerce_private.orders where id=order_id)<>original then raise exception 'Reescribe compra original';end if;
  set local role authenticated;
  j:=public.get_trainer_access();
- if not (j->>'over_limit')::boolean then raise exception 'Oculta exceso de alumnos';end if;
+ if (j->>'over_limit')::boolean then raise exception 'Deja un exceso de alumnos después de reducir';end if;
  if public.get_my_trainer_subscription(owner)#>>'{subscription,offer_id}' is distinct from smaller::text then raise exception 'El selector sigue identificando la oferta inicial';end if;
  -- Las invitaciones pendientes no reservan plaza: el límite se impone al aceptar.
  perform public.create_trainer_invitation(gen_random_uuid(),repeat('a',64));
@@ -95,7 +111,8 @@ begin
  update public.trainer_access set suspended=false,suspended_at=null,suspension_reason=null,manual_enabled=true,manual_client_limit=100 where trainer_id=owner;
  perform commerce_private.refresh_access(owner);
  if (select client_limit from public.trainer_access where trainer_id=owner)<>100 then raise exception 'Cambio borra concesión manual';end if;
- if (select count(*) from public.trainer_client_relations where trainer_id=owner and ended_at is null)<>8 then raise exception 'Altera alumnos';end if;
+ if (select count(*) from public.trainer_client_relations where trainer_id=owner and ended_at is null)<>5
+  or (select count(*) from public.trainer_client_relations where trainer_id=owner)<>8 then raise exception 'Altera alumnos';end if;
  -- Subir de Básico con extra a Profesional conserva el directorio incluido.
  update commerce_private.orders set current_offer_id=(select id from commerce_private.offers where plan_key='basic' and directory_option and capacity=5 and active) where id=order_id;
  select id into larger from commerce_private.offers where plan_key='professional' and capacity=5 and active;

@@ -38,12 +38,14 @@ class ProSubscriptionDetails {
     required this.validUntil,
     this.lastPriceAmount,
     this.lastPriceCurrency,
+    this.billingEnvironment,
   });
 
   final String productIdentifier, store;
   final DateTime validUntil;
   final double? lastPriceAmount;
   final String? lastPriceCurrency;
+  final String? billingEnvironment;
 
   static ProSubscriptionDetails? fromJson(Object? value) {
     if (value is! Map) return null;
@@ -67,6 +69,7 @@ class ProSubscriptionDetails {
       validUntil: expiry,
       lastPriceAmount: hasPrice ? amount.toDouble() : null,
       lastPriceCurrency: hasPrice ? currency : null,
+      billingEnvironment: value['billing_environment'] as String?,
     );
   }
 }
@@ -83,6 +86,8 @@ class ProAccess {
     this.source,
     this.billingEnvironment,
     this.subscription,
+    this.trainerProValidUntil,
+    this.trainerProSource,
   });
   final String userId;
   final bool isPro;
@@ -91,9 +96,13 @@ class ProAccess {
   final String? source;
   final String? billingEnvironment;
   final ProSubscriptionDetails? subscription;
+  final DateTime? trainerProValidUntil;
+  final String? trainerProSource;
   final int personalExercises, personalSessions;
   int? get exerciseLimit => isPro ? null : 8;
   int? get sessionLimit => isPro ? null : 4;
+  bool get hasPersonalSubscription =>
+      isPro && (subscription != null || source == 'revenuecat');
 
   bool followsExpiredSubscription(ProAccess? previous) =>
       !isPro &&
@@ -129,6 +138,12 @@ class ProAccess {
       billingEnvironment: json['billing_environment'] as String?,
       subscription: tier == 'pro'
           ? ProSubscriptionDetails.fromJson(json['subscription'])
+          : null,
+      trainerProValidUntil: tier == 'pro'
+          ? DateTime.tryParse(json['trainer_pro_valid_until']?.toString() ?? '')
+          : null,
+      trainerProSource: tier == 'pro'
+          ? json['trainer_pro_source'] as String?
           : null,
       personalExercises: (json['personal_exercises'] as num).toInt(),
       personalSessions: (json['personal_sessions'] as num).toInt(),

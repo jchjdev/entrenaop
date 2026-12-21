@@ -13,6 +13,8 @@ class AdminAccountAccess {
     this.subscriptionValidUntil,
     this.subscriptionEnvironment,
     this.subscriptionProduct,
+    this.trainerProValidUntil,
+    this.trainerProSource,
   });
   final String userId;
   final bool isPro;
@@ -21,6 +23,8 @@ class AdminAccountAccess {
   final String? source, subscriptionEnvironment, subscriptionProduct;
   final bool freeProActive, giftManagementEnabled, subscriptionActive;
   final DateTime? freeProValidUntil, subscriptionValidUntil;
+  final DateTime? trainerProValidUntil;
+  final String? trainerProSource;
   factory AdminAccountAccess.fromJson(Map<String, dynamic> json) =>
       AdminAccountAccess(
         userId: json['user_id'] as String,
@@ -40,6 +44,10 @@ class AdminAccountAccess {
         ),
         subscriptionEnvironment: json['subscription_environment'] as String?,
         subscriptionProduct: json['subscription_product_identifier'] as String?,
+        trainerProValidUntil: DateTime.tryParse(
+          json['trainer_pro_valid_until'] as String? ?? '',
+        ),
+        trainerProSource: json['trainer_pro_source'] as String?,
       );
 }
 
@@ -184,16 +192,19 @@ class AdminAccountSummary {
     this.subscriptionEnvironment,
     this.trainerStatus = AdminTrainerStatus.none,
     this.militaryEligible = false,
+    this.trainerProActive = false,
   });
   final String userId, email;
   final bool isPro, freeProActive, subscriptionActive;
   final String? subscriptionEnvironment;
   final AdminTrainerStatus trainerStatus;
   final bool militaryEligible;
+  final bool trainerProActive;
   String get description {
     if (!isPro) return 'Free';
     final sources = [
       if (freeProActive) 'Pro gratuito',
+      if (trainerProActive) 'Pro incluido en Trainer',
       if (subscriptionActive)
         subscriptionEnvironment == 'SANDBOX'
             ? 'Suscripción de prueba'
@@ -215,6 +226,7 @@ class AdminAccountSummary {
           orElse: () => AdminTrainerStatus.none,
         ),
         militaryEligible: json['military_eligible'] == true,
+        trainerProActive: json['trainer_pro_active'] == true,
       );
 }
 

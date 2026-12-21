@@ -378,6 +378,8 @@ class _AdminProAccessPageState extends State<AdminProAccessPage> {
                     : 'Hasta el ${_date(until)}. No se realizará ningún cobro.'
               : account.subscriptionActive
               ? 'Se retira el acceso gratuito. La suscripción vigente seguirá dando acceso Pro.'
+              : account.trainerProValidUntil != null
+              ? 'Se retira el acceso gratuito. La prestación vigente de Trainer seguirá dando acceso Pro.'
               : 'La cuenta pasará a Free. Sus datos e historial se conservan.'}',
         ),
         actions: [
@@ -585,6 +587,16 @@ class _AdminProAccessPageState extends State<AdminProAccessPage> {
                         Text(
                           'Acceso hasta el ${_date(account.subscriptionValidUntil!)}.',
                         ),
+                      if (account.trainerProValidUntil case final until?) ...[
+                        const SizedBox(height: 16),
+                        const Text(
+                          'Pro incluido en Trainer',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        Text(
+                          '${account.trainerProSource == 'trainer_plan' ? 'Plan profesional' : 'Servicio de preparación'} · Hasta el ${_date(until)}.',
+                        ),
+                      ],
                     ],
                   ),
                 ),

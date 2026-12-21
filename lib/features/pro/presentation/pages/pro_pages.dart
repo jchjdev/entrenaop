@@ -503,7 +503,9 @@ class _ProSubscriptionPageState extends State<ProSubscriptionPage> {
                     ),
                     if (!kIsWeb &&
                         defaultTargetPlatform == TargetPlatform.iOS &&
-                        access.billingEnvironment == 'SANDBOX')
+                        (access.subscription?.billingEnvironment ??
+                                access.billingEnvironment) ==
+                            'SANDBOX')
                       TextButton(
                         onPressed: () => showDialog<void>(
                           context: context,
@@ -525,7 +527,7 @@ class _ProSubscriptionPageState extends State<ProSubscriptionPage> {
                         ),
                         child: const Text('¿No ves tu suscripción de prueba?'),
                       ),
-                    if (access.isPro && access.source == 'revenuecat') ...[
+                    if (access.isPro && access.subscription != null) ...[
                       const SizedBox(height: 8),
                       const Text(
                         'Si cancelas la renovación, conservarás Pro hasta el final de tu periodo actual.',
@@ -533,7 +535,9 @@ class _ProSubscriptionPageState extends State<ProSubscriptionPage> {
                     ],
                   ],
                   if (access.isPro &&
-                      access.billingEnvironment == 'SANDBOX' &&
+                      (access.subscription?.billingEnvironment ??
+                              access.billingEnvironment) ==
+                          'SANDBOX' &&
                       access.subscription?.store == 'app_store' &&
                       purchases is ProSandboxRefund &&
                       (purchases as ProSandboxRefund).sandboxRefundEnabled)
@@ -643,9 +647,19 @@ class _AccessDetails extends StatelessWidget {
                       ? access.billingEnvironment == 'SANDBOX'
                             ? 'Suscripción de prueba hasta el $date a las $time (hora local). No se realizará ningún cobro.'
                             : 'Acceso por suscripción hasta el $date.'
+                      : access.source == 'trainer_plan' ||
+                            access.source == 'trainer_client_plan'
+                      ? '${access.source == 'trainer_plan' ? 'Incluido en tu plan profesional' : 'Incluido en tu servicio de preparación'} hasta el $date.'
                       : 'Acceso de prueba hasta el $date. No es una suscripción de pago.'
                 : 'Incluye 8 ejercicios propios, 4 sesiones propias guardadas y 1 programa activo.',
           ),
+          if (access.trainerProSource != access.source &&
+              access.trainerProValidUntil != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              '${access.trainerProSource == 'trainer_plan' ? 'Incluido en tu plan profesional' : 'Incluido en tu servicio de preparación'} hasta el ${MaterialLocalizations.of(context).formatCompactDate(access.trainerProValidUntil!.toLocal())}.',
+            ),
+          ],
           if (access.isPro && testSubscription) ...[
             const SizedBox(height: 8),
             const Text(

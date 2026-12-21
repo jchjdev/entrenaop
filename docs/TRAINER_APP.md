@@ -23,8 +23,10 @@ agrupadas, con consentimiento separado; servidor Dev preparado y aceptación
 física pendiente.
 [Arquitectura, verificación y recorrido pendiente](TRAINER_MOBILE_WORKSPACE.md).
 
-La oferta por cupo, algoritmo profesional y Pro incluido para alumnos sigue como
-[propuesta sin aprobar](TRAINER_COMMERCIAL_CONTRACT.md#posibles-niveles-comerciales--propuesta-del-28102026).
+Los tres niveles han sido confirmados. En Dev, Profesional y Completo incluyen
+Pro personal del preparador y Completo incluye Pro de sus alumnos activos. La
+aceptación integrada y el asistente de planificación siguen abiertos.
+[Contrato comercial](TRAINER_COMMERCIAL_CONTRACT.md).
 
 ## Planificación propia · TRN-033 · 26/10/2026
 

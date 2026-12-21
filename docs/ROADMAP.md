@@ -1,5 +1,15 @@
 # Roadmap de EntrenaOP
 
+**Prestaciones por plan de Trainer · 21/12/2026:** se confirma mantener los tres
+niveles. Dev resuelve Pro personal en Profesional/Completo y Pro de alumnos en
+Completo a partir de cobertura pagada y vínculo. Se comprueba la convivencia con
+regalos y compras, la expiración y el cupo mínimo de los tres planes, incluyendo nuevas
+altas durante una reducción programada. Las tres aplicaciones pasan análisis y
+pruebas; queda la aceptación integrada con Stripe sandbox y móvil actualizado.
+Precios actuales conservados; propuesta de Completo revisada. Siguiente bloque:
+asistente profesional reutilizando el motor deportivo y el flujo de asignaciones.
+[Contrato y validación](TRAINER_COMMERCIAL_CONTRACT.md#pro-incluido-y-cupo-de-los-tres-planes--21122026).
+
 **Trainer y Stripe · 21/12/2026:** se retoma la contratación profesional
 durante la pausa de las pruebas físicas de tiendas. Contrastadas las 384
 ofertas actuales y la histórica con Stripe sandbox, y ejecutadas de nuevo las

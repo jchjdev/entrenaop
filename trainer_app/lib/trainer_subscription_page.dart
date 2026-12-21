@@ -332,6 +332,7 @@ class _TrainerSubscriptionPageState extends State<TrainerSubscriptionPage> {
     final selected = capacities.contains(_capacity)
         ? _capacity
         : capacities.firstOrNull;
+    final activeClients = (_data?['active_clients'] as num?)?.toInt() ?? 0;
     final pendingOffers = offers.where((o) => o['id'] == pendingOffer).toList();
     // La oferta puede dejar de venderse mientras existe un pedido propio abierto.
     // El estado autorizado del servidor conserva su importe y su identidad.
@@ -483,10 +484,10 @@ class _TrainerSubscriptionPageState extends State<TrainerSubscriptionPage> {
                       ],
                     ],
                     const Text(
-                      'Ningún alumno se elimina automáticamente. Si superas el nuevo cupo, podrás seguir trabajando con ellos; no podrás incorporar más hasta liberar plazas o ampliar.',
+                      'El nuevo cupo debe cubrir a todos tus alumnos activos. Las incorporaciones respetarán el cupo de destino desde que confirmes el cambio.',
                     ),
                     const Text(
-                      'Los regalos de ADMIN se conservan por separado. El cambio modifica el acceso profesional y el cupo; no concede coberturas Pro nuevas.',
+                      'Los regalos y compras personales de Pro se conservan. Las prestaciones incluidas se ajustan cuando entra en vigor el nuevo plan.',
                     ),
                     if (change['kind'] == 'immediate' &&
                         changeState == 'quoted') ...[
@@ -662,6 +663,13 @@ class _TrainerSubscriptionPageState extends State<TrainerSubscriptionPage> {
                       const Text(
                         'El precio mensual se calcula por tramos. Cada tramo adicional tiene un precio por plaza menor.',
                       ),
+                      if (activeClients > selected)
+                        Text(
+                          'Tienes $activeClients alumnos activos. Elige un cupo suficiente o desactiva los alumnos que ya no entrenan contigo.',
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
                       if (addon != null)
                         SwitchListTile.adaptive(
                           contentPadding: EdgeInsets.zero,
@@ -681,8 +689,8 @@ class _TrainerSubscriptionPageState extends State<TrainerSubscriptionPage> {
                         ),
                       Text(
                         directoryAvailable
-                            ? 'Para publicar tu ficha necesitas una foto y aceptar las condiciones. Las inclusiones Pro siguen pendientes.'
-                            : 'La visibilidad por suscripción y las inclusiones Pro siguen pendientes.',
+                            ? 'Para publicar tu ficha necesitas una foto y aceptar las condiciones.'
+                            : 'La visibilidad por suscripción sigue pendiente.',
                       ),
                     ],
                   ),
@@ -731,8 +739,8 @@ class _TrainerSubscriptionPageState extends State<TrainerSubscriptionPage> {
                             'complete',
                           ].contains(offer['plan_key']))
                             Text(switch (offer['plan_key']) {
-                              'professional' => 'Planificación manual y perfil incluido. Previsto: Pro personal y asistencia para preparar propuestas.',
-                              'complete' => 'Planificación manual y perfil incluido. Previsto: Pro personal, asistencia y Pro autónomo para tus alumnos activos.',
+                              'professional' => 'Planificación manual, perfil y Pro personal incluidos. Previsto: asistencia para preparar propuestas.',
+                              'complete' => 'Planificación manual, perfil, Pro personal y Pro autónomo para tus alumnos activos. Previsto: asistencia para preparar propuestas.',
                               _ => 'Planificación manual. Puedes añadir el perfil en la app como complemento.',
                             }),
                           if ([
@@ -760,6 +768,9 @@ class _TrainerSubscriptionPageState extends State<TrainerSubscriptionPage> {
                                       pendingOffer == null &&
                                       catalogue.isNotEmpty) ||
                                   _data?['enabled'] != true ||
+                                  (offer['capacity'] is num &&
+                                      activeClients >
+                                          (offer['capacity'] as num)) ||
                                   (state == 'active' &&
                                       offer['id'] == sub?['offer_id'])
                               ? null
@@ -794,7 +805,7 @@ class _TrainerSubscriptionPageState extends State<TrainerSubscriptionPage> {
           const SizedBox(height: 16),
         ],
         const Text(
-          'Esta suscripción es para tus herramientas profesionales. Las inclusiones Pro de la oferta objetivo siguen pendientes. El pago de tus alumnos por tus servicios se gestiona en un circuito separado.',
+          'Esta suscripción cubre las herramientas profesionales y las prestaciones de tu plan. El pago de tus alumnos por tus servicios se gestiona por separado.',
         ),
         Align(
           alignment: Alignment.centerLeft,

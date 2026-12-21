@@ -51,11 +51,13 @@ class SubscriptionFixture implements TrainerSubscriptionRepository {
 class PlanCatalogueFixture extends SubscriptionFixture {
   String? selected;
   bool directoryEnabled = false;
+  int activeClients = 0;
   List<int> capacities = const [5, 10];
   @override
   Future<SubscriptionJson> status() async => {
     'sandbox': true,
     'enabled': true,
+    'active_clients': activeClients,
     'subscription': pending
         ? {
             'id': 'order',
@@ -272,9 +274,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('explica la ficha habilitada sin prometer inclusiones Pro', (
-    t,
-  ) async {
+  testWidgets('explica las condiciones de la ficha habilitada', (t) async {
     final repo = PlanCatalogueFixture()..directoryEnabled = true;
     await t.pumpWidget(
       MaterialApp(home: TrainerSubscriptionPage(repository: repo)),
@@ -291,11 +291,42 @@ void main() {
       findsNothing,
     );
     expect(
-      find.textContaining('Las inclusiones Pro siguen pendientes.'),
+      find.textContaining('Para publicar tu ficha necesitas una foto'),
       findsOneWidget,
     );
     expect(repo.actions, isEmpty);
     expect(t.takeException(), isNull);
+  });
+  testWidgets('todos los planes exigen plazas para los alumnos activos', (
+    t,
+  ) async {
+    t.view.physicalSize = const Size(1600, 1000);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final repo = PlanCatalogueFixture()..activeClients = 6;
+    await t.pumpWidget(
+      MaterialApp(home: TrainerSubscriptionPage(repository: repo)),
+    );
+    await t.pumpAndSettle();
+    expect(find.textContaining('Tienes 6 alumnos activos'), findsOneWidget);
+    for (final plan in ['basic', 'professional', 'complete']) {
+      final button = find.byKey(ValueKey('trainer-offer-$plan-5'));
+      await t.ensureVisible(button);
+      expect(t.widget<FilledButton>(button).onPressed, isNull);
+    }
+    await t.ensureVisible(find.widgetWithText(ActionChip, '10'));
+    await t.tap(find.widgetWithText(ActionChip, '10'));
+    await t.pumpAndSettle();
+    for (final plan in ['basic', 'professional', 'complete']) {
+      expect(
+        t
+            .widget<FilledButton>(
+              find.byKey(ValueKey('trainer-offer-$plan-10')),
+            )
+            .onPressed,
+        isNotNull,
+      );
+    }
   });
   Future<void> openExpansion(
     WidgetTester t,

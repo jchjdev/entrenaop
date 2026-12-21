@@ -1,5 +1,17 @@
 # Registro de decisiones vigentes
 
+**Tres planes profesionales · 21/12/2026.** Javier confirma mantener Básico,
+Profesional y Completo, terminar sus prestaciones y probar el circuito antes
+de activar pagos reales. Solicita revisar las tarifas. Pro personal del
+preparador se incluye en Profesional y Completo; Completo cubre Pro autónomo
+de los alumnos externos activos. Javier confirma que ningún plan podrá
+contratarse o reducirse por debajo del número de alumnos activos, con reserva
+de la capacidad de destino cuando se confirma una reducción. Sustituye la
+regla anterior que permitía dejar alumnos por encima del cupo nuevo. El acceso a Pro se
+deriva de la cobertura pagada y conserva las fuentes personales independientes.
+Importes definitivos y aceptación del recorrido pendientes.
+[Catálogo y revisión](TRAINER_PRICING_DRAFT.md).
+
 **Resuscripción militar en Google Play · 21/12/2026.** Javier confirma
 desactivar la nueva contratación desde la gestión externa de suscripciones
 de Google Play después de cancelar o caducar el plan militar. Las cuentas

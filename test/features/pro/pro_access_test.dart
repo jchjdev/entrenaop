@@ -74,6 +74,29 @@ void main() {
       );
     }
   });
+  testWidgets('Pro incluido se distingue de una compra personal', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ProSubscriptionPage(
+          loadAccess: () async => ProAccess.fromJson({
+            ...snapshot(tier: 'pro'),
+            'source': 'trainer_client_plan',
+            'trainer_pro_source': 'trainer_client_plan',
+            'trainer_pro_valid_until': '2026-11-10T12:00:00Z',
+          }),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Pro activo'), findsOneWidget);
+    expect(
+      find.textContaining('Incluido en tu servicio de preparación'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Acceso de prueba'), findsNothing);
+  });
   test('el importe confirmado es opcional y no modifica el derecho Pro', () {
     final response = {
       ...snapshot(tier: 'pro'),

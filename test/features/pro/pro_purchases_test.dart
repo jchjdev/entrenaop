@@ -601,6 +601,43 @@ void main() {
     expect(store.purchases, 1);
     expect(confirmations, 2);
   });
+  test('Pro incluido no confirma una compra de tienda pendiente', () async {
+    final store = Store();
+    var personalConfirmed = false;
+    var confirmations = 0;
+    final repository = RevenueCatProPurchaseRepository(
+      configuration: configuration,
+      store: store,
+      owner: () => 'a',
+      confirm: (_) async {
+        confirmations++;
+        return personalConfirmed
+            ? access()
+            : ProAccess(
+                userId: 'a',
+                isPro: true,
+                checkedAt: DateTime.utc(2026, 12, 21),
+                validUntil: DateTime.utc(2027, 1, 21),
+                personalExercises: 0,
+                personalSessions: 0,
+                source: 'trainer_client_plan',
+              );
+      },
+      waitBeforeConfirmationRetry: () async {},
+    );
+    final cubit = ProPurchaseCubit(repository);
+    addTearDown(cubit.close);
+    await cubit.load();
+    await cubit.buy(ProBillingPeriod.annual);
+    expect(confirmations, 3);
+    expect(cubit.state.phase, ProPurchasePhase.pending);
+    await cubit.synchronize();
+    expect(cubit.state.phase, ProPurchasePhase.pending);
+    personalConfirmed = true;
+    await cubit.synchronize();
+    expect(cubit.state.phase, ProPurchasePhase.active);
+    expect(store.purchases, 1);
+  });
   test('cambiar de cuenta durante la espera corta los reintentos', () async {
     var owner = 'a';
     var confirmations = 0;

@@ -1,5 +1,71 @@
 # Precios y cupos profesionales · ensayo v3 del 02/11/2026
 
+## Revisión comercial · 21/12/2026
+
+Javier confirma mantener Básico, Profesional y Completo para el lanzamiento,
+terminar sus prestaciones y ensayar el circuito completo antes de habilitar los
+cobros. Pide revisar las tarifas. Los importes de v3 siguen siendo de prueba.
+
+### Comparación de tarifas mensuales
+
+Referencias públicas consultadas el 21/12/2026, en EUR y antes de IVA para las
+ofertas comparadas de terceros. Las prestaciones, en particular nutrición,
+marca propia, automatización y soporte, difieren entre productos.
+
+| Producto | 5 clientes | 50 clientes | 100 clientes |
+| --- | ---: | ---: | ---: |
+| EntrenaOP Básico v3 | 12,90 | 40,90 | 55,90 |
+| EntrenaOP Profesional v3 | 19,90 | 53,90 | 73,90 |
+| EntrenaOP Completo v3 | 24,90 | 67,90 | 92,90 |
+| Harbiz (Basic 5 / Pro 50) | 19,00 | 119,00 | Consulta del selector |
+| TrainerStudio | 19,00 | 99,00 | 149,00 (ilimitado) |
+
+Fuentes: [Harbiz](https://www.harbiz.io/tarifas),
+[TrainerStudio, importes de España](https://www.trainerstudio.es/es/llm-info).
+TrainerStudio ofrece tres alumnos gratis y [Trainerize](https://www.trainerize.com/pricing/)
+uno gratis; conviene considerar la facilidad de probar Trainer al lanzar.
+
+### Ajuste propuesto para Completo
+
+La diferencia Profesional–Completo de v3 cae de 1 EUR por plaza en cinco
+alumnos a 0,19 EUR en cien, pese a incluir Pro autónomo para cada alumno
+elegible. Una suscripción individual anual equivale aproximadamente a 3,33
+EUR/mes, aunque no todos los alumnos la comprarían por separado. El suplemento
+es el punto más débil de la curva comercial: a 100 alumnos los 19 EUR extra
+aportan muy poco margen para uso, soporte y sustitución de compras individuales.
+
+Propuesta para estudiar: conservar Básico y Profesional de v3 y sustituir solo
+el suplemento de Completo por tramos marginales de 1 EUR por las primeras 10
+plazas, 0,75 EUR por las siguientes 40 y 0,50 EUR por cada plaza adicional.
+
+| Plazas | Básico | Profesional | Completo v3 | Completo propuesto |
+| --- | ---: | ---: | ---: | ---: |
+| 5 | 12,90 | 19,90 | 24,90 | 24,90 |
+| 10 | 17,90 | 25,90 | 31,90 | 35,90 |
+| 20 | 25,90 | 35,90 | 43,90 | 53,40 |
+| 50 | 40,90 | 53,90 | 67,90 | 93,90 |
+| 100 | 55,90 | 73,90 | 92,90 | 138,90 |
+
+La propuesta mantiene la entrada de Completo y el descuento gradual, con un
+suplemento medio de 0,65 EUR/plaza a 100. Conserva el precio único por capacidad
+contratada. No se ha aprobado ni trasladado al catálogo de Stripe.
+
+### Comisiones e impuestos: sensibilidad
+
+Stripe publica 1,5 % + 0,25 EUR para tarjetas estándar EEE y 0,7 % por volumen
+de Billing. Si los importes de v3 fueran PVP con un IVA hipotético del 21 %,
+Completo/100 dejaría 74,48 EUR/mes tras ese impuesto y las comisiones indicadas,
+antes de infraestructura, soporte e impuestos sobre resultados. La diferencia
+con Profesional sería 15,28 EUR (0,15 EUR por plaza). La propuesta de 138,90
+EUR, con la misma hipótesis, dejaría aproximadamente 111,49 EUR. Son escenarios
+de cálculo, pendientes de concretar el tratamiento fiscal y el coste real.
+[Stripe Payments y Billing](https://stripe.com/es/pricing).
+
+Antes de decidir precios finales, medir alumnos activos, consumo de medios y
+coste de soporte con el piloto, validar la regla de cupo de los tres planes y completar
+el asistente de planificación profesional. Ver
+[control de costes](COST_CONTROL.md).
+
 ## Catálogo gradual v3 · 02/11/2026 · autorizado solo para pruebas
 
 Javier aprueba llevar la propuesta gradual al sandbox de Stripe y al catálogo
@@ -29,9 +95,9 @@ invitaciones pendientes quedan excluidos conforme al contrato actual.
 | Para mí, sin ocupar plaza; varios preparadores por alumno con aislamiento | Incluido | Incluido | Incluido | Implementado |
 | El alumno recibe, ejecuta y registra lo pautado sin comprar Pro | Incluido | Incluido | Incluido | Contrato implementado |
 | Ficha en directorio, voluntaria y sujeta a controles | Extra opcional | Incluido | Incluido | Conectada al plan vigente pagado en Dev; requiere foto, consentimiento y publicación |
-| Pro personal del preparador | Compra o concesión aparte | Incluido | Incluido | Concesión comercial por plan pendiente |
+| Pro personal del preparador | Compra o concesión aparte | Incluido | Incluido | Implementado en Dev; aceptación Stripe y móvil pendiente |
 | Algoritmo como asistente para preparar y adaptar propuestas de alumnos | No incluido | Previsto | Previsto | Herramienta profesional pendiente; exige revisión del preparador |
-| Pro autónomo de los alumnos activos vinculados | Compra individual aparte | Compra individual aparte | Incluido | Concesión, vigencia y convivencia con compras personales pendientes |
+| Pro autónomo de los alumnos activos vinculados | Compra individual aparte | Compra individual aparte | Incluido | Implementado en Dev; vigencia por cobertura y vínculo, aceptación Stripe y móvil pendiente |
 
 El entrenador conserva en todos los niveles la decisión de qué asignar. El
 asistente propuesto debe reutilizar el motor deportivo y su versionado, y
@@ -40,10 +106,9 @@ ni autoriza a sustituir automáticamente planes personales u otros preparadores.
 Pro autónomo no es necesario para el servicio asignado: el Completo añadiría
 las prestaciones personales de Pro que correspondan, con derechos por origen.
 
-No anunciar como disponible una fila pendiente. Hoy el ensayo pagado activa
-solo herramientas profesionales y cupo: los nombres de nivel todavía no
-conceden las diferencias comerciales de esta tabla. Para un lanzamiento real,
-no ofrecer el suplemento de una prestación que no pueda entregarse.
+No anunciar como disponible una fila pendiente. En Dev la cobertura pagada
+activa herramientas, cupo, directorio y Pro según plan; el asistente sigue
+pendiente de implementación y aceptación antes del lanzamiento comercial.
 
 Los futuros cobros alumno → preparador se consideran un circuito común de
 gestión, con comisiones y condiciones por concretar. No se incluyen en la venta
@@ -117,6 +182,14 @@ La ampliación sin pérdida de prestaciones se confirma tras pagar la diferencia
 las reducciones se programan al renovar. Una transición mixta, por ejemplo
 Completo/5 → Profesional/10, sigue aplicándose en conjunto al renovar: separar
 el aumento inmediato de la bajada posterior requiere otra decisión comercial.
+
+En los tres planes, por decisión de Javier del 21/12, la contratación y los
+cambios requieren un cupo que cubra todos los alumnos activos. Una reducción
+confirmada reserva el cupo futuro hasta su aplicación o anulación. El entrenador
+finaliza primero los servicios de los alumnos que ya no entrena, conservando el
+historial. Un cambio a Profesional o Básico retira Pro de los alumnos cuando
+finalice la cobertura de Completo; compras personales y regalos independientes
+siguen vigentes. Regla implementada en Dev con `20261221104500` y `20261221105900`.
 
 ## Revisión abierta · 02/11/2026
 

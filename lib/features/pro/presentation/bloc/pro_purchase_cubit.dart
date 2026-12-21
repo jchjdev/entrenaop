@@ -151,19 +151,23 @@ class ProPurchaseCubit extends Cubit<ProPurchaseState> {
     try {
       final access = await action();
       if (isClosed) return;
+      final verifyingPurchase = freeIsPending || wasPending;
+      final confirmed = verifyingPurchase
+          ? access.hasPersonalSubscription
+          : access.isPro;
       emit(
         ProPurchaseState(
-          access.isPro
+          confirmed
               ? ProPurchasePhase.active
-              : freeIsPending || wasPending
+              : verifyingPurchase
               ? ProPurchasePhase.pending
               : ProPurchasePhase.ready,
           products: products,
           access: access,
-          message: access.isPro
+          message: confirmed
               ? null
-              : freeIsPending || wasPending
-              ? 'Todavía no hay acceso Pro confirmado. Comprueba de nuevo en unos segundos.'
+              : verifyingPurchase
+              ? 'Todavía no se ha confirmado la compra personal. Comprueba de nuevo en unos segundos.'
               : 'No se han encontrado compras con acceso Pro vigente para esta cuenta.',
         ),
       );
