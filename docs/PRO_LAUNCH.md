@@ -69,10 +69,18 @@ militar con ROLLBACK, 27 pruebas de conciliación, 2.034 del deportista y 423 de
 Admin, además de los dos análisis Flutter. Se mantiene la compilación 129
 publicada hasta preparar la siguiente entrega verificada.
 
-Pendiente vincular el nuevo producto al derecho `pro` y la oferta `military`
-en RevenueCat, retirar la disponibilidad del producto Apple anterior y
-comprobar físicamente el listado ordinario, la compra y renovación especial,
-la prevención de doble contratación y la resuscripción desde el historial.
+RevenueCat confirma el nuevo producto `prod2975690169` asociado al derecho
+`pro` y al paquete `$rc_annual` de la oferta `military`. Se comprueba que en el
+mismo paquete sigue asociado el producto Google `entrenaop_pro_military_annual:annual`.
+La credencial de compras de Apple figura como válida. La importación automática
+del catálogo desde App Store Connect requiere una credencial adicional que no
+está configurada; se introdujo el identificador de producto manualmente.
+App Store Connect devuelve HTTP 200 al retirar España del producto anterior
+`6849808387` (estado `MISSING_METADATA`) y se verifica lista de territorios vacía;
+el nuevo producto permanece disponible en España. Se conserva el producto
+anterior y su reconocimiento en RevenueCat para los recibos históricos.
+Pendiente comprobar físicamente el listado ordinario, la compra y renovación
+especial, la prevención de doble contratación y la resuscripción desde el historial.
 La configuración comercial permanece cerrada hasta esta aceptación.
 
 ## Pro incluido en Trainer · 21/12/2026

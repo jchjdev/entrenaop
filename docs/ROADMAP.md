@@ -12,8 +12,9 @@ la tarifa militar a la cuenta sin acreditar; la configuración actual del grupo
 impide abrir ventas. La devolución nativa dio error y la gestión de suscripción
 fue intermitente. Javier aprueba el grupo separado para tarifa especial de Apple:
 grupo y producto anual de 34,95 EUR creados, reconocimiento desplegado en Dev
-y guardas de compra verificadas localmente. Pendientes conexión a RevenueCat,
-retirada del producto antiguo, aceptación física del aislamiento, recuperación y
+y guardas de compra verificadas localmente. La oferta de RevenueCat ya apunta
+al nuevo producto y el anterior queda sin territorios en Apple. Pendientes
+aceptación física del aislamiento, recuperación y
 devolución en iPhone e incidencias de Android. [Evidencia](PRO_LAUNCH.md).
 
 **Prestaciones por plan de Trainer · 21/12/2026:** se confirma mantener los tres
