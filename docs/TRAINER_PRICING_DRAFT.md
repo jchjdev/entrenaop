@@ -66,6 +66,60 @@ coste de soporte con el piloto, validar la regla de cupo de los tres planes y co
 el asistente de planificación profesional. Ver
 [control de costes](COST_CONTROL.md).
 
+### Revisión conjunta de Básico, Profesional y Completo · 21/12/2026
+
+Javier pide revisar las tres curvas antes de preparar precios nuevos en Stripe.
+Se amplía la comparación a Everfit, que publica 19/29/49/95/140 USD mensuales
+para 5/10/20/50/100 clientes en Pro y permite empezar con hasta cinco clientes
+en su modalidad gratuita. Hevy Coach parte de 25 USD mensuales para diez
+clientes, incluye Hevy Pro para los alumnos, y exige retirar clientes para bajar
+de cupo. Son referencias en USD; no se equiparan directamente a euros.
+[Everfit](https://everfit.io/pricing/), [Hevy Coach](https://hevycoach.com/pricing/),
+[Hevy Coach, cambio de plan](https://hevycoach.com/).
+
+Propuesta conjunta de lanzamiento, pendiente de aprobación comercial:
+
+| Alumnos | Básico v3 | Básico propuesto | Profesional v3 | Profesional propuesto | Completo v3 | Completo propuesto |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 5 | 12,90 | 12,90 | 19,90 | 19,90 | 24,90 | 24,90 |
+| 10 | 17,90 | 17,90 | 25,90 | 26,90 | 31,90 | 35,90 |
+| 20 | 25,90 | 26,90 | 35,90 | 38,40 | 43,90 | 54,90 |
+| 35 | 34,90 | 37,40 | 46,40 | 51,15 | 57,40 | 78,90 |
+| 50 | 40,90 | 44,90 | 53,90 | 60,90 | 67,90 | 99,90 |
+| 75 | 49,65 | 56,15 | 65,15 | 74,65 | 81,65 | 126,15 |
+| 100 | 55,90 | 64,90 | 73,90 | 85,90 | 92,90 | 149,90 |
+
+Se recomienda mantener las tres cuotas de entrada para facilitar el acceso a
+preparadores pequeños. Básico sigue muy por debajo de las referencias españolas
+de 50 y 100 clientes, con incremento limitado para las carteras grandes.
+Profesional conserva un incentivo frente a Básico con directorio: a cinco
+plazas, 19,90 frente a 17,80 EUR, con Pro personal y asistencia profesional en
+la oferta objetivo. A cien plazas el diferencial crece para cubrir más uso del
+asistente. Completo añade al Profesional un suplemento explícito por plaza,
+con descuento por volumen y sin caer al diferencial medio de 0,19 EUR de v3.
+En esta curva el suplemento medio a cien plazas es 0,64 EUR.
+
+La tabla conserva el selector unitario y el complemento de directorio de
+4,90 EUR/mes en Básico. Tramos marginales propuestos para poder comprobar cada
+capacidad de cinco a cien sin saltos de tarifa:
+
+| Tramo | Básico | Profesional | Suplemento Completo sobre Profesional |
+| --- | ---: | ---: | ---: |
+| Primeras 5 (cuota total) | 12,90 | 19,90 | 5,00 |
+| 6–10 | 1,00 | 1,40 | 0,80 |
+| 11–20 | 0,90 | 1,15 | 0,75 |
+| 21–35 | 0,70 | 0,85 | 0,75 |
+| 36–50 | 0,50 | 0,65 | 0,75 |
+| 51–75 | 0,45 | 0,55 | 0,50 |
+| 76–100 | 0,35 | 0,45 | 0,50 |
+
+Con la hipótesis anterior de IVA y comisiones estándar Stripe, quedan antes de
+otros costes 35,87/48,74/80,11 EUR mensuales para Básico/Profesional/Completo de
+50 plazas y 51,96/68,85/120,34 EUR para 100. El coste real del asistente, medios,
+servidor, soporte y adquisición de usuarios debe contrastarse durante el piloto.
+Los importes anteriores siguen configurados hasta acordar el catálogo y su
+tratamiento fiscal; esta revisión no cambia suscripciones, Stripe ni la web.
+
 ## Catálogo gradual v3 · 02/11/2026 · autorizado solo para pruebas
 
 Javier aprueba llevar la propuesta gradual al sandbox de Stripe y al catálogo
