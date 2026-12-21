@@ -42,6 +42,20 @@ App Store Connect confirma `VALID`, `INTERNAL_ONLY`, `IN_BETA_TESTING`, avisos
 automáticos y pertenencia al grupo «Beta Testers EntrenaOp Interno». La instalación
 física queda pendiente de Javier. Android no se distribuyó en esta entrega.
 
+## Pruebas nativas de compra en una beta interna
+
+La entrega interna específica de iOS puede habilitar compras con
+`APP_ENV=development`, la clave pública nativa de Apple de Dev y
+`APPLE_SANDBOX_DISTRIBUTION=true`. En iOS 16 o posterior, el adaptador exige una
+transacción de aplicación verificada por StoreKit cuyo entorno sea Sandbox antes
+de iniciar el SDK de compras. Sin confirmación se bloquea la operación.
+La opción tiene valor falso por defecto y no habilita producción, Android o
+Test Store en Release. Los derechos se siguen confirmando en Dev.
+
+Distribuir esta configuración exclusivamente como TestFlight interno. Apple
+permite utilizar una cuenta Sandbox en TestFlight para simular incidencias de
+cobro y devoluciones. [Procedimiento de Apple](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testing-subscriptions-and-in-app-purchases-in-testflight).
+
 ## Distribución interna con la API de App Store Connect · 19/12/2026
 
 La 125 (`1.52.1`) se exportó firmada y se subió desde el Mac mini con una

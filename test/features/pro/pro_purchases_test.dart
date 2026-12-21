@@ -124,6 +124,47 @@ class _SandboxRefundPurchases extends _ManagePurchases
 
 void main() {
   testWidgets(
+    'una beta Apple exige Sandbox verificado antes de iniciar el SDK',
+    (tester) async {
+      const beta = ProPurchaseConfiguration(
+        key: 'appl_fixture',
+        development: true,
+        debug: false,
+        mobile: true,
+        nativeStore: ProNativeStore.apple,
+        appleSandboxDistribution: true,
+      );
+      expect(beta.enabled, isTrue);
+      const native = MethodChannel('es.entrenaop/subscriptions');
+      const sdk = MethodChannel('purchases_flutter');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      var sandbox = false;
+      var sdkCalls = 0;
+      messenger.setMockMethodCallHandler(native, (call) async {
+        expect(call.method, 'isVerifiedSandbox');
+        return sandbox;
+      });
+      messenger.setMockMethodCallHandler(sdk, (_) async {
+        sdkCalls++;
+        return null;
+      });
+      addTearDown(() {
+        messenger.setMockMethodCallHandler(native, null);
+        messenger.setMockMethodCallHandler(sdk, null);
+      });
+      final gateway = RevenueCatStoreGateway(beta);
+      await expectLater(
+        gateway.identify('athlete'),
+        throwsA(isA<ProPurchaseException>()),
+      );
+      expect(sdkCalls, 0);
+      sandbox = true;
+      await gateway.identify('athlete');
+      expect(sdkCalls, greaterThan(0));
+    },
+  );
+
+  testWidgets(
     'la devolución de prueba comprueba la compra Sandbox de Apple antes de abrir la hoja',
     (tester) async {
       const sdk = MethodChannel('purchases_flutter');
@@ -964,6 +1005,7 @@ void main() {
           debug: true,
           mobile: true,
           nativeStore: ProNativeStore.google,
+          appleSandboxDistribution: true,
         ).enabled,
         isFalse,
       );
@@ -974,6 +1016,28 @@ void main() {
           debug: false,
           mobile: true,
           nativeStore: ProNativeStore.google,
+          appleSandboxDistribution: true,
+        ).enabled,
+        isFalse,
+      );
+      expect(
+        const ProPurchaseConfiguration(
+          key: 'appl_fixture',
+          development: false,
+          debug: false,
+          mobile: true,
+          nativeStore: ProNativeStore.apple,
+          appleSandboxDistribution: true,
+        ).enabled,
+        isFalse,
+      );
+      expect(
+        const ProPurchaseConfiguration(
+          key: 'appl_fixture',
+          development: true,
+          debug: false,
+          mobile: true,
+          nativeStore: ProNativeStore.apple,
         ).enabled,
         isFalse,
       );

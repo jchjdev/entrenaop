@@ -128,10 +128,14 @@ class ProPurchaseConfiguration {
     required this.debug,
     required this.mobile,
     this.nativeStore,
+    this.appleSandboxDistribution = false,
   });
   final String key;
   final bool development, debug, mobile;
   final ProNativeStore? nativeStore;
+  final bool appleSandboxDistribution;
+  bool get requiresAppleSandboxVerification =>
+      !debug && appleSandboxDistribution && nativeStore == ProNativeStore.apple;
   String get _expectedPrefix => switch (nativeStore) {
     ProNativeStore.apple => 'appl_',
     ProNativeStore.google => 'goog_',
@@ -139,7 +143,7 @@ class ProPurchaseConfiguration {
   };
   bool get enabled =>
       development &&
-      debug &&
+      (debug || requiresAppleSandboxVerification) &&
       mobile &&
       key.startsWith(_expectedPrefix) &&
       key.length > 5;
@@ -159,7 +163,7 @@ class ProPurchaseConfiguration {
 
   String get unavailableMessage => !mobile
       ? 'Las compras de prueba se realizan desde la app móvil.'
-      : !development || !debug
-      ? 'Las compras de prueba están disponibles en la versión de desarrollo debug.'
+      : !development || (!debug && !requiresAppleSandboxVerification)
+      ? 'Las compras de prueba requieren una compilación de pruebas autorizada.'
       : 'Las compras de prueba están pendientes de configurar.';
 }

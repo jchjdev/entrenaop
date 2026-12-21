@@ -26,6 +26,25 @@ import device_health
       let channel = FlutterMethodChannel(
         name: "es.entrenaop/subscriptions", binaryMessenger: registrar.messenger())
       channel.setMethodCallHandler { call, result in
+        if call.method == "isVerifiedSandbox" {
+          Task { @MainActor in
+            guard #available(iOS 16.0, *) else {
+              result(false)
+              return
+            }
+            do {
+              let verification = try await AppTransaction.shared
+              if case .verified(let transaction) = verification {
+                result(transaction.environment == .sandbox)
+              } else {
+                result(false)
+              }
+            } catch {
+              result(false)
+            }
+          }
+          return
+        }
         guard call.method == "manage" else {
           result(FlutterMethodNotImplemented)
           return

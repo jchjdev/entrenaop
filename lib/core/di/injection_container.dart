@@ -159,6 +159,7 @@ Future<void> initDependencies() async {
           (defaultTargetPlatform == TargetPlatform.android ||
               defaultTargetPlatform == TargetPlatform.iOS),
       nativeStore: nativeStore,
+      appleSandboxDistribution: AppConfig.appleSandboxDistribution,
     );
     return RevenueCatProPurchaseRepository(
       configuration: configuration,

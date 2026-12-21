@@ -1331,3 +1331,12 @@ reenviaron con éxito. Dev confirma los 18 eventos nuevos completados y los seis
 recibos correspondientes a los tres pedidos, sin duplicados. El contrato de
 Pro incluido también pasa con ROLLBACK. Las 350 migraciones locales coinciden
 con Dev.
+
+**Recomprobación de Completo · 21/12/2026:** Stripe confirma la cancelación
+programada para el 21/01/2027 a las 13:07:13 UTC. La suscripción de prueba no
+tiene reloj acelerado. Dev conserva Pro del preparador y de `pro128` durante
+el periodo pagado y `free128` sigue en Free. Se ensaya el vencimiento del mismo
+pedido dentro de una transacción con ROLLBACK: ambos pierden Pro incluido y
+se conserva el vínculo. Después de revertir, `pro128` vuelve a tener su cobertura
+original. También pasan los contratos de Pro por plan y cambios de suscripción.
+La llegada externa del evento de caducidad de ese pedido sigue pendiente.

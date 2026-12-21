@@ -1,5 +1,21 @@
 # Pro: interfaz inicial y conexión de pagos
 
+## Cierre de incidencias de pago · 21/12/2026
+
+Se vuelven a ejecutar 79 pruebas de las funciones de RevenueCat y Stripe,
+incluidas incidencias de cobro, recuperación y devolución. Pasan también los
+contratos SQL de cambios de Trainer, Pro por plan y conciliación de RevenueCat
+con ROLLBACK; este último parte de su configuración inicial deshabilitada
+dentro de la transacción y se confirma SANDBOX al finalizar. La compra real de
+prueba y los eventos de las tiendas siguen siendo comprobaciones distintas.
+
+La beta interna 128 no permite iniciar compras. Para el ensayo remoto en iPhone
+se prepara la compilación 129 con el modo Apple Sandbox explícito descrito en
+[iOS](IOS_DEVELOPMENT.md#pruebas-nativas-de-compra-en-una-beta-interna).
+Las pruebas de Flutter verifican que el SDK se bloquea sin una transacción de
+aplicación Sandbox confirmada. La compra y devolución en dispositivo quedan
+pendientes. Android todavía no está conectado al equipo de pruebas.
+
 ## Pro incluido en Trainer · 21/12/2026
 
 En Dev, la suscripción profesional pagada puede incluir Pro personal del

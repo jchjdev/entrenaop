@@ -1,5 +1,13 @@
 # Registro de decisiones vigentes
 
+**Pruebas nativas de iOS a distancia · 21/12/2026.** Para terminar las pruebas
+de cobros rechazados, recuperación y devolución solicitadas por Javier con el
+iPhone fuera del alcance de Xcode, se habilita una configuración específica para
+TestFlight interno. Dev requiere que StoreKit verifique el entorno Sandbox antes
+de inicializar el SDK de compras; las compilaciones habituales conservan el
+modo anterior. No se habilita producción ni se otorga acceso desde el cliente.
+[Configuración y verificación](IOS_DEVELOPMENT.md#pruebas-nativas-de-compra-en-una-beta-interna).
+
 **Horizonte deportivo · 21/12/2026.** Javier concreta el objetivo a largo plazo:
 dar cobertura a las oposiciones y accesos de las Fuerzas Armadas, Guardia Civil
 y Policía Nacional (CNP). La expansión se realizará por preparaciones y pruebas

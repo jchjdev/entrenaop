@@ -32,6 +32,27 @@ class RevenueCatStoreGateway implements ProStoreGateway {
 
   @override
   Future<void> identify(String userId) async {
+    if (configuration.requiresAppleSandboxVerification) {
+      bool sandbox = false;
+      try {
+        sandbox =
+            await const MethodChannel('es.entrenaop/subscriptions')
+                .invokeMethod<bool>('isVerifiedSandbox')
+                .timeout(const Duration(seconds: 10)) ??
+            false;
+      } on PlatformException {
+        // Sin una transacción de aplicación verificada no se abre el SDK de pago.
+      } on MissingPluginException {
+        // Una compilación sin el canal nativo tampoco puede comprar.
+      } on TimeoutException {
+        // La confirmación de Apple es imprescindible, incluso sin conexión.
+      }
+      if (!sandbox) {
+        throw const ProPurchaseException(
+          'Apple no ha confirmado el entorno de compras de prueba.',
+        );
+      }
+    }
     if (!_configured) {
       await Purchases.setLogLevel(LogLevel.warn);
       await Purchases.configure(

@@ -10,6 +10,9 @@ abstract final class AppConfig {
   static const revenuecatNativeKey = String.fromEnvironment(
     'REVENUECAT_NATIVE_API_KEY',
   );
+  static const appleSandboxDistribution = bool.fromEnvironment(
+    'APPLE_SANDBOX_DISTRIBUTION',
+  );
   static const _environmentName = String.fromEnvironment(
     'APP_ENV',
     defaultValue: 'development',
