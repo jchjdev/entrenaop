@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -14,6 +16,7 @@ class AdminShell extends StatefulWidget {
     required this.onSignOut,
     required this.child,
     this.canManageAccounts,
+    this.loadMilitaryRequestCount,
     this.hasGuidedPrograms = false,
     this.hasOperations = false,
     this.hasDirectory = false,
@@ -24,6 +27,7 @@ class AdminShell extends StatefulWidget {
   final String path;
   final Future<bool> Function() hasAccess;
   final Future<bool> Function()? canManageAccounts;
+  final Future<int> Function()? loadMilitaryRequestCount;
   final VoidCallback onSignOut;
   final bool hasGuidedPrograms;
   final bool hasOperations;
@@ -37,6 +41,10 @@ class AdminShell extends StatefulWidget {
 
 class _AdminShellState extends State<AdminShell> {
   final _scaffold = GlobalKey<ScaffoldState>();
+  Timer? _militaryRequestsTimer;
+  int _militaryRequestCount = 0;
+  int _militaryRequestRevision = 0;
+  bool _militaryRequestsLoading = false;
   late Future<({bool admin, bool accounts, bool accountsFailed})> _access =
       _loadAccess();
 
@@ -46,11 +54,15 @@ class _AdminShellState extends State<AdminShell> {
       return (admin: false, accounts: false, accountsFailed: false);
     }
     try {
-      return (
-        admin: true,
-        accounts: await widget.canManageAccounts?.call() ?? false,
-        accountsFailed: false,
-      );
+      final accounts = await widget.canManageAccounts?.call() ?? false;
+      if (mounted && accounts && widget.loadMilitaryRequestCount != null) {
+        unawaited(_refreshMilitaryRequestCount());
+        _militaryRequestsTimer = Timer.periodic(
+          const Duration(seconds: 30),
+          (_) => unawaited(_refreshMilitaryRequestCount()),
+        );
+      }
+      return (admin: true, accounts: accounts, accountsFailed: false);
     } catch (_) {
       // Un fallo comercial no bloquea la autoría ni muestra acceso a cuentas.
       return (admin: true, accounts: false, accountsFailed: true);
@@ -59,8 +71,50 @@ class _AdminShellState extends State<AdminShell> {
 
   void _retryAccess() {
     setState(() {
+      _militaryRequestsTimer?.cancel();
+      _militaryRequestRevision++;
+      _militaryRequestCount = 0;
       _access = _loadAccess();
     });
+  }
+
+  Future<void> _refreshMilitaryRequestCount() async {
+    if (_militaryRequestsLoading) return;
+    _militaryRequestsLoading = true;
+    final revision = _militaryRequestRevision;
+    try {
+      final count = await widget.loadMilitaryRequestCount!();
+      if (mounted && revision == _militaryRequestRevision) {
+        _updateMilitaryRequestCount(count);
+      }
+    } catch (_) {
+      // Conserva el último recuento conocido si falla una actualización.
+    } finally {
+      _militaryRequestsLoading = false;
+    }
+  }
+
+  void _updateMilitaryRequestCount(int count) {
+    // Una revisión de la bandeja prevalece sobre una consulta anterior en vuelo.
+    _militaryRequestRevision++;
+    if (count != _militaryRequestCount) {
+      setState(() => _militaryRequestCount = count);
+    }
+  }
+
+  @override
+  void dispose() {
+    _militaryRequestsTimer?.cancel();
+    super.dispose();
+  }
+
+  Widget? _militaryRequestsBadge({Widget? child}) {
+    if (_militaryRequestCount == 0) return child;
+    return Tooltip(
+      message:
+          'Solicitudes de tarifa militar pendientes: $_militaryRequestCount',
+      child: Badge.count(count: _militaryRequestCount, child: child),
+    );
   }
 
   void _navigate(String path) {
@@ -102,6 +156,7 @@ class _AdminShellState extends State<AdminShell> {
         section.path == widget.path || widget.path == '/laboratory/push-ups';
     return AdminShellScope(
       isSectionRoot: isSectionRoot,
+      onMilitaryRequestCountChanged: _updateMilitaryRequestCount,
       child: ProfessionalWorkspaceShell(
         scaffoldKey: _scaffold,
         navigation: _sidebar(),
@@ -112,7 +167,9 @@ class _AdminShellState extends State<AdminShell> {
               : IconButton(
                   tooltip: 'Abrir navegación',
                   onPressed: () => _scaffold.currentState!.openDrawer(),
-                  icon: const Icon(Icons.menu_rounded),
+                  icon: _militaryRequestsBadge(
+                    child: const Icon(Icons.menu_rounded),
+                  )!,
                 ),
           title: wide
               ? Text(
@@ -236,6 +293,9 @@ class _AdminShellState extends State<AdminShell> {
                           ),
                           leading: Icon(section.icon, size: 18),
                           title: Text(section.label),
+                          trailing: section.path == '/accounts'
+                              ? _militaryRequestsBadge()
+                              : null,
                           minLeadingWidth: 22,
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 12,
@@ -324,10 +384,17 @@ class _EnvironmentLabel extends StatelessWidget {
 class AdminShellScope extends InheritedWidget {
   const AdminShellScope({
     required this.isSectionRoot,
+    this.onMilitaryRequestCountChanged,
     required super.child,
     super.key,
   });
   final bool isSectionRoot;
+  final ValueChanged<int>? onMilitaryRequestCountChanged;
+
+  static ValueChanged<int>? militaryRequestCountChanged(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<AdminShellScope>()
+          ?.onMilitaryRequestCountChanged;
 
   static bool hidesAppBar(BuildContext context) =>
       context
@@ -337,7 +404,8 @@ class AdminShellScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(AdminShellScope oldWidget) =>
-      isSectionRoot != oldWidget.isSectionRoot;
+      isSectionRoot != oldWidget.isSectionRoot ||
+      onMilitaryRequestCountChanged != oldWidget.onMilitaryRequestCountChanged;
 }
 
 class _AdminSection {

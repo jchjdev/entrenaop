@@ -39,6 +39,7 @@ import 'package:entrenaop_admin/features/guided_programs/presentation/admin_guid
 import '../features/guided_programs/presentation/admin_guided_review_page.dart';
 
 import 'admin_shell.dart';
+import 'app_config.dart';
 
 import 'package:trainer_access/application/trainer_access.dart';
 
@@ -329,6 +330,14 @@ GoRouter createAdminRouter({
           guide: guide,
           hasAccess: programs.hasAccess,
           canManageAccounts: proAccess?.canManageAccounts,
+          loadMilitaryRequestCount:
+              AppConfig.isDevelopment &&
+                  proAccess is AdminMilitaryPromotionRepository
+              ? () async =>
+                    (await (proAccess as AdminMilitaryPromotionRepository)
+                            .militaryRequests())
+                        .count
+              : null,
           hasGuidedPrograms: guided != null,
           hasOperations: operations != null,
           hasDirectory: directoryBuilder != null,

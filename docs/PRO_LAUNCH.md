@@ -263,6 +263,13 @@ Queda pendiente cancelar la anualidad de campaña y comprobar la contratación
 y renovación de la tarifa militar de 34,95 EUR en Android. Javier pospone
 estas pruebas hasta su próxima sesión.
 
+**Google Play, tarifa militar · 21/12/2026:** se confirma la cancelación
+de la anualidad de campaña a las 23:08:45 UTC del 20/12 y su `EXPIRATION` a
+las 23:33:42 UTC. Javier aprueba la solicitud militar de Javier Test y realiza
+la compra nativa de `entrenaop_pro_military_annual`. Dev recibe
+`INITIAL_PURCHASE` a las 06:06:33 UTC y verifica Pro activo en SANDBOX
+por 34,95 EUR. Pendiente comprobar la renovación al mismo precio.
+
 **Campañas desactivadas y listado ADMIN · 20/12/2026:** detener una campaña
 oculta su oferta de Promociones incluso si ya se había reservado. Las reservas
 quedan conservadas y, al reactivar, se recupera la misma asignación. Una

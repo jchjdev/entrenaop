@@ -8,8 +8,9 @@ deja de aparecer y de poder contratarse en la app; el directorio ADMIN
 muestra el acceso profesional y la acreditación militar. Siguiente paso
 comercial: completadas la cancelación y expiración mensual, la contratación
 de la campaña por 24,99 EUR y su renovación a 39,99 EUR en Google Play.
-Queda pendiente cancelar la anualidad de campaña y comprobar la contratación
-y renovación de la tarifa militar en Google Play.
+El 21/12 se confirma la cancelación y expiración de la campaña, y la compra
+militar por 34,95 EUR con Pro activo. Queda pendiente su renovación al mismo
+precio en Google Play.
 [Evidencia](PRO_LAUNCH.md).
 
 **Clean Architecture · auditoría transversal · 20/12/2026:** se ha

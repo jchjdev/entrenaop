@@ -4,9 +4,14 @@ import 'package:flutter/services.dart';
 import '../application/admin_pro_access_repository.dart';
 
 class AdminMilitaryRequestQueue extends StatefulWidget {
-  const AdminMilitaryRequestQueue({required this.repository, super.key});
+  const AdminMilitaryRequestQueue({
+    required this.repository,
+    this.onCountChanged,
+    super.key,
+  });
 
   final AdminMilitaryPromotionRepository repository;
+  final ValueChanged<int>? onCountChanged;
 
   @override
   State<AdminMilitaryRequestQueue> createState() =>
@@ -36,8 +41,10 @@ class _AdminMilitaryRequestQueueState extends State<AdminMilitaryRequestQueue> {
     try {
       await action();
       final directory = await widget.repository.militaryRequests();
+      if (!mounted) return;
       _directory = directory;
       _selected.retainAll(directory.requests.map((request) => request.id));
+      widget.onCountChanged?.call(directory.count);
     } catch (_) {
       _message = 'No se pudo actualizar la bandeja. Vuelve a intentarlo.';
     } finally {

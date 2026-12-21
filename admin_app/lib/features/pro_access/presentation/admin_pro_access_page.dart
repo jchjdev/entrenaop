@@ -478,6 +478,9 @@ class _AdminProAccessPageState extends State<AdminProAccessPage> {
               AdminMilitaryRequestQueue(
                 repository:
                     widget.repository as AdminMilitaryPromotionRepository,
+                onCountChanged: AdminShellScope.militaryRequestCountChanged(
+                  context,
+                ),
               ),
             if (_account == null &&
                 AppConfig.isDevelopment &&

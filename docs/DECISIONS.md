@@ -1,5 +1,11 @@
 # Registro de decisiones vigentes
 
+**Aviso de solicitudes militares en ADMIN · 21/12/2026.** Javier solicita
+un globo en «Cuentas y Pro» con el número de solicitudes pendientes para
+identificarlas desde cualquier sección. El recuento se actualiza al entrar,
+periódicamente y cuando se actualiza o tramita la bandeja. Solo se consulta
+con los permisos comerciales correspondientes. [Producto](PRODUCT.md#posible-descuento-militar--com-005--10102026).
+
 **Campañas desactivadas y distintivos de cuenta · 20/12/2026.** Javier confirma
 que al desactivar una campaña debe desaparecer de Promociones. El servidor
 oculta las campañas desactivadas de la consulta del deportista y bloquea

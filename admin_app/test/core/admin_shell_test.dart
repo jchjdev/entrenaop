@@ -104,12 +104,43 @@ class _Accounts extends Fake implements AdminProAccessRepository {
   }
 }
 
+class _MilitaryAccounts extends _Accounts
+    implements AdminMilitaryPromotionRepository {
+  int pending = 0;
+  int requestReads = 0;
+
+  @override
+  Future<AdminMilitaryRequestDirectory> militaryRequests() async {
+    requestReads++;
+    return AdminMilitaryRequestDirectory([
+      for (var index = 0; index < pending; index++)
+        AdminMilitaryRequest(
+          id: 'request-$index',
+          email: 'request-$index@example.com',
+          requestedAt: DateTime(2026, 12, 21),
+        ),
+    ], pending);
+  }
+
+  @override
+  Future<int> reviewMilitaryRequests(
+    List<String> ids, {
+    required bool approve,
+    String? method,
+  }) async {
+    pending -= ids.length;
+    return ids.length;
+  }
+}
+
 class _Fixture {
+  _Fixture({_Accounts? accounts}) : accounts = accounts ?? _Accounts();
+
   final programs = _Programs();
   final workouts = _Workouts();
   final exercises = _Exercises();
   final guided = _Guided();
-  final accounts = _Accounts();
+  final _Accounts accounts;
 
   GoRouter router({
     String path = '/programs',
@@ -190,6 +221,52 @@ Future<void> _select(WidgetTester tester, String path) async {
 }
 
 void main() {
+  testWidgets(
+    'el globo detecta solicitudes desde cualquier sección y se actualiza al tramitarlas',
+    (tester) async {
+      _size(tester, const Size(1440, 1000));
+      final accounts = _MilitaryAccounts();
+      await _mount(tester, _Fixture(accounts: accounts));
+      final badge = find.descendant(
+        of: _nav('/accounts'),
+        matching: find.byType(Badge),
+      );
+      expect(badge, findsNothing);
+      expect(accounts.requestReads, 1);
+
+      accounts.pending = 1;
+      await tester.pump(const Duration(seconds: 30));
+      await tester.pumpAndSettle();
+      expect(badge, findsOneWidget);
+      expect(
+        find.descendant(of: badge, matching: find.text('1')),
+        findsOneWidget,
+      );
+
+      await _select(tester, '/accounts');
+      await tester.tap(find.text('Seleccionar visibles'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Rechazar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Rechazar'));
+      await tester.pumpAndSettle();
+      expect(find.text('0 pendientes'), findsOneWidget);
+      expect(badge, findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets('el globo no consulta solicitudes sin permiso de cuentas', (
+    tester,
+  ) async {
+    _size(tester, const Size(1440, 1000));
+    final accounts = _MilitaryAccounts()..allowed = false;
+    await _mount(tester, _Fixture(accounts: accounts));
+    await tester.pump(const Duration(seconds: 30));
+    expect(accounts.requestReads, 0);
+    expect(_nav('/accounts'), findsNothing);
+  });
+
   testWidgets('ADMIN ofrece la guía y la abre desde Mi cuenta y el lateral', (
     tester,
   ) async {

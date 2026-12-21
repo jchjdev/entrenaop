@@ -1366,6 +1366,10 @@ aprobación durante un año, y la cuenta presenta directamente la anualidad
 militar de 34,95 €; no necesita copiar códigos ni recibirlos por correo.
 También puede autorizarse directamente una cuenta conocida desde su ficha
 de Admin, indicando el método de comprobación.
+En Admin, «Cuentas y Pro» muestra un globo con el número de solicitudes
+pendientes, también visible en el botón de navegación en pantallas estrechas.
+Se actualiza cada 30 segundos y al actualizar o tramitar la bandeja. Con
+cero solicitudes se oculta. Requiere permiso de gestión de cuentas.
 Los códigos militares antiguos se conservan como historial de pruebas. Para
 obtener la tarifa recurrente solo vale una acreditación aprobada y vigente.
 La app presenta «Promociones» desde Ajustes y la oferta Pro, con el canje
