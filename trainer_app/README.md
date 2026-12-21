@@ -18,8 +18,14 @@ Por defecto usa exclusivamente EntrenaOP Dev y su clave pública. Desde el login
 web se puede crear una cuenta, reenviar la confirmación y recuperar contraseña,
 sin instalar la app. Abrir los enlaces de correo en el navegador que los solicitó.
 Registrarse no habilita acceso profesional, Pro ni permisos administrativos:
-ADMIN concede el acceso y el cupo desde la ficha de la cuenta. El panel
-profesional requiere TOTP verificado y AAL2 también en servidor.
+ADMIN puede conceder herramientas y cupo desde la ficha de la cuenta; Trainer
+también permite contratar y cambiar un plan mediante Stripe de prueba en Dev.
+Los tres planes requieren plazas suficientes para los alumnos activos y un
+cambio confirmado reserva el cupo de destino. Profesional y Completo incluyen
+Pro personal del preparador, y Completo también el de sus alumnos activos
+mientras exista cobertura pagada. El asistente adaptativo profesional sigue
+pendiente. El panel requiere TOTP verificado y AAL2 también en servidor.
+[Contrato comercial y pruebas](../docs/TRAINER_COMMERCIAL_CONTRACT.md#pro-incluido-y-cupo-de-los-tres-planes--21122026).
 [Registro y recuperación web](../docs/TRAINER_WEB_ACCOUNT_2026_10_27.md).
 
 `APP_ENV`, `SUPABASE_URL` y `SUPABASE_PUBLISHABLE_KEY` se configuran por entorno.
