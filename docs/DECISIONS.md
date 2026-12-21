@@ -1,5 +1,11 @@
 # Registro de decisiones vigentes
 
+**Horizonte deportivo · 21/12/2026.** Javier concreta el objetivo a largo plazo:
+dar cobertura a las oposiciones y accesos de las Fuerzas Armadas, Guardia Civil
+y Policía Nacional (CNP). La expansión se realizará por preparaciones y pruebas
+oficiales verificadas, conservando el alcance de las entregas iniciales y la
+prioridad de mejorar el motor adaptativo. [Producto](PRODUCT.md).
+
 **Estrategia comercial de Trainer · 21/12/2026.** Javier prioriza una entrada
 asequible para captar preparadores y pide mejorar sustancialmente el motor
 adaptativo antes de convertirlo en asistente profesional. Los cobros del alumno

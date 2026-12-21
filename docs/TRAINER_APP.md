@@ -43,6 +43,12 @@ preferencias de marca se validarían en servidor y la presentación las consumir
 mediante los contratos existentes. La asignación a planes y su alcance visual
 quedan pendientes de decisión e implementación.
 
+Javier distingue esta propuesta de una aplicación exclusiva de marca blanca
+del preparador: comparte la aplicación nativa y su identidad general con los
+demás deportistas de EntrenaOP. Una personalización integral bajo marca propia
+y publicación separada en tiendas supondría una oferta y operación diferentes,
+sin decisión de desarrollarlas por el momento.
+
 ## Planificación propia · TRN-033 · 26/10/2026
 
 «Para mí» reutiliza la ficha y la planificación para asignarse sesiones/programas

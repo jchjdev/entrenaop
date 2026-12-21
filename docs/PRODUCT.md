@@ -1179,6 +1179,13 @@ catálogos oficiales. CNP conserva su evaluación definida como borrador y no
 se publicará por ahora; Guardia Civil y otros cuerpos quedan fuera del MVP
 inicial.
 
+**Objetivo a largo plazo · 21/12/2026:** Javier quiere cubrir las oposiciones y
+accesos de las Fuerzas Armadas (incluidos Tropa y Marinería, Suboficiales y
+Oficiales), Guardia Civil y Policía Nacional. Es un horizonte de producto;
+cada preparación se incorporará cuando sus pruebas, normas, baremos y
+planificación estén suficientemente contrastados, respetando las versiones y
+el alcance de salida vigente.
+
 Lema previsto: **Entrena. Supera. Aprueba.**
 
 ## Usuarios y evolución del producto
