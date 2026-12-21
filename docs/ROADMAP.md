@@ -10,8 +10,11 @@ comercial: completadas la cancelación y expiración mensual, la contratación
 de la campaña por 24,99 EUR y su renovación a 39,99 EUR en Google Play.
 El 21/12 se confirma la cancelación y expiración de la campaña, la compra
 militar por 34,95 EUR y su primera renovación al mismo precio en Google Play,
-con Pro activo. El siguiente paso comercial es cerrar la aceptación de los
-casos de devolución, incidencias de cobro y acceso a la tarifa militar desde
+con Pro activo. Se acredita también el impago de una renovación y el retorno
+a Free. Play Console registra la devolución de la última renovación después
+de la caducidad; queda por comprobarla con Pro activo. El siguiente paso
+comercial es cerrar la aceptación de la recuperación de cobro, rechazo de
+la compra inicial, devolución con acceso vigente y acceso a la tarifa militar desde
 la gestión externa de suscripciones, y preparar la configuración de venta
 real por entorno sin activarla todavía.
 [Evidencia](PRO_LAUNCH.md).

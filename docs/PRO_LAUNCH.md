@@ -329,6 +329,20 @@ en Play Billing Lab volvió a registrar `RENEWAL` a las 07:16:31 UTC por
 rechaza y esperar a la renovación natural, con vigencia hasta las 07:45:50
 UTC. La aceptación nativa de incidencias sigue abierta.
 
+La renovación natural de las 07:45:51 UTC todavía se procesa por 34,95 EUR.
+En la siguiente, Play Console confirma un pedido de prueba cancelado por
+0,00 EUR a las 08:15 UTC. RevenueCat registra `CANCELLATION` y `BILLING_ISSUE`
+a las 08:16:32 UTC, y `EXPIRATION` a las 08:21:30 UTC. La vigencia final
+queda en 08:20:50 UTC, cinco minutos después de la vigencia anterior,
+y el servidor confirma Free a las 09:06:32 UTC. No se observó en directo
+el acceso durante la gracia, pero se acredita la expiración tras el impago.
+Javier autoriza devolver la última renovación cobrada de prueba de 34,95 EUR
+con retirada de acceso. Play Console registra `Reembolsado` a las 09:07:41
+UTC y total de 0,00 EUR. La consulta de las 09:08:44 UTC mantiene Free y
+todavía no muestra un nuevo evento tras el reembolso. La suscripción ya estaba
+caducada: sigue pendiente comprobar la retirada inmediata de un Pro activo,
+la recuperación del pago y el rechazo de la primera compra en Android.
+
 **Campañas desactivadas y listado ADMIN · 20/12/2026:** detener una campaña
 oculta su oferta de Promociones incluso si ya se había reservado. Las reservas
 quedan conservadas y, al reactivar, se recupera la misma asignación. Una
