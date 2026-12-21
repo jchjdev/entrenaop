@@ -1263,6 +1263,10 @@ completas de 2.030 pruebas raíz (una omisión previa), 422 ADMIN (dos previas) 
 473 Trainer correctas. También se comprueba la confirmación de una compra
 personal mientras existe Pro incluido y la aceptación de invitaciones antes y
 después de cancelar o aplicar una reducción programada.
+ADMIN Dev publica `cf367d6a` y Trainer Dev `d32a436e`. Ambos manifiestos HTTPS
+confirman el proyecto `sxbxfjqgoddzhtcyhalw`, entorno `development` y fuentes
+limpias. Publicaciones verificadas en GitHub: ADMIN `50775253130` y Trainer
+`50776622425` (reintento de la transferencia FTPS del paquete validado).
 La aceptación con pedidos reales de sandbox y dispositivos actualizados sigue
 pendiente. El catálogo permanece de prueba; se incluye una propuesta de ajuste
 del suplemento de Completo en [precios](TRAINER_PRICING_DRAFT.md).
