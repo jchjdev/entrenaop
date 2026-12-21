@@ -286,6 +286,10 @@ el acceso efectivo depende de la confirmación del proveedor.
 Validación local: 26 pruebas de las funciones RevenueCat, 2.028 pruebas del
 deportista (una omisión preexistente), incluidas las comprobaciones de
 arquitectura, y análisis Flutter sin incidencias.
+Mac mini: compilación iOS debug sin firma con la configuración nativa de Dev,
+revisión `6dce8713`, versión 1.52.2 (127), generada correctamente. Se conservan
+las modificaciones locales de los esquemas de Xcode. El iPhone físico no está
+disponible para instalarla; no se ha distribuido una compilación de tienda.
 Queda pendiente la aceptación nativa: Google Play Billing Lab (gracia,
 suspensión y recuperación), rechazo de compra inicial, devolución de la
 última compra con retirada de acceso en Play Console; en iPhone, desactivar
