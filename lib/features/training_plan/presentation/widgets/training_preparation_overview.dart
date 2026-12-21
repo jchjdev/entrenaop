@@ -8,6 +8,7 @@ import '../../../../core/theme/entrena_theme.dart';
 import '../../../dashboard/domain/entities/preparation_overview.dart';
 import '../../../dashboard/presentation/home_day_selection.dart';
 import '../../../dashboard/presentation/widgets/preparation_status_label.dart';
+import '../../../preparation_goal/presentation/preparation_context_navigation.dart';
 import '../../../pro/presentation/widgets/pro_access_widgets.dart';
 import '../../../workout_schedule/domain/entities/scheduled_workout.dart';
 
@@ -175,21 +176,33 @@ class TrainingPreparationOverview extends StatelessWidget {
                 const Text(
                   'El plan adaptativo requiere Pro. Elegir tu preparación no lo activa.',
                 ),
-              ] else
+              ] else ...[
                 _PlanAction(
                   goalId: goalId,
                   load: loadProAccess,
                   label: 'Configurar mi plan',
                   primary: true,
                 ),
-              if (program?.proRequired == true ||
-                  program?.isPaused == true ||
-                  program?.needsReview == true) ...[
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  onPressed: () => context.push(
+                    preparationContextLocation(
+                      goalId,
+                      week: overview.weekStart,
+                    ),
+                  ),
+                  child: const Text('Ver preparación y marcas'),
+                ),
+              ],
+              if (hasPlan &&
+                  (program!.proRequired ||
+                      program.isPaused ||
+                      program.needsReview)) ...[
                 const SizedBox(height: 8),
                 _PlanAction(
                   goalId: goalId!,
                   load: loadProAccess,
-                  label: program!.proRequired || program.isPaused
+                  label: program.proRequired || program.isPaused
                       ? 'Retomar'
                       : 'Revisar lo pendiente',
                 ),

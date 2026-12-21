@@ -642,6 +642,45 @@ void main() {
   );
 
   testWidgets(
+    'Free con preparación guardada accede a sus marcas y solo configura el plan',
+    (tester) async {
+      final access = ProAccessFixture();
+      final result = await mount(
+        tester,
+        _overview(
+          programs: const [
+            AdaptiveProgramProgress(
+              goalId: 'g',
+              name: 'Preparación actual',
+              status: 'draft',
+              message: 'Preparación guardada.',
+              proRequired: true,
+            ),
+          ],
+        ),
+        loadProAccess: access.load,
+      );
+      await show(tester, 'plans', find.text('Configurar mi plan · Pro'));
+      expect(find.text('Retomar · Pro'), findsNothing);
+      expect(
+        find.text('Activar o retomar el plan adaptativo requiere Pro.'),
+        findsOneWidget,
+      );
+      await show(tester, 'plans', find.text('Ver preparación y marcas'));
+      await tester.tap(find.text('Ver preparación y marcas'));
+      await tester.pumpAndSettle();
+      expect(result.router.state.uri.path, '/plan/goal/g');
+      expect(result.router.state.uri.queryParameters['week'], '2026-10-05');
+      result.router.pop();
+      await tester.pumpAndSettle();
+      await show(tester, 'plans', find.text('Configurar mi plan · Pro'));
+      await tester.tap(find.text('Configurar mi plan · Pro'));
+      await tester.pumpAndSettle();
+      expect(result.router.state.uri.path, '/plan/goal/g/training');
+    },
+  );
+
+  testWidgets(
     'Free pausado permite consultar y comunica Pro antes de retomar',
     (tester) async {
       final access = ProAccessFixture();

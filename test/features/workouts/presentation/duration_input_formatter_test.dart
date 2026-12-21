@@ -81,6 +81,38 @@ void main() {
     expect(formatDurationDigits('10205'), '01:02:05');
   });
 
+  test('normaliza ediciones agrupadas sobre los separadores de la máscara', () {
+    const formatter = DurationInputFormatter();
+    final edited = formatter.formatEditUpdate(
+      const TextEditingValue(text: '00:01'),
+      const TextEditingValue(text: '00:0220'),
+    );
+    expect(edited.text, '02:20');
+    expect(parseDurationInput(edited.text), 140);
+    expect(edited.selection.baseOffset, edited.text.length);
+
+    final invalid = formatter.formatEditUpdate(
+      edited,
+      const TextEditingValue(text: '00:229999'),
+    );
+    expect(invalid.text, '22:99:99');
+    expect(parseDurationInput(invalid.text), isNull);
+
+    const precise = DurationInputFormatter(allowFraction: true);
+    expect(
+      precise
+          .formatEditUpdate(edited, const TextEditingValue(text: '00:0220.5'))
+          .text,
+      '02:20.5',
+    );
+    expect(
+      formatter
+          .formatEditUpdate(edited, const TextEditingValue(text: '1:02:05'))
+          .text,
+      '1:02:05',
+    );
+  });
+
   test('convierte el reloj asistido a segundos', () {
     expect(parseDurationInput('1:28'), 88);
     expect(parseDurationInput('1:02:05'), 3725);

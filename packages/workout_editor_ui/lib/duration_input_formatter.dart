@@ -60,6 +60,10 @@ class DurationInputFormatter extends TextInputFormatter {
 
   String _padClock(String text) {
     final parts = text.split(':');
+    // El teclado puede entregar varios dígitos juntos sobre una máscara previa.
+    if (parts.skip(1).any((part) => part.length > 2)) {
+      return formatDurationDigits(text.replaceAll(':', ''));
+    }
     if (parts.length == 2 && parts.first.isNotEmpty && parts.last.length == 2) {
       return '${parts.first.padLeft(2, '0')}:${parts.last}';
     }
