@@ -420,6 +420,43 @@ class _ProSubscriptionPageState extends State<ProSubscriptionPage> {
     }
   }
 
+  Future<void> _requestSandboxRefund(ProSandboxRefund refunds) async {
+    if (_managingSubscription) return;
+    setState(() => _managingSubscription = true);
+    try {
+      final submitted = await refunds.requestSandboxRefund();
+      if (mounted && submitted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Solicitud recibida por Apple. El acceso se actualizará cuando se confirme la devolución.',
+            ),
+          ),
+        );
+      }
+    } on ProPurchaseException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.message)));
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('No se pudo abrir la devolución de prueba.'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _managingSubscription = false;
+          _accessVersion++;
+        });
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) => _ProScaffold(
     title: 'Mi suscripción',
@@ -495,6 +532,19 @@ class _ProSubscriptionPageState extends State<ProSubscriptionPage> {
                       ),
                     ],
                   ],
+                  if (access.isPro &&
+                      access.billingEnvironment == 'SANDBOX' &&
+                      access.subscription?.store == 'app_store' &&
+                      purchases is ProSandboxRefund &&
+                      (purchases as ProSandboxRefund).sandboxRefundEnabled)
+                    TextButton(
+                      onPressed: _managingSubscription
+                          ? null
+                          : () => _requestSandboxRefund(
+                              purchases as ProSandboxRefund,
+                            ),
+                      child: const Text('Solicitar devolución de prueba'),
+                    ),
                 ],
               );
             },

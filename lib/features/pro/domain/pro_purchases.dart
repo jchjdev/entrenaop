@@ -40,6 +40,11 @@ abstract interface class ProSubscriptionManagement {
   Future<void> manageSubscription();
 }
 
+abstract interface class ProSandboxRefund {
+  bool get sandboxRefundEnabled;
+  Future<bool> requestSandboxRefund();
+}
+
 enum ProNativeStore { apple, google }
 
 class MilitaryPromotionRequest {

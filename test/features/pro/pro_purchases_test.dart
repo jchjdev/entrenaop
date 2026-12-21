@@ -110,7 +110,127 @@ class _ManagePurchases
   }
 }
 
+class _SandboxRefundPurchases extends _ManagePurchases
+    implements ProSandboxRefund {
+  int requests = 0;
+  @override
+  bool get sandboxRefundEnabled => true;
+  @override
+  Future<bool> requestSandboxRefund() async {
+    requests++;
+    return true;
+  }
+}
+
 void main() {
+  testWidgets(
+    'la devolución de prueba comprueba la compra Sandbox de Apple antes de abrir la hoja',
+    (tester) async {
+      const sdk = MethodChannel('purchases_flutter');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      var sandbox = true;
+      var sheetOpenings = 0;
+      messenger.setMockMethodCallHandler(sdk, (call) async {
+        switch (call.method) {
+          case 'invalidateCustomerInfoCache':
+            return null;
+          case 'beginRefundRequestForEntitlement':
+            expect(call.arguments, {'entitlementIdentifier': 'pro'});
+            sheetOpenings++;
+            return 0;
+          case 'getCustomerInfo':
+            final entitlement = {
+              'identifier': 'pro',
+              'isActive': true,
+              'willRenew': true,
+              'latestPurchaseDate': '2026-12-20T12:00:00Z',
+              'originalPurchaseDate': '2026-12-20T12:00:00Z',
+              'productIdentifier': 'entrenaop_pro_monthly',
+              'isSandbox': sandbox,
+              'store': 'APP_STORE',
+            };
+            return {
+              'entitlements': {
+                'all': {'pro': entitlement},
+                'active': {'pro': entitlement},
+              },
+              'allPurchaseDates': {},
+              'activeSubscriptions': ['entrenaop_pro_monthly'],
+              'allPurchasedProductIdentifiers': ['entrenaop_pro_monthly'],
+              'nonSubscriptionTransactions': [],
+              'firstSeen': '2026-12-20T12:00:00Z',
+              'originalAppUserId': 'athlete',
+              'allExpirationDates': {},
+              'requestDate': '2026-12-20T12:05:00Z',
+            };
+          default:
+            throw StateError(call.method);
+        }
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(sdk, null));
+      final gateway = RevenueCatStoreGateway(
+        const ProPurchaseConfiguration(
+          key: 'appl_fixture',
+          development: true,
+          debug: true,
+          mobile: true,
+          nativeStore: ProNativeStore.apple,
+        ),
+      );
+      expect(await gateway.requestSandboxRefund(() {}), true);
+      sandbox = false;
+      await expectLater(
+        gateway.requestSandboxRefund(() {}),
+        throwsA(isA<ProPurchaseException>()),
+      );
+      expect(sheetOpenings, 1);
+    },
+  );
+
+  testWidgets(
+    'solicitar devolución muestra la recepción y conserva Pro hasta confirmación del servidor',
+    (tester) async {
+      final purchases = _SandboxRefundPurchases();
+      final now = DateTime.utc(2026, 12, 21);
+      final expiry = now.add(const Duration(hours: 1));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ProSubscriptionPage(
+            purchases: purchases,
+            loadAccess: () async => ProAccess(
+              userId: 'athlete',
+              isPro: true,
+              checkedAt: now,
+              validUntil: expiry,
+              personalExercises: 0,
+              personalSessions: 0,
+              source: 'revenuecat',
+              billingEnvironment: 'SANDBOX',
+              subscription: ProSubscriptionDetails(
+                productIdentifier: 'entrenaop_pro_monthly',
+                store: 'app_store',
+                validUntil: expiry,
+                lastPriceAmount: 3.99,
+                lastPriceCurrency: 'EUR',
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final refund = find.text('Solicitar devolución de prueba');
+      await tester.ensureVisible(refund);
+      await tester.tap(refund);
+      await tester.pumpAndSettle();
+      expect(purchases.requests, 1);
+      expect(find.text('Pro activo'), findsOneWidget);
+      expect(
+        find.textContaining('Solicitud recibida por Apple'),
+        findsOneWidget,
+      );
+    },
+  );
+
   testWidgets(
     'la compra consulta el estado de tienda tras invalidar la caché',
     (tester) async {
@@ -949,6 +1069,36 @@ void main() {
     );
     expect(confirmations, 0);
   });
+  test(
+    'un pago rechazado conserva la oferta y permite un nuevo intento',
+    () async {
+      final store = Store()..error = PlatformException(code: '2');
+      var confirmations = 0;
+      final repository = RevenueCatProPurchaseRepository(
+        configuration: configuration,
+        store: store,
+        owner: () => 'a',
+        confirm: (_) async {
+          confirmations++;
+          return access();
+        },
+      );
+      final cubit = ProPurchaseCubit(repository);
+      addTearDown(cubit.close);
+      await cubit.load();
+      await cubit.buy(ProBillingPeriod.monthly);
+      expect(cubit.state.phase, ProPurchasePhase.ready);
+      expect(cubit.state.access, isNull);
+      expect(cubit.state.message, contains('Vuelve a intentarlo'));
+      expect(confirmations, 0);
+
+      store.error = null;
+      await cubit.buy(ProBillingPeriod.monthly);
+      expect(store.purchases, 2);
+      expect(confirmations, 1);
+      expect(cubit.state.phase, ProPurchasePhase.active);
+    },
+  );
   test('una respuesta de servidor de otra identidad se rechaza', () async {
     final repository = RevenueCatProPurchaseRepository(
       configuration: configuration,

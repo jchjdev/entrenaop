@@ -418,6 +418,50 @@ test("caducidad y gracia dependen de los límites explícitos del proveedor", ()
   grace.request_date = new Date(now).toISOString();
   assert.equal(snapshot(grace, "SANDBOX", now).p_active, true);
 });
+test("incidencias de cobro, caducidad y recuperación concilian el derecho vigente", async () => {
+  const now = Date.now();
+  const expired = payload(now - 120000);
+  expired.request_date = new Date(now).toISOString();
+  const grace = payload(now - 120000, {
+    grace_period_expires_date: new Date(now + 60000).toISOString(),
+  });
+  grace.request_date = expired.request_date;
+  for (const [type, provider, expected] of [
+    ["BILLING_ISSUE", grace, true],
+    ["CANCELLATION", grace, true],
+    ["EXPIRATION", expired, false],
+    ["RENEWAL", payload(now), true],
+  ] as const) {
+    const f = fixture({ provider });
+    const response = await handle(request({event: {
+      id: `billing-${type}`, type, app_id: config.appId,
+      environment: "SANDBOX", app_user_id: user,
+      expiration_at_ms: 1,
+    }}, "Bearer fixture-hook"), config, "webhook", f.fetcher);
+    assert.equal(response.status, 200);
+    assert.equal(f.writes.length, 1);
+    assert.equal(f.writes[0].p_active, expected);
+    assert.equal(f.writes[0].p_event_type, type);
+  }
+});
+
+test("una devolución solo retira Pro si el proveedor deja de confirmar una suscripción vigente", async () => {
+  const now = Date.now();
+  const revoked = {
+    request_date: new Date(now).toISOString(),
+    subscriber: { entitlements: {}, subscriptions: {} },
+  };
+  for (const [provider, expected] of [[revoked, false], [payload(now), true]] as const) {
+    const f = fixture({ provider });
+    const response = await handle(request({event: {
+      id: `refund-${expected}`, type: "CANCELLATION", cancel_reason: "CUSTOMER_SUPPORT",
+      app_id: config.appId, environment: "SANDBOX", app_user_id: user,
+    }}, "Bearer fixture-hook"), config, "webhook", f.fetcher);
+    assert.equal(response.status, 200);
+    assert.equal(f.writes.length, 1);
+    assert.equal(f.writes[0].p_active, expected);
+  }
+});
 test("JWT inválido no consulta compras ni escribe derechos", async () => {
   const f = fixture({ authStatus: 401 });
   const response = await handle(

@@ -232,6 +232,30 @@ class RevenueCatStoreGateway implements ProStoreGateway {
           .active['pro']
           ?.productIdentifier;
 
+  Future<bool> requestSandboxRefund(void Function() checkOwner) async {
+    final entitlement =
+        (await _currentCustomerInfo()).entitlements.active['pro'];
+    if (!configuration.enabled ||
+        configuration.nativeStore != ProNativeStore.apple ||
+        entitlement == null ||
+        !entitlement.isSandbox ||
+        entitlement.store != Store.appStore) {
+      throw const ProPurchaseException(
+        'No hay una compra de prueba de Apple vigente.',
+      );
+    }
+    checkOwner();
+    final status = await Purchases.beginRefundRequestForEntitlement(
+      entitlement,
+    );
+    if (status == RefundRequestStatus.error) {
+      throw const ProPurchaseException(
+        'Apple no ha podido recibir la solicitud de devolución.',
+      );
+    }
+    return status == RefundRequestStatus.success;
+  }
+
   Future<void> manageSubscription(void Function() checkOwner) async {
     final customer = await Purchases.getCustomerInfo();
     final entitlement =
@@ -301,6 +325,7 @@ class RevenueCatProPurchaseRepository
     implements
         ProPurchaseRepository,
         ProSubscriptionManagement,
+        ProSandboxRefund,
         ProMilitaryPromotion,
         ProCampaignPromotion {
   RevenueCatProPurchaseRepository({
@@ -329,6 +354,20 @@ class RevenueCatProPurchaseRepository
   @override
   bool get managementEnabled =>
       enabled && nativeStore != null && store is RevenueCatStoreGateway;
+
+  @override
+  bool get sandboxRefundEnabled =>
+      managementEnabled && nativeStore == ProNativeStore.apple;
+
+  @override
+  Future<bool> requestSandboxRefund() => _run((userId) async {
+    if (!sandboxRefundEnabled) {
+      throw const ProPurchaseException('Devolución de prueba no disponible.');
+    }
+    return (store as RevenueCatStoreGateway).requestSandboxRefund(
+      () => _checkOwner(userId),
+    );
+  });
 
   @override
   Future<void> manageSubscription() => _run((userId) async {

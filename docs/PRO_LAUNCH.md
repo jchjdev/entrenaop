@@ -274,6 +274,37 @@ Pro activo y vigencia ampliada hasta las 07:06:27 UTC. Se verifica la primera
 renovación militar en Google Play, igual que en Apple Sandbox. Los cobros
 reales continúan desactivados.
 
+**Ejecución de incidencias de pago y devolución · 21/12/2026:** se añaden
+pruebas de rechazo de la compra y reintento, de `BILLING_ISSUE` con gracia
+vigente, expiración, renovación recuperada y devolución con y sin una compra
+todavía vigente. El webhook concilia siempre la instantánea del proveedor;
+no deduce el derecho a partir del tipo de evento por sí solo.
+En el iPhone debug de Dev, Mi suscripción permite abrir la hoja nativa de
+solicitud de devolución de Apple únicamente con una suscripción Sandbox
+activa de esa tienda. La presentación nunca retira Pro por solicitarla:
+el acceso efectivo depende de la confirmación del proveedor.
+Validación local: 26 pruebas de las funciones RevenueCat, 2.028 pruebas del
+deportista (una omisión preexistente), incluidas las comprobaciones de
+arquitectura, y análisis Flutter sin incidencias.
+Queda pendiente la aceptación nativa: Google Play Billing Lab (gracia,
+suspensión y recuperación), rechazo de compra inicial, devolución de la
+última compra con retirada de acceso en Play Console; en iPhone, desactivar
+compras/renovaciones en Ajustes de cuenta Sandbox y probar la hoja de
+devolución aprobada y rechazada. [Google Play](https://developer.android.com/google/play/billing/test),
+[Apple, fallos de cobro](https://developer.apple.com/documentation/storekit/testing-failing-subscription-renewals-and-in-app-purchases),
+[Apple, devoluciones](https://developer.apple.com/documentation/storekit/testing-refund-requests).
+
+La documentación de Apple confirma que la gestión de suscripciones muestra
+las opciones de renovación del grupo. La anualidad militar propia puede
+quedar expuesta fuera de la app si comparte el grupo con la anualidad
+ordinaria. En Google Play también debe comprobarse la opción de resuscripción
+del plan militar. La aceptación de la elegibilidad externa sigue pendiente:
+usar una cuenta de EntrenaOP sin acreditación y verificar las opciones de la
+tienda, incluyendo el caso de una acreditación retirada. No se modifican las
+tarifas ni se retiran derechos de compras válidas durante esta comprobación.
+[Apple, suscripciones](https://developer.apple.com/app-store/subscriptions/),
+[Google Play, planes base](https://support.google.com/googleplay/android-developer/answer/140504).
+
 **Campañas desactivadas y listado ADMIN · 20/12/2026:** detener una campaña
 oculta su oferta de Promociones incluso si ya se había reservado. Las reservas
 quedan conservadas y, al reactivar, se recupera la misma asignación. Una
