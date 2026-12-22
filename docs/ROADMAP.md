@@ -20,8 +20,10 @@ devolución en iPhone e incidencias de Android. [Evidencia](PRO_LAUNCH.md).
 En la comprobación del 22/12 con la cuenta Apple habitual todavía se muestra
 el producto anterior; ambas disponibilidades de Apple siguen vacías. La repetición
 con la cuenta Sandbox dedicada y una cuenta EntrenaOP Free nueva confirma que
-persiste la exposición. El producto anterior solo tiene compras históricas de
-prueba y ninguna vigencia en Dev; se estudia su eliminación definitiva en Apple.
+persiste la exposición. Javier autoriza la eliminación definitiva del producto
+anterior de Apple; HTTP 204 y relectura del grupo general con solo mensual y
+anual ordinarias. Grupo especial con el producto nuevo. Pendiente repetir la
+aceptación física tras la propagación de Apple.
 
 **Prestaciones por plan de Trainer · 21/12/2026:** se confirma mantener los tres
 niveles. Dev resuelve Pro personal en Profesional/Completo y Pro de alumnos en

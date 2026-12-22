@@ -104,6 +104,20 @@ la hoja de planes. Por tanto, la cuenta Apple habitual no explica por sí sola
 la exposición. El producto retirado solo tiene estado histórico Sandbox en
 Dev, sin periodos vigentes. Se mantiene abierta la aceptación del aislamiento.
 
+**Retirada definitiva en Apple · 22/12/2026:** Javier autoriza eliminar el
+producto `6849808387` tras comprobar que carece de disponibilidad territorial,
+figura en `MISSING_METADATA` y no tiene compras vigentes ni de producción en Dev.
+Apple responde HTTP 204. La relectura del grupo general `22728014` devuelve
+exclusivamente `entrenaop_pro_monthly` y `entrenaop_pro_annual`. El grupo especial
+`22737199` contiene únicamente `entrenaop_pro_military_annual_apple`, con España
+disponible. La consulta de los precios españoles confirma 3,99 EUR mensual,
+39,99 EUR anual general y 34,95 EUR anual especial. No se altera RevenueCat,
+Google Play ni el reconocimiento de recibos
+históricos. Apple documenta que la propagación de metadatos a Sandbox puede
+tardar hasta una hora. Queda repetir el listado nativo y la compra especial
+desde la 130 interna, sin compilar otra entrega por este ajuste de catálogo.
+[API de eliminación de una suscripción](https://developer.apple.com/documentation/appstoreconnectapi/delete-v1-subscriptions-_id_).
+
 ## Pro incluido en Trainer · 21/12/2026
 
 En Dev, la suscripción profesional pagada puede incluir Pro personal del

@@ -11,6 +11,16 @@ el historial y ausencia de doble cobro queda como requisito de aceptación antes
 de vender. El identificador anterior se conserva para transacciones existentes.
 [Contrato y verificación](PRO_LAUNCH.md#cierre-de-incidencias-de-pago--21122026).
 
+**Retirada definitiva del producto Apple anterior · 22/12/2026.** La hoja
+nativa sigue listándolo incluso tras retirar su disponibilidad y repetir con
+una cuenta Sandbox dedicada. Javier autoriza eliminar exclusivamente el
+producto Apple `6849808387` (`entrenaop_pro_military_annual`), nunca publicado
+para venta real y sin períodos de prueba vigentes. Se conserva el identificador
+histórico en la conciliación y en RevenueCat, el producto Google y las dos
+modalidades ordinarias. El único producto Apple de tarifa especial vigente es
+`entrenaop_pro_military_annual_apple` en su grupo propio. Pendiente aceptación
+física tras la propagación de Apple.
+
 **Pruebas nativas de iOS a distancia · 21/12/2026.** Para terminar las pruebas
 de cobros rechazados, recuperación y devolución solicitadas por Javier con el
 iPhone fuera del alcance de Xcode, se habilita una configuración específica para
