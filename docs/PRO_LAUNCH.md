@@ -132,6 +132,12 @@ La ficha de RevenueCat también acredita una transferencia previa de recibos de
 un historial Apple limpio. Se requiere repetir sin historial previo del tester,
 tras el plazo de propagación, antes de dar por cerrada la exposición. Se prepara
 `free131` en Dev, con acceso Free confirmado y sin compras ni acreditación.
+Javier comunica inmediatamente después que la hoja de gestión sigue mostrando
+la mensualidad de 3,99 EUR. Se ejecuta `revenuecat-sync` por el recorrido normal
+de la cuenta `free130`; el proveedor devuelve derecho Pro activo asociado al
+identificador antiguo por 34,95 EUR hasta 09:39:37 UTC. Queda documentada la
+discrepancia entre el estado mostrado en el iPhone y la conciliación de
+RevenueCat; no se acredita un cambio de modalidad consistente en ambas partes.
 
 ## Pro incluido en Trainer · 21/12/2026
 
