@@ -118,6 +118,21 @@ tardar hasta una hora. Queda repetir el listado nativo y la compra especial
 desde la 130 interna, sin compilar otra entrega por este ajuste de catálogo.
 [API de eliminación de una suscripción](https://developer.apple.com/documentation/appstoreconnectapi/delete-v1-subscriptions-_id_).
 
+**Cambio nativo durante propagación · 22/12/2026, 09:35–09:39 CET:** la hoja
+Sandbox todavía ofrece el producto eliminado a `free130`, cuenta sin acreditación.
+Apple acepta programar el cambio, RevenueCat registra `PRODUCT_CHANGE` a las
+08:35:05 UTC y `RENEWAL` a las 08:39:05 UTC con el identificador antiguo
+`entrenaop_pro_military_annual`, 34,95 EUR. En el mismo instante registra
+`CANCELLATION` de esa anualidad. Dev conserva la compra Sandbox como vigente
+hasta 09:39:37 UTC, con acreditación militar falsa; la ficha RevenueCat muestra
+la renovación desactivada. La prueba se realiza menos de una hora después
+de la eliminación y no acredita que el nuevo catálogo esté propagado a Sandbox.
+La ficha de RevenueCat también acredita una transferencia previa de recibos de
+`free128` a `free130`, por lo que cambiar solo la cuenta EntrenaOP no garantiza
+un historial Apple limpio. Se requiere repetir sin historial previo del tester,
+tras el plazo de propagación, antes de dar por cerrada la exposición. Se prepara
+`free131` en Dev, con acceso Free confirmado y sin compras ni acreditación.
+
 ## Pro incluido en Trainer · 21/12/2026
 
 En Dev, la suscripción profesional pagada puede incluir Pro personal del

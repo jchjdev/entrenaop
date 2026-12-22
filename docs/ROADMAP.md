@@ -23,7 +23,10 @@ con la cuenta Sandbox dedicada y una cuenta EntrenaOP Free nueva confirma que
 persiste la exposición. Javier autoriza la eliminación definitiva del producto
 anterior de Apple; HTTP 204 y relectura del grupo general con solo mensual y
 anual ordinarias. Grupo especial con el producto nuevo. Pendiente repetir la
-aceptación física tras la propagación de Apple.
+aceptación física tras la propagación de Apple. Durante la primera hora del
+cambio, Sandbox acepta una renovación al producto ya eliminado por 34,95 EUR
+y registra su cancelación inmediatamente; la nueva prueba debe partir de un
+historial Sandbox limpio.
 
 **Prestaciones por plan de Trainer · 21/12/2026:** se confirma mantener los tres
 niveles. Dev resuelve Pro personal en Profesional/Completo y Pro de alumnos en
