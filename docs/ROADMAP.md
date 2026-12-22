@@ -17,6 +17,9 @@ al nuevo producto y el anterior queda sin territorios en Apple. Se publica la
 130 exclusivamente en TestFlight interno para verificar el recorrido. Pendientes
 aceptación física del aislamiento, recuperación y
 devolución en iPhone e incidencias de Android. [Evidencia](PRO_LAUNCH.md).
+En la comprobación del 22/12 con la cuenta Apple habitual todavía se muestra
+el producto anterior; ambas disponibilidades de Apple siguen vacías. Falta
+repetir el recorrido con la cuenta Sandbox dedicada y comprobar la contratación.
 
 **Prestaciones por plan de Trainer · 21/12/2026:** se confirma mantener los tres
 niveles. Dev resuelve Pro personal en Profesional/Completo y Pro de alumnos en

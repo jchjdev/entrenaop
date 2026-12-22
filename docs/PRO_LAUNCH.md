@@ -83,6 +83,19 @@ Pendiente comprobar físicamente el listado ordinario, la compra y renovación
 especial, la prevención de doble contratación y la resuscripción desde el historial.
 La configuración comercial permanece cerrada hasta esta aceptación.
 
+**Ensayo del 22/12/2026:** Javier informa que, al gestionar los planes desde
+TestFlight con la cuenta Apple habitual, sigue apareciendo el producto antiguo
+«EntrenaOP Pro militar anual». La revisión de App Store Connect confirma que
+el grupo general conserva ese identificador sin territorios disponibles tanto
+en la disponibilidad general como en el plan anual; el grupo especial contiene
+únicamente el producto nuevo disponible en España. La cuenta EntrenaOP de
+prueba `free128` sigue sin acreditación y registra una mensualidad Apple
+Sandbox vigente hasta el 23/12/2026 06:08:28 UTC. El periodo de 24 horas coincide
+con el ritmo estándar de TestFlight usando la cuenta Apple habitual. Queda
+repetir el listado con la cuenta Sandbox dedicada y comprobar si la opción
+antigua admite realmente una contratación. La captura no acredita esa compra.
+[Pruebas de suscripciones en TestFlight](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testing-subscriptions-and-in-app-purchases-in-testflight).
+
 ## Pro incluido en Trainer · 21/12/2026
 
 En Dev, la suscripción profesional pagada puede incluir Pro personal del
