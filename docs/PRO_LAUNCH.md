@@ -96,6 +96,14 @@ repetir el listado con la cuenta Sandbox dedicada y comprobar si la opción
 antigua admite realmente una contratación. La captura no acredita esa compra.
 [Pruebas de suscripciones en TestFlight](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testing-subscriptions-and-in-app-purchases-in-testflight).
 
+**Repetición con Sandbox dedicado · 22/12/2026:** se crea y verifica por Auth
+una cuenta `free130` sin acreditación ni compras anteriores. Con `jchj.dev`
+como cuenta Sandbox, se registra una mensualidad Apple Sandbox efectiva en
+la cuenta Free y Javier confirma que el producto militar sigue apareciendo en
+la hoja de planes. Por tanto, la cuenta Apple habitual no explica por sí sola
+la exposición. El producto retirado solo tiene estado histórico Sandbox en
+Dev, sin periodos vigentes. Se mantiene abierta la aceptación del aislamiento.
+
 ## Pro incluido en Trainer · 21/12/2026
 
 En Dev, la suscripción profesional pagada puede incluir Pro personal del
