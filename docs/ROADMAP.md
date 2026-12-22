@@ -26,7 +26,9 @@ anual ordinarias. Grupo especial con el producto nuevo. Pendiente repetir la
 aceptación física tras la propagación de Apple. Durante la primera hora del
 cambio, Sandbox acepta una renovación al producto ya eliminado por 34,95 EUR
 y registra su cancelación inmediatamente; la nueva prueba debe partir de un
-historial Sandbox limpio.
+historial Sandbox limpio. Apple acepta la limpieza del tester `jchj.dev` con
+HTTP 201 y se verifica `free131` sin compras ni acreditación. Pendiente cerrar
+y reabrir sesión Sandbox en iPhone y repetir el recorrido.
 
 **Prestaciones por plan de Trainer · 21/12/2026:** se confirma mantener los tres
 niveles. Dev resuelve Pro personal en Profesional/Completo y Pro de alumnos en

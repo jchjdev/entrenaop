@@ -139,6 +139,16 @@ identificador antiguo por 34,95 EUR hasta 09:39:37 UTC. Queda documentada la
 discrepancia entre el estado mostrado en el iPhone y la conciliación de
 RevenueCat; no se acredita un cambio de modalidad consistente en ambas partes.
 
+**Reinicio del Sandbox dedicado · 22/12/2026:** transcurrido el plazo de
+propagación, Javier vuelve a detectar el producto retirado y autoriza limpiar
+el historial de `jchj.dev`. Apple acepta la solicitud exclusiva para ese tester
+con HTTP 201 (`4d7c14d8-4ce5-48bc-9fc2-8aeb825f9be1`). Se verifica que
+`free131` continúa sin compras ni acreditación en Dev. Para eliminar también
+la caché del dispositivo, Javier debe cerrar y volver a iniciar la sesión
+Sandbox, confirmar el historial vacío y repetir la compra mensual y el listado
+de planes de Apple con la 130 interna.
+[Limpieza del historial Sandbox](https://developer.apple.com/documentation/storekit/testing-in-app-purchases-with-sandbox#Clear-the-purchase-history-for-a-Sandbox-Apple-Account).
+
 ## Pro incluido en Trainer · 21/12/2026
 
 En Dev, la suscripción profesional pagada puede incluir Pro personal del
