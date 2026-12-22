@@ -149,6 +149,16 @@ Sandbox, confirmar el historial vacío y repetir la compra mensual y el listado
 de planes de Apple con la 130 interna.
 [Limpieza del historial Sandbox](https://developer.apple.com/documentation/storekit/testing-in-app-purchases-with-sandbox#Clear-the-purchase-history-for-a-Sandbox-Apple-Account).
 
+**Repetición del 22/12/2026, 13:37 CET:** RevenueCat recibe `INITIAL_PURCHASE`
+para la nueva mensualidad de la cuenta anterior `free130`. Javier confirma
+que el listado sigue mostrando la tarifa histórica, varias horas después de
+la eliminación. Apple sigue respondiendo HTTP 404 para el producto retirado y
+el grupo general contiene exclusivamente los dos identificadores ordinarios.
+Se repite la limpieza del mismo tester Sandbox, con respuesta HTTP 201
+(`630e1496-75aa-4c83-bf41-3f0c090a0fe1`), para ejecutar el recorrido con la
+cuenta EntrenaOP nueva `free131`, todavía sin compras. Si se reproduce en esa
+combinación, procede informar del defecto de catálogo Sandbox a soporte de Apple.
+
 ## Pro incluido en Trainer · 21/12/2026
 
 En Dev, la suscripción profesional pagada puede incluir Pro personal del
