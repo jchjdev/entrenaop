@@ -14,6 +14,8 @@ impago, pago recuperado y ambos contracargos quedan completados.
 Siguiente bloque recomendado: resolver fiscalidad y condiciones comerciales
 antes de configurar y habilitar pagos reales; Apple sigue pendiente de su
 incidencia independiente. [Evidencia](TRAINER_COMMERCIAL_CONTRACT.md#renovación-y-contracargos-en-stripe-sandbox--23122026).
+El [borrador de preparación fiscal y condiciones de lanzamiento](COMMERCIAL_LAUNCH_READINESS.md)
+recoge los datos, decisiones, textos y comprobaciones pendientes para este bloque.
 
 **Trainer · tarifas v4 · 23/12/2026:** Javier aprueba Básico y Profesional de v3
 y la nueva cuota de Completo. Stripe Sandbox incorpora 95 precios nuevos; Dev

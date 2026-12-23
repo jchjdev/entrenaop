@@ -1,5 +1,8 @@
 # Contrato comercial profesional · propuesta para el punto 14
 
+La preparación de fiscalidad y condiciones de venta continúa en el
+[borrador comercial de lanzamiento](COMMERCIAL_LAUNCH_READINESS.md).
+
 ## Renovación y contracargos en Stripe Sandbox · 23/12/2026
 
 El reloj de prueba `clock_1UpvnYPhGz4xntMQqodtekO5` se inicia el 23/11/2026
