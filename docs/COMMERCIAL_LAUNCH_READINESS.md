@@ -7,16 +7,18 @@ la tarifa especial sigue abierta. [Evidencias de pagos](TRAINER_COMMERCIAL_CONTR
 
 ## 1. Titular y alta de la actividad
 
-Primero confirmar la viabilidad de que Javier comercialice EntrenaOP con su
-situación personal y profesional. La Ley 53/1984, artículo 14, contempla el
-reconocimiento previo de compatibilidad para actividades privadas, con la
-regulación específica del personal militar del RD 517/1986. Debe consultarse
-con Personal de Defensa la situación concreta, destino y retribuciones, y
-tramitar el reconocimiento cuando corresponda.
+Javier confirma que será el titular como persona física y que ya ha consultado
+su situación profesional y obtenido autorización de compatibilidad. La confirmación
+es de Javier. La Ley 53/1984, artículo 14, regula el reconocimiento previo de
+compatibilidad para actividades privadas, con la regulación específica del personal
+militar del RD 517/1986.
 [Ley 53/1984](https://www.boe.es/buscar/act.php?id=BOE-A-1985-151) ·
 [RD 517/1986](https://www.boe.es/buscar/act.php?id=BOE-A-1986-7014).
 
-La asesoría deberá determinar y documentar:
+Javier prefiere aplazar las gestiones fiscales y de facturación por el momento.
+El proyecto continúa en fase de pruebas, con los cobros reales deshabilitados.
+Las obligaciones aplicables a la venta y su fecha de inicio siguen pendientes
+de determinar. La asesoría deberá concretar:
 
 - Identidad del titular que vende el servicio, domicilio fiscal y NIF.
 - Alta censal (modelo 036), actividad o epígrafe correspondiente y fecha de
@@ -212,8 +214,9 @@ Fuentes de la revisión: [RDL 1/2007, texto consolidado](https://www.boe.es/busc
 
 - [ ] Javier confirma si prefiere que los importes Trainer sean precios
   finales con IVA incluido o bases con los impuestos que correspondan aparte.
-- [ ] Consulta de compatibilidad y asesoría fiscal con titular, régimen,
-  territorio y requisitos de facturación definidos.
+- [x] Titular y compatibilidad comunicados por Javier.
+- [ ] Asesoría fiscal con régimen, territorio, fecha de inicio y requisitos de
+  facturación definidos.
 - [ ] Validar borrador y completar aviso legal y políticas de cada producto.
 - [ ] Probar fiscalidad y facturación de Trainer en Dev, con los importes
   decididos, conciliación con impuestos y pruebas de regresión.

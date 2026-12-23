@@ -1,5 +1,12 @@
 # Registro de decisiones vigentes
 
+**Titular y compatibilidad comercial · 23/12/2026.** Javier confirma que
+será el titular a título personal y comunica que ha consultado y obtenido
+autorización de compatibilidad. Prefiere aplazar las gestiones fiscales y de
+facturación. Las obligaciones aplicables y el inicio de la actividad siguen
+pendientes de concretarse antes de abrir ventas reales.
+[Preparación comercial](COMMERCIAL_LAUNCH_READINESS.md#1-titular-y-alta-de-la-actividad).
+
 **Ensayo de renovación y contracargos Trainer · 23/12/2026.** Javier autoriza
 terminar los ensayos de renovación y disputas en Stripe Sandbox. Para ese
 entorno se aplica suspensión reversible de la cobertura vigente ante una
