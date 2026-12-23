@@ -1,5 +1,17 @@
 # Web pública de EntrenaOP
 
+## Información de privacidad específica de EntrenaOP · 23/12/2026
+
+Se amplía el borrador legal a partir de las prestaciones y los contratos
+existentes: preparación adaptativa y baremos, relaciones profesionales,
+directorio, Salud y Garmin, verificación especial y soporte. El aviso propio
+de Connect IQ en Dev se conserva. La política incluye un enlace directo
+a la solicitud de supresión por correo; la eliminación en la app está pendiente.
+La identificación legal, los consentimientos y la información definitiva de
+proveedores y conservación siguen pendientes de cierre. Esta revisión no
+habilita funciones, cobros ni publicaciones. La copia recuperable actual es
+[website-2026-12-23-privacidad-producto.bundle](audits/website-2026-12-23-privacidad-producto.bundle).
+
 ## Preparación legal e informativa · 23/12/2026
 
 Javier pide preparar las condiciones legales y la web para subirla mientras

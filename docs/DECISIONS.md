@@ -1,5 +1,13 @@
 # Registro de decisiones vigentes
 
+**Privacidad ajustada al producto · 23/12/2026.** Javier confirma que las
+condiciones de EntrenaOP deben redactarse a partir del servicio propio y de
+sus integraciones, incluida Garmin, usando las referencias de mercado como
+orientación de estructura. Expresa su preocupación por la publicación de su
+DNI y domicilio particular. Se mantiene pendiente decidir una identificación
+legal válida y verificar su tratamiento en las tiendas; no se incorporan datos
+personales a Git. [Preparación comercial](COMMERCIAL_LAUNCH_READINESS.md#5-documentación-necesaria-para-publicar).
+
 **Preparación de web y condiciones · 23/12/2026.** Javier solicita dejar
 preparada la web y sus textos legales mientras se resuelve Apple. La entrega
 informativa se prepara con la descarga y suscripciones pendientes de apertura.

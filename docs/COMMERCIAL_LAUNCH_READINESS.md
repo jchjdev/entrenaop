@@ -211,6 +211,37 @@ Fuentes de la revisión: [RDL 1/2007, texto consolidado](https://www.boe.es/busc
 [RGPD](https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX%3A32016R0679) ·
 [AEPD: información y privacidad en aplicaciones móviles](https://www.aepd.es/guias/nota-tecnica-apps-moviles.pdf).
 
+### Contraste de la política con las prestaciones de EntrenaOP
+
+La política web detalla ahora preparación adaptativa y baremos, contacto y
+seguimiento profesional, directorio, Salud de Apple, Garmin Connect y la beta
+Connect IQ, acreditación especial, atención al usuario y solicitud de supresión
+por correo. Se conserva el aviso propio de Connect IQ ya publicado en Dev y
+se distingue la retirada de acceso del borrado de entrenamientos o copias del
+proveedor. El enlace `privacy/index.html#eliminar-cuenta` conduce al contacto
+para solicitar la supresión. La eliminación directa en la aplicación todavía
+no existe, como indica `ProfileLegalPage`.
+
+El texto no acredita los controles que todavía deben contrastarse antes de la
+apertura: consentimiento explícito cuando corresponda a datos de salud,
+acceso y conservación de información con preparadores, encargo y transferencias
+de proveedores, plazos de conservación, revocación externa al borrar cuenta y
+supresión de datos correspondientes. El aviso beta de Connect IQ permanece en
+su ámbito de Dev. [Integraciones](DEVICE_INTEGRATIONS.md) ·
+[Conexión Garmin](DEVICE_GARMIN_CONNECT.md) ·
+[Apple: requisitos de revisión](https://developer.apple.com/app-store/review/guidelines/) ·
+[Google Play: eliminación de cuentas](https://support.google.com/googleplay/android-developer/answer/13327111?hl=es).
+
+Javier desea proteger su domicilio y número de DNI. El artículo 10 LSSI exige
+la identificación fiscal y un domicilio o dirección válida en las condiciones
+que señala. Apple admite apartado postal para la información pública del
+comerciante individual con documentación justificativa; Google Play monetizado
+publica la dirección del perfil legal de pagos. La validez de una dirección
+profesional y la identificación del titular deben resolverse antes de publicar
+los datos comerciales. [LSSI](https://www.boe.es/buscar/act.php?id=BOE-A-2002-13758#a10) ·
+[Apple](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements/) ·
+[Google Play](https://support.google.com/googleplay/android-developer/answer/13634081).
+
 ## 6. Secuencia de cierre
 
 - [ ] Javier confirma si prefiere que los importes Trainer sean precios
