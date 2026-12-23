@@ -1,5 +1,23 @@
 # Contrato comercial profesional · propuesta para el punto 14
 
+## Catálogo v4 · 23/12/2026
+
+Javier aprueba las tarifas de lanzamiento de los tres planes para preparar
+el ensayo. Se crean 95 precios mensuales de Completo en Stripe Sandbox, con
+moneda EUR, importe fijo y producto existente; se conservan los otros 289
+precios de contratación. La migración `20261223144357` activa los nuevos
+precios y retira de nuevas compras las 95 ofertas anteriores de Completo,
+conservándolas para suscripciones, pedidos y cambios ya confirmados. La
+fiscalidad y las ventas reales siguen pendientes.
+[Importes aprobados](TRAINER_PRICING_DRAFT.md#tarifas-aprobadas-para-el-catálogo-de-pruebas-v4--23122026).
+
+Verificación en Dev: 384 ofertas de contratación, 96 por modalidad con
+directorio opcional incluido como modalidad propia. Las 95 respuestas de
+Stripe acreditan producto, importe, moneda, mensualidad y modo de prueba.
+Catálogo Python (5 pruebas), contrato SQL de las 384 ofertas con ROLLBACK
+antes y después de migrar, 53 pruebas del servidor de comercio y migraciones
+sin desajustes. Las suscripciones previas conservan sus identificadores.
+
 **Estado vigente · 02/11/2026:** el portal y el servidor ya incorporan contratación
 y activación confirmada mediante Checkout/webhook **en pruebas**. El catálogo de
 ensayo descrito al final no fija precios de venta. Javier aprueba el catálogo

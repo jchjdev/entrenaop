@@ -1,5 +1,26 @@
 # Precios y cupos profesionales · ensayo v3 del 02/11/2026
 
+## Tarifas aprobadas para el catálogo de pruebas v4 · 23/12/2026
+
+Javier aprueba conservar los importes de Básico y Profesional de v3 y elevar
+el suplemento de Completo conforme a los siguientes importes mensuales:
+
+| Plazas | Básico | Profesional | Completo |
+| ---: | ---: | ---: | ---: |
+| 5 | 12,90 | 19,90 | 24,90 |
+| 10 | 17,90 | 25,90 | 35,90 |
+| 20 | 25,90 | 35,90 | 53,40 |
+| 50 | 40,90 | 53,90 | 93,90 |
+| 100 | 55,90 | 73,90 | 138,90 |
+
+El suplemento de Completo sobre Profesional cuesta un euro por cada una de
+las primeras diez plazas, 0,75 EUR por las siguientes cuarenta y 0,50 EUR
+por cada plaza hasta cien. Se conserva el selector unitario, el directorio
+opcional de Básico (4,90 EUR/mes) y los precios históricos de los contratos.
+El tratamiento fiscal y el estudio de más de cien plazas siguen pendientes.
+La aprobación autoriza configurar y comprobar el catálogo en Stripe Sandbox
+y Dev antes de abrir ventas reales. [Exportación v4](commercial/trainer_pricing_sandbox_v4.json).
+
 ## Revisión comercial · 21/12/2026
 
 Javier confirma mantener Básico, Profesional y Completo para el lanzamiento,

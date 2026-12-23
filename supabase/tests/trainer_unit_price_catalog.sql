@@ -10,7 +10,7 @@ begin
  foreach plan in array array['basic','professional','complete','basic_directory'] loop
   base:=case plan when 'basic' then 1290 when 'professional' then 1990 when 'complete' then 2490 else 1780 end;
   rates:=case plan when 'professional' then array[120,100,70,50,45,35]
-   when 'complete' then array[140,120,90,70,55,45] else array[100,80,60,40,35,25] end;
+   when 'complete' then array[220,175,145,125,95,85] else array[100,80,60,40,35,25] end;
   directory:=plan<>'basic';
   for n in 5..100 loop
    expected:=base+greatest(least(n,10)-5,0)*rates[1]+greatest(least(n,20)-10,0)*rates[2]
@@ -19,9 +19,11 @@ begin
    select * into strict f from commerce_private.offers where active and capacity=n
     and plan_key=case when plan='basic_directory' then 'basic' else plan end and directory_option=directory;
    if f.amount<>expected or f.currency<>'EUR' or f.interval<>'month'
-    or f.version<>(case when n=5 then 1 else 3 end) then raise exception 'Tarifa incoherente para %/%',plan,n;end if;
+    or f.version<>(case when n=5 then 1 when plan='complete' then 4 else 3 end) then raise exception 'Tarifa incoherente para %/%',plan,n;end if;
   end loop;
  end loop;
+ if (select count(*) from commerce_private.offers where plan_key='complete' and version=3 and capacity between 6 and 100 and not active)<>95 then
+  raise exception 'No se conservan los 95 precios anteriores de Completo';end if;
  -- Las ofertas antiguas siguen existiendo para acreditar compras y renovaciones.
  if not exists(select 1 from commerce_private.offers where id=old_offer and not active and amount=2990) then
   raise exception 'Se pierde o repricia la oferta histórica';end if;

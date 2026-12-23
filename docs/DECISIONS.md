@@ -1,5 +1,12 @@
 # Registro de decisiones vigentes
 
+**Tarifas Trainer v4 · 23/12/2026.** Javier aprueba Básico y Profesional de v3
+y la nueva cuota de Completo (24,90/35,90/53,40/93,90/138,90 EUR mensuales para
+5/10/20/50/100 plazas), con precio marginal entre cupos. Autoriza configurar
+Stripe de pruebas y ensayar el impago y la devolución. Conserva contratos
+históricos, precios unitarios y el extra de directorio. Fiscalidad y ventas
+reales pendientes. [Tarifas aprobadas](TRAINER_PRICING_DRAFT.md#tarifas-aprobadas-para-el-catálogo-de-pruebas-v4--23122026).
+
 **Grupo propio de tarifa especial Apple · 21/12/2026.** Javier confirma en
 TestFlight que la hoja de gestión del grupo general ofrece la anualidad militar
 a una cuenta no acreditada y aprueba separar el producto en Apple. La tarifa

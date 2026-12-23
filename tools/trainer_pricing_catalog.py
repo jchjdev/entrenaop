@@ -1,4 +1,4 @@
-"""Catálogo profesional de ensayo v3: céntimos enteros y ofertas inmutables.
+"""Catálogo profesional de ensayo v4: céntimos enteros y ofertas inmutables.
 
 El servidor publica estas ofertas; Flutter y la web no calculan ni conceden
 derechos. El mapeo Stripe debe proceder de lecturas verificadas del sandbox.
@@ -8,13 +8,14 @@ import json
 from pathlib import Path
 from uuid import NAMESPACE_URL, uuid5
 
-VERSION = '20261102_v3'
+VERSION = '20261223_v4'
+PREVIOUS_VERSION = '20261102_v3'
 BANDS = ((6, 10), (11, 20), (21, 35), (36, 50), (51, 75), (76, 100))
 BASE = {'basic': 1290, 'professional': 1990, 'complete': 2490, 'basic_directory': 1780}
 RATES = {
     'basic': (100, 80, 60, 40, 35, 25),
     'professional': (120, 100, 70, 50, 45, 35),
-    'complete': (140, 120, 90, 70, 55, 45),
+    'complete': (220, 175, 145, 125, 95, 85),
     'basic_directory': (100, 80, 60, 40, 35, 25),
 }
 TITLES = {'basic': 'Básico', 'professional': 'Profesional', 'complete': 'Completo', 'basic_directory': 'Básico con directorio'}
@@ -34,7 +35,10 @@ def amount(tier: str, capacity: int) -> int:
 
 
 def offer_id(tier: str, capacity: int) -> str:
-    return REUSED[tier][0] if capacity == 5 else str(uuid5(NAMESPACE_URL, f'entrenaop-dev:trainer:{VERSION}:{tier}:{capacity}'))
+    if capacity == 5:
+        return REUSED[tier][0]
+    version = VERSION if tier == 'complete' else PREVIOUS_VERSION
+    return str(uuid5(NAMESPACE_URL, f'entrenaop-dev:trainer:{version}:{tier}:{capacity}'))
 
 
 def catalogue() -> dict:
@@ -44,7 +48,7 @@ def catalogue() -> dict:
         'maximum_capacity': 100, 'capacity_step': 1,
         'tax_status': 'Pendiente de fijar el PVP fiscal antes de vender.',
         'billing': 'Cuota fija por cupo contratado, no por altas ni alumnos usados.',
-        'commercial_entitlements': 'Solo herramientas y cupo en este ensayo. Pro/directorio por plan y asistente pendientes.',
+        'commercial_entitlements': 'Herramientas y cupo; directorio y Pro según plan. Asistente pendiente.',
         'included_capacity': 5, 'base_cents': BASE,
         'marginal_bands': [
             {'from': first, 'to': last, 'cents_per_additional_seat': {tier: rates[i] for tier, rates in RATES.items()}}
@@ -58,11 +62,10 @@ def catalogue() -> dict:
 
 
 def migration(mapping: list[dict]) -> str:
-    expected = {(tier, n) for tier in BASE for n in range(5, 101)}
+    expected = {('complete', n) for n in range(6, 101)}
     indexed = {(r['tier'], r['capacity']): r for r in mapping}
     if len(mapping) != len(expected) or set(indexed) != expected:
-        raise ValueError('Mapeo incompleto o duplicado: se necesitan 384 ofertas.')
-    ids = []
+        raise ValueError('Mapeo incompleto o duplicado: se necesitan 95 precios nuevos de Completo.')
     rows = []
     prices = set()
     for tier, n in sorted(expected):
@@ -70,26 +73,17 @@ def migration(mapping: list[dict]) -> str:
         price = r['priceId']
         if not isinstance(price, str) or not price.startswith('price_') or not price.replace('_', '').isalnum() or price in prices:
             raise ValueError('Identidad Stripe ausente, inválida o duplicada.')
-        if r['amount'] != amount(tier, n) or (n == 5 and price != REUSED[tier][1]):
-            raise ValueError('Importe o precio reutilizado incoherente.')
+        if r['amount'] != amount(tier, n):
+            raise ValueError('Importe incoherente.')
         prices.add(price)
         oid = offer_id(tier, n)
-        ids.append(oid)
-        if n == 5:
-            continue  # No cambiar versiones ligadas a pedidos ya preparados.
-        plan = 'basic' if tier == 'basic_directory' else tier
-        directory = 'true' if tier != 'basic' else 'false'
-        rows.append(f" ('{oid}',3,'{TITLES[tier]} · {n} alumnos · ensayo','{price}',{r['amount']},'EUR','month',{n},true,'{plan}',{directory})")
-    allowed = ',\n '.join(f"'{oid}'" for oid in ids)
+        rows.append(f" ('{oid}',4,'{TITLES[tier]} · {n} alumnos · ensayo','{price}',{r['amount']},'EUR','month',{n},true,'complete',true)")
     return (
         'begin;\n-- Solo catálogo del ensayo Dev. No cambia contratos, coberturas pagadas ni regalos.\n'
-        '-- Se mantienen las cuatro ofertas de cinco y todas las filas históricas.\n'
+        '-- Conserva Básico, Profesional, Completo de cinco plazas y todas las filas históricas.\n'
+        "update commerce_private.offers set active=false where plan_key='complete' and capacity between 6 and 100 and active;\n"
         'insert into commerce_private.offers(id,version,title,price_id,amount,currency,interval,capacity,active,plan_key,directory_option) values\n'
-        + ',\n'.join(rows) + ';\n'
-        '-- Las ofertas anteriores dejan de ser elegibles para nuevas compras. Sus precios\n'
-        '-- Stripe siguen disponibles para conciliación de pedidos y renovaciones existentes.\n'
-        "update commerce_private.offers set active=false where plan_key<>'legacy' and id not in (\n "
-        + allowed + '\n);\ncommit;\n'
+        + ',\n'.join(rows) + ';\ncommit;\n'
     )
 
 

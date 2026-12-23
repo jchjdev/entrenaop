@@ -1,5 +1,11 @@
 # Roadmap de EntrenaOP
 
+**Trainer · tarifas v4 · 23/12/2026:** Javier aprueba Básico y Profesional de v3
+y la nueva cuota de Completo. Stripe Sandbox incorpora 95 precios nuevos; Dev
+activa sus ofertas versionadas respetando los contratos anteriores. Próximo
+recorrido comercial: impago, recuperación, devolución y caducidad; fiscalidad
+pendiente antes de vender. [Precio y contrato](TRAINER_COMMERCIAL_CONTRACT.md#catálogo-v4--23122026).
+
 **Incidencias de pagos · 21/12/2026:** publicada la 129 interna de iOS para
 comprobar compras Sandbox, con verificación de StoreKit previa a habilitar el
 SDK en la beta. Pasan 79 pruebas de las funciones de cobro, los contratos SQL

@@ -5,10 +5,10 @@ from trainer_pricing_catalog import BASE, BANDS, RATES, REUSED, amount, catalogu
 class TrainerPricingTests(unittest.TestCase):
     def test_accepted_anchors_and_new_breakpoints(self):
         expected = {
-            5: (1290, 1990, 2490), 7: (1490, 2230, 2770),
-            10: (1790, 2590, 3190), 20: (2590, 3590, 4390),
-            35: (3490, 4640, 5740), 50: (4090, 5390, 6790),
-            75: (4965, 6515, 8165), 100: (5590, 7390, 9290),
+            5: (1290, 1990, 2490), 7: (1490, 2230, 2930),
+            10: (1790, 2590, 3590), 20: (2590, 3590, 5340),
+            35: (3490, 4640, 7515), 50: (4090, 5390, 9390),
+            75: (4965, 6515, 11765), 100: (5590, 7390, 13890),
         }
         for n, prices in expected.items():
             self.assertEqual(tuple(amount(tier, n) for tier in ('basic', 'professional', 'complete')), prices)
@@ -42,13 +42,14 @@ class TrainerPricingTests(unittest.TestCase):
         self.assertEqual(cat['capacity_step'], 1)
 
     def test_seed_preserves_original_five_and_refuses_incomplete_or_incoherent_mapping(self):
-        rows = [{'tier': tier, 'capacity': n, 'priceId': REUSED[tier][1] if n == 5 else f'price_fixture_{tier}_{n}', 'amount': amount(tier, n)} for tier in BASE for n in range(5, 101)]
+        rows = [{'tier': 'complete', 'capacity': n, 'priceId': f'price_fixture_complete_{n}', 'amount': amount('complete', n)} for n in range(6, 101)]
         sql = migration(rows)
-        self.assertEqual(sql.count('alumnos · ensayo'), 380)
+        self.assertEqual(sql.count('alumnos · ensayo'), 95)
         self.assertNotIn('delete ', sql.lower())
         self.assertNotIn('update commerce_private.orders', sql.lower())
+        self.assertIn("where plan_key='complete' and capacity between 6 and 100 and active", sql)
         for oid, price in REUSED.values():
-            self.assertIn(oid, sql)
+            self.assertNotIn(oid, sql)
             self.assertNotIn(price, sql)
         with self.assertRaises(ValueError):
             migration(rows[:-1])
