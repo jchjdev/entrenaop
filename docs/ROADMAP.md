@@ -1,5 +1,12 @@
 # Roadmap de EntrenaOP
 
+**Web · preparación legal · 23/12/2026:** borradores de aviso legal,
+privacidad, condiciones de uso y suscripciones, enlazados desde la portada,
+Trainer y TGCF. Paquete informativo local comprobado. Pendientes completar
+identificación del titular, revisar textos y publicar. El cierre comercial
+de las aplicaciones conserva sus pendientes de fiscalidad, aceptación legal
+y Apple. [Entrega web](WEBSITE.md#preparación-legal-e-informativa--23122026).
+
 **Trainer · cierre de pruebas de Stripe · 23/12/2026:** se confirma la
 renovación rechazada de Completo de diez plazas (35,90 EUR), caducidad de Pro,
 recuperación del pago de la misma factura y suspensión/restauración de acceso

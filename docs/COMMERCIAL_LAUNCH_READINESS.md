@@ -39,9 +39,10 @@ Fuentes oficiales: [alta censal 036](https://sede.agenciatributaria.gob.es/Sede/
 
 Datos legales definitivos que se incorporarán en las superficies públicas:
 nombre o razón social, domicilio, NIF, vías de contacto e información de
-registro cuando corresponda. En la web informativa ya existe una política
-de privacidad, pero describe el sitio anterior al lanzamiento de la app.
-La app muestra información de privacidad y uso de la beta de noviembre.
+registro cuando corresponda. La web informativa incorpora los cuatro textos
+de preparación, con identidad y domicilio pendientes de completar localmente
+y revisión previa a la publicación. La app muestra información de privacidad
+y uso de la beta de noviembre. [Preparación de la web](WEBSITE.md#preparación-legal-e-informativa--23122026).
 
 ## 2. Cobro e impuestos según el producto
 
@@ -198,13 +199,13 @@ Fuentes de la revisión: [RDL 1/2007, texto consolidado](https://www.boe.es/busc
 
 | Entregable | Estado | Falta |
 | --- | --- | --- |
-| Aviso legal | Pendiente | Identidad, NIF, domicilio, contacto y publicación |
-| Condiciones generales de uso | Beta | Versión comercial, reglas de uso, soporte, responsabilidades y terminación |
-| Condiciones de Pro | Borrador | Reglas de tienda, renovación, campañas, desistimiento y devoluciones |
-| Condiciones de Trainer | Borrador | Prestaciones y cupos, precios e impuestos, cambios, facturación, cancelación, reclamaciones |
-| Privacidad web / app / Trainer | Información previa a lanzamiento | Identificar datos y finalidades reales, responsables y encargados, derechos, plazos, proveedores y transferencias. Revisar métricas que revelen salud, permisos Garmin/Apple Health, relación entrenador-alumno y acreditación especial; minimizar datos y comprobar la base jurídica de cada tratamiento |
+| Aviso legal | Borrador web | Nombre legal completo, NIF, domicilio, revisión y publicación |
+| Condiciones generales de uso | Borrador web; app en beta | Revisión y versión definitiva para las aplicaciones |
+| Condiciones de Pro | Borrador web | Revisión de reglas de tienda, tarifa especial, renovación, campañas, desistimiento y devoluciones |
+| Condiciones de Trainer | Borrador web | Prestaciones y cupos, precios e impuestos, cambios, facturación, cancelación, reclamaciones y revisión final |
+| Privacidad web / app / Trainer | Borrador web | Contrastar responsables y encargados, bases jurídicas, consentimientos específicos, plazos, proveedores y transferencias. Revisar métricas que revelen salud, permisos Garmin/Apple Health, relación entrenador-alumno y acreditación especial |
 | Privacidad profesional | Pendiente de contraste | Responsabilidades de EntrenaOP y preparadores por tratamiento, acuerdo de encargo cuando proceda, accesos y terminación de relación |
-| Cookies y almacenamiento | Verificación pendiente | Inventariar tecnologías reales por superficie y solicitar consentimiento cuando sea exigible |
+| Cookies y almacenamiento | Web estática revisada | Sin analítica, cookies ni almacenamiento persistente en los scripts de la web. Inventariar las tecnologías del destino de alojamiento y las aplicaciones, y solicitar consentimiento cuando proceda |
 | Aceptación y evidencia | Por completar | Versionado legal, presentación previa, aceptación de condiciones, consentimientos diferenciados cuando proceda, confirmación y ejercicio de derechos |
 
 [RGPD](https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX%3A32016R0679) ·

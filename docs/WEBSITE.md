@@ -1,5 +1,27 @@
 # Web pública de EntrenaOP
 
+## Preparación legal e informativa · 23/12/2026
+
+Javier pide preparar las condiciones legales y la web para subirla mientras
+espera la respuesta de Apple. La revisión de `website/next` incorpora aviso
+legal, privacidad, condiciones de uso y suscripciones accesibles desde las
+tres páginas informativas. Se anuncia la futura descarga pública y apertura
+de suscripciones. Para esta preparación se propone contactar por nuevas altas
+de Trainer; sigue disponible el acceso para cuentas existentes y el directorio.
+
+El paquete de revisión `build/entrenaop-web-borrador.zip` contiene 7 páginas
+y 42 archivos. Se comprobaron 146 referencias locales, los tres casos del
+motor TGCF, scripts y navegación de la portada a cada texto legal y a Trainer
+en Chrome. El origen permanece en `website/next/`; la revisión `596a317` se conserva en la copia
+[website-2026-12-23-lanzamiento-legal.bundle](audits/website-2026-12-23-lanzamiento-legal.bundle).
+
+Antes de publicar, completar los datos reales del titular y revisar los textos.
+`tools/build_website_launch.py` empaqueta la web incorporando los datos desde
+un JSON local ignorado por Git, conforme al procedimiento de `website/next/README.md`.
+El sitio publicado de Hostinger sigue pendiente. La aplicación y Trainer todavía
+requieren revisión de sus condiciones definitivas y del circuito de aceptación
+antes de la apertura comercial. [Preparación comercial](COMMERCIAL_LAUNCH_READINESS.md).
+
 ## Buscar preparador desde la portada
 
 La maqueta local de Deportistas añade «Buscar preparador» junto a «Calculadora

@@ -1,5 +1,12 @@
 # Registro de decisiones vigentes
 
+**Preparación de web y condiciones · 23/12/2026.** Javier solicita dejar
+preparada la web y sus textos legales mientras se resuelve Apple. La entrega
+informativa se prepara con la descarga y suscripciones pendientes de apertura.
+Los datos de identificación legal se completarán localmente antes de publicar.
+La documentación definitiva de contratación, fiscalidad y aceptación en las
+aplicaciones queda pendiente. [Web pública](WEBSITE.md#preparación-legal-e-informativa--23122026).
+
 **Titular y compatibilidad comercial · 23/12/2026.** Javier confirma que
 será el titular a título personal y comunica que ha consultado y obtenido
 autorización de compatibilidad. Prefiere aplazar las gestiones fiscales y de
