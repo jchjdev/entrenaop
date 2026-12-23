@@ -1202,6 +1202,13 @@ La evolución comercial prevista tiene dos vías complementarias:
 - **Profesional:** el preparador de oposiciones incorpora y gestiona clientes
   desde un espacio de trabajo propio.
 
+En Trainer, la contratación de los tres niveles, cambios de cupo y gestión de
+renovaciones, devoluciones y contracargos han superado los recorridos de prueba
+del 23/12/2026. El acceso incluido depende de la cobertura acreditada en servidor;
+los vínculos y el historial de los deportistas se conservan. Los cobros reales
+requieren concretar las condiciones comerciales y la fiscalidad.
+[Contrato comercial](TRAINER_COMMERCIAL_CONTRACT.md#renovación-y-contracargos-en-stripe-sandbox--23122026).
+
 **Público profesional confirmado · TRN-005 · 18/10/2026:** Javier confirma que
 quiere ayudar principalmente a preparadores de oposiciones. El espacio
 profesional mantiene la especialización de EntrenaOP y la aplicación actual para

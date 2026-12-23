@@ -1,5 +1,17 @@
 # Roadmap de EntrenaOP
 
+**Trainer · cierre de pruebas de Stripe · 23/12/2026:** se confirma la
+renovación rechazada de Completo de diez plazas (35,90 EUR), caducidad de Pro,
+recuperación del pago de la misma factura y suspensión/restauración de acceso
+por contracargo ganado. Un segundo Checkout acredita el contracargo perdido,
+con Pro suspendido e historial conservado. El contrato SQL comprueba asimismo
+los derechos de alumnos y regalos, las entregas duplicadas y los periodos
+posteriores. Contratación de los tres planes, catálogo v4, cambios de cupo,
+impagos, devoluciones y disputas quedan verificados en Sandbox y Dev.
+Siguiente bloque recomendado: resolver fiscalidad y condiciones comerciales
+antes de configurar y habilitar pagos reales; Apple sigue pendiente de su
+incidencia independiente. [Evidencia](TRAINER_COMMERCIAL_CONTRACT.md#renovación-y-contracargos-en-stripe-sandbox--23122026).
+
 **Trainer · tarifas v4 · 23/12/2026:** Javier aprueba Básico y Profesional de v3
 y la nueva cuota de Completo. Stripe Sandbox incorpora 95 precios nuevos; Dev
 activa sus ofertas versionadas respetando los contratos anteriores. Próximo

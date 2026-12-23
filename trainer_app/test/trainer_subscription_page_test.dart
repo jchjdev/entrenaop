@@ -9,6 +9,7 @@ class SubscriptionFixture implements TrainerSubscriptionRepository {
   bool enabled = true;
   bool confirmed = false;
   bool refunded = false;
+  bool disputed = false;
   bool pending = false;
   bool mfa = true;
   @override
@@ -33,6 +34,7 @@ class SubscriptionFixture implements TrainerSubscriptionRepository {
             'id': 'order',
             'state': confirmed ? 'active' : 'open',
             'payment_refunded': refunded,
+            'payment_disputed': disputed,
             'paid_until': '2026-11-28T12:00:00Z',
             'cancel_at_period_end': true,
           }
@@ -643,6 +645,23 @@ void main() {
       expect(find.text('Revisar cambio'), findsNothing);
     },
   );
+
+  testWidgets('el contracargo conserva el portal y suspende el acceso', (
+    tester,
+  ) async {
+    final repo = SubscriptionFixture()
+      ..confirmed = true
+      ..disputed = true;
+    await tester.pumpWidget(
+      MaterialApp(home: TrainerSubscriptionPage(repository: repo)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Pago en disputa'), findsOneWidget);
+    expect(find.text('Gestionar suscripción'), findsOneWidget);
+    expect(find.text('Entrar al panel'), findsNothing);
+    expect(find.text('Revisar cambio'), findsNothing);
+    expect(find.textContaining('Periodo pagado hasta'), findsNothing);
+  });
 
   testWidgets(
     'conserva diez plazas y el complemento al volver del autenticador',

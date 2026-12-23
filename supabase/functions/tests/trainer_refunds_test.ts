@@ -9,7 +9,7 @@ const config = {
   webhookSecret: "whsec_Fixture", portalId: "bpc_Fixture", enabled: true,
 };
 
-function fixture(refundStatus: string, mismatched = false) {
+function fixture(refundStatus: string, mismatched = false, dispute = false) {
   const actions: Record<string, unknown>[] = [];
   const fetcher: typeof fetch = async (input, init) => {
     const url = String(input);
@@ -17,6 +17,10 @@ function fixture(refundStatus: string, mismatched = false) {
       actions.push(JSON.parse(String(init?.body)));
       return Response.json({ done: false });
     }
+    if (url.endsWith("/disputes/du_Fixture")) return Response.json({
+      id: "du_Fixture", livemode: false, charge: "ch_Fixture", payment_intent: "pi_Fixture",
+      amount: 2490, currency: "eur", status: refundStatus,
+    });
     if (url.endsWith("/charges/ch_Fixture")) return Response.json({
       id: "ch_Fixture", livemode: false, customer: "cus_Fixture",
       payment_intent: "pi_Fixture", amount: 2490, currency: "eur",
@@ -37,8 +41,8 @@ function fixture(refundStatus: string, mismatched = false) {
     throw new Error("Lectura de Stripe inesperada");
   };
   const timestamp = Math.floor(Date.now() / 1000);
-  const body = JSON.stringify({ id: "evt_RefundFixture", type: "charge.refunded",
-    api_version: "2026-09-30.endive", livemode: false, data: { object: { id: "ch_Fixture" } } });
+  const body = JSON.stringify({ id: "evt_RefundFixture", type: dispute ? "charge.dispute.updated" : "charge.refunded",
+    api_version: "2026-09-30.endive", livemode: false, data: { object: { id: dispute ? "du_Fixture" : "ch_Fixture" } } });
   const signature = createHmac("sha256", config.webhookSecret).update(`${timestamp}.${body}`).digest("hex");
   const request = new Request(config.url + "/functions/v1/trainer-commerce/webhook", {
     method: "POST", headers: { "Stripe-Signature": `t=${timestamp},v1=${signature}` }, body,
@@ -59,6 +63,25 @@ test("solo las devoluciones completadas se contabilizan sobre el cargo y factura
 
 test("una factura de otro comprador no se registra ni se confirma", async () => {
   const { actions, response } = fixture("succeeded", true);
+  assert.equal((await response).status, 503);
+  assert.deepEqual(actions.map(action => action.p_action), ["event"]);
+});
+
+test("los contracargos se concilian con el estado canónico y el pago original", async () => {
+  for (const status of ["needs_response", "won", "lost", "warning_closed"]) {
+    const { actions, response } = fixture(status, false, true);
+    assert.equal((await response).status, 200);
+    assert.deepEqual(actions.map(action => action.p_action), ["event", "dispute", "event_done"]);
+    const data = actions[1].p_data as Record<string, unknown>;
+    assert.equal(data.status, status);
+    assert.equal(data.dispute_id, "du_Fixture");
+    assert.equal(data.invoice_id, "in_Fixture");
+    assert.equal(data.disputed_amount, 2490);
+  }
+});
+
+test("un contracargo sobre una factura ajena no se registra", async () => {
+  const { actions, response } = fixture("lost", true, true);
   assert.equal((await response).status, 503);
   assert.deepEqual(actions.map(action => action.p_action), ["event"]);
 });

@@ -8,6 +8,7 @@ import {
   row,
 } from "../_shared/trainer_commerce/platform_checkout.ts";
 import { reconcileRefund } from "../_shared/trainer_commerce/refunds.ts";
+import { reconcileDispute } from "../_shared/trainer_commerce/disputes.ts";
 type Json = Record<string, unknown>;
 type Config = {
   url: string;
@@ -137,6 +138,11 @@ export function createCommerceHandler(
           "refund.created",
           "refund.updated",
           "refund.failed",
+          "charge.dispute.created",
+          "charge.dispute.updated",
+          "charge.dispute.closed",
+          "charge.dispute.funds_withdrawn",
+          "charge.dispute.funds_reinstated",
           "customer.subscription.created",
           "customer.subscription.updated",
           "customer.subscription.deleted",
@@ -169,6 +175,11 @@ export function createCommerceHandler(
         };
         if (signal.type === "charge.refunded" || signal.type.startsWith("refund.")) {
           await reconcileRefund(stripe, server, context, signal.type, signal.objectId);
+          await server("event_done", { event_id: signal.eventId });
+          return respond({ received: true });
+        }
+        if (signal.type.startsWith("charge.dispute.")) {
+          await reconcileDispute(stripe, server, context, signal.objectId);
           await server("event_done", { event_id: signal.eventId });
           return respond({ received: true });
         }

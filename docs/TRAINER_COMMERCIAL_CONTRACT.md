@@ -1,5 +1,53 @@
 # Contrato comercial profesional · propuesta para el punto 14
 
+## Renovación y contracargos en Stripe Sandbox · 23/12/2026
+
+El reloj de prueba `clock_1UpvnYPhGz4xntMQqodtekO5` se inicia el 23/11/2026
+a las 19:00 UTC. Se contrata Completo de diez plazas por 35,90 EUR/mes
+mediante Checkout y una cuenta ficticia con MFA. El pedido `5a0776c9` recibe
+un recibo con vencimiento 23/12 a las 19:00 UTC. Se sustituye el método de
+pago por la tarjeta de rechazo tras vinculación y se avanza el reloj al
+23/12 a las 20:05 UTC. Stripe crea la factura ordinaria `in_1UpvrEPhGz4xntMQStW4U3eg`,
+por 35,90 EUR y sin abono; Dev queda `past_due`, con un recibo, el horizonte
+original vencido y sin Pro. El reintento de esa misma factura con tarjeta de
+prueba de contracargo por servicio no recibido acredita dos recibos en total
+y el nuevo horizonte del 23/01/2027 a las 19:00 UTC.
+
+Se incorporan los cinco avisos firmados `charge.dispute.*` al destino de Dev.
+El adaptador reutiliza la lectura canónica de cargo, InvoicePayment y factura
+también utilizada por devoluciones. El servidor guarda el estado y la última
+observación del contracargo en tablas privadas. Una disputa íntegra sobre una
+factura ordinaria vigente suspende temporalmente su periodo; si la pierde
+EntrenaOP, se mantiene la suspensión. Si la gana, se recupera exclusivamente
+el horizonte originalmente pagado que aún esté vigente, respetando devoluciones
+y periodos posteriores. Avisos de riesgo, ajustes parciales e históricos y
+prorrateos quedan registrados para revisión sin suspender otra cobertura.
+Se conserva el historial de pago, los vínculos de alumnos y fuentes de Pro
+independientes. El estado de la cuenta distingue «Pago en disputa» y mantiene
+el portal. Todo ello se aplica en el servidor, fuera de Flutter.
+
+Resultados reales de Sandbox y Dev:
+
+- `5a0776c9`: contracargo de 35,90 EUR sobre la factura de renovación;
+  `needs_response`, dos recibos, acceso suspendido y horizonte retenido.
+  Tras `winning_evidence`, Stripe y Dev registran `won`; se recupera Pro
+  hasta el 23/01 a las 19:00 UTC, sin recibos duplicados ni horizonte retenido.
+  Cinco avisos del contracargo completados en Dev.
+- `1e10a98a`: nuevo Checkout de Completo de diez plazas; Stripe genera otro
+  contracargo íntegro de 35,90 EUR. Tras `losing_evidence`, Dev registra
+  `lost`, un recibo, suspensión de Pro y horizonte original conservado.
+  Cuatro avisos del contracargo completados.
+- Se cancela la renovación futura de ambas suscripciones ficticias al término
+  del periodo. No se modifican cuentas reales ni se habilitan cobros reales.
+
+Migración `20261223201041` aplicada en Dev, historial alineado; contrato SQL
+de contracargos (incluye regalos, alumnos, cambios de estado, reintentos,
+eventos antiguos, devolución y periodo posterior) y de devolución con ROLLBACK
+correctos. Función comercial publicada en Dev, 58 pruebas Node y análisis
+Trainer limpio con 475 pruebas Flutter correctas. La regla de contracargo es
+un criterio del ensayo; las condiciones de venta, fiscalidad y respuesta
+operativa a reclamaciones reales deberán acordarse antes de abrir ventas.
+
 ## Catálogo v4 · 23/12/2026
 
 Javier aprueba las tarifas de lanzamiento de los tres planes para preparar

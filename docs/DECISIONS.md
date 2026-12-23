@@ -1,5 +1,16 @@
 # Registro de decisiones vigentes
 
+**Ensayo de renovación y contracargos Trainer · 23/12/2026.** Javier autoriza
+terminar los ensayos de renovación y disputas en Stripe Sandbox. Para ese
+entorno se aplica suspensión reversible de la cobertura vigente ante una
+disputa íntegra de la factura ordinaria; si se gana, se restaura solo la
+vigencia pagada que corresponda, y si se pierde se conserva la suspensión.
+Avisos preliminares, importes parciales, prorrateos y periodos históricos se
+registran para revisión. Se conservan recibos, vínculos y fuentes independientes.
+Renovación fallida y recuperación, y ambos desenlaces de contracargo acreditados
+con avisos reales de Sandbox. Fiscalidad y condiciones de venta siguen pendientes.
+[Contrato y evidencias](TRAINER_COMMERCIAL_CONTRACT.md#renovación-y-contracargos-en-stripe-sandbox--23122026).
+
 **Tarifas Trainer v4 · 23/12/2026.** Javier aprueba Básico y Profesional de v3
 y la nueva cuota de Completo (24,90/35,90/53,40/93,90/138,90 EUR mensuales para
 5/10/20/50/100 plazas), con precio marginal entre cupos. Autoriza configurar

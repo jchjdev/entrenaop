@@ -215,6 +215,16 @@ restaura la fuente alternativa cuando vence la mayor; el vencimiento se deniega
 en servidor aunque Cron se retrase. No se duplica Auth ni se concede Pro.
 [Contrato y límites](TRAINER_COMMERCIAL_CONTRACT.md#contratacion-propia-en-dev--28102026).
 
+**Ajustes comerciales · 23/12/2026:** el adaptador de Stripe comparte la
+resolución de cargo, InvoicePayment y factura canónicos para devoluciones y
+contracargos. PostgreSQL conserva ambos hechos por separado de los recibos;
+la retención de un periodo en disputa es reversible y se concilia con los
+periodos posteriores y las devoluciones. El contrato de acceso profesional
+existente sigue consumido por Trainer y la app del deportista. El estado de
+suscripción permite mostrar la suspensión y acceder al portal. Las fuentes
+independientes y las relaciones conservan sus propios derechos e historial.
+[Contrato](TRAINER_COMMERCIAL_CONTRACT.md#renovación-y-contracargos-en-stripe-sandbox--23122026).
+
 **INT-023 · 28/10/2026 · primer adaptador Apple Watch:** dominio y puertos en
 `features/apple_watch`, composición en router y WorkoutKit aislado en el plugin
 iOS existente. El servidor reutiliza la receta autorizada y el compilador deportivo;
