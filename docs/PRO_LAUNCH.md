@@ -170,6 +170,15 @@ después de la eliminación, con dos solicitudes aceptadas de limpieza Sandbox.
 El siguiente paso es contrastar el catálogo en App Store Connect y trasladar
 la discrepancia a soporte Apple, conservando las compras reales desactivadas.
 
+**Incidencia Apple Developer · 23/12/2026:** Javier autoriza elevar el defecto
+de catálogo. En Soporte de Apple Developer → Distribución → Compras dentro de
+la app y suscripciones se envía por correo electrónico la descripción con
+el identificador retirado, los grupos, la respuesta HTTP 404, los dos reinicios
+Sandbox y la secuencia de cambio, renovación y cancelación registrada.
+Apple confirma la recepción y asigna el caso **103052093545**. Pendiente
+respuesta por correo electrónico. Se conserva el aislamiento actual hasta que
+se pueda explicar y verificar el comportamiento de StoreKit.
+
 ## Pro incluido en Trainer · 21/12/2026
 
 En Dev, la suscripción profesional pagada puede incluir Pro personal del
