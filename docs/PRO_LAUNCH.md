@@ -159,6 +159,17 @@ Se repite la limpieza del mismo tester Sandbox, con respuesta HTTP 201
 cuenta EntrenaOP nueva `free131`, todavía sin compras. Si se reproduce en esa
 combinación, procede informar del defecto de catálogo Sandbox a soporte de Apple.
 
+**Comprobación del 23/12/2026:** se confirma el ciclo de mensualidad Sandbox de
+`free131` (`INITIAL_PURCHASE` el 22/12 a las 22:51:55 UTC, cancelación y caducidad
+a las 23:52:10 UTC). También se registra una transferencia en el instante
+inicial, por lo que la trazabilidad de la cuenta previa no se puede descartar.
+Javier sigue viendo la modalidad antigua el 23/12. Apple confirma ese día HTTP
+404 para `6849808387`, únicamente mensual y anual en el grupo general y el
+producto nuevo en el grupo especial. La incidencia persiste más de un día
+después de la eliminación, con dos solicitudes aceptadas de limpieza Sandbox.
+El siguiente paso es contrastar el catálogo en App Store Connect y trasladar
+la discrepancia a soporte Apple, conservando las compras reales desactivadas.
+
 ## Pro incluido en Trainer · 21/12/2026
 
 En Dev, la suscripción profesional pagada puede incluir Pro personal del

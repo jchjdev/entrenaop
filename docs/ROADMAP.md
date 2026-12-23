@@ -28,7 +28,9 @@ cambio, Sandbox acepta una renovación al producto ya eliminado por 34,95 EUR
 y registra su cancelación inmediatamente; la nueva prueba debe partir de un
 historial Sandbox limpio. Apple acepta la limpieza del tester `jchj.dev` con
 HTTP 201 y se verifica `free131` sin compras ni acreditación. Pendiente cerrar
-y reabrir sesión Sandbox en iPhone y repetir el recorrido.
+y reabrir sesión Sandbox en iPhone y repetir el recorrido. El 23/12 persiste
+la visualización del producto antiguo pese al HTTP 404 y la prueba mensual
+de `free131`. Pendiente contraste con soporte de Apple.
 
 **Prestaciones por plan de Trainer · 21/12/2026:** se confirma mantener los tres
 niveles. Dev resuelve Pro personal en Profesional/Completo y Pro de alumnos en
