@@ -8,6 +8,9 @@ con Pro suspendido e historial conservado. El contrato SQL comprueba asimismo
 los derechos de alumnos y regalos, las entregas duplicadas y los periodos
 posteriores. Contratación de los tres planes, catálogo v4, cambios de cupo,
 impagos, devoluciones y disputas quedan verificados en Sandbox y Dev.
+Revisión Trainer `01eb1a24` publicada y comprobada por HTTPS; servidor, cinco
+contratos SQL de commerce y 475 pruebas Flutter verificados. Los avisos de
+impago, pago recuperado y ambos contracargos quedan completados.
 Siguiente bloque recomendado: resolver fiscalidad y condiciones comerciales
 antes de configurar y habilitar pagos reales; Apple sigue pendiente de su
 incidencia independiente. [Evidencia](TRAINER_COMMERCIAL_CONTRACT.md#renovación-y-contracargos-en-stripe-sandbox--23122026).

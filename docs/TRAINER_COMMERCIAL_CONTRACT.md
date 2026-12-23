@@ -48,6 +48,19 @@ Trainer limpio con 475 pruebas Flutter correctas. La regla de contracargo es
 un criterio del ensayo; las condiciones de venta, fiscalidad y respuesta
 operativa a reclamaciones reales deberán acordarse antes de abrir ventas.
 
+La entrega `invoice.payment_failed` se completa y `invoice.paid` recibe un
+503 inicial durante la conciliación concurrente. Se reenvía desde Workbench
+el mismo evento `evt_1Upw0wPhGz4xntMQe94BQUuf` y Dev lo confirma el 23/12
+a las 20:27:19 UTC. El pedido mantiene dos recibos, diez plazas y Pro hasta
+el vencimiento pagado. Los nueve eventos de disputa están completados y ambas
+bajas de renovación se concilian. Los contratos adicionales de contratación,
+cambios de plan y acceso Pro pasan con ROLLBACK; comprobación TypeScript
+estricta e [integración comercial CI](https://github.com/jchjdev/entrenaop/actions/runs/51430422243)
+correctas. Revisión `01eb1a24` publicada en Trainer Dev, con la versión
+`0.21.2+51`. El [despliegue](https://github.com/jchjdev/entrenaop/actions/runs/51430421512)
+supera los reintentos de FTPS; se comprueba por HTTPS el manifiesto, el SHA-256
+del JavaScript, las cabeceras y la entrada del panel. Proyecto Dev verificado.
+
 ## Catálogo v4 · 23/12/2026
 
 Javier aprueba las tarifas de lanzamiento de los tres planes para preparar
