@@ -13,7 +13,11 @@ fiscalidad y las ventas reales siguen pendientes.
 
 Verificación en Dev: 384 ofertas de contratación, 96 por modalidad con
 directorio opcional incluido como modalidad propia. Las 95 respuestas de
-Stripe acreditan producto, importe, moneda, mensualidad y modo de prueba.
+Stripe y la relectura independiente de su catálogo acreditan producto, importe,
+moneda, mensualidad y modo de prueba, sin diferencias.
+Una relectura completa de los 496 precios activos de Stripe confirma los 384
+identificadores de contratación de Dev, con importe, divisa, periodicidad y
+entorno coincidentes.
 Catálogo Python (5 pruebas), contrato SQL de las 384 ofertas con ROLLBACK
 antes y después de migrar, 53 pruebas del servidor de comercio y migraciones
 sin desajustes. Las suscripciones previas conservan sus identificadores.
@@ -47,8 +51,11 @@ del objeto hijo manteniendo la comprobación de entorno en sus recursos padres.
 Dev registra los 6 EUR acumulados y ambos Pro siguen vigentes. Al devolver los
 18,90 EUR restantes, Dev registra los 24,90 EUR y ambos pierden Pro incluido;
 queda el recibo original y el vínculo activo. Las seis entregas de los dos
-últimos grupos de avisos se completan; las tres primeras siguen en reintento,
-con su resultado financiero ya conciliado por los avisos posteriores.
+últimos grupos de avisos se completan. Los tres primeros avisos se contrastan
+individualmente con Stripe y se reconcilian otra vez a través del servicio
+con la devolución acumulada real de 24,90 EUR. Dev registra nueve avisos
+completados, un único ajuste y el acceso retirado. El proveedor aún puede
+reintentar el HTTP inicial; su nueva entrega será idempotente.
 
 La migración `20261223150813` mantiene los ajustes en el esquema privado y la
 proyección `20261223152622` permite que Trainer indique «Pago devuelto» y
@@ -74,6 +81,14 @@ Pasan también los contratos de devolución, Checkout, cambios y Pro por plan.
 El análisis de Trainer queda limpio, con 474 pruebas Flutter correctas
 (26 de suscripción), 56 pruebas del servidor, comprobación estricta TypeScript
 y 5 pruebas del generador de precios.
+
+Publicación: `trainer-commerce` v13 activa en Dev, 355 migraciones sin
+desajustes. [Integración comercial](https://github.com/jchjdev/entrenaop/actions/runs/51370171970)
+correcta. Trainer `0.21.2+51`, revisión `3594b2ae`, queda publicado y comprobado
+por HTTPS con manifiesto de Dev, SHA-256 del JavaScript, entrada y cabeceras.
+El [despliegue](https://github.com/jchjdev/entrenaop/actions/runs/51370171899)
+necesitó reintentar únicamente el job de publicación por un timeout de FTPS;
+el paquete validado se conservó.
 
 **Estado vigente · 02/11/2026:** el portal y el servidor ya incorporan contratación
 y activación confirmada mediante Checkout/webhook **en pruebas**. El catálogo de

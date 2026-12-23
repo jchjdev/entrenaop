@@ -7,8 +7,10 @@ recorrido comercial: se acredita el rechazo inicial y la recuperación de
 Completo de diez plazas por 35,90 EUR, la devolución parcial y completa de
 Completo de cinco, y la retirada del Pro incluido conservando histórico y vínculo.
 Impago de renovación y caducidad superan el contrato SQL transaccional; quedan
-la entrega real de renovación/caducidad, los reintentos iniciales de devoluciones,
-disputas y la fiscalidad. [Precio y contrato](TRAINER_COMMERCIAL_CONTRACT.md#impago-recuperación-y-devolución-de-pruebas--23122026).
+la entrega real de renovación/caducidad, disputas y fiscalidad. Los nueve
+avisos de la devolución quedan conciliados en Dev; tres entregas iniciales
+pueden reintentarse en Stripe. Trainer Dev `3594b2ae` publicado y verificado
+por HTTPS. [Precio y contrato](TRAINER_COMMERCIAL_CONTRACT.md#impago-recuperación-y-devolución-de-pruebas--23122026).
 
 **Incidencias de pagos · 21/12/2026:** publicada la 129 interna de iOS para
 comprobar compras Sandbox, con verificación de StoreKit previa a habilitar el
