@@ -344,6 +344,16 @@ test("la confirmación de pago aplica la cobertura sin extender el periodo origi
   );
 });
 
+test("un cambio cobrado no confirma acceso a un periodo cuya factura se devolvió", async () => {
+  const h = harness({ ...change(), effective_paid_until: new Date((now - 1) * 1000).toISOString() },
+    (path) => path.startsWith("subscriptions/") ? subscription() : invoice(),
+  );
+  const result = await h.manager.confirm(subscription("price_Old"), "change-a", () => null);
+  assert.equal(result.confirmed, false);
+  assert.equal(result.state, "open");
+  assert.equal(h.writes.some((w) => w.action === "change_apply"), true);
+});
+
 test("reducción programa dos fases sin cobrar ahora ni activar el cupo futuro", async () => {
   const c = change("quoted", "renewal");
   c.amount = 0;

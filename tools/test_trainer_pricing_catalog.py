@@ -48,6 +48,7 @@ class TrainerPricingTests(unittest.TestCase):
         self.assertNotIn('delete ', sql.lower())
         self.assertNotIn('update commerce_private.orders', sql.lower())
         self.assertIn("where plan_key='complete' and capacity between 6 and 100 and active", sql)
+        self.assertEqual(sql.count("true,'complete',true,true)"),95)
         for oid, price in REUSED.values():
             self.assertNotIn(oid, sql)
             self.assertNotIn(price, sql)

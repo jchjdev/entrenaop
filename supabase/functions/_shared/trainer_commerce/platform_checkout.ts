@@ -367,7 +367,7 @@ export class PlatformCheckout {
       if (action === "cancel_change")
         return await changes.cancel(subscription, String(changeId), paidPeriod);
       const changeResult = await changes.reconcile(subscription, paidPeriod);
-      if (changeResult.applied) return { state: "active", confirmed: true };
+      if (changeResult.applied) return { state: changeResult.covered ? "active" : "open", confirmed: changeResult.covered };
       if (changeResult.pending)
         return await changes.refreshResult(subscription, paidPeriod);
       let paid: PaidPeriod = null;
@@ -407,7 +407,7 @@ export class PlatformCheckout {
       if (state === "active" && !hasCurrentPayment) state = "open";
       // Sin primer recibo válido no se habilita acceso. Después se conserva
       // exclusivamente el periodo ya acreditado, incluso con un impago nuevo.
-      await this.rpc("apply", {
+      const applied = row(await this.rpc("apply", {
         ...token,
         subscription_id: subscription.id,
         state,
@@ -418,8 +418,13 @@ export class PlatformCheckout {
         ),
         invoice_id: paid?.invoiceId ?? null,
         paid_until: paid?.end ?? null,
-      });
-      return { state, confirmed: hasCurrentPayment };
+      }));
+      const effectivePaidUntil = "effective_paid_until" in applied
+        ? applied.effective_paid_until : paidUntil;
+      const confirmed = typeof effectivePaidUntil === "string" &&
+        Date.parse(effectivePaidUntil) > this.now() * 1000;
+      if (state === "active" && !confirmed) state = "open";
+      return { state, confirmed };
     } finally {
       try {
         await this.rpc("release", token);

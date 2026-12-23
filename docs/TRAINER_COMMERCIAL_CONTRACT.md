@@ -18,6 +18,63 @@ Catálogo Python (5 pruebas), contrato SQL de las 384 ofertas con ROLLBACK
 antes y después de migrar, 53 pruebas del servidor de comercio y migraciones
 sin desajustes. Las suscripciones previas conservan sus identificadores.
 
+## Impago, recuperación y devolución de pruebas · 23/12/2026
+
+Se crea una cuenta ficticia con MFA y se contrata desde el flujo real de
+Checkout de Dev la nueva oferta Completo de diez plazas por 35,90 EUR/mes.
+Stripe rechaza la tarjeta de saldo insuficiente; el pedido `69fb5470` sigue
+abierto, sin recibos, cobertura ni Pro. El reintento con tarjeta válida en el
+mismo Checkout crea un único recibo, activa exactamente diez plazas y Pro del
+preparador. Se comprueba también el precio de Completo de cincuenta plazas
+(93,90 EUR) en la página publicada de Trainer.
+
+Se incorpora la conciliación firmada de `charge.refunded` y `refund.*`. El
+servidor recupera el cargo, el vínculo InvoicePayment, la factura y todas las
+devoluciones, validando comprador, suscripción, moneda, importe y entorno.
+Solo suma devoluciones completadas. Una devolución parcial o del prorrateo
+se conserva como hecho financiero, sin retirar automáticamente el periodo.
+Una devolución íntegra de la factura ordinaria del periodo vigente retira su
+cobertura, conserva el recibo y los vínculos históricos, y no puede recuperar
+Pro al volver a conciliar esa factura. Un periodo posterior pagado y fuentes
+independientes conservan sus derechos. La devolución tampoco cancela por sí
+sola la renovación del proveedor; el portal sigue disponible. Criterio del
+ensayo, pendiente de concretar condiciones de reembolso y disputas para venta.
+
+Stripe Sandbox devuelve 5 EUR y después 1 EUR sobre la mensualidad ficticia de
+Completo de 24,90 EUR del pedido `9c3ab42f`. La lectura real de Refund
+carece de `livemode`, a diferencia de Charge e Invoice; se ajusta la validación
+del objeto hijo manteniendo la comprobación de entorno en sus recursos padres.
+Dev registra los 6 EUR acumulados y ambos Pro siguen vigentes. Al devolver los
+18,90 EUR restantes, Dev registra los 24,90 EUR y ambos pierden Pro incluido;
+queda el recibo original y el vínculo activo. Las seis entregas de los dos
+últimos grupos de avisos se completan; las tres primeras siguen en reintento,
+con su resultado financiero ya conciliado por los avisos posteriores.
+
+La migración `20261223150813` mantiene los ajustes en el esquema privado y la
+proyección `20261223152622` permite que Trainer indique «Pago devuelto» y
+conserve la gestión de suscripción sin ofrecer otro cargo simultáneo. Se añade
+el aviso de fracaso asíncrono al destino Dev y se actualiza el texto de Checkout.
+
+En la cuenta nueva de diez plazas queda guardada una tarjeta de rechazo de
+renovación. Stripe mantiene la cobertura inicial; cambiar el anclaje en modo
+flexible no produjo otra factura de inmediato. El próximo vencimiento de
+Stripe es el 23/01/2027. El acceso al panel de simulaciones requiere iniciar
+sesión y la operación de avance del reloj no está disponible en el conector
+actual. El rechazo de renovación, caducidad y recuperación se ejercitan en
+SQL transaccional con ROLLBACK; falta acreditar el aviso real de renovación
+en el proveedor. En el pedido ficticio `1936c43e` se confirma una cancelación
+programada para el 21/01/2027 a las 13:19:21 UTC, con entrenador y alumno
+todavía Pro durante su periodo pagado. No se modifica la cuenta del usuario.
+
+La prueba completa de elegibilidad detecta que las 95 ofertas v4 habían
+heredado el valor por defecto de `directory_enabled`. La migración
+`20261223153150` y el generador lo corrigen explícitamente. Se repiten con
+ROLLBACK las comprobaciones del catálogo y directorio, ambas correctas.
+Pasan también los contratos de devolución, Checkout, cambios y Pro por plan.
+El análisis de Trainer queda limpio, con 474 pruebas Flutter correctas
+(26 de suscripción), 56 pruebas del servidor, comprobación estricta TypeScript
+y 5 pruebas del generador de precios.
+
 **Estado vigente · 02/11/2026:** el portal y el servidor ya incorporan contratación
 y activación confirmada mediante Checkout/webhook **en pruebas**. El catálogo de
 ensayo descrito al final no fija precios de venta. Javier aprueba el catálogo

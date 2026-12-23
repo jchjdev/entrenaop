@@ -8,6 +8,7 @@ class SubscriptionFixture implements TrainerSubscriptionRepository {
   final actions = <String>[];
   bool enabled = true;
   bool confirmed = false;
+  bool refunded = false;
   bool pending = false;
   bool mfa = true;
   @override
@@ -31,6 +32,7 @@ class SubscriptionFixture implements TrainerSubscriptionRepository {
         ? {
             'id': 'order',
             'state': confirmed ? 'active' : 'open',
+            'payment_refunded': refunded,
             'paid_until': '2026-11-28T12:00:00Z',
             'cancel_at_period_end': true,
           }
@@ -617,6 +619,28 @@ void main() {
       expect(find.text('Entrar al panel'), findsNothing);
       expect(find.byKey(const ValueKey('trainer-capacity')), findsNothing);
       expect(repo.actions, isEmpty);
+    },
+  );
+
+  testWidgets(
+    'la devolución total conserva la gestión y muestra el fin del acceso',
+    (tester) async {
+      final repo = SubscriptionFixture()
+        ..confirmed = true
+        ..refunded = true;
+      await tester.pumpWidget(
+        MaterialApp(home: TrainerSubscriptionPage(repository: repo)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Pago devuelto'), findsOneWidget);
+      expect(
+        find.text('El acceso incluido de este periodo ha finalizado.'),
+        findsOneWidget,
+      );
+      expect(find.text('Gestionar suscripción'), findsOneWidget);
+      expect(find.text('Suscripción activa'), findsNothing);
+      expect(find.text('Entrar al panel'), findsNothing);
+      expect(find.text('Revisar cambio'), findsNothing);
     },
   );
 

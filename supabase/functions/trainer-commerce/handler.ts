@@ -7,6 +7,7 @@ import {
   PlatformCheckout,
   row,
 } from "../_shared/trainer_commerce/platform_checkout.ts";
+import { reconcileRefund } from "../_shared/trainer_commerce/refunds.ts";
 type Json = Record<string, unknown>;
 type Config = {
   url: string;
@@ -128,9 +129,14 @@ export function createCommerceHandler(
         const supported = [
           "checkout.session.completed",
           "checkout.session.async_payment_succeeded",
+          "checkout.session.async_payment_failed",
           "checkout.session.expired",
           "invoice.paid",
           "invoice.payment_failed",
+          "charge.refunded",
+          "refund.created",
+          "refund.updated",
+          "refund.failed",
           "customer.subscription.created",
           "customer.subscription.updated",
           "customer.subscription.deleted",
@@ -161,6 +167,11 @@ export function createCommerceHandler(
           buyerId: "internal-reconciliation",
           contractId: "internal-reconciliation",
         };
+        if (signal.type === "charge.refunded" || signal.type.startsWith("refund.")) {
+          await reconcileRefund(stripe, server, context, signal.type, signal.objectId);
+          await server("event_done", { event_id: signal.eventId });
+          return respond({ received: true });
+        }
         if (signal.type.startsWith("subscription_schedule.")) {
           requireThat(
             /^sub_sched_[A-Za-z0-9]+$/.test(signal.objectId),
@@ -344,6 +355,11 @@ export function createCommerceHandler(
       );
     } catch (error) {
       const code = error instanceof Error ? error.message : "commerce_failed";
+      if (new URL(req.url).pathname.endsWith("/webhook")) {
+        // El código de dominio es suficiente para diagnosticar un reintento.
+        // No escribir cuerpos, identificadores de clientes o errores de Stripe.
+        console.warn("trainer_commerce_webhook", /^[a-z_]+$/.test(code) ? code : "commerce_failed");
+      }
       const expected = [
         "authentication_required",
         "mfa_required",

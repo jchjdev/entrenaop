@@ -77,12 +77,12 @@ def migration(mapping: list[dict]) -> str:
             raise ValueError('Importe incoherente.')
         prices.add(price)
         oid = offer_id(tier, n)
-        rows.append(f" ('{oid}',4,'{TITLES[tier]} · {n} alumnos · ensayo','{price}',{r['amount']},'EUR','month',{n},true,'complete',true)")
+        rows.append(f" ('{oid}',4,'{TITLES[tier]} · {n} alumnos · ensayo','{price}',{r['amount']},'EUR','month',{n},true,'complete',true,true)")
     return (
         'begin;\n-- Solo catálogo del ensayo Dev. No cambia contratos, coberturas pagadas ni regalos.\n'
         '-- Conserva Básico, Profesional, Completo de cinco plazas y todas las filas históricas.\n'
         "update commerce_private.offers set active=false where plan_key='complete' and capacity between 6 and 100 and active;\n"
-        'insert into commerce_private.offers(id,version,title,price_id,amount,currency,interval,capacity,active,plan_key,directory_option) values\n'
+        'insert into commerce_private.offers(id,version,title,price_id,amount,currency,interval,capacity,active,plan_key,directory_option,directory_enabled) values\n'
         + ',\n'.join(rows) + ';\ncommit;\n'
     )
 

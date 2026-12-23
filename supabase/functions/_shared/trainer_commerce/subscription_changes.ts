@@ -202,6 +202,12 @@ export class SubscriptionChanges {
       ...data,
     });
   }
+  private coverageConfirmed(result: unknown, fallback: unknown): boolean {
+    const applied = object(result);
+    const until = "effective_paid_until" in applied
+      ? applied.effective_paid_until : fallback;
+    return typeof until === "string" && Date.parse(until) > this.now() * 1000;
+  }
   private request(
     path: string,
     fields?: URLSearchParams,
@@ -429,8 +435,10 @@ export class SubscriptionChanges {
   ): Promise<Json> {
     requireThat(this.change?.id === changeId, "change_not_ready");
     const result = await this.reconcile(subscription, fullPeriod);
-    if (result.applied || this.change.state === "applied")
-      return { confirmed: true, state: "active" };
+    if (result.applied || this.change.state === "applied") {
+      const confirmed = result.covered ?? this.coverageConfirmed({}, this.order.paid_until);
+      return { confirmed, state: confirmed ? "active" : "open" };
+    }
     if (this.change.state === "canceled")
       return { state: "canceled_change", confirmed: false };
     requireThat(
@@ -500,7 +508,7 @@ export class SubscriptionChanges {
     fullPeriod: FullPeriod,
   ): Promise<Json> {
     const result = await this.reconcile(subscription, fullPeriod);
-    if (result.applied) return { state: "active", confirmed: true };
+    if (result.applied) return { state: result.covered ? "active" : "open", confirmed: result.covered };
     if (this.change?.kind === "immediate" && this.change.invoice_id) {
       const invoice = await this.invoice(this.change.invoice_id);
       return {
@@ -515,7 +523,7 @@ export class SubscriptionChanges {
   async reconcile(
     subscription: Json,
     fullPeriod: FullPeriod,
-  ): Promise<{ applied?: boolean; skipInvoice?: boolean; pending?: boolean }> {
+  ): Promise<{ applied?: boolean; covered?: boolean; skipInvoice?: boolean; pending?: boolean }> {
     const change = this.change;
     if (
       !change ||
@@ -549,12 +557,12 @@ export class SubscriptionChanges {
         this.binding.customerId,
       );
       if (!paid) return { skipInvoice: true, pending: true };
-      await this.call("change_apply", {
+      const applied = await this.call("change_apply", {
         invoice_id: paid.invoiceId,
         paid_until: paid.end,
       });
       change.state = "applied";
-      return { applied: true, skipInvoice: true };
+      return { applied: true, covered: this.coverageConfirmed(applied, paid.end), skipInvoice: true };
     }
     if (object(item.price).id !== object(change.offer).price_id) {
       if (change.schedule_id) {
@@ -627,11 +635,11 @@ export class SubscriptionChanges {
       Date.parse(paid.end) > Date.parse(String(change.effective_at)),
       "change_renewal_period_mismatch",
     );
-    await this.call("change_apply", {
+    const applied = await this.call("change_apply", {
       invoice_id: paid.invoiceId,
       paid_until: paid.end,
     });
     change.state = "applied";
-    return { applied: true };
+    return { applied: true, covered: this.coverageConfirmed(applied, paid.end) };
   }
 }

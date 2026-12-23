@@ -271,6 +271,7 @@ class _TrainerSubscriptionPageState extends State<TrainerSubscriptionPage> {
     final sub = _data?['subscription'] as Map?;
     final offers = (_data?['offers'] as List?) ?? const [];
     final state = sub?['state'];
+    final paymentRefunded = sub?['payment_refunded'] == true;
     final change = _data?['change'] as Map?;
     final changeState = change?['state'];
     final notice = _notice == _scheduledNotice && changeState != 'scheduled'
@@ -286,6 +287,7 @@ class _TrainerSubscriptionPageState extends State<TrainerSubscriptionPage> {
           'scheduled',
         ].contains(changeState);
     final canChoose =
+        (!paymentRefunded || state == 'canceled') &&
         (!openChange || ['prepared', 'quoted'].contains(changeState)) &&
         (sub == null ||
             [
@@ -295,7 +297,8 @@ class _TrainerSubscriptionPageState extends State<TrainerSubscriptionPage> {
               'canceled',
               'active',
             ].contains(state));
-    final pendingOffer = ['prepared', 'open'].contains(state)
+    final pendingOffer =
+        !paymentRefunded && ['prepared', 'open'].contains(state)
         ? (sub?['offer_id'] as String?)
         : null;
     final catalogue = offers
@@ -552,13 +555,18 @@ class _TrainerSubscriptionPageState extends State<TrainerSubscriptionPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(switch (state) {
-                        'active' => 'Suscripción activa',
-                        'past_due' => 'Pago pendiente de resolver',
-                        'canceled' => 'Suscripción cancelada',
-                        'expired' => 'Intento de contratación caducado',
-                        _ => 'Contratación pendiente',
-                      }, style: Theme.of(context).textTheme.titleLarge),
+                      Text(
+                        paymentRefunded
+                            ? 'Pago devuelto'
+                            : switch (state) {
+                                'active' => 'Suscripción activa',
+                                'past_due' => 'Pago pendiente de resolver',
+                                'canceled' => 'Suscripción cancelada',
+                                'expired' => 'Intento de contratación caducado',
+                                _ => 'Contratación pendiente',
+                              },
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
                       const SizedBox(height: 10),
                       if (sub['title'] case final String title) Text(title),
                       if (sub['amount'] case final num amount)
@@ -569,11 +577,16 @@ class _TrainerSubscriptionPageState extends State<TrainerSubscriptionPage> {
                         const Text(
                           'Continúa esta contratación. No se cambia de plan mientras el pago esté pendiente.',
                         ),
-                      if (sub['paid_until'] != null)
+                      if (paymentRefunded)
+                        const Text(
+                          'El acceso incluido de este periodo ha finalizado.',
+                        ),
+                      if (!paymentRefunded && sub['paid_until'] != null)
                         Text(
                           'Periodo pagado hasta ${_date(sub['paid_until'])}',
                         ),
-                      if (sub['cancel_at_period_end'] == true)
+                      if (!paymentRefunded &&
+                          sub['cancel_at_period_end'] == true)
                         const Text(
                           'La cancelación está programada para el final del periodo pagado.',
                         ),
@@ -589,16 +602,19 @@ class _TrainerSubscriptionPageState extends State<TrainerSubscriptionPage> {
                             onPressed: _busy ? null : () => _act('refresh'),
                             child: const Text('Comprobar pago'),
                           ),
-                          if ([
-                            'active',
-                            'past_due',
-                            'canceled',
-                          ].contains(state))
+                          if (paymentRefunded ||
+                              [
+                                'active',
+                                'past_due',
+                                'canceled',
+                              ].contains(state))
                             OutlinedButton(
                               onPressed: _busy ? null : () => _act('portal'),
                               child: const Text('Gestionar suscripción'),
                             ),
-                          if (state == 'active' && _data?['suspended'] != true)
+                          if (state == 'active' &&
+                              !paymentRefunded &&
+                              _data?['suspended'] != true)
                             FilledButton(
                               onPressed: () => context.go('/home'),
                               child: const Text('Entrar al panel'),

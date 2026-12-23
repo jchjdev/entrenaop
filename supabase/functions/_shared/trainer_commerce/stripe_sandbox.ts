@@ -239,7 +239,7 @@ export class StripeSandboxCheckout {
       client_reference_id: id,
       locale: "es",
       ...(context.circuit === "platform_access" ? {
-        "custom_text[submit][message]": `Ensayo sin cobro real. Cupo incluido: ${offer.capacity} alumnos. Pro y directorio por plan pendientes de activar.`,
+        "custom_text[submit][message]": `Ensayo sin cobro real. Cupo incluido: ${offer.capacity} alumnos. Las prestaciones de tu plan se habilitan cuando se confirma el pago.`,
       } : {}),
       integration_identifier: `entrenaop_trainer_${
         id.replaceAll("-", "").slice(0, 8).split("").map((hex) =>

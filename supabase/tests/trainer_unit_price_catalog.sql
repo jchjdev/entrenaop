@@ -18,7 +18,7 @@ begin
     +greatest(least(n,75)-50,0)*rates[5]+greatest(n-75,0)*rates[6];
    select * into strict f from commerce_private.offers where active and capacity=n
     and plan_key=case when plan='basic_directory' then 'basic' else plan end and directory_option=directory;
-   if f.amount<>expected or f.currency<>'EUR' or f.interval<>'month'
+   if f.amount<>expected or f.currency<>'EUR' or f.interval<>'month' or f.directory_enabled is distinct from directory
     or f.version<>(case when n=5 then 1 when plan='complete' then 4 else 3 end) then raise exception 'Tarifa incoherente para %/%',plan,n;end if;
   end loop;
  end loop;

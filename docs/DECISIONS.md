@@ -7,6 +7,15 @@ Stripe de pruebas y ensayar el impago y la devolución. Conserva contratos
 históricos, precios unitarios y el extra de directorio. Fiscalidad y ventas
 reales pendientes. [Tarifas aprobadas](TRAINER_PRICING_DRAFT.md#tarifas-aprobadas-para-el-catálogo-de-pruebas-v4--23122026).
 
+**Ensayo de devoluciones Trainer · 23/12/2026.** En el circuito de pruebas
+autorizado por Javier, se conserva la evidencia de devoluciones completadas
+separada del pago. La devolución íntegra de una factura ordinaria vigente
+retira su cobertura; una devolución parcial o de prorrateo queda registrada
+sin retirar automáticamente otra cobertura. Las compras independientes y el
+historial sobreviven, y una factura posterior válida puede recuperar acceso.
+La renovación se gestiona por separado. Condiciones de venta y disputas
+pendientes. [Contrato y aceptación](TRAINER_COMMERCIAL_CONTRACT.md#impago-recuperación-y-devolución-de-pruebas--23122026).
+
 **Grupo propio de tarifa especial Apple · 21/12/2026.** Javier confirma en
 TestFlight que la hoja de gestión del grupo general ofrece la anualidad militar
 a una cuenta no acreditada y aprueba separar el producto en Apple. La tarifa
