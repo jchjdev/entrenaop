@@ -453,7 +453,7 @@ void main() {
     await tester.pumpWidget(
       BlocProvider.value(
         value: auth,
-        child: const MaterialApp(home: ProfileSettingsPage()),
+        child: MaterialApp(home: ProfileSettingsPage(onSignOut: auth.signOut)),
       ),
     );
     await tester.pumpAndSettle();
@@ -513,7 +513,9 @@ GoRouter _router({required _BirthDateRepository birth, _Photos? photos}) {
           ),
           GoRoute(
             path: 'settings',
-            builder: (_, _) => const ProfileSettingsPage(),
+            builder: (context, _) => ProfileSettingsPage(
+              onSignOut: context.read<AuthCubit>().signOut,
+            ),
           ),
           GoRoute(
             path: 'connections',

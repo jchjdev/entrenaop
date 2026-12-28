@@ -475,3 +475,7 @@ verify_jwt = true
 # Checkout autentica la cuenta propia y MFA; /webhook verifica la firma Stripe.
 [functions.trainer-commerce]
 verify_jwt = false
+
+# Solo el servicio o un ticket efímero consumido en SQL pueden ejecutar el trabajador.
+[functions.account-deletion-worker]
+verify_jwt = false

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:trainer_access/account_deletion/domain.dart';
+import 'package:trainer_access/account_deletion/presentation.dart';
+import 'package:trainer_access/application/trainer_security.dart';
 
-import '../../../auth/presentation/bloc/auth_cubit.dart';
 import '../../../../core/presentation/widgets/entrena_card.dart';
 import '../../domain/app_support.dart';
 import '../widgets/app_build_info_tile.dart';
@@ -13,11 +14,17 @@ class ProfileSettingsPage extends StatelessWidget {
     this.resources = const AppSupportResources(),
     this.openLink,
     this.showNativePromotion = false,
+    this.accountDeletion,
+    this.accountDeletionSecurity,
+    required this.onSignOut,
     super.key,
   });
   final AppSupportResources resources;
   final OpenSupportLink? openLink;
   final bool showNativePromotion;
+  final AccountDeletionRepository? accountDeletion;
+  final TrainerSecurity? accountDeletionSecurity;
+  final Future<void> Function() onSignOut;
 
   Future<void> _open(BuildContext context, Uri uri) async {
     var opened = false;
@@ -176,10 +183,26 @@ class ProfileSettingsPage extends StatelessWidget {
                   const AppBuildInfoTile(),
                   const SizedBox(height: 24),
                   OutlinedButton.icon(
-                    onPressed: () => context.read<AuthCubit>().signOut(),
+                    onPressed: onSignOut,
                     icon: const Icon(Icons.logout_rounded),
                     label: const Text('Cerrar sesión'),
                   ),
+                  if (accountDeletion case final repository?) ...[
+                    const SizedBox(height: 12),
+                    TextButton.icon(
+                      onPressed: () => showAccountDeletion(
+                        context,
+                        repository,
+                        security: accountDeletionSecurity,
+                        onSignOut: onSignOut,
+                      ),
+                      icon: const Icon(Icons.delete_outline),
+                      label: const Text('Eliminar mi cuenta'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

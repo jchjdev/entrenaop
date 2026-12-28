@@ -1,3 +1,31 @@
+class AdminAccountDeletionRequest {
+  const AdminAccountDeletionRequest({
+    required this.id,
+    required this.email,
+    required this.state,
+    required this.requestedAt,
+    this.reviewReason,
+  });
+
+  final String id, email, state;
+  final DateTime requestedAt;
+  final String? reviewReason;
+
+  factory AdminAccountDeletionRequest.fromJson(Map<String, dynamic> json) =>
+      AdminAccountDeletionRequest(
+        id: json['id'] as String,
+        email: json['email'] as String,
+        state: json['state'] as String,
+        requestedAt: DateTime.parse(json['requested_at'] as String),
+        reviewReason: json['review_reason'] as String?,
+      );
+}
+
+abstract interface class AdminAccountDeletionRepository {
+  Future<List<AdminAccountDeletionRequest>> deletionRequests();
+  Future<String> retryDeletion(String requestId);
+}
+
 class AdminAccountAccess {
   const AdminAccountAccess({
     required this.userId,

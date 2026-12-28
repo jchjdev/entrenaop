@@ -1,6 +1,9 @@
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:trainer_access/account_deletion/domain.dart';
+import 'package:trainer_access/account_deletion/presentation.dart';
+import 'package:trainer_access/application/trainer_security.dart';
 
 import 'trainer_account_access.dart';
 import 'trainer_settings_frame.dart';
@@ -355,9 +358,13 @@ class TrainerAccountPendingPage extends StatefulWidget {
     super.key,
     required this.accounts,
     required this.onSignOut,
+    this.accountDeletion,
+    this.accountDeletionSecurity,
   });
   final TrainerAccountAccess accounts;
   final Future<void> Function() onSignOut;
+  final AccountDeletionRepository? accountDeletion;
+  final TrainerSecurity? accountDeletionSecurity;
   @override
   State<TrainerAccountPendingPage> createState() =>
       _TrainerAccountPendingPageState();
@@ -403,6 +410,23 @@ class _TrainerAccountPendingPageState extends State<TrainerAccountPendingPage> {
         subtitle: widget.accounts.email,
       ),
       const SizedBox(height: 24),
+      if (widget.accountDeletion case final repository?)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () => showAccountDeletion(
+              context,
+              repository,
+              security: widget.accountDeletionSecurity,
+              onSignOut: widget.onSignOut,
+            ),
+            icon: const Icon(Icons.delete_outline),
+            label: const Text('Eliminar mi cuenta'),
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.error,
+            ),
+          ),
+        ),
       ProfessionalCatalogGrid(
         maxColumns: 2,
         minCardWidth: 350,

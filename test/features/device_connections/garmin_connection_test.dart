@@ -47,6 +47,56 @@ class FakeGarmin implements GarminConnectionRepository {
 }
 
 void main() {
+  for (final sendOnly in [true, false]) {
+    testWidgets('Garmin distingue permisos parciales con envío $sendOnly', (
+      tester,
+    ) async {
+      final repository = FakeGarmin()
+        ..current = decodeGarminSnapshot({
+          'status': 'connected',
+          'allowed': true,
+          'generation': 1,
+          'can_read': !sendOnly,
+          'can_send': sendOnly,
+        });
+      await tester.pumpWidget(
+        MaterialApp(
+          home: GarminConnectionPage(
+            repository: repository,
+            openAuthorization: (_) async => true,
+            onOpenTraining: () async {},
+            onOpenPro: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Envío manual y estado de sesiones'),
+        sendOnly ? findsOneWidget : findsNothing,
+      );
+      final permissions = find.text('Permisos de Garmin');
+      await tester.ensureVisible(permissions);
+      await tester.tap(permissions);
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          sendOnly
+              ? 'No has autorizado la lectura de actividades.'
+              : 'Lectura de actividades autorizada.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          sendOnly
+              ? 'Permiso para enviar sesiones concedido.'
+              : 'No has autorizado el envío de sesiones.',
+        ),
+        findsOneWidget,
+      );
+    });
+  }
+
   test('Free puede consultar estado pero no inicia conexión directa', () async {
     final repository = FakeGarmin()..current = snapshot(allowed: false);
     final cubit = GarminConnectionCubit(repository);

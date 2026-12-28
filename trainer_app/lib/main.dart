@@ -9,6 +9,7 @@ import 'package:trainer_access/directory/data.dart';
 import 'package:trainer_access/contact/data.dart';
 import 'package:trainer_access/contact/presentation.dart';
 import 'package:trainer_access/profile_photo/data.dart';
+import 'package:trainer_access/account_deletion/data.dart';
 import 'package:trainer_access/directory/links.dart';
 import 'package:trainer_access/directory/presentation.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -19,6 +20,7 @@ import 'package:trainer_access/trainer_appointments.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'trainer_account_access.dart';
+import 'trainer_account_deletion_page.dart';
 import 'trainer_shared_result_page.dart';
 import 'trainer_account_pages.dart';
 import 'trainer_auth_browser.dart';
@@ -205,9 +207,15 @@ class _TrainerAppState extends State<TrainerApp> {
         return;
       }
       final previous = _router;
+      final previousLocation = previous.routeInformationProvider.value.uri;
+      final deletionAfterLogin =
+          _identity == null &&
+          _currentIdentity != null &&
+          previousLocation.path == '/login' &&
+          previousLocation.queryParameters['next'] == 'account-deletion';
       setState(() {
         _identity = _currentIdentity;
-        _router = _createRouter();
+        _router = _createRouter(deletionAfterLogin: deletionAfterLogin);
       });
       // La identidad forma parte de la raíz: ni códigos ni listas sobreviven
       // a un cierre de sesión o al cambio de cuenta.
@@ -215,7 +223,7 @@ class _TrainerAppState extends State<TrainerApp> {
     });
   }
 
-  GoRouter _createRouter() {
+  GoRouter _createRouter({bool deletionAfterLogin = false}) {
     final identity = _identity;
     final guide = identity == null
         ? null
@@ -376,12 +384,15 @@ class _TrainerAppState extends State<TrainerApp> {
           ? '/link-error'
           : _accounts.recovering
           ? '/update-password'
+          : deletionAfterLogin
+          ? '/account-deletion'
           : identity == null
           ? '/login'
           : '/home',
       redirect: (_, state) async {
         final location = state.matchedLocation;
         if (location == '/invite' ||
+            location == '/account-deletion' ||
             location == '/directory' ||
             location.startsWith('/directory/')) {
           return null;
@@ -414,6 +425,10 @@ class _TrainerAppState extends State<TrainerApp> {
           }
         }
         if (location == '/update-password') return '/account';
+        if (location == '/login' &&
+            state.uri.queryParameters['next'] == 'account-deletion') {
+          return '/account-deletion';
+        }
         if (location == '/account') return null;
         // La contratación propia y su MFA no exponen datos profesionales.
         // Permiten comprar antes de tener habilitado el panel.
@@ -447,6 +462,22 @@ class _TrainerAppState extends State<TrainerApp> {
         return null;
       },
       routes: [
+        GoRoute(
+          path: '/account-deletion',
+          builder: (_, _) => TrainerAccountDeletionPage(
+            key: ValueKey('account-deletion-$identity'),
+            receipts: SupabaseAccountDeletionReceiptRepository(widget.client),
+            account: identity == null
+                ? null
+                : SupabaseAccountDeletionRepository(widget.client, identity),
+            security: identity == null
+                ? null
+                : SupabaseTrainerSecurity(widget.client, identity),
+            onSignOut: identity == null
+                ? null
+                : () => widget.client.auth.signOut(scope: SignOutScope.local),
+          ),
+        ),
         for (final path in ['/directory', '/directory/:profileId'])
           GoRoute(
             path: path,
@@ -506,6 +537,12 @@ class _TrainerAppState extends State<TrainerApp> {
           builder: (_, _) => TrainerAccountPendingPage(
             key: ValueKey('account-pending-$identity'),
             accounts: _accounts,
+            accountDeletion: identity == null
+                ? null
+                : SupabaseAccountDeletionRepository(widget.client, identity),
+            accountDeletionSecurity: identity == null
+                ? null
+                : SupabaseTrainerSecurity(widget.client, identity),
             onSignOut: () =>
                 widget.client.auth.signOut(scope: SignOutScope.local),
           ),
@@ -927,6 +964,10 @@ class _TrainerAppState extends State<TrainerApp> {
                 email: widget.client.auth.currentUser?.email ?? '',
                 access: access(),
                 security: SupabaseTrainerSecurity(widget.client, identity!),
+                accountDeletion: SupabaseAccountDeletionRepository(
+                  widget.client,
+                  identity,
+                ),
                 onSignOut: () => widget.client.auth.signOut(),
               ),
             ),

@@ -6,6 +6,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:trainer_access/account_deletion/domain.dart';
+
+class _DeletionRepository implements AccountDeletionRepository {
+  @override
+  Future<AccountDeletionRequest?> current() async => null;
+  @override
+  Future<AccountDeletionRequest> request(String confirmation) async =>
+      throw UnsupportedError('No se confirma en esta prueba');
+}
 
 void main() {
   Future<void> show(WidgetTester tester, Finder target) async {
@@ -20,6 +29,7 @@ void main() {
     AppSupportResources resources = const AppSupportResources(),
     OpenSupportLink? openLink,
     Future<String> Function()? diagnostic,
+    AccountDeletionRepository? accountDeletion,
   }) async {
     tester.view.physicalSize = const Size(320, 900);
     tester.view.devicePixelRatio = 1;
@@ -29,8 +39,12 @@ void main() {
       routes: [
         GoRoute(
           path: '/profile/settings',
-          builder: (_, _) =>
-              ProfileSettingsPage(resources: resources, openLink: openLink),
+          builder: (_, _) => ProfileSettingsPage(
+            resources: resources,
+            openLink: openLink,
+            accountDeletion: accountDeletion,
+            onSignOut: () async {},
+          ),
         ),
         GoRoute(
           path: '/profile/settings/support',
@@ -69,6 +83,24 @@ void main() {
     await tester.pumpAndSettle();
     return router;
   }
+
+  testWidgets('Ajustes ofrece eliminación de cuenta incluso con texto grande', (
+    tester,
+  ) async {
+    await mount(
+      tester,
+      initial: '/profile/settings',
+      accountDeletion: _DeletionRepository(),
+    );
+    final link = find.text('Eliminar mi cuenta');
+    await tester.scrollUntilVisible(link, 220);
+    await tester.ensureVisible(link);
+    await tester.pumpAndSettle();
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   test('reportUri preserva Unicode, saltos, signos y destinatario sin convertir espacios en +', () {
     const resources = AppSupportResources();

@@ -214,6 +214,7 @@ export class PlatformCheckout {
           actor.mfa && actor.userId === order.owner_id,
           "identity_mismatch",
         );
+        requireThat(order.deletion_pending !== true || action === "refresh", "account_deletion_pending");
       }
       let binding = this.binding(order);
       const providerActor = { userId: String(order.owner_id), mfa: true };

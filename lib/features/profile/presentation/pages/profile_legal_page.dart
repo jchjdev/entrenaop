@@ -34,7 +34,7 @@ class ProfileLegalPage extends StatelessWidget {
             ),
             (
               'Tus datos y tu cuenta',
-              'Puedes contactar con EntrenaOP para consultar el tratamiento de tus datos o solicitar el ejercicio de tus derechos. Cerrar sesión no elimina la cuenta ni el historial. La eliminación definitiva desde la app todavía está pendiente de completar.',
+              'Puedes contactar con EntrenaOP para consultar el tratamiento de tus datos o ejercer tus derechos. Desde Ajustes puedes solicitar la eliminación de tu cuenta y consultar el estado de la solicitud. Cerrar sesión o cancelar una suscripción son gestiones diferentes.',
             ),
           ]
         : const [

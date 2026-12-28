@@ -211,7 +211,9 @@ void main() {
                       GoRoute(
                         path: 'settings',
                         parentNavigatorKey: rootNavigatorKey,
-                        builder: (_, _) => const ProfileSettingsPage(),
+                        builder: (context, _) => ProfileSettingsPage(
+                          onSignOut: context.read<AuthCubit>().signOut,
+                        ),
                       ),
                       GoRoute(
                         path: 'edit',

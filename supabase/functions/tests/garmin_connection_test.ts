@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {GarminCipher} from "../_shared/garmin/cipher.ts";
-import {handleGarminConnection,handleGarminCallback} from "../_shared/garmin/http.ts";
+import {handleGarminConnection,handleGarminCallback,service} from "../_shared/garmin/http.ts";
 import type {GarminServerConfig} from "../_shared/garmin/http.ts";
 
 const owner="10000000-0000-4000-8000-000000000001",session="20000000-0000-4000-8000-000000000001";
@@ -186,6 +186,46 @@ test("diagnóstico SQL solo admite códigos cerrados y no cuerpos del servidor",
   assert.equal((JSON.stringify(warnings)+await result.text()).includes("PRIVATE_DATABASE_DETAIL"),false);
 });
 
+for(const [permission,read,send] of [
+  ["ACTIVITY_EXPORT",true,false],["WORKOUT_IMPORT",false,true],
+] as const) {
+  test(`el retorno de Garmin con solo ${permission} conserva el permiso hasta desconectar`,async()=>{
+    const fx=fixture();
+    const provider:typeof fetch=(url,init)=>String(url).endsWith("/user/permissions")
+      ? Promise.resolve(Response.json({permissions:[permission]})) : fx.f(url,init);
+    await connect(provider);
+    const state=await (await handleGarminConnection(request("status"),c,provider)).json();
+    assert.equal(state.can_read,read);
+    assert.equal(state.can_send,send);
+    const off=await (await handleGarminConnection(request("disconnect",{generation:state.generation}),c,provider)).json();
+    assert.equal(off.status,"disconnected");
+    assert.equal(off.can_read,false);
+    assert.equal(off.can_send,false);
+  });
+}
+
+test("una baja recupera la revocación pendiente tras un 403 al consultar permisos",async(t)=>{
+  const fx=fixture({revokeFailure:true});
+  t.mock.method(console,"warn",()=>{});
+  const f:typeof fetch=(url,init)=>String(url).endsWith("/user/permissions")
+    ? Promise.resolve(new Response(null,{status:403})) : fx.f(url,init);
+  const start=await handleGarminConnection(request("begin"),c,f);
+  const state=new URL((await start.json()).authorization_url).searchParams.get("state");
+  const result=await handleGarminCallback(new Request(`${callback}?state=${state}&code=fixture-code`),c,f);
+  assert.equal(result.ok,false);
+  assert.equal(fx.row.status,"revocation_pending");
+  assert.equal(fx.row.can_read,false);
+  assert.equal(fx.row.can_send,false);
+  assert.ok(fx.row.tokens_cipher);
+  assert.equal(fx.commands.includes("complete"),false);
+  const recovered:typeof fetch=(url,init)=>String(url).endsWith("/user/registration") && init?.method==="DELETE"
+    ? Promise.resolve(new Response(null,{status:204})) : f(url,init);
+  await service(c,recovered).finishPendingDisconnect(owner);
+  assert.equal(fx.row.status,"disconnected");
+  assert.equal(fx.row.tokens_cipher,null);
+  assert.equal(fx.row.garmin_user_id,null);
+});
+
 test("desconectar revoca en Garmin y limpia tokens solo tras confirmación",async()=>{
   const fx=fixture();await connect(fx.f);
   const result=await handleGarminConnection(request("disconnect",{generation:1}),c,fx.f);
@@ -199,6 +239,43 @@ test("fallo de Garmin conserva desconexión pendiente sin fingir éxito ni perde
   const result=await handleGarminConnection(request("disconnect",{generation:1}),c,fx.f);
   assert.equal((await result.json()).status,"revocation_pending");assert.ok(fx.row.tokens_cipher);
   assert.equal(fx.commands.includes("finish_revoke"),false);
+});
+
+for(const status of [401,429]) {
+  test(`Garmin ${status} deja la baja pendiente y sin permisos hasta la confirmación`,async()=>{
+    const fx=fixture();
+    await connect(fx.f);
+    let attempts=0;
+    const provider:typeof fetch=async(url,init)=>{
+      if(String(url).endsWith("/user/registration") && ++attempts===1) {
+        return new Response(null,{status});
+      }
+      return fx.f(url,init);
+    };
+    const result=await handleGarminConnection(request("disconnect",{generation:1}),c,provider);
+    assert.equal((await result.json()).status,"revocation_pending");
+    assert.equal(fx.row.can_read,false);
+    assert.equal(fx.row.can_send,false);
+    assert.ok(fx.row.tokens_cipher);
+    assert.equal(fx.commands.includes("finish_revoke"),false);
+    await service(c,provider).finishPendingDisconnect(owner);
+    assert.equal(fx.row.status,"disconnected");
+    assert.equal(attempts,2);
+    assert.equal(fx.row.tokens_cipher,null);
+  });
+}
+
+test("con ambos permisos caducados la baja queda pendiente sin contactar con Garmin",async()=>{
+  const fx=fixture({expired:true});
+  await connect(fx.f);
+  fx.row.refresh_expires_at="2000-01-02T00:00:00Z";
+  const before=fx.calls.length;
+  const result=await handleGarminConnection(request("disconnect",{generation:1}),c,fx.f);
+  assert.equal((await result.json()).status,"revocation_pending");
+  assert.ok(fx.calls.slice(before).every(url=>url.startsWith(c.supabaseUrl+"/")));
+  assert.equal(fx.commands.includes("finish_revoke"),false);
+  assert.equal(fx.row.can_read,false);
+  assert.equal(fx.row.can_send,false);
 });
 
 test("access token caducado rota el refresh en servidor antes de revocar",async()=>{

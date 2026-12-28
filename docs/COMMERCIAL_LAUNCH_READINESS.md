@@ -219,8 +219,20 @@ Connect IQ, acreditación especial, atención al usuario y solicitud de supresi�
 por correo. Se conserva el aviso propio de Connect IQ ya publicado en Dev y
 se distingue la retirada de acceso del borrado de entrenamientos o copias del
 proveedor. El enlace `privacy/index.html#eliminar-cuenta` conduce al contacto
-para solicitar la supresión. La eliminación directa en la aplicación todavía
-no existe, como indica `ProfileLegalPage`.
+para solicitar la supresión. A 28/12/2026, el borrador web todavía dice que
+la baja en la app está en preparación. Ya está implementada en Dev desde
+Ajustes y Trainer. Antes de publicar, actualizar ese texto, enlazar el
+[portal de baja y justificante](https://trainer.entrenaop.es/#/account-deletion)
+y comprobar el enlace sin la app instalada. Explicar qué se retira, qué
+historial de terceros se conserva, los plazos, los casos de revisión manual
+y la diferencia entre detener las renovaciones de Trainer y gestionar las
+de Apple o Google. [Contrato y pruebas](ACCOUNT_DELETION.md).
+
+La app continúa mostrando información de pruebas de noviembre. Sustituirla
+por la versión definitiva al abrir el servicio, alinear los enlaces y
+declaraciones de privacidad en ambas tiendas y probar el flujo de aceptación
+y retirada de permisos. Mantener fuera de Git los datos del titular usados
+para generar la web según `website/next/README.md`.
 
 El texto no acredita los controles que todavía deben contrastarse antes de la
 apertura: consentimiento explícito cuando corresponda a datos de salud,

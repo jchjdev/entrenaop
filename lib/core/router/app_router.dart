@@ -40,6 +40,7 @@ import 'package:trainer_access/trainer_messages.dart';
 import 'package:trainer_access/trainer_notifications.dart';
 import 'package:entrenaop/features/trainers/presentation/trainer_conversation_page.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
+import 'package:trainer_access/account_deletion/data.dart';
 import 'package:entrenaop/features/trainers/presentation/my_trainer_page.dart';
 import 'package:entrenaop/features/trainers/data/trainer_student_form_repository.dart';
 import 'package:entrenaop/features/trainers/presentation/pages/trainer_forms_page.dart';
@@ -1392,6 +1393,21 @@ class AppRouter {
                                 ? const SizedBox.shrink()
                                 : ProfileSettingsPage(
                                     key: ValueKey('settings-${auth.user.id}'),
+                                    onSignOut: authCubit.signOut,
+                                    accountDeletion:
+                                        sl.isRegistered<SupabaseClient>()
+                                        ? SupabaseAccountDeletionRepository(
+                                            sl<SupabaseClient>(),
+                                            auth.user.id,
+                                          )
+                                        : null,
+                                    accountDeletionSecurity:
+                                        sl.isRegistered<SupabaseClient>()
+                                        ? SupabaseTrainerSecurity(
+                                            sl<SupabaseClient>(),
+                                            auth.user.id,
+                                          )
+                                        : null,
                                     showNativePromotion:
                                         _purchases is ProMilitaryPromotion &&
                                         (_purchases as ProMilitaryPromotion)

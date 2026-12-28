@@ -1,5 +1,32 @@
 # Registro de decisiones vigentes
 
+**Bajas automáticas · 28/12/2026.** Javier autoriza publicar las interfaces
+de Trainer y Admin y activar el procesamiento cada dos minutos en desarrollo.
+Se mantiene la espera mínima de dos minutos antes del primer intento. La
+publicación comercial y la activación en producción quedan fuera de esta entrega.
+[Procedimiento](ACCOUNT_DELETION.md).
+
+**Eliminación de cuenta · 23/12/2026.** Javier solicita un recorrido de
+eliminación de cuenta tanto en la app del deportista como en Trainer, con
+Clean Architecture y verificación previa a cualquier subida. Se adopta una
+solicitud única por identidad, confirmada por su titular, con MFA cuando
+está habilitado, procesamiento servidor y justificante sin datos personales.
+Javier confirma que la eliminación de un preparador termina su servicio y
+las próximas renovaciones, conservando el historial de sus alumnos. No se
+emiten devoluciones automáticas del periodo ya pagado; se atenderán las
+devoluciones que correspondan legalmente.
+Javier insiste en que la retirada de una cuenta no afecte al historial de
+otra persona. La identidad histórica conserva únicamente la referencia de
+perfil necesaria para sus consumidores, sin credencial Auth ni acceso. Las
+versiones y los resultados de terceros se conservan, y las consultas
+históricas mantienen su contrato. Las fotos históricas se conservan en copias
+privadas verificadas sin propietario personal, con la misma autorización que la
+referencia original. Los vídeos de técnica pertenecen al alumno que los creó,
+incluso si termina el servicio del preparador. Toda confirmación externa
+pendiente o compartida permanece en revisión.
+No se publica una versión parcial.
+[Contrato y estado](ACCOUNT_DELETION.md).
+
 **Privacidad ajustada al producto · 23/12/2026.** Javier confirma que las
 condiciones de EntrenaOP deben redactarse a partir del servicio propio y de
 sus integraciones, incluida Garmin, usando las referencias de mercado como

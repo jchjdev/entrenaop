@@ -3,6 +3,7 @@ import 'package:entrenaop/features/workouts/data/datasources/workout_remote_data
 import 'package:entrenaop/features/workouts/domain/entities/workout_execution.dart';
 import 'package:entrenaop/features/workouts/domain/entities/workout_history_query.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:trainer_access/data/trainer_image_signer.dart';
 import 'package:workout_core/workout_template_query.dart';
 
 import '../open_workout_rpc.dart';
@@ -254,12 +255,7 @@ class WorkoutRemoteDataSourceImpl implements WorkoutRemoteDataSource {
     final signed = <String, String>{};
     if (paths.isNotEmpty) {
       try {
-        final urls = await supabaseClient.storage
-            .from('trainer-exercise-images')
-            .createSignedUrlsResult(paths, 3600);
-        for (final url in urls.whereType<SignedUrlSuccess>()) {
-          signed[url.path] = url.signedUrl;
-        }
+        signed.addAll(await signTrainerImages(supabaseClient, paths, 3600));
       } catch (_) {
         // Un fallo al firmar fotos privadas no impide retomar la sesión.
       }

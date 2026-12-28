@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:trainer_access/data/trainer_image_signer.dart';
 import 'package:trainer_access/authenticated_rpc.dart';
 import 'package:trainer_access/trainer_access.dart' show trainerError;
 import 'package:workout_core/exercise_draft.dart';
@@ -78,19 +79,17 @@ class SupabaseTrainerExerciseRepository implements TrainerExerciseRepository {
     for (var start = 0; start < paths.length; start += 100) {
       _identity();
       try {
-        final results = await client.storage
-            .from(bucket)
-            .createSignedUrlsResult(
-              paths.sublist(
-                start,
-                start + 100 > paths.length ? paths.length : start + 100,
-              ),
-              900,
-            )
-            .timeout(const Duration(seconds: 4));
-        for (final result in results.whereType<SignedUrlSuccess>()) {
-          signed[result.path] = result.signedUrl;
-        }
+        final batch = paths.sublist(
+          start,
+          start + 100 > paths.length ? paths.length : start + 100,
+        );
+        signed.addAll(
+          await signTrainerImages(
+            client,
+            batch,
+            900,
+          ).timeout(const Duration(seconds: 4)),
+        );
       } on StorageException {
         // Las miniaturas son opcionales. Una caída de Storage no debe ocultar
         // los ejercicios que el servidor ya ha autorizado a consultar.

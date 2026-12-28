@@ -3,6 +3,7 @@ import 'package:entrenaop/features/exercises/data/datasources/exercise_remote_da
 import 'package:entrenaop/features/exercises/data/models/exercise_model.dart';
 import 'package:entrenaop/features/exercises/domain/entities/exercise_entity.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:trainer_access/data/trainer_image_signer.dart';
 import 'package:workout_core/exercise_image.dart';
 import 'package:entrenaop/features/pro/domain/pro_access.dart';
 
@@ -147,13 +148,15 @@ class ExerciseRemoteDataSourceImpl implements ExerciseRemoteDataSource {
       resolved['thumbnail_url'] = supabaseClient.storage
           .from(_publicBucket)
           .getPublicUrl(path);
+    } else if (row['origin'] == 'coach') {
+      resolved['thumbnail_url'] = await signTrainerImage(
+        supabaseClient,
+        path,
+        3600,
+      );
     } else {
       resolved['thumbnail_url'] = await supabaseClient.storage
-          .from(
-            row['origin'] == 'coach'
-                ? 'trainer-exercise-images'
-                : _privateBucket,
-          )
+          .from(_privateBucket)
           .createSignedUrl(path, 3600);
     }
     return resolved;

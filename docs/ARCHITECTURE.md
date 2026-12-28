@@ -1,5 +1,17 @@
 # Arquitectura de EntrenaOP
 
+**Eliminación de cuentas · 28/12/2026, desarrollo:** el contrato de identidad
+de `profiles` distingue cuenta Auth viva y referencia histórica seudónima.
+Las FK históricas explícitas se validan en la transacción de retirada y los
+recursos personales conservan las cascadas del esquema. El procesador reutiliza
+el cierre de relaciones, las comprobaciones del catálogo y los circuitos de
+pagos/medios. El servidor impide reutilizar la identidad retirada y mantiene
+las consultas de los alumnos. El contrato Dart y los adaptadores se comparten
+entre las composiciones de deportista y Trainer. El adaptador de firma
+común de `trainer_access` resuelve las fotografías históricas sin cambiar
+los identificadores de las ejecuciones ni incorporar dependencias de Storage
+a la presentación o al dominio. [Contrato y límites](ACCOUNT_DELETION.md).
+
 **Estado visual persistente · 05/11/2026:** ExpansionTile y los controles desplazables interiores usan identidades PageStorage distintas. ValueKey/GlobalKey conservan identidad/enfoque de widgets, pero no sustituyen ese aislamiento. Las cargas por expansión que pueden restaurarse durante build se difieren al siguiente frame y validan contexto vigente. Sin nuevo wrapper ni paquete. [Revisión transversal](audits/EXPANSION_STORAGE_2026_11_05.md).
 
 **Autoría nativa versionada · 05/11/2026:** ADMIN y deportista consumen revisiones completas de baremos FAS/Tropa. El servidor fija cada preparación a su revisión; las RPC administrativas validan permiso/AAL2, concurrencia y publicación atómica. Las proyecciones de mínimos mantienen los adaptadores deportivos existentes; los nuevos resultados FAS guardan snapshot calculado. Los recursos publicados son inmutables y los clientes anteriores conservan semilla o reciben incompatibilidad explícita. [Contrato y comprobación](BUILTIN_ASSESSMENT_AUTHORING.md).

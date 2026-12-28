@@ -18,6 +18,8 @@ begin
  insert into public.trainer_client_relations(id,trainer_id,client_id,accepted_at) values(rel,trainer,pupil,now());
  insert into push_private.installations(id,owner_id,secret_hash,binding_id,platform,token,token_hash)
  values(device,pupil,repeat('a',64),binding,'ios',device::text,encode(sha256(convert_to(device::text,'UTF8')),'hex'));
+ -- El ensayo del destino del aviso debe ser independiente de la hora local.
+ insert into push_private.preferences(owner_id,quiet_enabled) values(pupil,false);
  update push_private.settings set enabled=true where singleton;
  select id into exercise from public.exercises where is_public and id<>'20000000-0000-4000-8000-000000000004' order by id limit 1;
  if exercise is null then raise exception 'Se requiere catálogo público.'; end if;

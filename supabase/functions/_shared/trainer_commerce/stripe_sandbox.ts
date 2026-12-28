@@ -86,6 +86,7 @@ export class StripeSandboxCheckout {
     path: string,
     fields?: URLSearchParams,
     idempotency?: string,
+    method: "GET" | "POST" | "DELETE" = fields ? "POST" : "GET",
   ): Promise<Json> {
     this.scope(context);
     const headers: Record<string, string> = {
@@ -98,7 +99,7 @@ export class StripeSandboxCheckout {
     if (fields) headers["Content-Type"] = "application/x-www-form-urlencoded";
     if (idempotency) headers["Idempotency-Key"] = idempotency;
     const response = await this.fetcher(`https://api.stripe.com/v1/${path}`, {
-      method: fields ? "POST" : "GET",
+      method,
       headers,
       body: fields,
       redirect: "error",

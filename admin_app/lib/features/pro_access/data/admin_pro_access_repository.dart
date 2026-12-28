@@ -7,10 +7,29 @@ export '../application/admin_pro_access_repository.dart';
 class SupabaseAdminProAccessRepository
     implements
         AdminProAccessRepository,
+        AdminAccountDeletionRepository,
         AdminMilitaryPromotionRepository,
         AdminProCampaignRepository {
   const SupabaseAdminProAccessRepository(this.client);
   final SupabaseClient client;
+  @override
+  Future<List<AdminAccountDeletionRequest>> deletionRequests() async =>
+      (await repositoryRpc(client, 'admin_list_account_deletion_requests')
+              as List)
+          .map(
+            (item) => AdminAccountDeletionRequest.fromJson(
+              Map<String, dynamic>.from(item as Map),
+            ),
+          )
+          .toList();
+
+  @override
+  Future<String> retryDeletion(String requestId) async => await repositoryRpc(
+    client,
+    'admin_retry_account_deletion',
+    params: {'p_id': requestId},
+  ) as String;
+
   @override
   Future<List<AdminProCampaign>> campaigns() async =>
       (await repositoryRpc(client, 'admin_list_pro_campaigns') as List)

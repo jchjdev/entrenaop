@@ -1,6 +1,7 @@
 import '../domain/coach_workspace_repository.dart';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:trainer_access/data/trainer_image_signer.dart';
 import 'package:trainer_access/authenticated_rpc.dart';
 import 'package:trainer_access/published_warmup_catalog.dart';
 import 'package:trainer_access/application/trainer_access.dart';
@@ -336,16 +337,12 @@ class SupabaseCoachPlanningRepository implements CoachPlanningRepository {
     if (!official) {
       for (var i = 0; i < paths.length; i += 100) {
         _identity();
-        final urls = await client.storage
-            .from('trainer-exercise-images')
-            .createSignedUrlsResult(
-              paths.sublist(i, i + 100 > paths.length ? paths.length : i + 100),
-              900,
-            );
+        final batch = paths.sublist(
+          i,
+          i + 100 > paths.length ? paths.length : i + 100,
+        );
+        signed.addAll(await signTrainerImages(client, batch, 900));
         _identity();
-        for (final url in urls.whereType<SignedUrlSuccess>()) {
-          signed[url.path] = url.signedUrl;
-        }
       }
     }
     return rows.map((r) {

@@ -1,5 +1,43 @@
 # Roadmap de EntrenaOP
 
+**Cuenta · eliminación · 28/12/2026, en desarrollo:** repetición local desde
+cero con solicitudes simultáneas, reintentos y conservación del historial
+superada. Migración y función de bajas instaladas en Supabase Dev.
+Circuito común iniciado
+en deportista y Trainer, consulta web por referencia y cola restringida en
+Admin. El borrado de la identidad de alumno y preparador conserva las sesiones
+terminadas, versiones, formularios, simulacros, programas y medios históricos
+de otro alumno en pruebas transaccionales. Las referencias históricas carecen
+de Auth y el JWT anterior se bloquea. Se ensayan los proveedores de compras,
+Stripe con agenda de cambio de plan y RevenueCat con alias compartidos; las
+imágenes sin uso se retiran por el trabajador de medios. Verificados en pruebas
+el acceso a fotos históricas sin dueño personal, los reintentos de limpieza de
+técnica y el aislamiento de vídeos y correcciones de dos alumnos. El ensayo HTTP
+con Auth y Storage de Dev usa SQL reversible. Una segunda prueba en PostgreSQL,
+PostgREST y Deno locales confirma el historial del alumno y el justificante
+entre peticiones, con reintentos y proveedores simulados. Validada además la
+baja asíncrona de un cliente sintético en la API real de RevenueCat desde
+el trabajador local. Comprobados Stripe Sandbox por conector, Auth con MFA,
+Storage privado y la retirada de una reserva vacía en Bunny por el cron de
+medios de Dev. El horario de bajas se probó con reversión. Comprobadas la
+conexión y la revocación reales de Garmin mediante desconexión directa en Dev.
+La baja local activó la revocación real mediante un adaptador en tres ensayos.
+Verificado el consentimiento parcial de Garmin tras corregir la interpretación
+de los interruptores del navegador. Dos bajas integradas en Dev completaron
+la retirada de Garmin, foto, identidad y comprobación de RevenueCat. Una
+tercera baja automática terminó en 124 segundos con el horario de prueba,
+ya retirado. Comprobados el archivo de la foto histórica y la cancelación
+desde la función en Stripe de prueba, incluido el estado del pedido local.
+Probadas las solicitudes desde Trainer local e iPhone físico en Dev y la
+consulta anónima del justificante antes y después del borrado. El iPhone
+rechazó el reingreso con la cuenta eliminada. Tras corregir el cierre tardío
+del diálogo, Javier confirmó el retorno al inicio de sesión en otra baja.
+Activado el horario general en Dev cada dos minutos. La entrega web de
+Trainer y Admin se verifica sobre la revisión publicada por GitHub.
+Siguiente bloque recomendado: completar las condiciones y privacidad,
+incluidas la baja web y la conservación de datos. Sin despliegue en producción.
+[Contrato](ACCOUNT_DELETION.md).
+
 **Web · preparación legal · 23/12/2026:** borradores de aviso legal,
 privacidad, condiciones de uso y suscripciones, enlazados desde la portada,
 Trainer y TGCF. Paquete informativo local comprobado. Pendientes completar

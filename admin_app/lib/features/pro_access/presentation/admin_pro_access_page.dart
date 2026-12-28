@@ -14,6 +14,7 @@ import '../application/admin_pro_access_repository.dart';
 import 'admin_military_promotion_card.dart';
 import 'admin_military_request_queue.dart';
 import 'admin_pro_campaigns_card.dart';
+import 'admin_account_deletion_queue.dart';
 import '../../../core/app_config.dart';
 
 import 'package:trainer_access/application/trainer_access.dart';
@@ -474,6 +475,11 @@ class _AdminProAccessPageState extends State<AdminProAccessPage> {
               ],
             ),
             const SizedBox(height: 24),
+            if (_account == null &&
+                widget.repository is AdminAccountDeletionRepository)
+              AdminAccountDeletionQueue(
+                repository: widget.repository as AdminAccountDeletionRepository,
+              ),
             if (_account == null &&
                 AppConfig.isDevelopment &&
                 widget.repository is AdminMilitaryPromotionRepository)

@@ -20,7 +20,7 @@ begin
  perform set_config('request.jwt.claims',jsonb_build_object('sub',pupil,'role','authenticated','aal','aal1')::text,true);
  set local role authenticated;
  j:=public.get_my_trainer_notices(pupil);
- if j->'items'<>'[]'::jsonb or (j->>'unread_count')::integer<>0 or j->'resources'<>'{"has_forms":false,"has_assessments":false,"has_conversations":false,"has_technique":false,"has_assigned_workouts":false,"conversation_relation_id":null,"conversations":[]}'::jsonb then raise exception 'Vínculo vacío crea contenido'; end if;
+ if j->'items'<>'[]'::jsonb or (j->>'unread_count')::integer<>0 or j->'resources'<>'{"has_forms":false,"has_assessments":false,"has_conversations":false,"has_technique":false,"has_assigned_workouts":false,"has_assigned_programs":false,"conversation_relation_id":null,"conversations":[],"unread_messages_by_conversation":{}}'::jsonb then raise exception 'Vínculo vacío crea contenido'; end if;
  if public.list_my_trainer_technique(pupil)->'items'<>'[]'::jsonb then raise exception 'Índice técnico vacío incorrecto'; end if;
  perform set_config('request.jwt.claim.sub',trainer::text,true);
  perform set_config('request.jwt.claims',jsonb_build_object('sub',trainer,'role','authenticated','aal','aal2')::text,true);
@@ -133,9 +133,15 @@ begin
   values(scratch_relation,scratch_trainer,pupil,now()-interval '2 days',now()-interval '1 day');
  insert into trainer_private.student_notices(id,owner_id,relation_id,kind,source_id)
   values(scratch_notice,pupil,scratch_relation,'message',gen_random_uuid());
- delete from auth.users where id=scratch_trainer;
- if exists(select 1 from trainer_private.student_notices where id=scratch_notice)
-  or (select count(*) from trainer_private.student_notices where relation_id=rel)<>count_before then raise exception 'Borrar preparador bloquea cascada o afecta avisos ajenos'; end if;
+ -- Un borrado directo de Auth no puede decidir qué historia profesional se
+ -- conserva. La retirada de esa identidad pasa por el procesador de cuentas.
+ begin
+  delete from auth.users where id=scratch_trainer;
+  raise exception 'Borrado directo omite la protección del historial';
+ exception when foreign_key_violation then null;end;
+ if not exists(select 1 from trainer_private.student_notices where id=scratch_notice)
+  or not exists(select 1 from auth.users where id=scratch_trainer)
+  or (select count(*) from trainer_private.student_notices where relation_id=rel)<>count_before then raise exception 'El bloqueo del borrado directo afecta avisos o identidad'; end if;
 end $$;
 select 'trainer_student_notices OK' as result;
 rollback;

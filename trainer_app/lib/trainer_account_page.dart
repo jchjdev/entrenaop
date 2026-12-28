@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:trainer_access/application/trainer_access.dart';
 import 'package:trainer_access/application/trainer_security.dart';
+import 'package:trainer_access/account_deletion/domain.dart';
+import 'package:trainer_access/account_deletion/presentation.dart';
 
 class TrainerAccountPage extends StatefulWidget {
   const TrainerAccountPage({
@@ -14,11 +16,13 @@ class TrainerAccountPage extends StatefulWidget {
     required this.access,
     required this.security,
     required this.onSignOut,
+    this.accountDeletion,
   });
   final String email;
   final TrainerRepository access;
   final TrainerSecurity security;
   final Future<void> Function() onSignOut;
+  final AccountDeletionRepository? accountDeletion;
   @override
   State<TrainerAccountPage> createState() => _TrainerAccountPageState();
 }
@@ -132,6 +136,26 @@ class _TrainerAccountPageState extends State<TrainerAccountPage> {
                 ),
               ]),
             ],
+            if (widget.accountDeletion case final repository?)
+              _section(context, 'Datos de mi cuenta', [
+                const Text(
+                  'Gestiona la eliminación de tu cuenta de EntrenaOP y de los datos asociados.',
+                ),
+                const SizedBox(height: 12),
+                TextButton.icon(
+                  onPressed: () => showAccountDeletion(
+                    context,
+                    repository,
+                    security: widget.security,
+                    onSignOut: widget.onSignOut,
+                  ),
+                  icon: const Icon(Icons.delete_outline),
+                  label: const Text('Eliminar mi cuenta'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: Theme.of(context).colorScheme.error,
+                  ),
+                ),
+              ]),
           ],
         ),
       ],
