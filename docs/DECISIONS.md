@@ -1,5 +1,13 @@
 # Registro de decisiones vigentes
 
+**Precios y web · 28/12/2026.** Básico, Profesional y Completo conservan
+los importes del catálogo v4 como precios finales con IVA incluido cuando
+corresponda. La tarifa especial se comunica de forma discreta, con detalles
+de acreditación en el contacto individual. No publicar datos personales del
+titular ni buscar un domicilio alternativo. La identificación exigible queda
+sin resolver. Se mantienen los cobros en pruebas.
+[Condiciones](COMMERCIAL_LAUNCH_READINESS.md) · [Web](WEBSITE.md).
+
 **Bajas automáticas · 28/12/2026.** Javier autoriza publicar las interfaces
 de Trainer y Admin y activar el procesamiento cada dos minutos en desarrollo.
 Se mantiene la espera mínima de dos minutos antes del primer intento. La

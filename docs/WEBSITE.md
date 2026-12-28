@@ -1,5 +1,15 @@
 # Web pública de EntrenaOP
 
+## Borrador de revisión · 28/12/2026
+
+Las siete páginas de la revisión `5fdb280d` usan el buzón de ayuda y omiten
+nombre y correo nominativo del titular. Quedan marcadores de identificación.
+La política incluye Bunny, el portal de baja, la consulta del justificante
+y el historial de terceros. Los precios de Trainer incluyen el IVA aplicable.
+Verificadas 148 referencias locales y 42 archivos. Sin publicación web.
+Para recuperar el repositorio, aplicar la [copia incremental](audits/website-2026-12-28-borrador.bundle)
+sobre la [base del 23 de diciembre](audits/website-2026-12-23-privacidad-producto.bundle).
+
 ## Información de privacidad específica de EntrenaOP · 23/12/2026
 
 Se amplía el borrador legal a partir de las prestaciones y los contratos
