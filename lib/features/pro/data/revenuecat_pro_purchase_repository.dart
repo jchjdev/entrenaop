@@ -378,7 +378,10 @@ class RevenueCatProPurchaseRepository
         ProSandboxRefund,
         ProMilitaryPromotion,
         ProCampaignPromotion {
+  @override
+  final ProContracts contracts;
   RevenueCatProPurchaseRepository({
+    required this.contracts,
     required this.configuration,
     required this.store,
     required this.owner,

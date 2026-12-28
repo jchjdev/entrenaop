@@ -1,3 +1,5 @@
+import '../widgets/pro_contract_dialog.dart';
+
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -555,6 +557,16 @@ class _ProSubscriptionPageState extends State<ProSubscriptionPage> {
           )
         else
           const _UnavailableNotice(),
+        if (widget.purchases case final purchases?)
+          TextButton.icon(
+            onPressed: () => reviewPro(
+              context,
+              purchases.contracts,
+              receiptStore: _lastVerifiedAccess?.subscription?.store,
+            ),
+            icon: const Icon(Icons.description_outlined),
+            label: const Text('Condiciones y desistimiento de Pro'),
+          ),
         const SizedBox(height: 24),
         if (widget.loadAccess == null)
           FilledButton(

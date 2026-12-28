@@ -1,3 +1,5 @@
+import 'pro_contract_fixture.dart';
+
 import 'package:entrenaop/features/pro/domain/pro_access.dart';
 import 'package:entrenaop/features/pro/domain/pro_purchases.dart';
 import 'package:entrenaop/features/pro/domain/pro_offer.dart';
@@ -9,6 +11,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Promotion implements ProMilitaryPromotion, ProPurchaseRepository {
+  @override
+  final contracts = ContractFixture();
   @override
   bool get militaryEnabled => true;
   @override
@@ -236,6 +240,7 @@ void main() {
           scrollable: find.byType(Scrollable).first,
         );
         await tester.tap(buy);
+        await acceptPro(tester);
         await tester.pumpAndSettle();
         if (delayed) {
           expect(returns, 0);
@@ -343,6 +348,7 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       await tester.tap(find.text('Contratar por 24,99 €'));
+      await acceptPro(tester);
       await tester.pumpAndSettle();
       expect(repository.campaignPurchases, 1);
     },
@@ -370,6 +376,7 @@ void main() {
       final button = find.text('Probar por 34,95 €/año');
       await tester.ensureVisible(button);
       await tester.tap(button);
+      await acceptPro(tester);
       await tester.pumpAndSettle();
       expect(repository.purchases, 1);
       expect(repository.ordinaryPurchases, 0);
@@ -420,6 +427,7 @@ void main() {
       final oldPrice = find.text('Probar por 34,95 €/año');
       await tester.ensureVisible(oldPrice);
       await tester.tap(oldPrice);
+      await acceptPro(tester);
       await tester.pumpAndSettle();
       expect(repository.purchases, 0);
       expect(repository.ordinaryPurchases, 0);

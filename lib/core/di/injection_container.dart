@@ -1,3 +1,5 @@
+import '../../features/pro/data/supabase_pro_contracts.dart';
+
 import 'package:entrenaop/features/physical_assessment/data/repositories/builtin_assessment_reference_repository.dart';
 import 'package:entrenaop/features/guest/data/guest_welcome_preferences.dart';
 
@@ -165,6 +167,7 @@ Future<void> initDependencies() async {
       appleSandboxDistribution: AppConfig.appleSandboxDistribution,
     );
     return RevenueCatProPurchaseRepository(
+      contracts: SupabaseProContracts(sl<SupabaseClient>(), nativeStore),
       configuration: configuration,
       store: RevenueCatStoreGateway(configuration),
       promotionClient: sl<SupabaseClient>(),

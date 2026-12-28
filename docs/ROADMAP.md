@@ -1,5 +1,11 @@
 # Roadmap de EntrenaOP
 
+**Pro individual · 28/12/2026.** Aceptación previa en los flujos de
+compra de la app y ayuda para desistir por tienda. Registro verificado en
+Dev. Pendiente comprobar la nueva interfaz en dispositivos con cuentas
+de prueba y validar la gestión dentro de cada tienda antes de publicar.
+[Alcance](COMMERCIAL_LAUNCH_READINESS.md#condiciones-de-pro-en-desarrollo).
+
 **Trainer · ensayo de contratación.** Doble aceptación por pedido,
 presentación de desistimiento, justificante y revisión en Admin.
 [Alcance y límites](TRAINER_COMMERCIAL_CONTRACT.md#contratación-de-prueba).

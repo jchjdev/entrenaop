@@ -26,7 +26,20 @@ class ProPurchaseException implements Exception {
   final bool cancelled, pending;
 }
 
+abstract interface class ProContracts {
+  static const version = 'pro-dev-1';
+  String? get account;
+  ProNativeStore? get store;
+  Future<DateTime?> acceptedAt(
+    String owner,
+    ProNativeStore? channel, {
+    required bool accept,
+  });
+  Future<bool> open(Uri destination);
+}
+
 abstract class ProPurchaseRepository {
+  ProContracts get contracts;
   bool get enabled;
   String get unavailableMessage;
   Future<List<ProStoreProduct>> products();
@@ -72,6 +85,7 @@ class MilitaryPromotionRequest {
 }
 
 abstract interface class ProMilitaryPromotion {
+  ProContracts get contracts;
   bool get militaryEnabled;
   ProNativeStore? get nativeStore;
   Future<bool> hasMilitaryPromotion();

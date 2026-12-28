@@ -1,3 +1,5 @@
+import '../widgets/pro_contract_dialog.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -198,21 +200,30 @@ class _ProMilitaryPromotionPageState extends State<ProMilitaryPromotionPage>
     });
   }
 
-  Future<void> _completePurchase(Future<ProAccess> Function() purchase) =>
-      _run(() async {
-        try {
-          final access = await purchase();
-          if (_verified(access)) return;
-          _message = 'Compra pendiente de confirmación. Comprobaremos tu acceso automáticamente.';
-          _schedulePurchaseChecks();
-        } on ProPurchaseException catch (error) {
-          if (error.pending) _schedulePurchaseChecks();
-          rethrow;
-        }
-      });
+  Future<void> _completePurchase(
+    String offer,
+    Future<ProAccess> Function() purchase,
+  ) async {
+    final contracts = widget.repository.contracts;
+    final id = await reviewPro(context, contracts, offer: offer);
+    if (!mounted || id == null || contracts.account != id) return;
+    await _run(() async {
+      try {
+        final access = await purchase();
+        if (_verified(access)) return;
+        _message = 'Compra pendiente de confirmación. Comprobaremos tu acceso automáticamente.';
+        _schedulePurchaseChecks();
+      } on ProPurchaseException catch (error) {
+        if (error.pending) _schedulePurchaseChecks();
+        rethrow;
+      }
+    });
+  }
 
-  Future<void> _purchase() =>
-      _completePurchase(widget.repository.buyMilitaryOffer);
+  Future<void> _purchase() => _completePurchase(
+    'Pro anual · 34,95 € al año, también al renovar',
+    widget.repository.buyMilitaryOffer,
+  );
 
   Future<void> _checkAccess() => _run(() async {
     final access = await widget.repository.synchronize();
@@ -225,8 +236,12 @@ class _ProMilitaryPromotionPageState extends State<ProMilitaryPromotionPage>
         : 'Compra pendiente de confirmación. Comprobaremos tu acceso automáticamente.';
   });
 
-  Future<void> _buyCampaign(ProCampaignRedemption campaign) =>
-      _completePurchase(() => _campaignRepository!.buyCampaign(campaign.id!));
+  Future<void> _buyCampaign(
+    ProCampaignRedemption campaign,
+  ) => _completePurchase(
+    'Pro · ${_euros(campaign.firstPriceCents!)} el primer año. Después ${_euros(campaign.renewalPriceCents!)} al año.',
+    () => _campaignRepository!.buyCampaign(campaign.id!),
+  );
 
   String _euros(int cents) =>
       '${(cents / 100).toStringAsFixed(2).replaceAll('.', ',')} €';

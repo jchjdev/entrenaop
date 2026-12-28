@@ -200,12 +200,12 @@ Fuentes de la revisión: [RDL 1/2007, texto consolidado](https://www.boe.es/busc
 | --- | --- | --- |
 | Aviso legal | Borrador web | Nombre legal completo, NIF, domicilio, revisión y publicación |
 | Condiciones generales de uso | Borrador web; app en beta | Revisión y versión definitiva para las aplicaciones |
-| Condiciones de Pro | Borrador por canal con promociones y cancelación | Confirmar vendedor, renovación especial, reglas y ejercicio del desistimiento según tienda |
+| Condiciones de Pro | [Aceptación y ayuda por tienda en Dev](#condiciones-de-pro-en-desarrollo) | Confirmar vendedor, renovación especial, reglas y ejercicio del desistimiento según tienda |
 | Condiciones de Trainer | [Ensayo de aceptación y desistimiento](TRAINER_COMMERCIAL_CONTRACT.md#contratación-de-prueba) | Validar impuestos y facturación, confirmación duradera, archivo, cambios y reclamaciones en la contratación real |
 | Privacidad web / app / Trainer | Borrador web | Contrastar responsables y encargados, bases jurídicas, consentimientos específicos, plazos, proveedores y transferencias. Revisar métricas que revelen salud, permisos Garmin/Apple Health, relación entrenador-alumno y acreditación especial |
 | Privacidad profesional | Modelo de encargo y ficha individual en el [borrador web](WEBSITE.md) | Confirmar roles por operación, salvaguardas, subencargados, ubicaciones, transferencias, plazos y devolución. Formalizar el acuerdo cuando proceda |
 | Cookies y almacenamiento | Web estática revisada | Sin analítica, cookies ni almacenamiento persistente en los scripts de la web. Inventariar las tecnologías del destino de alojamiento y las aplicaciones, y solicitar consentimiento cuando proceda |
-| Aceptación y evidencia | Versión voluntaria de cuenta y doble aceptación de prueba al contratar Trainer | Condiciones definitivas de contratación, consentimientos diferenciados cuando proceda, confirmación y ejercicio de derechos |
+| Aceptación y evidencia | Versión voluntaria de cuenta, aceptación de Pro por tienda y doble aceptación de Trainer | Condiciones definitivas de contratación, consentimientos diferenciados cuando proceda, confirmación y ejercicio de derechos |
 
 [RGPD](https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX%3A32016R0679) ·
 [AEPD: información y privacidad en aplicaciones móviles](https://www.aepd.es/guias/nota-tecnica-apps-moviles.pdf).
@@ -225,7 +225,33 @@ de EntrenaOP. Antes de publicar, comprobar el enlace sin la app instalada,
 concretar los plazos y revisar el tratamiento del historial de terceros.
 [Contrato y pruebas](ACCOUNT_DELETION.md).
 
-### Aceptación en desarrollo
+### Condiciones de Pro en desarrollo
+
+La versión `pro-dev-1` se presenta con el precio de la oferta antes de
+pasar a la tienda desde la app. Abarca planes normales, tarifa acreditada
+y canje promocional. Reservar un código no inicia el pago. El texto y las
+instrucciones se versionan en Git en `pro_contract_dialog.dart` y
+`pro_contract_terms.dart`. Cambiar el contenido contractual requiere
+otra versión y actualizar la lista de versiones admitidas en el servidor.
+
+La primera aceptación por cuenta, tienda y versión queda en
+`profile_private.pro_terms` y se elimina con la cuenta de prueba. Indica
+aceptación previa, incluso si se cancela el diálogo de compra. No prueba
+pago, importe, ni renuncia a derechos. La tienda puede tramitar cambios o
+canjes fuera de la app. El registro no concede Pro ni impide restaurar
+compras. Sigue pendiente definir la conservación y entrega de documentos
+definitivos, validar vendedor y clasificación del producto por territorio.
+
+Desde Mi suscripción se puede consultar el texto y cambiar la tienda
+propuesta por el último recibo. La app muestra cómo presentar la declaración
+y facilita un modelo copiable. La tienda recibe la solicitud y emite el acuse.
+Verificar en dispositivos el historial de [Apple](https://www.apple.com/legal/internet-services/itunes/es/terms.html)
+y el [formulario de Google](https://support.google.com/googleplay/contact/withdrawal_form?hl=es),
+que puede redirigir a ayuda. Las [condiciones de Google Play](https://play.google.com/intl/es_es/about/play-terms/index.html)
+recogen vías alternativas. Reembolso, cancelación y desistimiento se tratan
+por separado. En pruebas, los pedidos simulados pueden faltar en el historial real.
+
+## Aceptación en desarrollo
 
 La app y Trainer muestran los [textos comunes](../packages/trainer_access/lib/legal/documents.dart)
 desde el registro. En Ajustes → Condiciones de uso o Mi cuenta → Condiciones

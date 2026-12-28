@@ -1,3 +1,5 @@
+import 'pro_contract_dialog.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -127,7 +129,20 @@ class _ProPurchasePanelState extends State<ProPurchasePanel>
               FilledButton(
                 onPressed: busy || pending || selected == null
                     ? null
-                    : () => _cubit.buy(_period),
+                    : () async {
+                        final id = await reviewPro(
+                          context,
+                          widget.repository.contracts,
+                          offer:
+                              'Pro ${selected.period.label} · ${selected.priceLabel}/${selected.period.unit}',
+                        );
+                        if (!mounted ||
+                            id == null ||
+                            !_cubit.state.products.contains(selected)) {
+                          return;
+                        }
+                        await _cubit.buy(selected.period, acceptedBy: id);
+                      },
                 child: Text(
                   selected == null
                       ? 'Probar suscripción'

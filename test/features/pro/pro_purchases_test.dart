@@ -1,3 +1,5 @@
+import 'pro_contract_fixture.dart';
+
 import 'dart:async';
 
 import 'package:entrenaop/features/pro/data/revenuecat_pro_purchase_repository.dart';
@@ -99,6 +101,8 @@ class _AppleStoreForPurchase extends RevenueCatStoreGateway {
 
 class _ManagePurchases
     implements ProPurchaseRepository, ProSubscriptionManagement {
+  @override
+  final contracts = ContractFixture();
   int openings = 0;
   int synchronizations = 0;
   Future<ProAccess> Function()? synchronizedAccess;
@@ -168,6 +172,7 @@ void main() {
       addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
       final store = _AppleStoreForPurchase(apple);
       final repository = RevenueCatProPurchaseRepository(
+        contracts: ContractFixture(),
         configuration: apple,
         store: store,
         owner: () => 'a',
@@ -654,6 +659,7 @@ void main() {
       final store = Store();
       final unanswered = Completer<ProAccess>();
       final repository = RevenueCatProPurchaseRepository(
+        contracts: ContractFixture(),
         configuration: configuration,
         store: store,
         owner: () => 'a',
@@ -663,7 +669,7 @@ void main() {
       final cubit = ProPurchaseCubit(repository);
       addTearDown(cubit.close);
       await cubit.load();
-      final operation = cubit.buy(ProBillingPeriod.annual);
+      final operation = cubit.buy(ProBillingPeriod.annual, acceptedBy: 'a');
       await tester.pump();
       for (var attempt = 0; attempt < 3; attempt++) {
         await tester.pump(const Duration(seconds: 12));
@@ -680,6 +686,7 @@ void main() {
       var confirmations = 0;
       var waits = 0;
       final repository = RevenueCatProPurchaseRepository(
+        contracts: ContractFixture(),
         configuration: configuration,
         store: store,
         owner: () => 'a',
@@ -699,6 +706,7 @@ void main() {
     final store = Store();
     var confirmations = 0;
     final repository = RevenueCatProPurchaseRepository(
+      contracts: ContractFixture(),
       configuration: configuration,
       store: store,
       owner: () => 'a',
@@ -719,6 +727,7 @@ void main() {
     var personalConfirmed = false;
     var confirmations = 0;
     final repository = RevenueCatProPurchaseRepository(
+      contracts: ContractFixture(),
       configuration: configuration,
       store: store,
       owner: () => 'a',
@@ -741,7 +750,7 @@ void main() {
     final cubit = ProPurchaseCubit(repository);
     addTearDown(cubit.close);
     await cubit.load();
-    await cubit.buy(ProBillingPeriod.annual);
+    await cubit.buy(ProBillingPeriod.annual, acceptedBy: 'a');
     expect(confirmations, 3);
     expect(cubit.state.phase, ProPurchasePhase.pending);
     await cubit.synchronize();
@@ -757,6 +766,7 @@ void main() {
     final wait = Completer<void>();
     final waiting = Completer<void>();
     final repository = RevenueCatProPurchaseRepository(
+      contracts: ContractFixture(),
       configuration: configuration,
       store: Store(),
       owner: () => owner,
@@ -788,6 +798,7 @@ void main() {
       var confirmations = 0;
       final wait = Completer<void>();
       final repository = RevenueCatProPurchaseRepository(
+        contracts: ContractFixture(),
         configuration: configuration,
         store: store,
         owner: () => 'a',
@@ -809,6 +820,7 @@ void main() {
       final buy = find.text('Probar por 29,99 US\$/año');
       await tester.ensureVisible(buy);
       await tester.tap(buy);
+      await acceptPro(tester);
       await tester.pump();
       await tester.pump();
       expect(
@@ -834,6 +846,7 @@ void main() {
         Future<ProAccess> loadAccess() async =>
             refresh == null ? access(pro: confirmed) : await refresh.future;
         final repository = RevenueCatProPurchaseRepository(
+          contracts: ContractFixture(),
           configuration: configuration,
           store: store,
           owner: () => 'a',
@@ -857,6 +870,7 @@ void main() {
         final buy = find.text('Probar por 29,99 US\$/año');
         await tester.ensureVisible(buy);
         await tester.tap(buy);
+        await acceptPro(tester);
         await tester.pump();
         expect(store.purchases, 1);
         refresh = Completer<ProAccess>();
@@ -945,6 +959,7 @@ void main() {
           final buy = find.text('Probar por 29,99 US\$/año');
           await tester.ensureVisible(buy);
           await tester.tap(buy);
+          await acceptPro(tester);
           await tester.pumpAndSettle();
           expect(find.text('Ya tienes Pro'), findsOneWidget);
           expect(find.text('Seguir con Free'), findsNothing);
@@ -1151,6 +1166,7 @@ void main() {
       final store = Store();
       var confirmations = 0;
       final repository = RevenueCatProPurchaseRepository(
+        contracts: ContractFixture(),
         configuration: configuration,
         store: store,
         owner: () => 'a',
@@ -1173,6 +1189,7 @@ void main() {
       var owner = 'a';
       var confirmations = 0;
       final repository = RevenueCatProPurchaseRepository(
+        contracts: ContractFixture(),
         configuration: configuration,
         store: store,
         owner: () => owner,
@@ -1196,6 +1213,7 @@ void main() {
   test('un recibo ya activo se concilia sin volver a comprar', () async {
     final store = Store()..active = true;
     final repository = RevenueCatProPurchaseRepository(
+      contracts: ContractFixture(),
       configuration: configuration,
       store: store,
       owner: () => 'a',
@@ -1210,6 +1228,7 @@ void main() {
       final store = Store()..activeCheck = Completer<bool>();
       var owner = 'a';
       final repository = RevenueCatProPurchaseRepository(
+        contracts: ContractFixture(),
         configuration: configuration,
         store: store,
         owner: () => owner,
@@ -1234,7 +1253,7 @@ void main() {
     await cubit.load();
     await cubit.restore();
     expect(cubit.state.phase, ProPurchasePhase.ready);
-    await cubit.buy(ProBillingPeriod.monthly);
+    await cubit.buy(ProBillingPeriod.monthly, acceptedBy: 'a');
     expect(repository.buys, 1);
     expect(cubit.state.phase, ProPurchasePhase.pending);
   });
@@ -1242,6 +1261,7 @@ void main() {
     final store = Store()..error = PlatformException(code: '1');
     var confirmations = 0;
     final repository = RevenueCatProPurchaseRepository(
+      contracts: ContractFixture(),
       configuration: configuration,
       store: store,
       owner: () => 'a',
@@ -1268,6 +1288,7 @@ void main() {
       final store = Store()..error = PlatformException(code: '2');
       var confirmations = 0;
       final repository = RevenueCatProPurchaseRepository(
+        contracts: ContractFixture(),
         configuration: configuration,
         store: store,
         owner: () => 'a',
@@ -1279,14 +1300,14 @@ void main() {
       final cubit = ProPurchaseCubit(repository);
       addTearDown(cubit.close);
       await cubit.load();
-      await cubit.buy(ProBillingPeriod.monthly);
+      await cubit.buy(ProBillingPeriod.monthly, acceptedBy: 'a');
       expect(cubit.state.phase, ProPurchasePhase.ready);
       expect(cubit.state.access, isNull);
       expect(cubit.state.message, contains('Vuelve a intentarlo'));
       expect(confirmations, 0);
 
       store.error = null;
-      await cubit.buy(ProBillingPeriod.monthly);
+      await cubit.buy(ProBillingPeriod.monthly, acceptedBy: 'a');
       expect(store.purchases, 2);
       expect(confirmations, 1);
       expect(cubit.state.phase, ProPurchasePhase.active);
@@ -1294,6 +1315,7 @@ void main() {
   );
   test('una respuesta de servidor de otra identidad se rechaza', () async {
     final repository = RevenueCatProPurchaseRepository(
+      contracts: ContractFixture(),
       configuration: configuration,
       store: Store(),
       owner: () => 'a',
@@ -1311,13 +1333,13 @@ void main() {
       final cubit = ProPurchaseCubit(repository);
       addTearDown(cubit.close);
       await cubit.load();
-      final operation = cubit.buy(ProBillingPeriod.monthly);
-      await cubit.buy(ProBillingPeriod.annual);
+      final operation = cubit.buy(ProBillingPeriod.monthly, acceptedBy: 'a');
+      await cubit.buy(ProBillingPeriod.annual, acceptedBy: 'a');
       expect(repository.buys, 1);
       repository.pending!.complete(access(pro: false));
       await operation;
       expect(cubit.state.phase, ProPurchasePhase.pending);
-      await cubit.buy(ProBillingPeriod.annual);
+      await cubit.buy(ProBillingPeriod.annual, acceptedBy: 'a');
       expect(repository.buys, 1);
       repository.pending = null;
       await cubit.synchronize();
@@ -1326,6 +1348,7 @@ void main() {
   );
   test('un fallo de confirmación después de comprar pide comprobar, no repetir compra', () async {
     final repository = RevenueCatProPurchaseRepository(
+      contracts: ContractFixture(),
       configuration: configuration,
       store: Store(),
       owner: () => 'a',
@@ -1335,7 +1358,7 @@ void main() {
     final cubit = ProPurchaseCubit(repository);
     addTearDown(cubit.close);
     await cubit.load();
-    await cubit.buy(ProBillingPeriod.annual);
+    await cubit.buy(ProBillingPeriod.annual, acceptedBy: 'a');
     expect(cubit.state.phase, ProPurchasePhase.pending);
   });
   testWidgets(
@@ -1359,6 +1382,7 @@ void main() {
       expect(find.text('Probar por 29,99 US\$/año'), findsOneWidget);
       expect(find.textContaining('29,99 €'), findsNothing);
       await tester.tap(find.text('Probar por 29,99 US\$/año'));
+      await acceptPro(tester);
       await tester.pumpAndSettle();
       expect(verified, 1);
     },
@@ -1376,6 +1400,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Probar por 29,99 US\$/año'));
+      await acceptPro(tester);
       await tester.pumpAndSettle();
       expect(find.text('Comprobar acceso'), findsOneWidget);
       final buy = find.widgetWithText(
@@ -1392,6 +1417,8 @@ void main() {
 }
 
 class _Repository implements ProPurchaseRepository {
+  @override
+  final contracts = ContractFixture();
   Completer<ProAccess>? pending;
   ProAccess result = access();
   int buys = 0;

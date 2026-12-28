@@ -1,5 +1,13 @@
 # Registro de decisiones vigentes
 
+**Pro individual · condiciones de prueba.** Antes de iniciar la compra
+desde la app, incluida una promoción, se solicita aceptación expresa de
+Pro. Se conserva la primera fecha por cuenta, versión y tienda. Consultar
+derechos, restaurar compras y gestionar la renovación siguen disponibles
+sin aceptar. El desistimiento se dirige a la tienda de origen. La respuesta
+verificada del proveedor determina el acceso.
+[Alcance](COMMERCIAL_LAUNCH_READINESS.md#condiciones-de-pro-en-desarrollo).
+
 **Trainer · contratación de prueba y desistimiento.** Antes de abrir un
 pago de Trainer se aceptan por separado las condiciones comerciales y el
 encargo de tratamiento. La aceptación voluntaria de la cuenta compartida

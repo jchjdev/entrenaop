@@ -116,7 +116,10 @@ class ProPurchaseCubit extends Cubit<ProPurchaseState> {
     }
   }
 
-  Future<void> buy(ProBillingPeriod period) async {
+  Future<void> buy(
+    ProBillingPeriod period, {
+    required String acceptedBy,
+  }) async {
     if (state.phase != ProPurchasePhase.ready ||
         !state.products.any((product) => product.period == period)) {
       return;
@@ -130,6 +133,11 @@ class ProPurchaseCubit extends Cubit<ProPurchaseState> {
           promotion != null &&
           await promotion.hasMilitaryPromotion() != product.isMilitary) {
         throw const _PriceChanged();
+      }
+      if (repository.contracts.account != acceptedBy) {
+        throw const ProPurchaseException(
+          'La cuenta ha cambiado. Revisa la oferta.',
+        );
       }
       return product.isMilitary
           ? (repository as ProMilitaryPromotion).buyMilitaryOffer()
