@@ -1,3 +1,4 @@
+import 'package:entrenaop/features/workouts/domain/services/local_workout_session.dart';
 import 'package:entrenaop/features/physical_assessment/application/fas_history_references.dart';
 import 'package:entrenaop/features/physical_assessment/data/fas_periodic_reference_asset.dart';
 import 'package:entrenaop/features/preparation_goal/data/initial_week_draft_catalog.dart';
@@ -83,7 +84,9 @@ import 'package:entrenaop/features/guided_programs/domain/guided_program_reposit
 import 'package:entrenaop/features/guided_programs/presentation/guided_program_cubits.dart';
 import 'package:entrenaop/features/guided_programs/presentation/guided_program_page.dart';
 import 'package:entrenaop/features/guided_programs/presentation/guided_session_page.dart';
+import 'package:entrenaop/features/workouts/domain/services/workout_start_plan.dart';
 import 'package:entrenaop/features/workouts/domain/usecases/workout_execution_usecases.dart';
+import 'package:entrenaop/features/workout_schedule/domain/usecases/scheduled_workout_preview_usecases.dart';
 import 'package:entrenaop/features/workouts/domain/repositories/workout_repository.dart';
 import 'package:entrenaop/features/workouts/domain/services/workout_cue_service.dart';
 import 'package:entrenaop/features/exercises/presentation/pages/personal_exercise_creator_page.dart';
@@ -468,8 +471,10 @@ class AppRouter {
               builder: (context, state) => BlocProvider(
                 create: (_) => sl<ActiveWorkoutCubit>(
                   param1: state.pathParameters['executionId']!,
+                  param2: _startPlan(state),
                 ),
                 child: ActiveWorkoutPage(
+                  keepScreenAwake: _startPlan(state)?.screenAwake ?? false,
                   timerStore: sl(),
                   cueService: sl(),
                   lockScreen: sl(),
@@ -551,6 +556,9 @@ class AppRouter {
                       key: ValueKey('home-${auth.user.id}'),
                       create: (_) => sl<DashboardCubit>(),
                       child: HomePage(
+                        localSession: sl.isRegistered<LocalWorkoutSession>()
+                            ? sl<LocalWorkoutSession>()
+                            : null,
                         favoritesRepository: sl(),
                         userId: auth.user.id,
                         guidedPrograms:
@@ -631,6 +639,10 @@ class AppRouter {
                                           DateTime.now(),
                                     ),
                                     child: WorkoutSchedulePage(
+                                      getPreview: (id) =>
+                                          sl<GetScheduledWorkoutPreviewUseCase>(
+                                            param1: auth.user.id,
+                                          )(id),
                                       externalResults:
                                           appleResults?.resultsChanged,
                                       focusedWorkoutId:
@@ -675,15 +687,20 @@ class AppRouter {
                               builder: (_, state) => BlocProvider(
                                 create: (_) => sl<ActiveWorkoutCubit>(
                                   param1: state.pathParameters['executionId']!,
+                                  param2: _startPlan(state),
                                 ),
                                 child: ActiveWorkoutPage(
+                                  keepScreenAwake:
+                                      _startPlan(state)?.screenAwake ?? false,
                                   timerStore: sl(),
                                   cueService: sl(),
                                   lockScreen: sl(),
                                   createPhoneRun: (id) => sl(param1: id),
                                   clearPhoneRun: (id) =>
                                       sl<PhoneRunCheckpoints>().clear(id),
-                                  startWithPhone: state.extra == true,
+                                  startWithPhone:
+                                      state.extra == true ||
+                                      (_startPlan(state)?.withPhone ?? false),
                                 ),
                               ),
                             ),
@@ -694,8 +711,11 @@ class AppRouter {
                           builder: (context, state) => BlocProvider(
                             create: (_) => sl<ActiveWorkoutCubit>(
                               param1: state.pathParameters['executionId']!,
+                              param2: _startPlan(state),
                             ),
                             child: ActiveWorkoutPage(
+                              keepScreenAwake:
+                                  _startPlan(state)?.screenAwake ?? false,
                               timerStore: sl(),
                               cueService: sl(),
                               lockScreen: sl(),
@@ -1138,8 +1158,11 @@ class AppRouter {
                               builder: (_, state) => BlocProvider(
                                 create: (_) => sl<ActiveWorkoutCubit>(
                                   param1: state.pathParameters['executionId']!,
+                                  param2: _startPlan(state),
                                 ),
                                 child: ActiveWorkoutPage(
+                                  keepScreenAwake:
+                                      _startPlan(state)?.screenAwake ?? false,
                                   timerStore: sl(),
                                   cueService: sl(),
                                   lockScreen: sl(),
@@ -1295,8 +1318,11 @@ class AppRouter {
                           builder: (context, state) => BlocProvider(
                             create: (_) => sl<ActiveWorkoutCubit>(
                               param1: state.pathParameters['executionId']!,
+                              param2: _startPlan(state),
                             ),
                             child: ActiveWorkoutPage(
+                              keepScreenAwake:
+                                  _startPlan(state)?.screenAwake ?? false,
                               timerStore: sl(),
                               cueService: sl(),
                               lockScreen: sl(),
@@ -1734,6 +1760,10 @@ class AppRouter {
                                                 .pathParameters['executionId']!,
                                             getScheduledWorkout: sl(),
                                             repeatWorkout: sl(),
+                                            getPreview: (id) =>
+                                                sl<
+                                                  GetScheduledWorkoutPreviewUseCase
+                                                >(param1: auth.user.id)(id),
                                           ),
                                     ),
                                   ),
@@ -2069,3 +2099,8 @@ class AppRouter {
     _notifier.dispose();
   }
 }
+
+WorkoutStartPlan? _startPlan(GoRouterState state) => switch (state.extra) {
+  final WorkoutStartPlan plan => plan,
+  _ => null,
+};

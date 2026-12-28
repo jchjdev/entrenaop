@@ -4,21 +4,28 @@ import 'package:flutter/material.dart';
 
 import '../../../exercises/domain/entities/exercise_entity.dart';
 import '../../domain/entities/workout_execution.dart';
+import '../../domain/entities/workout_template.dart';
+import '../../domain/services/workout_block_timeline.dart';
 import '../../domain/services/workout_cue_service.dart';
 import '../../domain/services/workout_timer_store.dart';
+import 'workout_block_overview.dart';
 import 'workout_execution_layout.dart';
 import 'workout_execution_labels.dart';
 import 'workout_exercise_technique.dart';
 
-/// Un único reloj evita sumar preparación y latencia de guardado entre rondas.
-class WorkoutTabataEntry extends StatefulWidget {
-  const WorkoutTabataEntry({
+/// Un único reloj para EMOM, intervalos y Tabata, independiente de la red.
+class WorkoutTimedBlockEntry extends StatefulWidget {
+  const WorkoutTimedBlockEntry({
     required this.executionId,
     required this.sets,
     required this.exercises,
     required this.timerStore,
     required this.cueService,
-    required this.onIntervalEnded,
+    required this.onIntervalsEnded,
+    this.manual = false,
+    this.autoStart = false,
+    this.review,
+    this.afterBlock,
     required this.records,
     this.onContinue,
     this.clock,
@@ -31,18 +38,33 @@ class WorkoutTabataEntry extends StatefulWidget {
   final Map<String, ExerciseEntity> exercises;
   final WorkoutTimerStore timerStore;
   final WorkoutCueService cueService;
-  final Future<bool> Function(String setId) onIntervalEnded;
+  final Future<bool> Function(Map<String, DateTime> ended) onIntervalsEnded;
+  final bool manual, autoStart;
+  final Widget? review;
+  final WorkoutExecutionSet? afterBlock;
   final Widget records;
   final VoidCallback? onContinue;
   final Duration Function()? clock;
   final DateTime Function()? wallClock;
 
   @override
-  State<WorkoutTabataEntry> createState() => _WorkoutTabataEntryState();
+  State<WorkoutTimedBlockEntry> createState() => _WorkoutTimedBlockEntryState();
 }
 
-class _WorkoutTabataEntryState extends State<WorkoutTabataEntry> {
-  static const _preparation = 3;
+class _WorkoutTimedBlockEntryState extends State<WorkoutTimedBlockEntry> {
+  static const _preparation = WorkoutBlockTimeline.preparation;
+  late final _timeline = WorkoutBlockTimeline(widget.sets);
+  late final AppLifecycleListener _lifecycle;
+  bool get _tabata =>
+      widget.sets.first.blockFormat == WorkoutBlockFormat.tabata;
+  bool get _emom => widget.sets.first.blockFormat == WorkoutBlockFormat.emom;
+  String get _name => _tabata
+      ? 'Tabata'
+      : _emom
+      ? 'EMOM'
+      : 'Intervalos';
+  bool _waiting = false;
+  DateTime? _anchor;
   final _clock = Stopwatch();
   final _endedIds = <String>{};
   Timer? _ticker;
@@ -56,28 +78,34 @@ class _WorkoutTabataEntryState extends State<WorkoutTabataEntry> {
 
   Duration get _now => widget.clock?.call() ?? _clock.elapsed;
   DateTime get _wallNow => (widget.wallClock?.call() ?? DateTime.now()).toUtc();
-  String get _timerId =>
-      '${widget.executionId}:tabata:${widget.sets.first.blockOrder}';
-  int get _total => _preparation + widget.sets.length * 30;
+  String get _timerId => blockTimerId(widget.executionId, widget.sets.first);
+  int get _total => _timeline.total;
   bool get _running => _startedAt != null;
-  Duration get _elapsed =>
-      _beforeRun + (_startedAt == null ? Duration.zero : _now - _startedAt!);
-  int get _round => ((_seconds - _preparation).clamp(0, _total) ~/ 30).clamp(
-    0,
-    widget.sets.length - 1,
-  );
+  Duration get _elapsed {
+    if (_startedAt == null) return _beforeRun;
+    // Algunos relojes monotónicos se detienen mientras el teléfono duerme.
+    final elapsed = _now - _startedAt!;
+    final wall = _wallNow.difference(_anchor!);
+    return _beforeRun + (wall > elapsed ? wall : elapsed);
+  }
+
+  int get _round => _timeline.indexAt(_seconds);
   bool get _preparing => _seconds < _preparation;
-  bool get _resting => !_preparing && (_seconds - _preparation) % 30 >= 20;
-  int get _remaining => _seconds >= _total
-      ? 0
-      : _preparing
-      ? _preparation - _seconds
-      : (_resting ? 30 : 20) - (_seconds - _preparation) % 30;
+  bool get _resting =>
+      !_preparing &&
+      (_seconds >= _timeline.intervals[_round].workEnd ||
+          _endedIds.contains(widget.sets[_round].id));
+  int get _remaining => _timeline.remainingAt(_seconds);
 
   @override
   void initState() {
     super.initState();
     _clock.start();
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        if (_running) unawaited(_synchronise());
+      },
+    );
     _endedIds.addAll(
       widget.sets
           .where((s) => s.status != WorkoutSetStatus.pending)
@@ -89,6 +117,7 @@ class _WorkoutTabataEntryState extends State<WorkoutTabataEntry> {
   @override
   void dispose() {
     _ticker?.cancel();
+    _lifecycle.dispose();
     _clock.stop();
     super.dispose();
   }
@@ -100,7 +129,9 @@ class _WorkoutTabataEntryState extends State<WorkoutTabataEntry> {
       final firstPending = widget.sets.indexWhere(
         (s) => s.status == WorkoutSetStatus.pending,
       );
-      final initial = firstPending > 0 ? _preparation + firstPending * 30 : 0;
+      final initial = firstPending > 0
+          ? _timeline.intervals[firstPending].start
+          : 0;
       _beforeRun = Duration(seconds: initial);
       if (snapshot != null && snapshot.targetSeconds == _total) {
         _hasStarted = true;
@@ -109,16 +140,32 @@ class _WorkoutTabataEntryState extends State<WorkoutTabataEntry> {
           final sinceWrite = _wallNow.difference(snapshot.phaseStartedAt);
           if (!sinceWrite.isNegative) elapsed += sinceWrite;
         }
-        _beforeRun = elapsed;
-        if (snapshot.phase == WorkoutTimerPhase.running) _startedAt = _now;
+        final previous = snapshot.elapsedBeforeRun.inSeconds;
+        final limit = _timeline.limit(
+          elapsed.inSeconds,
+          manual: widget.manual,
+          previous: previous,
+        );
+        _waiting =
+            widget.manual &&
+            limit < _total &&
+            limit > 0 &&
+            _timeline.intervals.any((i) => i.end == limit);
+        _beforeRun = _waiting ? Duration(seconds: limit) : elapsed;
+        if (snapshot.phase == WorkoutTimerPhase.running && !_waiting) {
+          _startedAt = _now;
+          _anchor = _wallNow;
+        }
       }
       _loading = false;
       _restoreFailed = false;
       _error = null;
       _seconds = _elapsed.inSeconds.clamp(0, _total);
       setState(() {});
-      if (_running) {
-        _startTicker();
+      if (!_hasStarted && widget.autoStart) {
+        await _toggle();
+      } else if (_running || _waiting) {
+        if (_running) _startTicker();
         await _synchronise();
       }
     } catch (_) {
@@ -155,6 +202,11 @@ class _WorkoutTabataEntryState extends State<WorkoutTabataEntry> {
   Future<void> _toggle() async {
     if (_restoreFailed) return _restore();
     if (_changing || _finished) return;
+    if (_running) {
+      // Si acabamos de desbloquear, aplicar primero los límites vencidos.
+      await _synchronise();
+      if (!mounted || _finished || !_running) return;
+    }
     _changing = true;
     if (_running) {
       _beforeRun = _elapsed;
@@ -163,16 +215,16 @@ class _WorkoutTabataEntryState extends State<WorkoutTabataEntry> {
     } else {
       if (!_hasStarted && _preparing) _signal(WorkoutCue.preparationTick);
       _hasStarted = true;
+      _waiting = false;
       _startedAt = _now;
+      _anchor = _wallNow;
     }
     setState(() => _error = null);
     try {
       await _persist();
       if (!mounted) return;
-      if (_running) {
-        _startTicker();
-        await _synchronise();
-      }
+      if (_running) _startTicker();
+      await _synchronise();
     } catch (_) {
       _stopWithError();
     } finally {
@@ -194,12 +246,49 @@ class _WorkoutTabataEntryState extends State<WorkoutTabataEntry> {
     unawaited(_persist().catchError((Object _) {}));
   }
 
+  Future<void> _done() async {
+    if (_syncing || !_running || _resting || _preparing) return;
+    if (_timeline.indexAt(_elapsed.inSeconds) != _round ||
+        _elapsed.inSeconds >= _total) {
+      return _synchronise();
+    }
+    final id = widget.sets[_round].id;
+    _syncing = true;
+    try {
+      if (!await widget.onIntervalsEnded({id: _wallNow})) {
+        _stopWithError();
+        return;
+      }
+      _endedIds.add(id);
+      if (mounted) setState(() {});
+    } catch (_) {
+      _stopWithError();
+    } finally {
+      _syncing = false;
+    }
+  }
+
   void _signal(WorkoutCue cue) => unawaited(widget.cueService.signal(cue));
 
   Future<void> _synchronise() async {
-    if (!mounted || _syncing) return;
+    if (!mounted || _syncing || _finished) return;
     final previous = _seconds;
-    _seconds = _elapsed.inSeconds.clamp(0, _total);
+    final wasResting = _resting;
+    final elapsed = _elapsed;
+    _seconds = _timeline.limit(
+      elapsed.inSeconds,
+      manual: widget.manual,
+      previous: previous,
+    );
+    if (widget.manual &&
+        _running &&
+        _seconds < _total &&
+        _seconds == _timeline.intervals[_timeline.indexAt(previous)].end) {
+      _ticker?.cancel();
+      _beforeRun = Duration(seconds: _seconds);
+      _startedAt = null;
+      _waiting = true;
+    }
     if (previous != _seconds) {
       setState(() {});
       // Un salto de reloj solo anuncia la fase actual, sin ráfagas atrasadas.
@@ -208,9 +297,11 @@ class _WorkoutTabataEntryState extends State<WorkoutTabataEntry> {
       } else if (_preparing) {
         _signal(WorkoutCue.preparationTick);
       } else if (previous < _preparation ||
-          (previous - _preparation) ~/ 30 != _round) {
+          _timeline.indexAt(previous) != _round) {
         _signal(_resting ? WorkoutCue.workFinished : WorkoutCue.workStarted);
-      } else if (_resting && (previous - _preparation) % 30 < 20) {
+      } else if (_resting && !wasResting) {
+        // «Hecho» ya inició el descanso, aunque el minuto siga corriendo.
+        // Solo una transición automática de trabajo a recuperación da el aviso.
         _signal(WorkoutCue.workFinished);
       } else if (_remaining <= 3) {
         _signal(WorkoutCue.workEndingTick);
@@ -218,18 +309,21 @@ class _WorkoutTabataEntryState extends State<WorkoutTabataEntry> {
     }
     _syncing = true;
     try {
+      if (_waiting) await _persist();
+      final ends = <String, DateTime>{};
       for (var i = 0; i < widget.sets.length; i++) {
         final set = widget.sets[i];
-        // La última recuperación pertenece al Tabata; no arranca otro bloque.
-        final end = i == widget.sets.length - 1
-            ? _total
-            : _preparation + i * 30 + 20;
+        final interval = _timeline.intervals[i];
+        final end = i == widget.sets.length - 1 ? _total : interval.workEnd;
         if (_seconds < end || _endedIds.contains(set.id)) continue;
-        if (!await widget.onIntervalEnded(set.id)) {
+        ends[set.id] = _wallNow.subtract(elapsed - Duration(seconds: end));
+      }
+      if (ends.isNotEmpty) {
+        if (!await widget.onIntervalsEnded(ends)) {
           _stopWithError();
           return;
         }
-        _endedIds.add(set.id);
+        _endedIds.addAll(ends.keys);
         if (!mounted) {
           if (_seconds >= _total) await widget.timerStore.clear(_timerId);
           return;
@@ -258,11 +352,13 @@ class _WorkoutTabataEntryState extends State<WorkoutTabataEntry> {
     final set = widget.sets[_round];
     final next = _round + 1 < widget.sets.length
         ? widget.sets[_round + 1]
-        : null;
+        : widget.afterBlock;
     final phase = _finished
-        ? 'Tabata completado'
+        ? '$_name completado'
         : !_hasStarted
         ? 'Listo para empezar'
+        : _waiting
+        ? 'Confirma para continuar'
         : !_running
         ? 'En pausa'
         : _preparing
@@ -274,6 +370,18 @@ class _WorkoutTabataEntryState extends State<WorkoutTabataEntry> {
       actions: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (_finished && widget.review != null) ...[
+            widget.review!,
+            const SizedBox(height: 12),
+          ],
+          if (_emom && _running && !_preparing && !_resting) ...[
+            OutlinedButton.icon(
+              onPressed: _syncing ? null : _done,
+              icon: const Icon(Icons.check),
+              label: const Text('Hecho · descansar'),
+            ),
+            const SizedBox(height: 10),
+          ],
           FilledButton.icon(
             onPressed: _finished
                 ? widget.onContinue
@@ -295,8 +403,8 @@ class _WorkoutTabataEntryState extends State<WorkoutTabataEntry> {
                   : _running
                   ? 'Pausar'
                   : _hasStarted
-                  ? 'Reanudar'
-                  : 'Iniciar Tabata',
+                  ? (_waiting ? 'Siguiente ejercicio' : 'Reanudar')
+                  : 'Iniciar $_name',
             ),
           ),
           widget.records,
@@ -305,7 +413,11 @@ class _WorkoutTabataEntryState extends State<WorkoutTabataEntry> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('${widget.sets.first.blockName} · Tabata · 8 × 20/10'),
+          Text(
+            _tabata
+                ? '${widget.sets.first.blockName} · Tabata · 8 × 20/10'
+                : widget.sets.first.blockName,
+          ),
           const SizedBox(height: 16),
           WorkoutExerciseHeader(
             name: set.exerciseName,
@@ -315,17 +427,27 @@ class _WorkoutTabataEntryState extends State<WorkoutTabataEntry> {
             ),
             onTechnique: () => showWorkoutTechnique(context, set),
           ),
-          const SizedBox(height: 20),
-          Text(
-            phase,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
+          if (!_tabata)
+            Text(
+              'Objetivo · ${workoutTargetLabel(set)}',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+          const SizedBox(height: 12),
           Semantics(
             liveRegion: true,
+            child: Text(
+              phase,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+          ),
+          Semantics(
+            excludeSemantics: true,
             label: '$phase, quedan $_remaining segundos',
             child: Text(
-              workoutClock(!_hasStarted ? 20 : _remaining),
+              workoutClock(
+                !_hasStarted ? _timeline.intervals[_round].work : _remaining,
+              ),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 64,
@@ -334,17 +456,17 @@ class _WorkoutTabataEntryState extends State<WorkoutTabataEntry> {
               ),
             ),
           ),
-          if (_resting)
-            Text(
-              next == null
-                  ? 'Última recuperación'
-                  : 'A continuación: ${next.exerciseName}',
-              textAlign: TextAlign.center,
-            ),
+          if (next != null)
+            WorkoutNextHint(current: set, next: next, emphasize: _resting)
+          else if (_resting)
+            const Text('Última recuperación', textAlign: TextAlign.center),
           const SizedBox(height: 12),
-          const Text(
-            'Trabajo y recuperación avanzan automáticamente. '
-            'Podrás revisar los tiempos y completar los datos al terminar.',
+          Text(
+            _finished
+                ? 'Revisa las series antes de confirmar los resultados.'
+                : widget.manual
+                ? 'Confirma cada cambio para avanzar.'
+                : 'Avance continuo · Revisa tus resultados al terminar.',
             textAlign: TextAlign.center,
           ),
           if (_error != null) ...[

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'scheduled_preparation_fixture.dart';
+
 import 'package:entrenaop/features/workout_schedule/domain/entities/scheduled_workout.dart';
 import 'package:entrenaop/features/workout_schedule/domain/repositories/workout_schedule_repository.dart';
 import 'package:entrenaop/features/workout_schedule/domain/usecases/workout_schedule_usecases.dart';
@@ -638,7 +640,9 @@ void main() {
               path: '/plan/week',
               builder: (_, _) => BlocProvider.value(
                 value: cubit,
-                child: const WorkoutSchedulePage(),
+                child: WorkoutSchedulePage(
+                  getPreview: (_) async => assignedPreview(item),
+                ),
               ),
             ),
             GoRoute(
@@ -677,6 +681,15 @@ void main() {
           await tester.ensureVisible(find.text('Comenzar sesión'));
           await tester.tap(find.text('Comenzar sesión'));
           await tester.pumpAndSettle();
+          expect(repository.startedIds, isEmpty);
+          await tester.tap(find.byType(BackButton));
+          await tester.pumpAndSettle();
+          expect(repository.startedIds, isEmpty);
+          await tester.ensureVisible(find.text('Comenzar sesión'));
+          await tester.tap(find.text('Comenzar sesión'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Empezar entrenamiento'));
+          await tester.pumpAndSettle();
         }
         expect(repository.startedIds, ['coach-session']);
         expect(router.state.uri.path, '/plan/week/active/execution-1');
@@ -713,10 +726,7 @@ void main() {
       );
       final item = closedWorkout();
       final repository = _FakeScheduleRepository(items: [item]);
-      final cubit = _cubit(
-        repository,
-        _FakeWorkoutRepository(),
-      );
+      final cubit = _cubit(repository, _FakeWorkoutRepository());
       await cubit.load();
       final router = GoRouter(
         routes: [
@@ -728,7 +738,9 @@ void main() {
             path: '/plan/week',
             builder: (context, state) => BlocProvider.value(
               value: cubit,
-              child: const WorkoutSchedulePage(),
+              child: WorkoutSchedulePage(
+                getPreview: (_) async => assignedPreview(item),
+              ),
             ),
           ),
           GoRoute(
@@ -751,9 +763,14 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(tester.getRect(find.text('DOM')).right, lessThan(360));
       await tester.ensureVisible(find.text('Repetir entrenamiento'));
-      expect(tester.getTopLeft(find.text('Repetir entrenamiento')).dy,
-          greaterThan(tester.getTopLeft(find.text('Ver resultado')).dy));
-      expect(find.widgetWithText(FilledButton, 'Repetir entrenamiento'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Repetir entrenamiento')).dy,
+        greaterThan(tester.getTopLeft(find.text('Ver resultado')).dy),
+      );
+      expect(
+        find.widgetWithText(FilledButton, 'Repetir entrenamiento'),
+        findsOneWidget,
+      );
       await tester.ensureVisible(find.text('Ver resultado'));
       await tester.tap(find.text('Ver resultado'));
       await tester.pumpAndSettle();
@@ -762,6 +779,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Repetir entrenamiento'));
       await tester.tap(find.text('Repetir entrenamiento'));
+      await tester.pumpAndSettle();
+      expect(repository.repeatedIds, isEmpty);
+      await tester.tap(find.text('Empezar entrenamiento'));
       await tester.pumpAndSettle();
       expect(find.text('Ejecución execution-repeat'), findsOneWidget);
       expect(repository.repeatedIds, [item.id]);

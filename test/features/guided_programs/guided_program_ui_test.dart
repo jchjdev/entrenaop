@@ -257,7 +257,9 @@ void main() {
       );
       await tester.tap(find.text('Aplicar ajustes'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Empezar sesión'));
+      await tester.tap(find.text('Preparar sesión'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Empezar entrenamiento'));
       await tester.pumpAndSettle();
       expect(find.text('Ejecutor execution-guided'), findsOneWidget);
       expect(repo.starts.single.omit, isTrue);
@@ -265,7 +267,9 @@ void main() {
       expect(workouts.defaultStarts, 0);
       await tester.tap(find.text('Volver tras cerrar'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Empezar sesión'));
+      await tester.tap(find.text('Preparar sesión'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Empezar entrenamiento'));
       await tester.pumpAndSettle();
       expect(repo.starts.length, 2);
       expect(repo.starts[0].operation, isNot(repo.starts[1].operation));

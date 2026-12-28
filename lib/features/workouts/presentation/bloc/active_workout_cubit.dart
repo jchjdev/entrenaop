@@ -2,6 +2,7 @@ import 'package:entrenaop/features/workouts/domain/services/workout_execution_re
 import 'package:entrenaop/features/workouts/domain/services/workout_session_draft_store.dart';
 
 import '../../domain/services/workout_amrap_draft_store.dart';
+import '../../domain/services/workout_rest_plan.dart';
 import '../../domain/services/phone_run_plan.dart';
 import '../../domain/entities/workout_amrap_save_failure.dart';
 
@@ -9,6 +10,10 @@ import 'package:entrenaop/features/exercises/domain/entities/exercise_entity.dar
 import 'package:entrenaop/features/exercises/domain/usecases/get_exercise_by_id_usecase.dart';
 
 import 'dart:async';
+
+import '../../domain/services/local_workout_session.dart';
+import '../../domain/services/workout_start_plan.dart';
+import '../../domain/services/workout_block_timeline.dart';
 
 import 'package:bloc/bloc.dart';
 import 'package:entrenaop/features/workouts/domain/entities/workout_execution.dart';
@@ -22,6 +27,9 @@ import 'package:entrenaop/features/workouts/presentation/bloc/active_workout_sta
 class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
   ActiveWorkoutCubit({
     required this.executionId,
+    this.localSession,
+    this.startPlan,
+    this.remoteExecution,
     required WorkoutSessionDraftStore sessionDraftStore,
     required WorkoutAmrapDraftStore amrapDraftStore,
     CorrectWorkoutSetUseCase? correctSet,
@@ -58,6 +66,13 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
        super(const ActiveWorkoutState());
 
   final String executionId;
+  final LocalWorkoutSession? localSession;
+  final WorkoutStartPlan? startPlan;
+  StreamSubscription<void>? _syncSubscription;
+  final GetWorkoutExecutionUseCase? remoteExecution;
+  Set<int>? _manualBlocks;
+  Map<String, int> _rests = const {};
+  int? _resumeBlock;
   final GetWorkoutExecutionUseCase _getExecution;
   final CompleteWorkoutSetUseCase _completeSet;
   final CompleteAmrapBlockUseCase _completeAmrap;
@@ -87,7 +102,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
   // una serie sin confirmar ni se altera su prescripción histórica.
   WorkoutExecution _projectExecution(WorkoutExecution execution) {
     if (execution.status != WorkoutExecutionStatus.inProgress) return execution;
-    var projected = execution;
+    var projected = withSessionRests(execution, _rests);
     for (final draft in _drafts.values.where((d) => d.endedAt != null)) {
       projected = _completeLocally(
         projected,
@@ -123,6 +138,8 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
         drafts: Map.unmodifiable(_drafts),
         exercises: Map.unmodifiable(_exercises),
         draftBusy: _draftBusy,
+        manualBlocks: _manualBlocks,
+        resumeBlock: _resumeBlock,
         amrapDrafts: Map.unmodifiable(_amrapDrafts),
       ),
     );
@@ -138,6 +155,30 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
       errorMessage: error,
     ),
   );
+
+  Future<void> _onSync() async {
+    if (isClosed || state.pendingSyncCount == 0) return;
+    try {
+      final count = await _getPendingMutationCount();
+      if (isClosed ||
+          count == state.pendingSyncCount ||
+          state.status == ActiveWorkoutStatus.saving) {
+        return;
+      }
+      _publish(
+        ActiveWorkoutState(
+          status: state.status,
+          execution: state.execution,
+          restSecondsRemaining: state.restSecondsRemaining,
+          restCanBeSkipped: state.restCanBeSkipped,
+          pendingSyncCount: count,
+          errorMessage: state.errorMessage,
+        ),
+      );
+    } catch (_) {
+      // Si cambió la cuenta no se consulta ni publica la cola del nuevo perfil.
+    }
+  }
 
   Future<void> _loadExercises(WorkoutExecution execution) async {
     final getExercise = _getExercise;
@@ -246,24 +287,62 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
     }
   }
 
-  /// El reloj encadena Tabata sin confirmar resultados ni añadir otro descanso.
-  Future<bool> endTabataInterval(String setId) async {
-    final set = state.execution?.currentSet;
-    if (set?.id != setId || set?.blockFormat != WorkoutBlockFormat.tabata) {
+  /// Si el sistema suspendió el proceso, se recuperan todos los intervalos
+  /// vencidos en una sola escritura. La sesión solo avanza tras guardarlos.
+  Future<bool> endTimedIntervals(Map<String, DateTime> ends) async {
+    if (isClosed || ends.isEmpty || state.status != ActiveWorkoutStatus.ready) {
       return false;
     }
-    final old = _drafts[setId];
-    await updateDraft(
-      WorkoutSetResultInput(
-        resultId: setId,
-        actualDurationSeconds: 20,
-        actualLoadKg: old?.result.actualLoadKg,
-        actualRpe: old?.result.actualRpe,
-      ),
-      {...?old?.fields, 'duration': '0:20'},
-    );
-    await endCurrentSet(startRest: false);
-    return _drafts[setId]?.endedAt != null;
+    final execution = state.execution!;
+    final first = execution.currentSet;
+    if (first == null) return false;
+    final block = execution.sets
+        .where((set) => set.blockOrder == first.blockOrder)
+        .toList();
+    if (!supportsTimedBlock(block)) return false;
+    final changes = <String, WorkoutSessionSetDraft>{};
+    for (final set in block.where(
+      (s) => s.status == WorkoutSetStatus.pending,
+    )) {
+      final end = ends[set.id];
+      if (end == null) break;
+      changes[set.id] = timedDraft(set, end, _drafts[set.id]);
+    }
+    if (changes.length != ends.length) return false;
+    return _saveIntervals(changes);
+  }
+
+  Future<bool> confirmBlock(int order) async {
+    final execution = state.execution;
+    if (execution == null || state.status != ActiveWorkoutStatus.ready) {
+      return false;
+    }
+    final sets = reviewableIntervals(execution, order, _drafts);
+    if (sets.isEmpty || sets.any((s) => !_drafts[s.id]!.canConfirm(s))) {
+      return false;
+    }
+    return _saveIntervals({
+      for (final s in sets) s.id: _drafts[s.id]!.copyWith(confirmed: true),
+    });
+  }
+
+  Future<bool> _saveIntervals(
+    Map<String, WorkoutSessionSetDraft> changes,
+  ) async {
+    if (_draftBusy) return false;
+    _draftBusy = true;
+    try {
+      await _draftStore.write(executionId, {..._drafts, ...changes});
+      if (isClosed) return true;
+      _drafts.addAll(changes);
+      _draftBusy = false;
+      _refresh();
+      return true;
+    } catch (_) {
+      _draftBusy = false;
+      _refresh(error: 'No se han podido guardar los intervalos en el móvil.');
+      return false;
+    }
   }
 
   Future<void> endCurrentSet({
@@ -295,7 +374,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
     );
     try {
       await _draftStore.write(executionId, Map.of(_drafts));
-      await _timerStore.clear(_timerId(set.id));
+      await _timerStore.clear(_timerId(set.id)).catchError((Object _) {});
       var updated = _completeLocally(
         execution,
         set.id,
@@ -422,7 +501,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
         if (correct == null) {
           throw StateError('La corrección no está disponible.');
         }
-        // Sincroniza antes el registro inicial, también si estaba en cola.
+        // El ejecutor local conserva en la cola el orden de registro y rectificación.
         await _getExecution(executionId);
         final r = draft.result;
         await correct(
@@ -447,6 +526,9 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
   }
 
   Future<void> load() async {
+    _syncSubscription ??= localSession?.onSynced.listen(
+      (_) => unawaited(_onSync()),
+    );
     _publish(const ActiveWorkoutState(status: ActiveWorkoutStatus.loading));
     try {
       var execution = await _getExecution(executionId);
@@ -514,6 +596,39 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
         }
       }
       final activeExecution = execution!;
+      final local = localSession;
+      if (activeExecution.status == WorkoutExecutionStatus.inProgress) {
+        var choice = local?.options(executionId);
+        // Una reanudación nunca debe reescribir los ajustes de la cuenta.
+        if (local != null &&
+            choice == null &&
+            startPlan != null &&
+            _drafts.isEmpty &&
+            _amrapDrafts.isEmpty &&
+            activeExecution.sets.every(
+              (set) => set.status == WorkoutSetStatus.pending,
+            )) {
+          choice = startPlan!.bind(activeExecution.sets);
+          await local.prepare(executionId, choice);
+        }
+        _rests = choice?.rests ?? const {};
+        // Las sesiones iniciadas con el ejecutor anterior conservan su avance
+        // por serie. El Tabata ya utilizaba antes un reloj de bloque.
+        _manualBlocks = choice?.manualBlocks;
+      }
+      // Al pulsar Hecho en la última serie aún puede quedar recuperación,
+      // incluso si la proyección ya apunta al siguiente bloque de fuerza.
+      if (activeExecution.status == WorkoutExecutionStatus.inProgress) {
+        final last = activeExecution.sets
+            .where((set) => set.status != WorkoutSetStatus.pending)
+            .lastOrNull;
+        if (last != null &&
+            last.blockOrder != activeExecution.currentSet?.blockOrder &&
+            supportsTimedBlock([last]) &&
+            await _timerStore.read(blockTimerId(executionId, last)) != null) {
+          _resumeBlock = last.blockOrder;
+        }
+      }
       final restSnapshot = await _timerStore.read(_restTimerId);
       if (activeExecution.status == WorkoutExecutionStatus.inProgress &&
           activeExecution.currentSet != null &&
@@ -1026,9 +1141,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
       await _timerStore.clear(_restTimerId);
       if (execution.currentSet case final current?) {
         await _timerStore.clear(_timerId(current.id));
-        if (current.blockFormat == WorkoutBlockFormat.tabata) {
-          await _timerStore.clear('$executionId:tabata:${current.blockOrder}');
-        }
+        await _timerStore.clear(blockTimerId(executionId, current));
       }
       if (!withoutFullRecording) {
         await _draftStore.clear(executionId);
@@ -1091,11 +1204,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
       final currentSet = execution.currentSet;
       if (currentSet != null) {
         await _timerStore.clear(_timerId(currentSet.id));
-        if (currentSet.blockFormat == WorkoutBlockFormat.tabata) {
-          await _timerStore.clear(
-            '$executionId:tabata:${currentSet.blockOrder}',
-          );
-        }
+        await _timerStore.clear(blockTimerId(executionId, currentSet));
       }
       final updated = disposition == WorkoutMutationDisposition.queued
           ? execution.copyWith(
@@ -1131,6 +1240,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
   String _timerId(String resultId) => '$executionId:$resultId';
 
   Future<void> checkDiscardOnResume() async {
+    localSession?.retrySync();
     final execution = state.execution;
     if (_checkingDiscard ||
         _draftBusy ||
@@ -1143,7 +1253,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
     }
     _checkingDiscard = true;
     try {
-      final saved = await _getExecution(executionId);
+      final saved = await (remoteExecution ?? _getExecution)(executionId);
       if (saved != null ||
           isClosed ||
           _draftBusy ||
@@ -1229,9 +1339,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
       for (final set in execution.sets) {
         await _timerStore.clear(_timerId(set.id));
         await _timerStore.clear(_amrapTimerId(set.blockOrder));
-        if (set.blockFormat == WorkoutBlockFormat.tabata) {
-          await _timerStore.clear('$executionId:tabata:${set.blockOrder}');
-        }
+        await _timerStore.clear(blockTimerId(executionId, set));
       }
     } catch (_) {}
     await _draftStore.clear(executionId).catchError((Object _) {});
@@ -1316,6 +1424,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
   @override
   Future<void> close() async {
     _restTimer?.cancel();
+    await _syncSubscription?.cancel();
     await super.close();
   }
 }

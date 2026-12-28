@@ -11,6 +11,7 @@ import 'package:entrena_ui/entrena_ui.dart' show EntrenaInputPolicy;
 import 'package:entrenaop/core/config/app_config.dart';
 import 'package:entrenaop/core/di/injection_container.dart';
 import 'package:entrenaop/features/exercises/application/exercise_video_playback.dart';
+import 'package:entrenaop/features/workouts/domain/services/workout_cue_service.dart';
 import 'package:entrenaop/core/navigation/app_back_gesture.dart';
 import 'package:entrenaop/core/router/app_router.dart';
 import 'package:entrenaop/core/theme/entrena_theme.dart';
@@ -257,7 +258,12 @@ class _EntrenaOpAppState extends State<EntrenaOpApp>
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           theme: withAppBackGesture(EntrenaTheme.dark),
           builder: (context, child) {
-            final content = EntrenaInputPolicy(child: child!);
+            final content = RepositoryProvider<WorkoutCueService?>.value(
+              value: sl.isRegistered<WorkoutCueService>()
+                  ? sl<WorkoutCueService>()
+                  : null,
+              child: EntrenaInputPolicy(child: child!),
+            );
             return sl.isRegistered<ExerciseVideoPlayback>()
                 ? RepositoryProvider.value(
                     value: sl<ExerciseVideoPlayback>(),

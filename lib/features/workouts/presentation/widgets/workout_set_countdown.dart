@@ -64,6 +64,10 @@ class _WorkoutSetCountdownState extends State<WorkoutSetCountdown> {
   int _elapsedSeconds = 0;
   Duration _elapsedBeforeRun = Duration.zero;
   Duration? _runStartedAt;
+  DateTime? _wallStartedAt;
+  Duration? _preparationStarted;
+  DateTime? _preparationWall;
+  late final AppLifecycleListener _lifecycle;
   bool _hasStarted = false;
   bool _isPreparing = false;
   int _preparationRemaining = 0;
@@ -80,6 +84,15 @@ class _WorkoutSetCountdownState extends State<WorkoutSetCountdown> {
   void initState() {
     super.initState();
     _clock.start();
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        if (_isPreparing) {
+          _updatePreparation();
+        } else if (_isRunning) {
+          _synchronise();
+        }
+      },
+    );
     _isRestoring = widget.timerStore != null;
     if (_isRestoring) {
       unawaited(_restore());
@@ -91,6 +104,7 @@ class _WorkoutSetCountdownState extends State<WorkoutSetCountdown> {
   @override
   void dispose() {
     _ticker?.cancel();
+    _lifecycle.dispose();
     _clock.stop();
     super.dispose();
   }
@@ -137,23 +151,47 @@ class _WorkoutSetCountdownState extends State<WorkoutSetCountdown> {
     setState(() {});
   }
 
-  void _runPreparationTicker() {
+  void _runPreparationTicker({DateTime? since}) {
     _ticker?.cancel();
-    _ticker = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_preparationRemaining > 1) {
-        setState(() => _preparationRemaining--);
+    _preparationStarted = _now;
+    _preparationWall = since ?? _wallNow;
+    _ticker = Timer.periodic(
+      const Duration(seconds: 1),
+      (timer) => _updatePreparation(ticks: timer.tick),
+    );
+  }
+
+  Duration _since(Duration start, DateTime anchor) {
+    final monotonic = _now - start;
+    if (widget.clock != null && widget.wallClock == null) return monotonic;
+    final real = _wallNow.difference(anchor);
+    return real > monotonic ? real : monotonic;
+  }
+
+  void _updatePreparation({int ticks = 0}) {
+    // Un pulso omitido no alarga la preparación. El contador de pulsos
+    // conserva además el contrato del reloj inyectado para el trabajo.
+    final since = _since(_preparationStarted!, _preparationWall!);
+    final elapsed = since.inSeconds < ticks ? Duration(seconds: ticks) : since;
+    final remaining = widget.preparationSeconds - elapsed.inSeconds;
+    if (remaining > 0) {
+      if (_preparationRemaining != remaining) {
+        setState(() => _preparationRemaining = remaining);
         widget.onPreparationTick?.call();
-        return;
       }
-      timer.cancel();
-      _isPreparing = false;
-      _preparationRemaining = 0;
-      _startExerciseTimer();
-    });
+      return;
+    }
+    _ticker?.cancel();
+    _isPreparing = false;
+    _preparationRemaining = 0;
+    _elapsedBeforeRun = elapsed - Duration(seconds: widget.preparationSeconds);
+    _startExerciseTimer();
+    _synchronise();
   }
 
   void _startExerciseTimer({bool persist = true, bool notify = true}) {
     _runStartedAt = _now;
+    _wallStartedAt = _wallNow;
     if (notify) widget.onStarted?.call();
     if (persist) _persist(WorkoutTimerPhase.running);
     _ticker?.cancel();
@@ -220,7 +258,7 @@ class _WorkoutSetCountdownState extends State<WorkoutSetCountdown> {
   Duration get _currentElapsed {
     final startedAt = _runStartedAt;
     if (startedAt == null) return _elapsedBeforeRun;
-    return _elapsedBeforeRun + (_now - startedAt);
+    return _elapsedBeforeRun + _since(startedAt, _wallStartedAt!);
   }
 
   Future<void> _restore() async {
@@ -251,7 +289,7 @@ class _WorkoutSetCountdownState extends State<WorkoutSetCountdown> {
           _isPreparing = true;
           _preparationRemaining = (remainingMilliseconds / 1000).ceil();
           widget.onElapsedChanged(0);
-          _runPreparationTicker();
+          _runPreparationTicker(since: snapshot.phaseStartedAt);
         } else {
           _restoreExercise(
             _wallNow.difference(preparationEndsAt),
@@ -293,16 +331,25 @@ class _WorkoutSetCountdownState extends State<WorkoutSetCountdown> {
     final timerId = widget.timerId;
     if (store == null || timerId == null) return;
     unawaited(
-      store.write(
-        timerId,
-        WorkoutTimerSnapshot(
-          phase: phase,
-          targetSeconds: widget.targetSeconds,
-          preparationSeconds: widget.preparationSeconds,
-          phaseStartedAt: _wallNow,
-          elapsedBeforeRun: _elapsedBeforeRun,
-        ),
-      ),
+      store
+          .write(
+            timerId,
+            WorkoutTimerSnapshot(
+              phase: phase,
+              targetSeconds: widget.targetSeconds,
+              preparationSeconds: widget.preparationSeconds,
+              phaseStartedAt: _wallNow,
+              elapsedBeforeRun: _elapsedBeforeRun,
+            ),
+          )
+          .catchError((Object _) {
+            if (!mounted) return;
+            ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+              const SnackBar(
+                content: Text('No se pudo guardar el reloj en el móvil.'),
+              ),
+            );
+          }),
     );
   }
 

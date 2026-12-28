@@ -5,6 +5,7 @@ import '../../../pro/domain/pro_access.dart';
 import '../../../workouts/presentation/open_workout_prompt.dart';
 import '../../domain/entities/scheduled_workout.dart';
 import '../../domain/usecases/workout_schedule_usecases.dart';
+import '../prepare_scheduled_workout.dart';
 import 'scheduled_workout_repeat_button.dart';
 
 class ScheduledWorkoutResultRepeatAction extends StatefulWidget {
@@ -12,12 +13,14 @@ class ScheduledWorkoutResultRepeatAction extends StatefulWidget {
     required this.executionId,
     required this.getScheduledWorkout,
     required this.repeatWorkout,
+    this.getPreview,
     super.key,
   });
 
   final String executionId;
   final GetRepeatableScheduledWorkoutUseCase getScheduledWorkout;
   final RepeatScheduledWorkoutUseCase repeatWorkout;
+  final SchedulePreviewLoader? getPreview;
 
   @override
   State<ScheduledWorkoutResultRepeatAction> createState() =>
@@ -39,11 +42,17 @@ class _ScheduledWorkoutResultRepeatActionState
     if (_busy) return;
     setState(() => _busy = true);
     try {
+      final resuming = item.repeatExecutionId != null;
+      final plan = resuming
+          ? null
+          : await prepareScheduledWorkout(context, item, widget.getPreview);
+      if (!mounted || !resuming && plan == null) return;
       await startWithOpenWorkoutPrompt(context, () async {
         final executionId = await widget.repeatWorkout(item.id);
         if (mounted) {
           await context.push(
             '/plan/week/active/${Uri.encodeComponent(executionId)}',
+            extra: plan,
           );
         }
       });

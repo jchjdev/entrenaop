@@ -457,6 +457,7 @@ class WorkoutExecutionSet extends Equatable {
   }
 
   WorkoutExecutionSet copyWith({
+    int? restAfterSeconds,
     bool replaceResult = false,
     PerformanceSetResult? performanceResult,
     WorkoutSetStatus? status,
@@ -499,7 +500,7 @@ class WorkoutExecutionSet extends Equatable {
     recoveryType: recoveryType,
     recoveryDurationSeconds: recoveryDurationSeconds,
     recoveryDistanceMeters: recoveryDistanceMeters,
-    restAfterSeconds: restAfterSeconds,
+    restAfterSeconds: restAfterSeconds ?? this.restAfterSeconds,
     status: status ?? this.status,
     performancePrescription: performancePrescription,
     performanceResult: replaceResult

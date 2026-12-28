@@ -19,6 +19,7 @@ import 'package:go_router/go_router.dart';
 import 'package:workout_editor_ui/running_pace_chart.dart';
 
 import '../../../helpers/performance_visual_review.dart';
+import '../../workout_schedule/presentation/scheduled_preparation_fixture.dart';
 
 void main() {
   setUpAll(loadReviewFont);
@@ -33,6 +34,9 @@ void main() {
       expect(schedule.repeatedItems, isEmpty);
       expect(repeat.hitTestable(), findsOneWidget);
       await tester.tap(repeat);
+      await tester.pumpAndSettle();
+      expect(schedule.repeatedItems, isEmpty);
+      await tester.tap(find.text('Empezar entrenamiento'));
       await tester.pumpAndSettle();
 
       expect(schedule.repeatedItems, ['scheduled-1']);
@@ -95,6 +99,9 @@ void main() {
           lessThanOrEqualTo(tester.getRect(content).bottom),
         );
         await tester.tap(repeat);
+        await tester.pumpAndSettle();
+        expect(schedule.repeatedItems, isEmpty);
+        await tester.tap(find.text('Empezar entrenamiento'));
         await tester.pumpAndSettle();
         expect(schedule.repeatedItems, ['scheduled-1']);
         expect(find.text('Ejecutor repeat-1'), findsOneWidget);
@@ -708,6 +715,8 @@ Future<void> _pumpResultWithRepeat(
                 schedule,
               ),
               repeatWorkout: RepeatScheduledWorkoutUseCase(schedule),
+              getPreview: (_) async =>
+                  assignedPreview((await schedule.getByResult('execution-1'))!),
             ),
           ),
         ),

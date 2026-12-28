@@ -26,16 +26,24 @@ class SharedPreferencesWorkoutMutationQueue implements WorkoutMutationQueue {
     return next;
   }
 
+  // El propietario de un registro antiguo se verifica por red. El ejecutor
+  // solo necesita la cola actual y nunca espera a esa migración.
+  List<PendingWorkoutMutation> localFor(String owner) =>
+      currentUserId() == owner ? _read(owner) : const [];
+
   @override
-  Future<List<PendingWorkoutMutation>> readAll() {
+  Future<List<PendingWorkoutMutation>> readAll() async {
     final userId = currentUserId();
-    if (userId == null) return Future.value(const []);
+    if (userId == null) return const [];
+    await _migrateLegacy(userId);
     return _serial(() async {
       final current = _read(userId);
-      await _migrateLegacy(userId, current);
+
       // Una consulta antigua no debe entregar datos de A tras entrar B.
       if (currentUserId() != userId) return const [];
-      return current..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+      // El orden de alta es el orden causal. Ordenar por hora puede adelantar
+      // el cierre si el usuario cambia el reloj o coinciden dos marcas de tiempo.
+      return current;
     });
   }
 
@@ -43,6 +51,27 @@ class SharedPreferencesWorkoutMutationQueue implements WorkoutMutationQueue {
   Future<void> enqueue(PendingWorkoutMutation mutation) => _serial(() async {
     final current = _read(mutation.userId);
     if (current.any((item) => item.operationId == mutation.operationId)) return;
+    // El móvil puede cerrarse justo después de encolar y antes de marcar
+    // el borrador como enviado. El primer alta de la serie ya tiene su UUID.
+    if (mutation.executionId != null &&
+        mutation.type == WorkoutMutationType.completeSet) {
+      final first = current
+          .where(
+            (row) =>
+                row.executionId == mutation.executionId &&
+                row.type == mutation.type &&
+                row.resourceId == mutation.resourceId,
+          )
+          .firstOrNull;
+      if (first != null) {
+        if (jsonEncode(first.values) != jsonEncode(mutation.values)) {
+          throw StateError(
+            'La serie ya tiene un resultado pendiente de corrección.',
+          );
+        }
+        return;
+      }
+    }
     await _write(mutation.userId, [...current, mutation]);
   });
 
@@ -68,10 +97,7 @@ class SharedPreferencesWorkoutMutationQueue implements WorkoutMutationQueue {
     return mutations;
   }
 
-  Future<void> _migrateLegacy(
-    String userId,
-    List<PendingWorkoutMutation> current,
-  ) async {
+  Future<void> _migrateLegacy(String userId) async {
     final verifier = ownsLegacyMutation;
     final encoded = _preferences.getString(_legacyKey);
     if (verifier == null || encoded == null) return;
@@ -96,13 +122,17 @@ class SharedPreferencesWorkoutMutationQueue implements WorkoutMutationQueue {
       }
       if (currentUserId() != userId) return;
       if (!owned) continue;
-      if (!current.any((item) => item.operationId == mutation.operationId)) {
-        current.add(mutation);
-      }
-      // Primero persistir; el marcador evita resucitar una operación enviada.
-      await _write(userId, current);
-      migrated.add(mutation.operationId);
-      await _preferences.setStringList(markerKey, migrated.toList());
+      // Nunca mantener el bloqueo de la cola local mientras se consulta la red.
+      await _serial(() async {
+        if (currentUserId() != userId) return;
+        final markers = (_preferences.getStringList(markerKey) ?? []).toSet();
+        if (!markers.add(mutation.operationId)) return;
+        final current = _read(userId);
+        if (!current.any((item) => item.operationId == mutation.operationId)) {
+          await _write(userId, [...current, mutation]);
+        }
+        await _preferences.setStringList(markerKey, markers.toList());
+      });
     }
     // v1 se conserva como copia recuperable: no tenía propietario registrado.
   }
@@ -123,6 +153,7 @@ class SharedPreferencesWorkoutMutationQueue implements WorkoutMutationQueue {
 
   Map<String, dynamic> _toJson(PendingWorkoutMutation mutation) => {
     'user_id': mutation.userId,
+    if (mutation.executionId != null) 'execution_id': mutation.executionId,
     'operation_id': mutation.operationId,
     'type': mutation.type.name,
     'resource_id': mutation.resourceId,
@@ -139,6 +170,7 @@ class SharedPreferencesWorkoutMutationQueue implements WorkoutMutationQueue {
       .map(
         (json) => PendingWorkoutMutation(
           userId: legacy ? userId : json['user_id'] as String,
+          executionId: json['execution_id'] as String?,
           operationId: json['operation_id'] as String,
           type: WorkoutMutationType.values.byName(json['type'] as String),
           resourceId: json['resource_id'] as String,

@@ -1,3 +1,4 @@
+import 'package:entrenaop/features/workouts/domain/services/local_workout_session.dart';
 import 'package:entrena_ui/entrena_ui.dart' show EntrenaProgramCard;
 import 'package:entrenaop/core/navigation/section_refresh_boundary.dart';
 import 'package:entrenaop/core/presentation/widgets/entrena_card.dart';
@@ -34,10 +35,12 @@ class HomePage extends StatefulWidget {
     required this.favoritesRepository,
     required this.userId,
     this.guidedPrograms,
+    this.localSession,
   });
 
   final HomeFavoritesRepository favoritesRepository;
   final String userId;
+  final LocalWorkoutSession? localSession;
   final GuidedProgramRepository? guidedPrograms;
 
   @override
@@ -52,6 +55,7 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
+    widget.localSession?.retrySync();
     _lifecycle = AppLifecycleListener(
       onResume: () {
         if (GoRouter.maybeOf(context)?.state.uri.path == '/home') {
@@ -68,6 +72,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _refresh() async {
+    widget.localSession?.retrySync();
     setState(() => _guidedRefreshVersion++);
     await Future.wait([
       context.read<DashboardCubit>().load(),
@@ -104,6 +109,19 @@ class _HomePageState extends State<HomePage> {
         },
         builder: (context, state) {
           final overview = state.overview;
+          final id = widget.localSession?.latest(widget.userId);
+          if (overview == null && id != null) {
+            return Center(
+              child: FilledButton.icon(
+                onPressed: () async {
+                  await context.push('/plan/week/active/$id');
+                  if (mounted) await _refresh();
+                },
+                icon: const Icon(Icons.play_arrow_rounded),
+                label: const Text('Retomar entrenamiento'),
+              ),
+            );
+          }
           if (overview == null &&
               (state.status == DashboardStatus.initial ||
                   state.status == DashboardStatus.loading)) {

@@ -12,7 +12,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 import 'package:workout_core/workout_draft_codec.dart';
 
+import 'dart:async';
 import 'dart:developer' as developer;
+
+import '../services/active_workout_cache.dart';
+import '../services/shared_preferences_workout_mutation_queue.dart';
 
 import '../../domain/entities/workout_amrap_save_failure.dart';
 
@@ -22,7 +26,94 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     required this.mutationQueue,
     required this.currentUserId,
     this.uuid = const Uuid(),
-  });
+    this.sessionCache,
+    WorkoutRepositoryImpl? coordinator,
+    this.activeId,
+    this.activeOwner,
+  }) : _coordinator = coordinator;
+
+  /// Misma cuenta, misma cola y un único emisor, también si se abre el historial
+  /// mientras se está enviando el cierre de una sesión anterior.
+  WorkoutRepositoryImpl forSession(String id) => WorkoutRepositoryImpl(
+    remoteDataSource: remoteDataSource,
+    mutationQueue: mutationQueue,
+    currentUserId: currentUserId,
+    sessionCache: sessionCache,
+    activeId: id,
+    activeOwner: currentUserId(),
+    coordinator: this,
+    uuid: uuid,
+  );
+
+  final ActiveWorkoutCache? sessionCache;
+  final WorkoutRepositoryImpl? _coordinator;
+  final String? activeId, activeOwner;
+  Future<void>? _sending;
+  Timer? _retry;
+  bool _requested = false;
+  bool _disposed = false;
+
+  void dispose() {
+    _disposed = true;
+    _retry?.cancel();
+  }
+
+  void scheduleSync() {
+    final parent = _coordinator;
+    if (parent != null) {
+      parent.scheduleSync();
+      return;
+    }
+    if (_disposed || currentUserId() == null) return;
+    _requested = true;
+    _retry?.cancel();
+    _retry = Timer(const Duration(milliseconds: 450), _sendInBackground);
+  }
+
+  Future<void> _sendInBackground() async {
+    if (_disposed || currentUserId() == null) return;
+    try {
+      await syncPendingMutations();
+    } catch (_) {
+      if (_disposed || currentUserId() == null) return;
+      _retry?.cancel();
+      _retry = Timer(const Duration(seconds: 25), _sendInBackground);
+    }
+  }
+
+  List<PendingWorkoutMutation>? _local(String owner) {
+    final queue = mutationQueue;
+    return queue is SharedPreferencesWorkoutMutationQueue
+        ? queue.localFor(owner)
+        : null;
+  }
+
+  Future<WorkoutExecution?> _openSession(
+    String id,
+    ActiveWorkoutCache cache,
+  ) async {
+    final owner = activeOwner;
+    if (owner == null) throw const AuthException('Inicia sesión para retomar.');
+    _requireAccount(owner);
+    final pending = _local(owner) ?? await mutationQueue.readAll();
+    _requireAccount(owner);
+    final copy = cache.restore(owner, id, pending);
+    if (pending.isNotEmpty) scheduleSync();
+    if (copy != null) return copy;
+    final row = await remoteDataSource.getExecution(id);
+    _requireAccount(owner);
+    if (row == null) return null;
+    final execution = WorkoutExecutionModel.fromJson(row);
+    await cache.start(owner, id, row);
+    _requireAccount(owner);
+    return execution;
+  }
+
+  void _guardOwner() {
+    if (activeId != null && activeOwner != currentUserId()) {
+      throw const AuthException('La cuenta ha cambiado.');
+    }
+  }
 
   final WorkoutRemoteDataSource remoteDataSource;
   final WorkoutMutationQueue mutationQueue;
@@ -86,6 +177,10 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
 
   @override
   Future<WorkoutExecution?> getExecution(String executionId) async {
+    _guardOwner();
+    if (activeId == executionId && sessionCache != null) {
+      return _openSession(executionId, sessionCache!);
+    }
     await _trySyncPending();
     final json = await remoteDataSource.getExecution(executionId);
     return json == null ? null : WorkoutExecutionModel.fromJson(json);
@@ -170,8 +265,8 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
   }
 
   @override
-  Future<void> correctSet(WorkoutSetCorrectionInput correction) {
-    return remoteDataSource.correctSet({
+  Future<void> correctSet(WorkoutSetCorrectionInput correction) async {
+    final values = <String, dynamic>{
       'p_result_id': correction.resultId,
       'p_reason': correction.reason,
       if (correction.performanceResult != null)
@@ -189,7 +284,11 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
       'p_actual_recovery_distance_meters':
           correction.actualRecoveryDistanceMeters,
       'p_result_source': correction.resultSource.name,
-    });
+    };
+    if (activeId == null) return remoteDataSource.correctSet(values);
+    await _queueSession(
+      _mutation(WorkoutMutationType.correctSet, correction.resultId, values),
+    );
   }
 
   @override
@@ -286,11 +385,18 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
   }
 
   @override
-  Future<int> getPendingMutationCount() async =>
-      (await mutationQueue.readAll()).length;
+  Future<int> getPendingMutationCount() async {
+    if (activeId != null && activeOwner != null) {
+      _guardOwner();
+      final local = _local(activeOwner!);
+      if (local != null) return local.length;
+    }
+    return (await mutationQueue.readAll()).length;
+  }
 
   @override
   Future<void> discardExecution(String executionId) async {
+    _guardOwner();
     final userId = currentUserId();
     if (userId == null) throw const AuthException('No hay sesión activa.');
     // No sincronizar primero: las series locales también se quieren descartar.
@@ -302,6 +408,7 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
                 .timeout(const Duration(seconds: 20)))
             .toSet();
     _requireAccount(userId);
+    await sessionCache?.forget(userId, executionId);
     for (final mutation in await mutationQueue.readAll()) {
       _requireAccount(userId);
       if (mutation.userId == userId &&
@@ -312,7 +419,22 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
   }
 
   @override
-  Future<void> syncPendingMutations() async {
+  Future<void> syncPendingMutations() {
+    if (_coordinator != null) return _coordinator.syncPendingMutations();
+    return _sending ??= _drain().whenComplete(() {
+      _sending = null;
+      if (_requested && !_disposed) scheduleSync();
+    });
+  }
+
+  Future<void> _drain() async {
+    do {
+      _requested = false;
+      await _sendBatch();
+    } while (_requested && !_disposed);
+  }
+
+  Future<void> _sendBatch() async {
     final pending = await mutationQueue.readAll();
     for (final mutation in pending) {
       _requireAccount(mutation.userId);
@@ -326,8 +448,16 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
         ]);
         _requireAccount(mutation.userId);
         if (!discarded.contains(mutation.resourceId)) rethrow;
+        if (mutation.executionId case final id?) {
+          await sessionCache?.forget(mutation.userId, id);
+        }
       }
+      // El servidor ya confirmó esta operación. Aplicar su acuse únicamente a
+      // su cuenta, aunque la sesión haya cambiado durante el envío. El control
+      // al principio del bucle impedirá enviar la siguiente con otra identidad.
+      await sessionCache?.acknowledge(mutation.userId, mutation);
       await mutationQueue.remove(mutation.operationId, userId: mutation.userId);
+      sessionCache?.synced(mutation.userId);
     }
   }
 
@@ -338,6 +468,7 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
   ) => PendingWorkoutMutation(
     userId:
         currentUserId() ?? (throw const AuthException('No hay sesión activa.')),
+    executionId: activeId,
     operationId: uuid.v4(),
     type: type,
     resourceId: resourceId,
@@ -345,11 +476,28 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     createdAt: DateTime.now().toUtc(),
   );
 
+  Future<void> _queueSession(PendingWorkoutMutation mutation) async {
+    _guardOwner();
+    _requireAccount(mutation.userId);
+    await mutationQueue.enqueue(mutation);
+    if (mutation.closesSession) {
+      // La escritura persistida del cierre ya impide restaurar la sesión viva.
+      try {
+        await sessionCache?.forget(mutation.userId, mutation.resourceId);
+      } catch (_) {}
+    }
+    scheduleSync();
+  }
+
   Future<WorkoutMutationDisposition> _performOrQueue(
     PendingWorkoutMutation mutation,
     Future<void> Function() send,
   ) async {
     _requireAccount(mutation.userId);
+    if (activeId != null) {
+      await _queueSession(mutation);
+      return WorkoutMutationDisposition.queued;
+    }
     try {
       await send();
       return WorkoutMutationDisposition.synced;
@@ -381,6 +529,9 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
 
   Future<void> _sendPending(PendingWorkoutMutation mutation) =>
       switch (mutation.type) {
+        WorkoutMutationType.correctSet => remoteDataSource.correctSet(
+          mutation.values,
+        ),
         WorkoutMutationType.completeSet => remoteDataSource.completeSet(
           mutation.operationId,
           mutation.values,

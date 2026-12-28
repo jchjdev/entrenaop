@@ -301,6 +301,8 @@ class _GuidedPreviewState extends State<_GuidedPreview> {
       child: WorkoutPreviewPage(
         canStart: canTrain && !_checking && !_refreshFailed,
         onExecutionReturned: _afterExecution,
+        omitWarmup: _omitWarmup,
+        restSeconds: _restSeconds,
         routeBase:
             '/library/programs/${e.programId}/session/${e.phaseIndex}/${e.sessionIndex}',
         sessionOptions: Column(

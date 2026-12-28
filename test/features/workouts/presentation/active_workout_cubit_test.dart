@@ -44,7 +44,7 @@ import 'package:entrenaop/features/workouts/presentation/pages/active_workout_pa
 import 'package:entrenaop/features/workouts/presentation/pages/workout_history_detail_page.dart';
 import 'package:entrenaop/features/workouts/presentation/widgets/phone_run_panel.dart';
 import 'package:entrenaop/features/workouts/presentation/widgets/workout_set_countdown.dart';
-import 'package:entrenaop/features/workouts/presentation/widgets/workout_tabata_entry.dart';
+import 'package:entrenaop/features/workouts/presentation/widgets/workout_timed_block_entry.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -53,6 +53,35 @@ import 'package:go_router/go_router.dart';
 import 'package:entrenaop/core/navigation/workflow_exit_guard.dart';
 
 void main() {
+  testWidgets(
+    'las opciones de sesión caben a 320 px y con texto doble sin ejecutar acciones al cerrar',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      final (cubit, _) = await _mountSession(
+        tester,
+        _Repository(),
+        textScaler: const TextScaler.linear(2),
+      );
+      await tester.tap(find.byTooltip('Opciones de sesión'));
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsOneWidget);
+      final discard = find.text('Descartar sesión');
+      await tester.ensureVisible(discard);
+      await tester.pumpAndSettle();
+      expect(discard.hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.ensureVisible(find.byTooltip('Cerrar opciones'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Cerrar opciones'));
+      await tester.pumpAndSettle();
+      expect(cubit.state.status, ActiveWorkoutStatus.ready);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
   testWidgets(
     'fuerza conserva el descanso al volver de otra app y avanza si venció',
     (tester) async {
@@ -76,6 +105,9 @@ void main() {
       );
       await tester.tap(find.byTooltip('Opciones de sesión'));
       await tester.pumpAndSettle();
+      expect(find.byType(SwitchListTile), findsOneWidget);
+      expect(find.byIcon(Icons.flag_outlined), findsOneWidget);
+      expect(find.byIcon(Icons.delete_outline_rounded), findsOneWidget);
       await tester.tapAt(
         tester.getCenter(find.text('Mantener pantalla encendida')),
       );
@@ -812,7 +844,10 @@ void main() {
     addTearDown(cubit.close);
     await cubit.load();
     for (var i = 0; i < 8; i++) {
-      expect(await cubit.endTabataInterval('tabata-$i'), isTrue);
+      expect(
+        await cubit.endTimedIntervals({'tabata-$i': DateTime.now().toUtc()}),
+        isTrue,
+      );
       expect(cubit.state.status, ActiveWorkoutStatus.ready);
     }
     expect(cubit.state.execution!.currentSet, isNull);
@@ -839,13 +874,25 @@ void main() {
       final cubit = _cubit(repository, sessionDraftStore: store);
       addTearDown(cubit.close);
       await cubit.load();
-      expect(await cubit.endTabataInterval('tabata-1'), isFalse);
-      expect(await cubit.endTabataInterval('tabata-0'), isFalse);
+      expect(
+        await cubit.endTimedIntervals({'tabata-1': DateTime.now().toUtc()}),
+        isFalse,
+      );
+      expect(
+        await cubit.endTimedIntervals({'tabata-0': DateTime.now().toUtc()}),
+        isFalse,
+      );
       expect(cubit.state.execution!.currentSet!.id, 'tabata-0');
       expect(cubit.state.errorMessage, isNotNull);
       store.failWrite = false;
-      expect(await cubit.endTabataInterval('tabata-0'), isTrue);
-      expect(await cubit.endTabataInterval('tabata-0'), isFalse);
+      expect(
+        await cubit.endTimedIntervals({'tabata-0': DateTime.now().toUtc()}),
+        isTrue,
+      );
+      expect(
+        await cubit.endTimedIntervals({'tabata-0': DateTime.now().toUtc()}),
+        isFalse,
+      );
       expect(cubit.state.execution!.currentSet!.id, 'tabata-1');
     },
   );
@@ -888,16 +935,16 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(WorkoutTabataEntry), findsOneWidget);
+    expect(find.byType(WorkoutTimedBlockEntry), findsOneWidget);
     expect(find.byType(WorkoutSetCountdown), findsNothing);
     expect(find.text('Iniciar Tabata'), findsOneWidget);
     for (var i = 0; i < 8; i++) {
-      await cubit.endTabataInterval('tabata-$i');
+      await cubit.endTimedIntervals({'tabata-$i': DateTime.now().toUtc()});
       await tester.pump();
     }
     // Resolver las series no desmonta el cierre del bloque ni abre el siguiente.
     expect(cubit.state.execution!.currentSet!.id, 'next-emom');
-    expect(find.byType(WorkoutTabataEntry), findsOneWidget);
+    expect(find.byType(WorkoutTimedBlockEntry), findsOneWidget);
     expect(find.byType(WorkoutSetCountdown), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
@@ -1189,11 +1236,35 @@ void main() {
     await tester.pump(const Duration(seconds: 61));
   });
 
+  testWidgets('Después abre la ficha del siguiente ejercicio desde fuerza', (
+    tester,
+  ) async {
+    final repository = _Repository()
+      ..execution = _execution(
+        format: WorkoutBlockFormat.straightSets,
+        changeExercise: true,
+      );
+    final (cubit, _) = await _mountSession(tester, repository);
+    final info = find.byTooltip('Ver técnica de Flexiones');
+    await tester.ensureVisible(info);
+    await tester.tap(info);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<ExerciseDetailSheet>(find.byType(ExerciseDetailSheet)).name,
+      'Flexiones',
+    );
+    await tester.tap(find.byTooltip('Cerrar detalle'));
+    await tester.pumpAndSettle();
+    expect(cubit.state.execution!.currentSet!.id, 'set-1');
+    expect(cubit.state.unconfirmedDraftCount, 0);
+  });
+
   testWidgets(
     'editar durante descanso conserva los campos al llegar a cero y no edita el ejercicio',
     (tester) async {
       final repository = _Repository();
       final (cubit, _) = await _mountSession(tester, repository);
+      expect(find.byTooltip('Ver técnica de Dominadas'), findsNothing);
       await tester.tap(find.byTooltip('Técnica del ejercicio'));
       await tester.pumpAndSettle();
       expect(find.text('Editar ejercicio'), findsNothing);
@@ -3187,6 +3258,7 @@ WorkoutExecution _tabataExecution() => _execution().copyWith(
 );
 
 WorkoutExecution _execution({
+  bool changeExercise = false,
   bool allowUnrecorded = false,
   String templateName = 'EMOM de fuerza',
   WorkoutBlockFormat format = WorkoutBlockFormat.emom,
@@ -3218,8 +3290,8 @@ WorkoutExecution _execution({
       blockName: 'EMOM',
       blockFormat: format,
       itemOrder: 0,
-      exerciseId: 'exercise-1',
-      exerciseName: 'Dominadas',
+      exerciseId: changeExercise ? 'exercise-2' : 'exercise-1',
+      exerciseName: changeExercise ? 'Flexiones' : 'Dominadas',
       setOrder: 1,
       targetReps: 8,
       restAfterSeconds: 60,

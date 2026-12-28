@@ -35,7 +35,7 @@ class SharedPreferencesWorkoutTimerStore implements WorkoutTimerStore {
 
   @override
   Future<void> write(String timerId, WorkoutTimerSnapshot snapshot) async {
-    await _preferences.setString(
+    final saved = await _preferences.setString(
       '$_prefix$timerId',
       jsonEncode({
         'phase': snapshot.phase.name,
@@ -46,6 +46,7 @@ class SharedPreferencesWorkoutTimerStore implements WorkoutTimerStore {
         'rest_can_be_skipped': snapshot.restCanBeSkipped,
       }),
     );
+    if (!saved) throw StateError("No se pudo guardar el reloj.");
   }
 
   @override

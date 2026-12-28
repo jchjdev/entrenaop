@@ -46,6 +46,12 @@ void main() {
 
   test('filtra el propietario exacto en todas las operaciones v1', () async {
     for (final type in WorkoutMutationType.values) {
+      if (type == WorkoutMutationType.correctSet) {
+        // Una corrección únicamente puede proceder de la cola con propietario.
+        expect(await owner.owns(_mutation(type), 'A'), isFalse);
+
+        continue;
+      }
       expect(await owner.owns(_mutation(type), 'A'), isTrue);
       final query = requests.last;
       expect(query.queryParameters['id'], 'eq.resource');

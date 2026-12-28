@@ -19,6 +19,9 @@ class WorkoutLegacyMutationOwner {
     }
     final Map<String, dynamic>? row;
     switch (mutation.type) {
+      case WorkoutMutationType.correctSet:
+        // Las correcciones en cola nunca existieron en el formato antiguo.
+        return false;
       case WorkoutMutationType.completeSet:
       case WorkoutMutationType.skipSet:
         row = await _client

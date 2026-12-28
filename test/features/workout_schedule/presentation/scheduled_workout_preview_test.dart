@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:entrenaop/features/workouts/domain/services/workout_start_plan.dart';
+
 import 'package:entrenaop/features/pro/domain/pro_access.dart';
 
 import 'package:entrenaop/core/theme/entrena_theme.dart';
@@ -22,6 +24,29 @@ import 'package:go_router/go_router.dart';
 import 'package:workout_core/performance_set.dart';
 
 void main() {
+  testWidgets(
+    'continuar una sesión abierta conserva el intento y va al ejecutor',
+    (tester) async {
+      final repository = _PreviewRepository()
+        ..preview = scheduledWorkoutPreviewFixture(
+          status: ScheduledWorkoutStatus.inProgress,
+        );
+      final cubit = _cubit(repository);
+      final router = _router(cubit, direct: true);
+      addTearDown(cubit.close);
+      addTearDown(router.dispose);
+      await cubit.load();
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('scheduled-preview-start')));
+      await tester.pumpAndSettle();
+      expect(find.text('Antes de empezar'), findsNothing);
+      expect(find.text('Ejecutor execution'), findsOneWidget);
+      expect(repository.startedRevisions, ['revision-3']);
+      expect(router.state.extra, isNull);
+    },
+  );
+
   for (final withPhone in [false, true]) {
     final action = withPhone ? 'Empezar con el móvil' : 'Registrar manualmente';
     testWidgets(
@@ -41,10 +66,13 @@ void main() {
         expect(find.text('Empezar con el móvil'), findsOneWidget);
         await tester.tap(find.text(action));
         await tester.pumpAndSettle();
+        expect(repository.startedRevisions, isEmpty);
+        await tester.tap(find.text('Empezar entrenamiento'));
+        await tester.pumpAndSettle();
 
         expect(repository.startedRevisions, ['revision-3']);
         expect(cubit.state.startWithPhone, withPhone);
-        expect(router.state.extra, withPhone ? true : null);
+        expect((router.state.extra as WorkoutStartPlan).withPhone, withPhone);
       },
       variant: TargetPlatformVariant.only(
         withPhone ? TargetPlatform.android : TargetPlatform.iOS,
@@ -135,7 +163,7 @@ void main() {
       final router = _router(
         cubit,
         direct: true,
-      getExercise: GetExerciseByIdUseCase(exercises).call,
+        getExercise: GetExerciseByIdUseCase(exercises).call,
       );
       addTearDown(cubit.close);
       addTearDown(router.dispose);
@@ -459,7 +487,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('scheduled-preview-start')));
     await tester.pumpAndSettle();
-    expect(find.text('Comenzar entrenamiento'), findsNothing);
+    expect(repository.startedRevisions, isEmpty);
+    await tester.tap(find.text('Empezar entrenamiento'));
+    await tester.pumpAndSettle();
+    expect(find.text('Preparar entrenamiento'), findsNothing);
     expect(find.text('Ver resultado'), findsOneWidget);
     expect(find.textContaining('ya tiene un resultado'), findsOneWidget);
     expect(repository.startedRevisions, ['revision-3']);
@@ -485,9 +516,13 @@ void main() {
       await tester.tap(find.text('Ver entrenamiento'));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('scheduled-preview-start')));
+      await tester.pumpAndSettle();
+      expect(repository.startedRevisions, isEmpty);
+      await tester.tap(find.text('Empezar entrenamiento'));
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
       expect(cubit.state.status, ScheduledWorkoutPreviewStatus.starting);
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(find.byType(BackButton).hitTestable());
       await tester.pump();
       expect(router.state.uri.path, '/plan/week/session/scheduled');
       await tester.binding.handlePopRoute();
@@ -573,6 +608,9 @@ void main() {
         expect(startRect.bottom, lessThanOrEqualTo(viewport.$2));
         await tester.tap(start);
         await tester.pumpAndSettle();
+        expect(repository.startedRevisions, isEmpty);
+        await tester.tap(find.text('Empezar entrenamiento'));
+        await tester.pumpAndSettle();
         expect(find.text('Ejecutor execution'), findsOneWidget);
         expect(repository.startedRevisions, ['revision-3']);
         router.pop();
@@ -621,7 +659,7 @@ void main() {
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
     await tester.pumpAndSettle();
     expect(find.text('Reintentar'), findsOneWidget);
-    expect(find.text('Comenzar entrenamiento'), findsNothing);
+    expect(find.text('Preparar entrenamiento'), findsNothing);
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(router.state.uri.path, '/plan/week');
@@ -792,84 +830,86 @@ ScheduledWorkoutPreview scheduledWorkoutPreviewFixture({
     description: 'Pauta individual',
     estimatedDurationMinutes: 45,
     version: version,
-    blocks: blocks ?? const [
-      WorkoutBlock(
-        id: 'strength',
-        name: 'Fuerza pautada',
-        format: WorkoutBlockFormat.straightSets,
-        rounds: 1,
-        restAfterSeconds: 90,
-        items: [
-          WorkoutItem(
-            id: 'item',
-            exerciseId: 'exercise',
-            exerciseName: 'Sentadilla',
-            notes: 'Última serie diferente',
-            sets: [
-              WorkoutSet(
-                id: 'one',
-                order: 0,
-                targetReps: 8,
-                targetLoadKg: 20,
-                restAfterSeconds: 90,
+    blocks:
+        blocks ??
+        const [
+          WorkoutBlock(
+            id: 'strength',
+            name: 'Fuerza pautada',
+            format: WorkoutBlockFormat.straightSets,
+            rounds: 1,
+            restAfterSeconds: 90,
+            items: [
+              WorkoutItem(
+                id: 'item',
+                exerciseId: 'exercise',
+                exerciseName: 'Sentadilla',
+                notes: 'Última serie diferente',
+                sets: [
+                  WorkoutSet(
+                    id: 'one',
+                    order: 0,
+                    targetReps: 8,
+                    targetLoadKg: 20,
+                    restAfterSeconds: 90,
+                  ),
+                  WorkoutSet(
+                    id: 'two',
+                    order: 1,
+                    targetReps: 6,
+                    targetLoadKg: 22,
+                    restAfterSeconds: 120,
+                  ),
+                  WorkoutSet(
+                    id: 'three',
+                    order: 2,
+                    restAfterSeconds: 120,
+                    performancePrescription: PerformanceSetPrescription(
+                      exerciseCode: 'squat',
+                      exerciseVersion: 1,
+                      protocolKey: 'strength',
+                      protocolVersion: 1,
+                      setupKey: 'barbell',
+                      measurement: 'LOAD_REPS',
+                      loadMode: 'external',
+                      policyVersion: 'v1',
+                      targetValue: 5,
+                      externalLoadKg: 30,
+                      effortMode: 'rpe',
+                      targetRpe: 8,
+                      instructions: 'Controla la bajada y evita el rebote.',
+                    ),
+                  ),
+                ],
               ),
-              WorkoutSet(
-                id: 'two',
-                order: 1,
-                targetReps: 6,
-                targetLoadKg: 22,
-                restAfterSeconds: 120,
-              ),
-              WorkoutSet(
-                id: 'three',
-                order: 2,
-                restAfterSeconds: 120,
-                performancePrescription: PerformanceSetPrescription(
-                  exerciseCode: 'squat',
-                  exerciseVersion: 1,
-                  protocolKey: 'strength',
-                  protocolVersion: 1,
-                  setupKey: 'barbell',
-                  measurement: 'LOAD_REPS',
-                  loadMode: 'external',
-                  policyVersion: 'v1',
-                  targetValue: 5,
-                  externalLoadKg: 30,
-                  effortMode: 'rpe',
-                  targetRpe: 8,
-                  instructions: 'Controla la bajada y evita el rebote.',
-                ),
+            ],
+          ),
+          WorkoutBlock(
+            id: 'running',
+            name: 'Carrera final',
+            format: WorkoutBlockFormat.running,
+            rounds: 1,
+            restAfterSeconds: 0,
+            items: [
+              WorkoutItem(
+                id: 'run',
+                exerciseId: runningExerciseId,
+                exerciseName: 'Carrera continua',
+                sets: [
+                  WorkoutSet(
+                    id: 'run-one',
+                    order: 0,
+                    targetDurationSeconds: 600,
+                    targetPaceMinSecondsPerKm: 300,
+                    targetPaceMaxSecondsPerKm: 330,
+                    recoveryType: RunningRecoveryType.walking,
+                    recoveryDurationSeconds: 30,
+                    restAfterSeconds: 0,
+                  ),
+                ],
               ),
             ],
           ),
         ],
-      ),
-      WorkoutBlock(
-        id: 'running',
-        name: 'Carrera final',
-        format: WorkoutBlockFormat.running,
-        rounds: 1,
-        restAfterSeconds: 0,
-        items: [
-          WorkoutItem(
-            id: 'run',
-            exerciseId: runningExerciseId,
-            exerciseName: 'Carrera continua',
-            sets: [
-              WorkoutSet(
-                id: 'run-one',
-                order: 0,
-                targetDurationSeconds: 600,
-                targetPaceMinSecondsPerKm: 300,
-                targetPaceMaxSecondsPerKm: 330,
-                recoveryType: RunningRecoveryType.walking,
-                recoveryDurationSeconds: 30,
-                restAfterSeconds: 0,
-              ),
-            ],
-          ),
-        ],
-      ),
-    ],
   ),
 );

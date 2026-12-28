@@ -17,6 +17,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:entrenaop/features/preparation_goal/domain/entities/adaptive_program_progress.dart';
 
+import '../prepare_scheduled_workout.dart';
 import '../widgets/week_swipe_region.dart';
 import '../widgets/coach_plan_coincidence_notice.dart';
 import '../widgets/empty_workout_day_card.dart';
@@ -27,10 +28,12 @@ class WorkoutSchedulePage extends StatefulWidget {
     super.key,
     this.focusedWorkoutId,
     this.externalResults,
+    this.getPreview,
   });
 
   final String? focusedWorkoutId;
   final ValueListenable<int>? externalResults;
+  final SchedulePreviewLoader? getPreview;
 
   @override
   State<WorkoutSchedulePage> createState() => _WorkoutSchedulePageState();
@@ -126,6 +129,7 @@ class _WorkoutSchedulePageState extends State<WorkoutSchedulePage> {
               child: _ScheduleContent(
                 state: state,
                 focusedWorkoutId: widget.focusedWorkoutId,
+                getPreview: widget.getPreview,
               ),
             );
           },
@@ -165,7 +169,12 @@ Future<void> _showTemplatePicker(
 }
 
 class _ScheduleContent extends StatefulWidget {
-  const _ScheduleContent({required this.state, this.focusedWorkoutId});
+  const _ScheduleContent({
+    required this.state,
+    this.focusedWorkoutId,
+    this.getPreview,
+  });
+  final SchedulePreviewLoader? getPreview;
 
   final WorkoutScheduleState state;
   final String? focusedWorkoutId;
@@ -280,6 +289,7 @@ class _ScheduleContentState extends State<_ScheduleContent> {
                         padding: const EdgeInsets.only(bottom: 12),
                         child: _ScheduledWorkoutCard(
                           item: item,
+                          getPreview: widget.getPreview,
                           busy: state.busyItemId == item.id,
                         ),
                       ),
@@ -510,7 +520,12 @@ class _DaySelector extends StatelessWidget {
 }
 
 class _ScheduledWorkoutCard extends StatelessWidget {
-  const _ScheduledWorkoutCard({required this.item, required this.busy});
+  const _ScheduledWorkoutCard({
+    required this.item,
+    required this.busy,
+    required this.getPreview,
+  });
+  final SchedulePreviewLoader? getPreview;
 
   final ScheduledWorkout item;
   final bool busy;
@@ -701,24 +716,24 @@ class _ScheduledWorkoutCard extends StatelessWidget {
     if (context.mounted) await context.read<WorkoutScheduleCubit>().load();
   }
 
-  Future<void> _start(BuildContext context, {bool repeat = false}) =>
-      startWithOpenWorkoutPrompt(
-        context,
-        () => _startRequestedWorkout(context, repeat: repeat),
-      );
-
-  Future<void> _startRequestedWorkout(
-    BuildContext context, {
-    required bool repeat,
-  }) async {
+  Future<void> _start(BuildContext context, {bool repeat = false}) async {
     final cubit = context.read<WorkoutScheduleCubit>();
-    final executionId = await (repeat
-        ? cubit.repeat(item.id)
-        : cubit.start(item.id));
-    if (executionId != null && context.mounted) {
-      await context.push('/plan/week/active/$executionId');
-      if (context.mounted) await context.read<WorkoutScheduleCubit>().load();
-    }
+    final resuming = repeat
+        ? item.repeatExecutionId != null
+        : item.status == ScheduledWorkoutStatus.inProgress;
+    final plan = resuming
+        ? null
+        : await prepareScheduledWorkout(context, item, getPreview);
+    if (!context.mounted || !resuming && plan == null) return;
+    await startWithOpenWorkoutPrompt(context, () async {
+      final executionId = await (repeat
+          ? cubit.repeat(item.id)
+          : cubit.start(item.id));
+      if (executionId != null && context.mounted) {
+        await context.push('/plan/week/active/$executionId', extra: plan);
+        if (context.mounted) await cubit.load();
+      }
+    });
   }
 
   Future<void> _reschedule(BuildContext context) async {

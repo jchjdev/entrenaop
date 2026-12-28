@@ -10,8 +10,8 @@ Future<void> showWorkoutTechnique(
   WorkoutExecutionSet set,
 ) {
   final exercise = context
-      .read<ActiveWorkoutCubit>()
-      .state
+      .read<ActiveWorkoutCubit?>()
+      ?.state
       .exercises[set.exerciseId];
   return showModalBottomSheet<void>(
     context: context,

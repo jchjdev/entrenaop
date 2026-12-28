@@ -97,6 +97,8 @@ import 'package:entrenaop/features/workout_schedule/domain/usecases/scheduled_wo
 import 'package:entrenaop/features/workout_schedule/presentation/bloc/scheduled_workout_preview_cubit.dart';
 import 'package:entrenaop/features/workouts/data/datasources/workout_remote_datasource.dart';
 import 'package:entrenaop/features/workouts/data/datasources/workout_remote_datasource_impl.dart';
+import 'package:entrenaop/features/workouts/data/services/active_workout_cache.dart';
+import 'package:entrenaop/features/workouts/domain/services/local_workout_session.dart';
 import 'package:entrenaop/features/workouts/data/repositories/workout_repository_impl.dart';
 import 'package:entrenaop/features/workouts/data/services/shared_preferences_workout_timer_store.dart';
 import 'package:entrenaop/features/workouts/data/services/shared_preferences_workout_cue_service.dart';
@@ -111,6 +113,7 @@ import 'package:entrenaop/features/workouts/domain/services/workout_cue_service.
 import 'package:entrenaop/features/workouts/domain/services/workout_mutation_queue.dart';
 import 'package:entrenaop/features/workouts/domain/services/workout_editor_draft_store.dart';
 import 'package:entrenaop/features/workouts/domain/usecases/get_starter_workout_usecase.dart';
+import 'package:entrenaop/features/workouts/domain/services/workout_start_plan.dart';
 import 'package:entrenaop/features/workouts/domain/usecases/workout_execution_usecases.dart';
 import 'package:entrenaop/features/workouts/presentation/bloc/active_workout_cubit.dart';
 import 'package:entrenaop/features/workouts/presentation/bloc/workout_history_cubit.dart';
@@ -414,12 +417,26 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton<WorkoutRemoteDataSource>(
     () => WorkoutRemoteDataSourceImpl(supabaseClient: sl()),
   );
-  sl.registerLazySingleton<WorkoutRepository>(
+  sl.registerLazySingleton(
+    () => ActiveWorkoutCache(
+      sharedPreferences,
+      () => sl<SupabaseClient>().auth.currentUser?.id,
+      () => sl<WorkoutRepositoryImpl>().scheduleSync(),
+    ),
+    dispose: (cache) => cache.dispose(),
+  );
+  sl.registerLazySingleton<LocalWorkoutSession>(() => sl<ActiveWorkoutCache>());
+  sl.registerLazySingleton<WorkoutRepositoryImpl>(
     () => WorkoutRepositoryImpl(
+      sessionCache: sl(),
       remoteDataSource: sl(),
       mutationQueue: sl(),
       currentUserId: () => sl<SupabaseClient>().auth.currentUser?.id,
     ),
+    dispose: (repo) => repo.dispose(),
+  );
+  sl.registerLazySingleton<WorkoutRepository>(
+    () => sl<WorkoutRepositoryImpl>(),
   );
   sl.registerLazySingleton(() => GetWorkoutTemplateUseCase(sl()));
   sl.registerLazySingleton(() => GetPublicWorkoutsUseCase(sl()));
@@ -486,26 +503,35 @@ Future<void> initDependencies() async {
       },
     )..load(),
   );
-  sl.registerFactoryParam<ActiveWorkoutCubit, String, void>(
-    (executionId, _) => ActiveWorkoutCubit(
+  sl.registerFactoryParam<ActiveWorkoutCubit, String, WorkoutStartPlan?>((
+    executionId,
+    plan,
+  ) {
+    final repo = sl<WorkoutRepositoryImpl>().forSession(executionId);
+    return ActiveWorkoutCubit(
+      startPlan: plan,
+      localSession: sl(),
+      remoteExecution: sl(),
       executionId: executionId,
-      getExecution: sl(),
-      completeSet: sl(),
-      completeAmrap: sl(),
-      skipSet: sl(),
-      finishExecution: sl(),
-      finishWithoutFullRecording: sl(),
-      abandonExecution: sl(),
-      discardExecution: sl(),
-      getPendingMutationCount: sl(),
+      getExecution: GetWorkoutExecutionUseCase(repo),
+      completeSet: CompleteWorkoutSetUseCase(repo),
+      completeAmrap: CompleteAmrapBlockUseCase(repo),
+      skipSet: SkipWorkoutSetUseCase(repo),
+      finishExecution: FinishWorkoutExecutionUseCase(repo),
+      finishWithoutFullRecording: FinishWorkoutWithoutFullRecordingUseCase(
+        repo,
+      ),
+      abandonExecution: AbandonWorkoutExecutionUseCase(repo),
+      discardExecution: DiscardWorkoutExecutionUseCase(repo),
+      getPendingMutationCount: GetPendingWorkoutMutationCountUseCase(repo),
       sessionDraftStore: sl(),
       amrapDraftStore: sl(),
-      correctSet: sl(),
+      correctSet: CorrectWorkoutSetUseCase(repo),
       getExercise: sl(),
       timerStore: sl(),
       cueService: sl(),
-    )..load(),
-  );
+    )..load();
+  });
   sl.registerFactory(() => WorkoutHistoryCubit(getHistory: sl())..load());
   sl.registerFactoryParam<WorkoutHistoryDetailCubit, String, void>(
     (executionId, _) => WorkoutHistoryDetailCubit(
@@ -541,6 +567,11 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton(() => StartScheduledWorkoutUseCase(sl()));
   sl.registerLazySingleton(() => RepeatScheduledWorkoutUseCase(sl()));
   sl.registerLazySingleton(() => GetRepeatableScheduledWorkoutUseCase(sl()));
+  sl.registerFactoryParam<GetScheduledWorkoutPreviewUseCase, String, void>(
+    (ownerId, _) => GetScheduledWorkoutPreviewUseCase(
+      SupabaseScheduledWorkoutPreviewRepository(sl(), ownerId),
+    ),
+  );
   sl.registerFactoryParam<ScheduledWorkoutPreviewCubit, String, String>((
     scheduledId,
     ownerId,

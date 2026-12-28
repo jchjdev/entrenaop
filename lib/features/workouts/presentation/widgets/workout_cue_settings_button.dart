@@ -8,7 +8,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 class WorkoutCueSettingsButton extends StatefulWidget {
-  const WorkoutCueSettingsButton({required this.cueService, super.key});
+  const WorkoutCueSettingsButton({
+    required this.cueService,
+    this.showLabel = false,
+    super.key,
+  });
+  final bool showLabel;
 
   final WorkoutCueService cueService;
 
@@ -24,18 +29,27 @@ class _WorkoutCueSettingsButtonState extends State<WorkoutCueSettingsButton> {
     unawaited(widget.cueService.prepare());
   }
 
+  Future<void> _configure() async {
+    final selected = await showDialog<WorkoutCuePreferences>(
+      context: context,
+      builder: (_) => _CueSettingsDialog(cueService: widget.cueService),
+    );
+    if (selected != null) await widget.cueService.savePreferences(selected);
+  }
+
   @override
-  Widget build(BuildContext context) => IconButton(
-    tooltip: 'Avisos del temporizador',
-    icon: const Icon(Icons.notifications_active_outlined),
-    onPressed: () async {
-      final selected = await showDialog<WorkoutCuePreferences>(
-        context: context,
-        builder: (_) => _CueSettingsDialog(cueService: widget.cueService),
-      );
-      if (selected != null) await widget.cueService.savePreferences(selected);
-    },
-  );
+  Widget build(BuildContext context) => widget.showLabel
+      ? ListTile(
+          leading: const Icon(Icons.notifications_active_outlined),
+          title: const Text('Sonido y vibración'),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: _configure,
+        )
+      : IconButton(
+          tooltip: 'Avisos del temporizador',
+          icon: const Icon(Icons.notifications_active_outlined),
+          onPressed: _configure,
+        );
 }
 
 class _CueSettingsDialog extends StatefulWidget {

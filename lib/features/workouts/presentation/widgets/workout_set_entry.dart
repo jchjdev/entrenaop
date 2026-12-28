@@ -12,6 +12,7 @@ import '../../domain/services/workout_timer_store.dart';
 import '../../domain/services/workout_cue_service.dart';
 import '../../domain/services/workout_session_draft_store.dart';
 import '../bloc/active_workout_cubit.dart';
+import 'workout_block_overview.dart';
 import 'workout_execution_labels.dart';
 import 'workout_execution_layout.dart';
 import 'workout_result_fields.dart';
@@ -33,6 +34,7 @@ class WorkoutSetEntry extends StatefulWidget {
   const WorkoutSetEntry({
     super.key,
     required this.set,
+    this.nextSet,
     required this.executionId,
     required this.timerStore,
     required this.cueService,
@@ -49,6 +51,7 @@ class WorkoutSetEntry extends StatefulWidget {
   });
 
   final WorkoutExecutionSet set;
+  final WorkoutExecutionSet? nextSet;
   final String executionId;
   final WorkoutTimerStore timerStore;
   final WorkoutCueService cueService;
@@ -685,6 +688,8 @@ class _WorkoutSetEntryState extends State<WorkoutSetEntry> {
                 ),
               ),
             ],
+            if (!widget.review && widget.nextSet != null)
+              WorkoutNextHint(current: set, next: widget.nextSet!),
             if (widget.review || set.targetDurationSeconds == null) ...[
               const SizedBox(height: 14),
               const Text(

@@ -4,7 +4,7 @@ import 'package:entrenaop/features/workouts/domain/entities/workout_execution.da
 import 'package:entrenaop/features/workouts/domain/entities/workout_template.dart';
 import 'package:entrenaop/features/workouts/domain/services/workout_cue_service.dart';
 import 'package:entrenaop/features/workouts/domain/services/workout_timer_store.dart';
-import 'package:entrenaop/features/workouts/presentation/widgets/workout_tabata_entry.dart';
+import 'package:entrenaop/features/workouts/presentation/widgets/workout_timed_block_entry.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -26,6 +26,8 @@ void main() {
     WidgetTester tester, {
     Future<bool> Function(String)? onEnd,
     List<WorkoutExecutionSet>? sets,
+    bool manual = false,
+    Duration Function()? monotonic,
     double textScale = 1,
   }) => tester.pumpWidget(
     MaterialApp(
@@ -33,20 +35,25 @@ void main() {
       home: MediaQuery(
         data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
         child: Scaffold(
-          body: WorkoutTabataEntry(
+          body: WorkoutTimedBlockEntry(
             executionId: 'execution',
             sets: sets ?? tabataSets(),
             exercises: const {},
             timerStore: store,
             cueService: cues,
-            clock: () => now,
+            manual: manual,
+            clock: monotonic ?? () => now,
             wallClock: () => wall.add(now),
-            onIntervalEnded:
-                onEnd ??
-                (id) async {
+            onIntervalsEnded: (ends) async {
+              for (final id in ends.keys) {
+                if (onEnd != null) {
+                  if (!await onEnd(id)) return false;
+                } else {
                   ended.add(id);
-                  return true;
-                },
+                }
+              }
+              return true;
+            },
             records: const Text('Series y registros'),
           ),
         ),
@@ -60,11 +67,182 @@ void main() {
     await tester.pump();
   }
 
+  List<WorkoutExecutionSet> emom() => List.generate(
+    12,
+    (i) => WorkoutExecutionSet(
+      id: 'emom-$i',
+      blockOrder: 2,
+      blockName: 'EMOM 12 min',
+      blockFormat: WorkoutBlockFormat.emom,
+      itemOrder: i % 2,
+      exerciseId: 'move-$i',
+      exerciseName: i.isEven ? 'Sentadillas' : 'Flexiones',
+      setOrder: i ~/ 2,
+      targetReps: i.isEven ? 20 : 12,
+      restAfterSeconds: 0,
+      status: WorkoutSetStatus.pending,
+    ),
+  );
+
   Future<void> start(WidgetTester tester) async {
     await tester.pump();
     await tester.tap(find.text('Iniciar Tabata'));
     await tester.pump();
   }
+
+  testWidgets(
+    'cierra y abre en el minuto ocho sin cobertura y conserva la pausa explícita',
+    (tester) async {
+      await show(tester, sets: emom());
+      await tester.pump();
+      await tester.tap(find.text('Iniciar EMOM'));
+      await advance(tester, 17);
+      await tester.tap(find.text('Hecho · descansar'));
+      await tester.pump();
+      await tester.tap(find.text('Pausar'));
+      await tester.pump();
+      await tester.pumpWidget(const SizedBox());
+      await advance(tester, 120);
+      final restored = emom();
+      restored.first = restored.first.copyWith(
+        status: WorkoutSetStatus.completed,
+      );
+      await show(tester, sets: restored);
+      await tester.pump();
+      expect(find.text('Reanudar'), findsOneWidget);
+      expect(find.text('00:46'), findsOneWidget);
+      await tester.tap(find.text('Reanudar'));
+      await tester.pump();
+      await tester.pumpWidget(const SizedBox());
+      await advance(tester, 406);
+      await show(tester, sets: restored);
+      await tester.pump();
+      expect(find.text('Intervalo 8 de 12'), findsOneWidget);
+      expect(ended, List.generate(7, (i) => 'emom-$i'));
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'el bloqueo desde el minuto 2 recupera el 7, con pausa y confirmación final',
+    (tester) async {
+      await show(tester, sets: emom(), monotonic: () => Duration.zero);
+      await tester.pump();
+      await tester.tap(find.text('Iniciar EMOM'));
+      await advance(tester, 63);
+      expect(ended, ['emom-0']);
+      expect(find.text('Pausar'), findsOneWidget);
+      expect(find.textContaining('Después · Sentadillas'), findsOneWidget);
+      final lifecycle = tester.binding.handleAppLifecycleStateChanged;
+      lifecycle(AppLifecycleState.inactive);
+      lifecycle(AppLifecycleState.hidden);
+      lifecycle(AppLifecycleState.paused);
+      now += const Duration(seconds: 311);
+      lifecycle(AppLifecycleState.hidden);
+      lifecycle(AppLifecycleState.inactive);
+      lifecycle(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(ended, List.generate(6, (i) => 'emom-$i'));
+      expect(find.text('Intervalo 7 de 12'), findsOneWidget);
+      expect(find.text('00:49'), findsOneWidget);
+      await tester.tap(find.text('Pausar'));
+      await tester.pump();
+      await advance(tester, 180);
+      expect(find.text('00:49'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await advance(tester, 120);
+      final restored = emom();
+      for (var i = 0; i < 6; i++) {
+        restored[i] = restored[i].copyWith(status: WorkoutSetStatus.completed);
+      }
+      await show(tester, sets: restored, monotonic: () => Duration.zero);
+      await tester.pump();
+      expect(find.text('Reanudar'), findsOneWidget);
+      expect(find.text('00:49'), findsOneWidget);
+      await tester.tap(find.text('Reanudar'));
+      await tester.pump();
+      await advance(tester, 349);
+      expect(ended, List.generate(12, (i) => 'emom-$i'));
+      expect(find.text('EMOM completado'), findsOneWidget);
+      expect(store.snapshots, isEmpty);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'el descanso anticipado del EMOM respeta el silencio hasta 3, 2, 1',
+    (tester) async {
+      await show(tester, sets: emom());
+      await tester.pump();
+      await tester.tap(find.text('Iniciar EMOM'));
+      await advance(tester, 8);
+      final done = find.widgetWithText(OutlinedButton, 'Hecho · descansar');
+      final pause = find.widgetWithText(FilledButton, 'Pausar');
+      expect(
+        tester.getRect(pause).top - tester.getRect(done).bottom,
+        greaterThanOrEqualTo(8),
+      );
+      await tester.tap(done);
+      await tester.pump();
+      cues.signals.clear();
+      for (var second = 55; second > 3; second--) {
+        await advance(tester, 1);
+      }
+      expect(find.text('00:03'), findsOneWidget);
+      expect(cues.signals, [WorkoutCue.workEndingTick]);
+      await advance(tester, 1);
+      await advance(tester, 1);
+      await advance(tester, 1);
+      expect(cues.signals, [
+        ...List.filled(3, WorkoutCue.workEndingTick),
+        WorkoutCue.workStarted,
+      ]);
+      expect(ended, ['emom-0']);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'Hecho conserva el minuto y la pausa sigue visible durante el descanso',
+    (tester) async {
+      await show(tester, sets: emom());
+      await tester.pump();
+      await tester.tap(find.text('Iniciar EMOM'));
+      await advance(tester, 23);
+      await tester.tap(find.text('Hecho · descansar'));
+      await tester.pump();
+      expect(find.text('Recuperación'), findsOneWidget);
+      expect(find.text('00:40'), findsOneWidget);
+      expect(find.textContaining('Después · Flexiones'), findsOneWidget);
+      await tester.tap(find.text('Pausar'));
+      await tester.pump();
+      await advance(tester, 90);
+      expect(ended, ['emom-0']);
+      expect(find.text('00:40'), findsOneWidget);
+      await tester.tap(find.text('Reanudar'));
+      await advance(tester, 40);
+      expect(find.text('Intervalo 2 de 12'), findsOneWidget);
+      expect(ended, ['emom-0']);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets('la confirmación manual espera durante la suspensión', (
+    tester,
+  ) async {
+    await show(tester, manual: true);
+    await start(tester);
+    await advance(tester, 180);
+    expect(ended, ['set-0']);
+    expect(find.text('Siguiente ejercicio'), findsOneWidget);
+    await advance(tester, 120);
+    expect(ended, ['set-0']);
+    await tester.tap(find.text('Siguiente ejercicio'));
+    await tester.pump();
+    await advance(tester, 21);
+    expect(ended, ['set-0', 'set-1']);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets(
     'un inicio encadena 8 trabajos y recuperaciones, incluida la última',

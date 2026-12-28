@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:entrenaop/features/workouts/presentation/pages/workout_preparation_page.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -85,21 +86,39 @@ class ScheduledWorkoutPreviewPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      BlocConsumer<ScheduledWorkoutPreviewCubit, ScheduledWorkoutPreviewState>(
-        listenWhen: (previous, current) =>
-            current.executionId != null &&
-            current.executionId != previous.executionId,
-        listener: (context, state) async {
-          await context.push(
-            '$routeBase/active/${state.executionId}',
-            extra: state.startWithPhone ? true : null,
-          );
-          if (context.mounted) {
-            await context.read<ScheduledWorkoutPreviewCubit>().load();
-          }
-        },
+      BlocBuilder<ScheduledWorkoutPreviewCubit, ScheduledWorkoutPreviewState>(
         builder: _buildPreview,
       );
+
+  Future<void> _start(BuildContext context, {bool withPhone = false}) async {
+    final cubit = context.read<ScheduledWorkoutPreviewCubit>();
+    final preview = cubit.state.preview;
+    if (preview == null || !cubit.state.canStart) return;
+    final resume =
+        preview.scheduled.status == ScheduledWorkoutStatus.inProgress;
+    final plan = resume
+        ? null
+        : await prepareWorkout(context, preview.workout, withPhone: withPhone);
+    if (!context.mounted || cubit.isClosed || (!resume && plan == null)) return;
+    if (cubit.state.preview?.revision != preview.revision) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('La pauta ha cambiado. Revísala antes de empezar.'),
+        ),
+      );
+      return;
+    }
+    await startWithOpenWorkoutPrompt(context, () async {
+      await cubit.start(withPhone: withPhone);
+      final executionId = cubit.state.executionId;
+      if (executionId == null || !context.mounted) return;
+      await context.push(
+        '$routeBase/active/$executionId',
+        extra: plan ?? (withPhone ? true : null),
+      );
+      if (context.mounted && !cubit.isClosed) await cubit.load();
+    });
+  }
 
   Widget _buildPreview(
     BuildContext context,
@@ -141,7 +160,11 @@ class ScheduledWorkoutPreviewPage extends StatelessWidget {
               leading: _AssignmentSummary(preview: preview),
               showRecordingInstructions: !showsPhoneActions,
               trailing: inlineActions
-                  ? _PreviewAction(state: state, inline: true)
+                  ? _PreviewAction(
+                      state: state,
+                      inline: true,
+                      onStart: (phone) => _start(context, withPhone: phone),
+                    )
                   : null,
             ),
             null => Center(
@@ -173,7 +196,10 @@ class ScheduledWorkoutPreviewPage extends StatelessWidget {
           },
           bottomNavigationBar: state.preview == null || inlineActions
               ? null
-              : _PreviewAction(state: state),
+              : _PreviewAction(
+                  state: state,
+                  onStart: (phone) => _start(context, withPhone: phone),
+                ),
         ),
       ),
     );
@@ -246,7 +272,12 @@ class _AssignmentSummary extends StatelessWidget {
 }
 
 class _PreviewAction extends StatelessWidget {
-  const _PreviewAction({required this.state, this.inline = false});
+  const _PreviewAction({
+    required this.state,
+    required this.onStart,
+    this.inline = false,
+  });
+  final ValueChanged<bool> onStart;
   final ScheduledWorkoutPreviewState state;
   final bool inline;
 
@@ -323,9 +354,7 @@ class _PreviewAction extends StatelessWidget {
                   ],
                   FilledButton.icon(
                     key: const ValueKey('scheduled-preview-start'),
-                    onPressed: state.canStart
-                        ? () => startWithOpenWorkoutPrompt(context, cubit.start)
-                        : null,
+                    onPressed: state.canStart ? () => onStart(false) : null,
                     icon: state.busy
                         ? const SizedBox.square(
                             dimension: 18,
@@ -339,18 +368,13 @@ class _PreviewAction extends StatelessWidget {
                           ? 'Registrar manualmente'
                           : resuming
                           ? 'Continuar entrenamiento'
-                          : 'Comenzar entrenamiento',
+                          : 'Preparar entrenamiento',
                     ),
                   ),
                   if (canRecordWithPhone) ...[
                     const SizedBox(height: 8),
                     OutlinedButton.icon(
-                      onPressed: state.canStart
-                          ? () => startWithOpenWorkoutPrompt(
-                              context,
-                              () => cubit.start(withPhone: true),
-                            )
-                          : null,
+                      onPressed: state.canStart ? () => onStart(true) : null,
                       icon: const Icon(Icons.gps_fixed_rounded),
                       label: Text(
                         resuming

@@ -2,11 +2,13 @@ import 'package:workout_editor_ui/responsive_field_group.dart';
 
 import '../widgets/workout_amrap_entry.dart';
 import '../widgets/phone_run_panel.dart';
-import '../widgets/workout_tabata_entry.dart';
+import '../widgets/workout_timed_block_entry.dart';
 import '../../domain/entities/workout_amrap_draft.dart';
 import '../widgets/workout_session_records.dart';
+import '../widgets/workout_session_options.dart';
 import '../widgets/workout_inline_records.dart';
 import '../widgets/workout_set_entry.dart';
+import '../../domain/services/workout_block_timeline.dart';
 import '../widgets/workout_execution_labels.dart';
 import '../widgets/workout_exercise_technique.dart';
 import '../open_workout_prompt.dart';
@@ -48,6 +50,7 @@ class ActiveWorkoutPage extends StatefulWidget {
     this.createPhoneRun,
     this.clearPhoneRun,
     this.startWithPhone = false,
+    this.keepScreenAwake = false,
     super.key,
   });
 
@@ -57,6 +60,7 @@ class ActiveWorkoutPage extends StatefulWidget {
   final PhoneRunCubit Function(String executionId)? createPhoneRun;
   final Future<void> Function(String executionId)? clearPhoneRun;
   final bool startWithPhone;
+  final bool keepScreenAwake;
 
   @override
   State<ActiveWorkoutPage> createState() => _ActiveWorkoutPageState();
@@ -70,7 +74,7 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
   late final ActiveWorkoutCubit _cubit;
   late final StreamSubscription<ActiveWorkoutState> _workoutStates;
   WorkoutLockScreenSnapshot? _visibleWorkout;
-  bool _keepScreenAwake = false;
+  late bool _keepScreenAwake = widget.keepScreenAwake;
   bool _notificationBlocked = false;
   bool _isCurrent = true;
 
@@ -334,17 +338,27 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
           }),
         ),
         actions: [
-          if (!phoneMode)
+          if (!phoneMode) ...[
             WorkoutCueSettingsButton(cueService: widget.cueService),
-          if (!phoneMode)
-            PopupMenuButton<String>(
+            IconButton(
               tooltip: 'Opciones de sesión',
-              onSelected: (action) async {
-                if (action == 'screen') {
+              icon: const Icon(Icons.more_horiz_rounded),
+              onPressed: () async {
+                final action = await showWorkoutSessionOptions(
+                  context,
+                  showScreenControl: strengthControls,
+                  keepScreenOn: _keepScreenAwake,
+                  offerLockPermission:
+                      strengthControls &&
+                      _notificationBlocked &&
+                      defaultTargetPlatform == TargetPlatform.android,
+                );
+                if (!context.mounted || action == null) return;
+                if (action == WorkoutSessionAction.screen) {
                   setState(() => _keepScreenAwake = !_keepScreenAwake);
                   _syncScreenAwake();
                 }
-                if (action == 'lock-permission') {
+                if (action == WorkoutSessionAction.lockPermission) {
                   final allowed = await widget.cueService
                       .requestHapticsPermission();
                   if (!context.mounted) return;
@@ -360,40 +374,17 @@ class _ActiveWorkoutPageState extends State<ActiveWorkoutPage> {
                     );
                   }
                 }
-                if (action == 'abandon') {
+                if (action == WorkoutSessionAction.finish) {
                   await _requestWorkoutAbandonment(context);
-                }
-                if (action == 'discard' && context.mounted) {
+                } else if (action == WorkoutSessionAction.discard) {
                   if (await _requestWorkoutDiscard(context) &&
                       context.mounted) {
                     _leaveDiscardedWorkout(context);
                   }
                 }
               },
-              itemBuilder: (_) => [
-                if (strengthControls)
-                  CheckedPopupMenuItem(
-                    value: 'screen',
-                    checked: _keepScreenAwake,
-                    child: const Text('Mantener pantalla encendida'),
-                  ),
-                if (strengthControls &&
-                    _notificationBlocked &&
-                    defaultTargetPlatform == TargetPlatform.android)
-                  const PopupMenuItem(
-                    value: 'lock-permission',
-                    child: Text('Permitir vista en pantalla bloqueada'),
-                  ),
-                const PopupMenuItem(
-                  value: 'abandon',
-                  child: Text('Finalizar y conservar lo realizado'),
-                ),
-                const PopupMenuItem(
-                  value: 'discard',
-                  child: Text('Descartar sesión'),
-                ),
-              ],
             ),
+          ],
         ],
       ),
       body: BlocConsumer<ActiveWorkoutCubit, ActiveWorkoutState>(
@@ -636,7 +627,7 @@ class _ActiveContent extends StatefulWidget {
 
 class _ActiveContentState extends State<_ActiveContent> {
   int? _finalRpe;
-  int? _tabataBlockOrder;
+  late int? _timedBlockOrder = widget.state.resumeBlock;
   int _entryDraftRevision = 0;
   bool _recordsOpen = false;
   final _notesController = TextEditingController();
@@ -678,6 +669,10 @@ class _ActiveContentState extends State<_ActiveContent> {
         textAlign: TextAlign.center,
       ),
     );
+    final blockOrder = _timedBlockOrder ?? current?.blockOrder;
+    final block = execution.sets
+        .where((set) => set.blockOrder == blockOrder)
+        .toList();
     Widget body;
     if (state.status == ActiveWorkoutStatus.resting && current != null) {
       body = WorkoutExecutionFrame(
@@ -715,22 +710,50 @@ class _ActiveContentState extends State<_ActiveContent> {
           onNextTechnique: () => showWorkoutTechnique(context, current),
         ),
       );
-    } else if (_tabataBlockOrder != null ||
-        current?.blockFormat == WorkoutBlockFormat.tabata) {
-      // El cierre permanece visible hasta Continuar: un EMOM posterior
-      // arranca al montarse y no debe consumir su minuto mientras se revisa.
-      _tabataBlockOrder ??= current!.blockOrder;
-      body = WorkoutTabataEntry(
-        key: ValueKey('tabata-$_tabataBlockOrder'),
+    } else if (_timedBlockOrder != null ||
+        (supportsTimedBlock(block) &&
+            (block.first.blockFormat == WorkoutBlockFormat.tabata ||
+                state.manualBlocks != null))) {
+      // Mantener la revisión montada hasta que el deportista decida continuar.
+      _timedBlockOrder ??= current!.blockOrder;
+      final order = _timedBlockOrder!;
+      final pending = reviewableIntervals(execution, order, state.drafts);
+      final next = _nextPendingAfter(execution, block.last.id);
+      body = WorkoutTimedBlockEntry(
+        key: ValueKey('timed-$order'),
         executionId: execution.id,
-        sets: execution.sets
-            .where((set) => set.blockOrder == _tabataBlockOrder)
-            .toList(),
+        sets: block,
         exercises: state.exercises,
         timerStore: widget.timerStore,
         cueService: widget.cueService,
-        onIntervalEnded: cubit.endTabataInterval,
-        onContinue: () => setState(() => _tabataBlockOrder = null),
+        manual: state.manualBlocks?.contains(order) == true,
+        autoStart:
+            block.first.blockFormat == WorkoutBlockFormat.emom &&
+            state.manualBlocks?.contains(order) == false,
+        afterBlock: next,
+        onIntervalsEnded: cubit.endTimedIntervals,
+        review: pending.isEmpty
+            ? null
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    '${pending.length} series sin confirmar',
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 10),
+                  _ReviewBlockActions(
+                    state: state,
+                    order: order,
+                    busy: saving,
+                    onConfirmed: () => setState(() => _timedBlockOrder = null),
+                    onReview: () => _openRecords(context),
+                    reviewLabel: 'Revisar o corregir series',
+                  ),
+                  if (state.errorMessage != null) Text(state.errorMessage!),
+                ],
+              ),
+        onContinue: () => setState(() => _timedBlockOrder = null),
         records: records,
       );
     } else if (current?.blockFormat == WorkoutBlockFormat.amrap) {
@@ -759,6 +782,7 @@ class _ActiveContentState extends State<_ActiveContent> {
     } else if (current != null) {
       final card = WorkoutSetEntry(
         key: ValueKey((current.id, _entryDraftRevision)),
+        nextSet: _nextPendingAfter(execution, current.id),
         set: current,
         executionId: execution.id,
         timerStore: widget.timerStore,
@@ -800,18 +824,26 @@ class _ActiveContentState extends State<_ActiveContent> {
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 20),
-                    FilledButton(
-                      onPressed: () => _openRecords(context),
-                      child: const Text('Revisar series'),
+                    _ReviewBlockActions(
+                      state: state,
+                      order: pendingRecord?.blockOrder,
+                      busy: saving,
+                      onReview: () => _openRecords(context),
+                      reviewLabel: 'Revisar series',
                     ),
-                    if (state.canFinishWithPartialRecords)
+                    if (state.canFinishWithPartialRecords) ...[
+                      const SizedBox(height: 8),
                       TextButton.icon(
                         onPressed: saving
                             ? null
                             : () => _requestFinishWithoutFullRecording(context),
                         icon: const Icon(Icons.task_alt_rounded),
-                        label: const Text('Finalizar con registro parcial'),
+                        label: const Text(
+                          'Finalizar con registro parcial',
+                          textAlign: TextAlign.center,
+                        ),
                       ),
+                    ],
                   ],
                 ),
               )
@@ -1298,6 +1330,61 @@ Future<bool> _requestWorkoutAbandonment(BuildContext context) async {
   return cubit.state.status == ActiveWorkoutStatus.abandoned;
 }
 
+class _ReviewBlockActions extends StatelessWidget {
+  const _ReviewBlockActions({
+    required this.state,
+    required this.order,
+    required this.busy,
+    required this.onReview,
+    required this.reviewLabel,
+    this.onConfirmed,
+  });
+  final ActiveWorkoutState state;
+  final int? order;
+  final bool busy;
+  final VoidCallback onReview;
+  final String reviewLabel;
+  final VoidCallback? onConfirmed;
+
+  @override
+  Widget build(BuildContext context) {
+    final blockOrder = order;
+    final pending = blockOrder == null
+        ? const <WorkoutExecutionSet>[]
+        : reviewableIntervals(state.execution!, blockOrder, state.drafts);
+    final review = busy ? null : onReview;
+    final label = Text(reviewLabel, textAlign: TextAlign.center);
+    if (blockOrder == null ||
+        pending.isEmpty ||
+        !pending.every((set) => state.drafts[set.id]!.canConfirm(set))) {
+      return FilledButton(onPressed: review, child: label);
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FilledButton.icon(
+          onPressed: busy
+              ? null
+              : () async {
+                  final confirmed = await context
+                      .read<ActiveWorkoutCubit>()
+                      .confirmBlock(blockOrder);
+                  if (confirmed && context.mounted) onConfirmed?.call();
+                },
+          icon: const Icon(Icons.done_all_rounded),
+          label: Text(
+            'He cumplido los objetivos (${pending.length})',
+            textAlign: TextAlign.center,
+          ),
+        ),
+        const SizedBox(height: 12),
+        OutlinedButton(onPressed: review, child: label),
+      ],
+    );
+  }
+}
+
 class _PendingSyncBanner extends StatelessWidget {
   const _PendingSyncBanner({required this.count});
 
@@ -1315,9 +1402,9 @@ class _PendingSyncBanner extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                '$count ${count == 1 ? 'cambio guardado' : 'cambios guardados'} '
-                'en este dispositivo. Se sincronizará${count == 1 ? '' : 'n'} '
-                'cuando vuelva la conexión.',
+                'Guardado en el móvil · Pendiente de sincronizar. '
+                '${count == 1 ? 'Queda un cambio' : 'Quedan $count cambios'}. '
+                'La app reintentará el envío cuando haya conexión.',
               ),
             ),
           ],

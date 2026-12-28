@@ -63,9 +63,25 @@ intento repetido conserva el resultado original de la cita en Mi semana.
 Los descansos que se pueden saltar muestran **− 10 s** y **+ 10 s** junto al
 reloj. Cada toque ajusta la fecha de fin de ese descanso, que comparte la app con
 la pantalla bloqueada. **Saltar descanso** está disponible durante toda la
-cuenta atrás. Restar hasta cero termina el descanso. Los tiempos programados de
-los descansos futuros y los temporizadores de trabajo siguen la prescripción,
-incluidas las series isométricas y la espera hasta el siguiente minuto de EMOM.
+cuenta atrás. Restar hasta cero termina el descanso. Estos botones solo modifican
+la pausa en curso. El resto de pausas utiliza la configuración de esa ejecución.
+
+### Descansos antes de empezar
+
+La cabecera «Antes de empezar» ofrece la flecha para volver. El deportista puede
+revisar la sesión y ajustar los controles de preparación. El menú «Opciones de
+sesión» y sus acciones de finalizar o descartar aparecen tras pulsar «Empezar
+entrenamiento» y guardar la preparación.
+
+La preparación agrupa las series por ejercicio y permite consultar la técnica.
+En fuerza se puede ajustar el descanso entre series de cada ejercicio y las
+pausas al cambiar de ejercicio o bloque. En circuitos y superseries se distingue
+la pausa entre ejercicios de la pausa entre rondas. Solo se ofrecen transiciones
+que existen en la sesión. Cada transición aplica una sola pausa. Se admiten
+00:00 a 60:00 y se pueden recuperar los tiempos originales de cada grupo.
+Los cambios se conservan por cuenta y ejecución en el móvil al pulsar Empezar,
+incluso sin conexión. La plantilla y las prescripciones históricas se conservan.
+Los protocolos de reloj, carrera y pruebas mantienen sus tiempos pautados.
 
 ## Repetir una sesión pautada
 
@@ -204,8 +220,9 @@ parciales del guiado entran como borradores editables antes del cierre.
 
 ## Fuerza en la pantalla bloqueada
 
-Desde 1.32.0, **Opciones de sesión → Mantener pantalla encendida** evita el
-bloqueo automático mientras el entreno de fuerza está visible. Se activa
+**Mantener pantalla encendida** aparece directamente en la preparación. Al
+empezar pasa a **Opciones de sesión**, con el valor elegido. Evita el bloqueo
+automático mientras el entreno de fuerza está visible. Se activa
 manualmente durante esa visita y libera la pantalla al ocultar la app, salir
 o resolver la última serie. Herramientas comparte el control de pantalla.
 
@@ -573,3 +590,81 @@ sesión de agenda y las vistas previas representan fuerza con una pesa, carrera
 con un corredor e híbrida con ambos. La clasificación deriva de los formatos
 de bloque. Un calentamiento o una vuelta a la calma de carrera no hacen que la
 sesión sea híbrida. Los filtros y la navegación del editor mantienen sus criterios.
+
+## SES-LOCAL · Sesión iniciada, sin cobertura y con pantalla bloqueada
+
+### Preparar y empezar son pasos distintos
+
+En una sesión nueva se lee la pauta de la ficha. «Antes de empezar» trabaja
+en memoria. La flecha, el gesto atrás y el cierre de la app dejan intactos el
+historial, el intento anterior y la programación del día. No se reserva una
+ejecución en el servidor, no se marca una sesión para retomar y no se inicia
+el reloj. El abandono, el descarte y la detección de otra sesión abierta se
+reservan para cuando procedan en el flujo de inicio o ejecución.
+
+«Empezar entrenamiento» confirma una sola vez. Cada entrada conserva sus
+controles de acceso e inicio, incluida la revisión de la pauta del preparador.
+La ejecución recibida manda sobre la plantilla. Se traducen los descansos
+locales a las series definitivas del bloque equivalente y se guardan por
+cuenta y ejecución. Al continuar una ejecución previa se utilizan los datos
+guardados. Una sesión creada por una versión anterior se conserva y se abre
+como sesión en curso aunque aún no tenga series completadas.
+
+### Durante el entrenamiento
+
+El alta y la primera apertura necesitan conexión. Una vez recibida la ejecución,
+el repositorio del ejecutor guarda la prescripción por cuenta y sesión. La
+preparación permite consultar bloques, rondas, objetivos y descansos. La
+elección se conserva al retomar. Desde Inicio se puede abrir la sesión local
+aunque la consulta del resumen esté esperando. Las imágenes y los vídeos
+remotos dependen de su disponibilidad.
+
+EMOM, Tabata e intervalos de duración determinada admiten **Continuo** y
+**Confirmar cada cambio**. En manual se espera en el límite entre intervalos.
+Fuerza, distancias, registro de rendimiento y vueltas AMRAP conservan su
+registro específico. Las sesiones antiguas en curso conservan su avance previo.
+
+En cada minuto del EMOM, **Hecho** deja el tiempo restante para descansar. Se
+ven el ejercicio actual, el objetivo, el reloj y una indicación del siguiente.
+Si cambia el ejercicio, **Después** incluye un acceso a su ficha técnica.
+Si se repite, basta la ficha de la cabecera. En el descanso entre series se
+puede tocar la tarjeta del próximo ejercicio. Consultar una ficha conserva el
+avance del reloj y los resultados pendientes.
+**Pausar** y **Reanudar** están disponibles en trabajo y recuperación. Se separan
+los botones **Hecho** y **Pausar** para distinguirlos al entrenar. Al pulsar
+**Hecho**, la recuperación anticipada conserva el minuto. El reloj anuncia los
+tres últimos segundos y el siguiente ejercicio. El final del trabajo se avisa
+una única vez si el descanso comienza por tiempo. El lector de pantalla anuncia
+el cambio de fase y permite consultar el reloj sin anunciar cada segundo.
+El bloqueo de pantalla mantiene el reloj en marcha. Al volver se calcula la
+fase por tiempo transcurrido, se recuperan los
+intervalos vencidos en una sola escritura y se avisa solo de la fase actual.
+La suspensión del proceso puede impedir sonidos y vibración. La pausa explícita
+conserva el tiempo acumulado incluso al desmontar el ejecutor.
+
+Las series vencidas son borradores. El deportista puede revisar una serie,
+corregirla o confirmar en conjunto los objetivos pendientes si los cumplió.
+Cuando se pueden confirmar juntos, la acción principal se separa de
+**Revisar series**, que lleva un borde y ocupa el mismo ancho. Si faltan
+datos para confirmar el bloque, la revisión pasa a ser la acción principal.
+El reloj no atribuye cargas ni esfuerzo. Confirmar resultados y finalizar la
+sesión son dos acciones distintas.
+
+Las operaciones confirmadas entran en la cola de la cuenta antes de enviarse.
+Cada operación conserva su identificador de reintento y el orden de registro.
+Los acuses se incorporan a la copia antes de retirar la operación. Al finalizar
+sin red se muestra el resumen local y se reintenta la entrega con la app abierta
+y la misma cuenta. El servidor sigue validando el acceso, el historial y los
+resultados. El descarte definitivo requiere confirmación remota.
+
+Javier confirma en iPhone el 28/12/2026 el inicio explícito de sesión y el
+funcionamiento del EMOM. Las pruebas automatizadas cubren además la vuelta
+desde preparación, la recuperación local y el reintento de la sincronización.
+La comprobación física en Android sigue pendiente.
+
+Para comprobarlo en móvil, abrir un EMOM de 12 minutos, activar modo avión
+durante el primer minuto, bloquear varios minutos y comprobar la serie y los
+segundos al volver. Pausar en recuperación, bloquear, volver y comprobar que el
+tiempo está congelado. Reanudar, salir, recuperar desde Inicio, corregir una
+serie y cerrar sin red. Al reconectar, verificar un único cierre y 12 registros
+en el historial de la cuenta. Repetir en Android e iOS con la revisión instalada.

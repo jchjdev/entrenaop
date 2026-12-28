@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 enum WorkoutMutationType {
   completeSet,
+  correctSet,
   completeAmrap,
   skipSet,
   finish,
@@ -14,6 +15,7 @@ enum WorkoutMutationDisposition { synced, queued }
 class PendingWorkoutMutation extends Equatable {
   const PendingWorkoutMutation({
     required this.userId,
+    this.executionId,
     required this.operationId,
     required this.type,
     required this.resourceId,
@@ -21,6 +23,11 @@ class PendingWorkoutMutation extends Equatable {
     required this.createdAt,
   });
 
+  final String? executionId;
+  bool get closesSession =>
+      type == WorkoutMutationType.finish ||
+      type == WorkoutMutationType.finishWithoutFullRecording ||
+      type == WorkoutMutationType.abandon;
   final String operationId;
   final String userId;
   final WorkoutMutationType type;
@@ -31,6 +38,7 @@ class PendingWorkoutMutation extends Equatable {
   @override
   List<Object?> get props => [
     userId,
+    executionId,
     operationId,
     type,
     resourceId,

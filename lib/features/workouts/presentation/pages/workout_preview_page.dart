@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../open_workout_prompt.dart';
+import 'workout_preparation_page.dart';
 import '../widgets/workout_modality_icon.dart';
 
 class WorkoutPreviewPage extends StatelessWidget {
@@ -15,6 +16,8 @@ class WorkoutPreviewPage extends StatelessWidget {
     this.sessionOptions,
     this.canStart = true,
     this.onExecutionReturned,
+    this.omitWarmup = false,
+    this.restSeconds,
     this.onGuestStart,
     this.backLocation = '/library',
     super.key,
@@ -23,21 +26,37 @@ class WorkoutPreviewPage extends StatelessWidget {
   final Widget? sessionOptions;
   final bool canStart;
   final Future<void> Function()? onExecutionReturned;
+  final bool omitWarmup;
+  final int? restSeconds;
+
+  Future<void> _prepare(BuildContext context) async {
+    final cubit = context.read<WorkoutPreviewCubit>();
+    final template = cubit.state.workout;
+    if (template == null || !canStart) return;
+    final plan = await prepareWorkout(
+      context,
+      template,
+      omitWarmup: omitWarmup,
+      restSeconds: restSeconds,
+    );
+    if (!context.mounted || plan == null || cubit.isClosed) return;
+    await startWithOpenWorkoutPrompt(context, () async {
+      await cubit.start();
+      final id = cubit.state.executionId;
+      if (context.mounted && id != null) {
+        await context.push('$routeBase/active/$id', extra: plan);
+        if (context.mounted) await onExecutionReturned?.call();
+      }
+    });
+  }
+
   final ValueChanged<BuildContext>? onGuestStart;
   final String backLocation;
 
   @override
   Widget build(
     BuildContext context,
-  ) => BlocConsumer<WorkoutPreviewCubit, WorkoutPreviewState>(
-    // Una foto que llega después del inicio no debe volver a abrir el ejecutor.
-    listenWhen: (previous, current) =>
-        current.executionId != null &&
-        previous.executionId != current.executionId,
-    listener: (context, state) async {
-      await context.push('$routeBase/active/${state.executionId}');
-      if (context.mounted) await onExecutionReturned?.call();
-    },
+  ) => BlocBuilder<WorkoutPreviewCubit, WorkoutPreviewState>(
     builder: (context, state) => Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -87,6 +106,7 @@ class WorkoutPreviewPage extends StatelessWidget {
               sessionOptions: sessionOptions,
               enabled: canStart,
               onGuestStart: onGuestStart,
+              onPrepare: () => _prepare(context),
             ),
     ),
   );
@@ -98,12 +118,14 @@ bool _isRunning(WorkoutTemplate workout) =>
 class _SessionAction extends StatelessWidget {
   const _SessionAction({
     required this.starting,
+    required this.onPrepare,
     required this.failed,
     this.sessionOptions,
     this.enabled = true,
     this.onGuestStart,
   });
   final bool starting, failed;
+  final VoidCallback onPrepare;
   final Widget? sessionOptions;
   final ValueChanged<BuildContext>? onGuestStart;
   final bool enabled;
@@ -141,10 +163,7 @@ class _SessionAction extends StatelessWidget {
                         if (onGuestStart case final start?) {
                           start(context);
                         } else {
-                          startWithOpenWorkoutPrompt(
-                            context,
-                            context.read<WorkoutPreviewCubit>().start,
-                          );
+                          onPrepare();
                         }
                       },
                 icon: starting
@@ -153,7 +172,13 @@ class _SessionAction extends StatelessWidget {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.play_arrow_rounded),
-                label: Text(starting ? 'Preparando sesión…' : 'Empezar sesión'),
+                label: Text(
+                  starting
+                      ? 'Iniciando sesión…'
+                      : onGuestStart == null
+                      ? 'Preparar sesión'
+                      : 'Empezar sesión',
+                ),
               ),
             ],
           ),

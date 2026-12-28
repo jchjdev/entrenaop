@@ -29,6 +29,8 @@ class ActiveWorkoutState extends Equatable {
     this.drafts = const {},
     this.exercises = const {},
     this.draftBusy = false,
+    this.manualBlocks,
+    this.resumeBlock,
     this.amrapDrafts = const {},
   });
 
@@ -42,6 +44,8 @@ class ActiveWorkoutState extends Equatable {
   final Map<String, WorkoutSessionSetDraft> drafts;
   final Map<String, ExerciseEntity> exercises;
   final bool draftBusy;
+  final Set<int>? manualBlocks;
+  final int? resumeBlock;
   final Map<int, WorkoutAmrapDraft> amrapDrafts;
   int get unconfirmedDraftCount =>
       drafts.values.where((d) => d.endedAt != null && !d.confirmed).length;
@@ -86,6 +90,8 @@ class ActiveWorkoutState extends Equatable {
     drafts,
     exercises,
     draftBusy,
+    manualBlocks,
+    resumeBlock,
     amrapDrafts,
   ];
 }

@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:entrenaop/features/workouts/domain/services/workout_start_plan.dart';
+import 'package:entrenaop/features/workouts/domain/entities/workout_execution.dart';
+
 import 'package:entrenaop/core/theme/entrena_theme.dart';
 import 'package:entrenaop/features/exercises/domain/entities/exercise_entity.dart';
 import 'package:entrenaop/features/exercises/domain/repositories/exercise_repository.dart';
@@ -19,6 +22,40 @@ import 'package:go_router/go_router.dart';
 import '../../../helpers/performance_visual_review.dart';
 
 void main() {
+  test('el orden del circuito conserva sus pausas al recibir UUID nuevos', () {
+    final planned = preparationSets(_circuitWorkout);
+    expect(planned.map((s) => s.exerciseId), [
+      'push-ups',
+      'squats',
+      'push-ups',
+      'squats',
+    ]);
+    final plan = WorkoutStartPlan(
+      sets: planned,
+      manualBlocks: {planned.first.blockOrder},
+      rests: {planned[1].id: 105, planned[2].id: 35},
+    );
+    final actual = [
+      for (final (i, set) in planned.indexed)
+        WorkoutExecutionSet(
+          id: 'uuid-$i',
+          blockOrder: 7,
+          blockName: set.blockName,
+          blockFormat: set.blockFormat,
+          itemOrder: set.itemOrder,
+          exerciseId: set.exerciseId,
+          exerciseName: set.exerciseName,
+          setOrder: set.setOrder,
+          restAfterSeconds: set.restAfterSeconds,
+          status: WorkoutSetStatus.pending,
+        ),
+    ];
+    expect(plan.bind(actual).manualBlocks, {7});
+    expect(plan.bind(actual).rests, {'uuid-1': 105, 'uuid-2': 35});
+    expect(plan.bind(actual.reversed.toList()).rests, isEmpty);
+    expect(plan.bind(actual.take(3).toList()).manualBlocks, isEmpty);
+  });
+
   setUpAll(loadReviewFont);
   for (final view in [
     (390.0, 844.0, 1.0),
@@ -128,7 +165,11 @@ void main() {
         MaterialApp.router(theme: EntrenaTheme.dark, routerConfig: router),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Empezar sesión'));
+      await tester.tap(find.text('Preparar sesión'));
+      await tester.pumpAndSettle();
+      expect(repository.starts, 0);
+      expect(find.byTooltip('Opciones de sesión'), findsNothing);
+      await tester.tap(find.text('Empezar entrenamiento'));
       await tester.pumpAndSettle();
       expect(find.text('Entrenando'), findsOneWidget);
       photo.complete(
@@ -158,7 +199,7 @@ void main() {
       );
       expect(find.text('Flexiones'), findsOneWidget);
       expect(find.text('Sentadillas'), findsOneWidget);
-      expect(find.text('Empezar sesión'), findsOneWidget);
+      expect(find.text('Preparar sesión'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -185,6 +226,24 @@ void main() {
       await tester.pumpAndSettle();
       final button = find.byKey(const ValueKey('workout-preview-start'));
       await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(repository.starts, 0);
+      expect(find.text('Antes de empezar'), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(repository.starts, 0);
+      expect(find.text('¿Salir de la sesión?'), findsNothing);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(repository.starts, 0);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      final confirm = find.text('Empezar entrenamiento');
+      final point = tester.getCenter(confirm);
+      await tester.tapAt(point);
+      await tester.tapAt(point);
       await tester.pump();
       expect(tester.widget<FilledButton>(button).onPressed, isNull);
       expect(repository.starts, 1);
@@ -280,69 +339,82 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('la vista previa muestra metros y carga de Farmer carry a 320 px', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(320, 568);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    const workout = WorkoutTemplate(
-      id: 'carry-session',
-      name: 'Fuerza',
-      description: null,
-      estimatedDurationMinutes: 5,
-      version: 1,
-      blocks: [
-        WorkoutBlock(
-          id: 'carry-block',
-          name: 'Principal',
-          format: WorkoutBlockFormat.straightSets,
-          rounds: 1,
-          restAfterSeconds: 0,
-          items: [
-            WorkoutItem(
-              id: 'carry-item',
-              exerciseId: 'farmer-carry',
-              exerciseName: 'Farmer carry',
-              sets: [
-                WorkoutSet(id: 'carry-set', order: 0, targetDistanceMeters: 30,
-                  targetLoadKg: 24, restAfterSeconds: 0),
-              ],
+  testWidgets(
+    'la vista previa muestra metros y carga de Farmer carry a 320 px',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      const workout = WorkoutTemplate(
+        id: 'carry-session',
+        name: 'Fuerza',
+        description: null,
+        estimatedDurationMinutes: 5,
+        version: 1,
+        blocks: [
+          WorkoutBlock(
+            id: 'carry-block',
+            name: 'Principal',
+            format: WorkoutBlockFormat.straightSets,
+            rounds: 1,
+            restAfterSeconds: 0,
+            items: [
+              WorkoutItem(
+                id: 'carry-item',
+                exerciseId: 'farmer-carry',
+                exerciseName: 'Farmer carry',
+                sets: [
+                  WorkoutSet(
+                    id: 'carry-set',
+                    order: 0,
+                    targetDistanceMeters: 30,
+                    targetLoadKg: 24,
+                    restAfterSeconds: 0,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      );
+      final repository = _WorkoutRepository(workout: workout);
+      final cubit = WorkoutPreviewCubit(
+        templateId: workout.id,
+        getWorkoutTemplate: GetWorkoutTemplateUseCase(repository),
+        startExecution: StartWorkoutExecutionUseCase(repository),
+      );
+      addTearDown(cubit.close);
+      await cubit.load();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: EntrenaTheme.dark,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(2)),
+            child: RepaintBoundary(
+              key: const ValueKey('review-boundary'),
+              child: child!,
             ),
-          ],
+          ),
+          home: BlocProvider.value(
+            value: cubit,
+            child: const WorkoutPreviewPage(routeBase: '/preview'),
+          ),
         ),
-      ],
-    );
-    final repository = _WorkoutRepository(workout: workout);
-    final cubit = WorkoutPreviewCubit(
-      templateId: workout.id,
-      getWorkoutTemplate: GetWorkoutTemplateUseCase(repository),
-      startExecution: StartWorkoutExecutionUseCase(repository),
-    );
-    addTearDown(cubit.close);
-    await cubit.load();
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: EntrenaTheme.dark,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2)),
-          child: RepaintBoundary(key: const ValueKey('review-boundary'), child: child!),
-        ),
-        home: BlocProvider.value(
-          value: cubit,
-          child: const WorkoutPreviewPage(routeBase: '/preview'),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    final dose = find.textContaining('30 m · 24 kg');
-    await tester.ensureVisible(dose);
-    await tester.pumpAndSettle();
-    expect(dose.hitTestable(), findsOneWidget);
-    expect(find.byKey(const ValueKey('workout-preview-start')).hitTestable(), findsOneWidget);
-    await capturePerformanceWidget(tester, 'farmer-carry-previa-320');
-    expect(tester.takeException(), isNull);
-  });
+      );
+      await tester.pumpAndSettle();
+      final dose = find.textContaining('30 m · 24 kg');
+      await tester.ensureVisible(dose);
+      await tester.pumpAndSettle();
+      expect(dose.hitTestable(), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('workout-preview-start')).hitTestable(),
+        findsOneWidget,
+      );
+      await capturePerformanceWidget(tester, 'farmer-carry-previa-320');
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('la vista previa explica ritmo y recuperación de carrera', (
     tester,
@@ -377,7 +449,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('Empezar sesión'), findsOneWidget);
+    expect(find.text('Preparar sesión'), findsOneWidget);
     expect(find.text('Registrar resultado'), findsNothing);
     final modality = find.byType(WorkoutModalityIcon);
     expect(
@@ -456,7 +528,11 @@ void main() {
       ),
       findsOneWidget,
     );
-    await tester.tap(find.text('Empezar sesión'));
+    await tester.tap(find.text('Preparar sesión'));
+    await tester.pumpAndSettle();
+    expect(repository.starts, 0);
+    expect(find.byTooltip('Opciones de sesión'), findsNothing);
+    await tester.tap(find.text('Empezar entrenamiento'));
     await tester.pumpAndSettle();
     expect(repository.starts, 1);
     expect(find.text('Ejecución execution-1'), findsOneWidget);
