@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'trainer_capacity_picker.dart';
+import 'trainer_contract_dialog.dart';
 import 'trainer_settings_frame.dart';
 
 Uri trainerChangePaymentDestination(Object? value) {
@@ -46,6 +47,7 @@ class _TrainerSubscriptionPageState extends State<TrainerSubscriptionPage> {
   int? _capacity;
   bool _directoryAddon = false;
   bool _busy = false;
+  bool _reviewing = false;
   String? _error, _notice;
   Uri? _changePayment;
   bool _capacityValid = true;
@@ -100,6 +102,7 @@ class _TrainerSubscriptionPageState extends State<TrainerSubscriptionPage> {
   Future<void> _act(
     String action, {
     String? offerId,
+    SubscriptionJson? checkoutOffer,
     String? changeId,
     String? cancelChangeFirst,
     String? expectedCurrentOffer,
@@ -142,11 +145,30 @@ class _TrainerSubscriptionPageState extends State<TrainerSubscriptionPage> {
           );
         }
       }
-      final result = await widget.repository.act(
-        action,
-        offerId: offerId,
-        changeId: changeId,
-      );
+      ContractVersions? accepted;
+      if (action == 'checkout' || action == 'contracts') {
+        setState(() => _reviewing = true);
+        try {
+          accepted = await showDialog<ContractVersions>(
+            context: context,
+            barrierDismissible: false,
+            builder: (_) => TrainerContractDialog(
+              repository: widget.repository,
+              offer: checkoutOffer,
+            ),
+          );
+        } finally {
+          if (mounted) setState(() => _reviewing = false);
+        }
+        if (!mounted || accepted == null || action == 'contracts') return;
+      }
+      final result = action == 'checkout'
+          ? await widget.repository.checkout(offerId!, accepted!)
+          : await widget.repository.act(
+              action,
+              offerId: offerId,
+              changeId: changeId,
+            );
       if (!mounted) return;
       if (result['url'] != null) {
         final uri = trainerPaymentDestination(
@@ -387,8 +409,16 @@ class _TrainerSubscriptionPageState extends State<TrainerSubscriptionPage> {
           subtitle:
               'Contratación en pruebas · sin movimientos reales de dinero',
         ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(
+            onPressed: _busy ? null : () => _act('contracts'),
+            icon: const Icon(Icons.description_outlined),
+            label: const Text('Contratos y desistimiento'),
+          ),
+        ),
         const SizedBox(height: 24),
-        if (_busy) const LinearProgressIndicator(),
+        if (_busy && !_reviewing) const LinearProgressIndicator(),
         if (_error != null)
           Text(
             _error!,
@@ -803,6 +833,9 @@ class _TrainerSubscriptionPageState extends State<TrainerSubscriptionPage> {
                                       ? 'quote_change'
                                       : 'checkout',
                                   offerId: offer['id'] as String,
+                                  checkoutOffer: Map<String, dynamic>.from(
+                                    offer,
+                                  ),
                                 ),
                           child: Text(
                             state == 'active'

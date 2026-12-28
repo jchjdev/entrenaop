@@ -1,6 +1,25 @@
 typedef SubscriptionJson = Map<String, dynamic>;
+typedef ContractVersions = ({String terms, String processing});
+
+class TrainerContracts {
+  const TrainerContracts(
+    this.versions,
+    this.terms,
+    this.processing,
+    this.orders,
+  );
+  final ContractVersions versions;
+  final String terms, processing;
+  final List<SubscriptionJson> orders;
+  ContractVersions? confirm({
+    required bool acceptsTerms,
+    required bool acceptsProcessing,
+  }) => acceptsTerms && acceptsProcessing ? versions : null;
+}
 
 abstract class TrainerSubscriptionRepository {
+  Future<TrainerContracts> contracts({String? withdrawOrder, String? claimant});
+  Future<SubscriptionJson> checkout(String offerId, ContractVersions accepted);
   Future<SubscriptionJson> status();
   Future<bool> assured();
   Future<SubscriptionJson> act(

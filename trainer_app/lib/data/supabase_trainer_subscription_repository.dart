@@ -31,15 +31,63 @@ class SupabaseTrainerSubscriptionRepository
   @override
   Future<bool> assured() => SupabaseTrainerSecurity(client, owner).assured();
   @override
+  Future<TrainerContracts> contracts({
+    String? withdrawOrder,
+    String? claimant,
+  }) async {
+    _identity();
+    final result = await authenticatedTrainerRpc(
+      client,
+      owner,
+      'trainer_contracts',
+      params: {
+        'p_expected_owner': owner,
+        'p_withdraw': ?withdrawOrder,
+        'p_claimant': ?claimant,
+      },
+    ) as Map;
+    _identity();
+    final d = result['documents'] as Map;
+    return TrainerContracts(
+      (
+        terms: d['terms_version'] as String,
+        processing: d['processing_version'] as String,
+      ),
+      d['terms'] as String,
+      d['processing'] as String,
+      (result['orders'] as List).cast<SubscriptionJson>(),
+    );
+  }
+
+  @override
+  Future<SubscriptionJson> checkout(
+    String offerId,
+    ContractVersions accepted,
+  ) => _send({
+    'action': 'checkout',
+    'offer_id': offerId,
+    'terms_version': accepted.terms,
+    'processing_version': accepted.processing,
+  });
+  @override
   Future<SubscriptionJson> act(
     String action, {
     String? offerId,
     String? changeId,
-  }) async {
+  }) {
+    if (action == 'checkout') throw StateError('Faltan las condiciones.');
+    return _send({
+      'action': action,
+      'offer_id': ?offerId,
+      'change_id': ?changeId,
+    });
+  }
+
+  Future<SubscriptionJson> _send(SubscriptionJson body) async {
     _identity();
     final result = await client.functions.invoke(
       'trainer-commerce',
-      body: {'action': action, 'offer_id': ?offerId, 'change_id': ?changeId},
+      body: body,
     );
     _identity();
     if (result.status != 200) {

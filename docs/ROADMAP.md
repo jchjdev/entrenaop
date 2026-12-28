@@ -1,5 +1,11 @@
 # Roadmap de EntrenaOP
 
+**Trainer · ensayo de contratación.** Doble aceptación por pedido,
+presentación de desistimiento, justificante y revisión en Admin.
+[Alcance y límites](TRAINER_COMMERCIAL_CONTRACT.md#contratación-de-prueba).
+El siguiente paso es validar la entrega y conservación de documentos y
+completar el acuerdo profesional antes de admitir contratación real.
+
 **Condiciones de prueba · 28/12/2026.** Lectura desde el registro y
 aceptación voluntaria para la misma cuenta en las interfaces de deportista
 y Trainer. Migración aplicada en Dev. Continúa

@@ -1,5 +1,36 @@
 # Contrato comercial profesional · propuesta para el punto 14
 
+## Contratación de prueba
+
+Trainer presenta la oferta seleccionada, las condiciones y el modelo de
+encargo antes de abrir o reanudar un pago de prueba. Ambas casillas empiezan
+vacías. El servidor comprueba cuenta, segundo factor y versiones vigentes
+antes de preparar el pedido. Conserva oferta, cuenta, versiones y fecha del
+primer acuerdo para cada combinación de pedido y documentos. Los textos
+de ensayo proceden de las condiciones generales, suscripciones y privacidad
+profesional del borrador web. Para futuras revisiones se insertarán
+versiones nuevas conservando las anteriores. Esta comprobación se aplica
+al inicio del pago. Los cambios de plan y el portal siguen su flujo propio.
+
+En «Contratos y desistimiento» se consultan los documentos actuales y los
+registros propios. Un pedido con justificante de pago, incluso anterior a
+esta función, permite presentar una declaración con nombre y confirmación
+expresa. Se admite para revisión sin prejuzgar plazos o condición de consumidor.
+Repetirla conserva la referencia y fecha originales. Se puede descargar
+una copia CSV o copiar el texto si el dispositivo carece de descarga.
+
+En Admin, Cuentas y Pro permite revisar solicitudes con permiso de gestión
+de Pro. Marcar revisada solo registra la revisión y retira la solicitud de
+pendientes. La resolución, la comunicación al interesado, la cancelación
+y el reembolso son operaciones independientes.
+
+Antes de vender quedan la formalización e identificación de las partes,
+la ficha de tratamiento con proveedores, transferencias y plazos reales,
+la revisión de cambios de plan y la entrega acreditable en soporte duradero
+del contrato y del acuse. El ensayo no envía correo. Las copias vinculadas
+a la cuenta se eliminan con la baja. Hay que definir el archivo y la
+conservación de las pruebas comerciales antes de activar cobros reales.
+
 La preparación de fiscalidad y condiciones de venta continúa en el
 [borrador comercial de lanzamiento](COMMERCIAL_LAUNCH_READINESS.md).
 

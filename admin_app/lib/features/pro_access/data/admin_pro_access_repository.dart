@@ -7,11 +7,29 @@ export '../application/admin_pro_access_repository.dart';
 class SupabaseAdminProAccessRepository
     implements
         AdminProAccessRepository,
+        AdminWithdrawalRepository,
         AdminAccountDeletionRepository,
         AdminMilitaryPromotionRepository,
         AdminProCampaignRepository {
   const SupabaseAdminProAccessRepository(this.client);
   final SupabaseClient client;
+  @override
+  Future<List<WithdrawalRequest>> withdrawals({String? review}) async =>
+      (await repositoryRpc(
+            client,
+            'admin_trainer_withdrawals',
+            params: {'p_review': review},
+          ) as List)
+          .map(
+            (v) => WithdrawalRequest(
+              reference: v['reference'] as String,
+              order: v['order_id'] as String,
+              email: v['email'] as String,
+              name: v['claimant'] as String,
+              date: DateTime.parse(v['submitted_at'] as String),
+            ),
+          )
+          .toList();
   @override
   Future<List<AdminAccountDeletionRequest>> deletionRequests() async =>
       (await repositoryRpc(client, 'admin_list_account_deletion_requests')

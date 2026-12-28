@@ -1,3 +1,19 @@
+class WithdrawalRequest {
+  const WithdrawalRequest({
+    required this.reference,
+    required this.order,
+    required this.email,
+    required this.name,
+    required this.date,
+  });
+  final String reference, order, email, name;
+  final DateTime date;
+}
+
+abstract interface class AdminWithdrawalRepository {
+  Future<List<WithdrawalRequest>> withdrawals({String? review});
+}
+
 class AdminAccountDeletionRequest {
   const AdminAccountDeletionRequest({
     required this.id,

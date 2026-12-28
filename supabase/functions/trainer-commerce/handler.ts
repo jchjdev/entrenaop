@@ -320,13 +320,19 @@ export function createCommerceHandler(
         requireThat(uuid.test(changeId), "invalid_change");
       } else if (data.action === "checkout") {
         requireThat(
+          typeof data.terms_version === "string" && data.terms_version.length > 0 &&
+          typeof data.processing_version === "string" && data.processing_version.length > 0,
+          "contracts_required",
+        );
+        requireThat(
           typeof data.offer_id === "string" && uuid.test(data.offer_id),
           "invalid_offer",
         );
         orderId = String(
           await rpc(
-            "prepare_trainer_subscription",
-            { p_expected_owner: user.id, p_offer: data.offer_id },
+            "prepare_accepted_trainer_order",
+            { p_expected_owner: user.id, p_offer: data.offer_id,
+              p_terms: data.terms_version, p_processing: data.processing_version },
             config.anonKey,
             auth,
           ),
@@ -377,6 +383,7 @@ export function createCommerceHandler(
         "origin_not_allowed",
         "invalid_offer",
         "invalid_action",
+        "contracts_required",
       ];
       // Sin cuerpos Stripe, datos de cliente ni credenciales en respuesta/logs.
       return respond(

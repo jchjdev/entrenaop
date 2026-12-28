@@ -201,11 +201,11 @@ Fuentes de la revisión: [RDL 1/2007, texto consolidado](https://www.boe.es/busc
 | Aviso legal | Borrador web | Nombre legal completo, NIF, domicilio, revisión y publicación |
 | Condiciones generales de uso | Borrador web; app en beta | Revisión y versión definitiva para las aplicaciones |
 | Condiciones de Pro | Borrador por canal con promociones y cancelación | Confirmar vendedor, renovación especial, reglas y ejercicio del desistimiento según tienda |
-| Condiciones de Trainer | Borrador contrastado con el catálogo Dev | Validar impuestos y facturación, confirmación duradera, archivo, cambios y reclamaciones en la contratación real |
+| Condiciones de Trainer | [Ensayo de aceptación y desistimiento](TRAINER_COMMERCIAL_CONTRACT.md#contratación-de-prueba) | Validar impuestos y facturación, confirmación duradera, archivo, cambios y reclamaciones en la contratación real |
 | Privacidad web / app / Trainer | Borrador web | Contrastar responsables y encargados, bases jurídicas, consentimientos específicos, plazos, proveedores y transferencias. Revisar métricas que revelen salud, permisos Garmin/Apple Health, relación entrenador-alumno y acreditación especial |
 | Privacidad profesional | Modelo de encargo y ficha individual en el [borrador web](WEBSITE.md) | Confirmar roles por operación, salvaguardas, subencargados, ubicaciones, transferencias, plazos y devolución. Formalizar el acuerdo cuando proceda |
 | Cookies y almacenamiento | Web estática revisada | Sin analítica, cookies ni almacenamiento persistente en los scripts de la web. Inventariar las tecnologías del destino de alojamiento y las aplicaciones, y solicitar consentimiento cuando proceda |
-| Aceptación y evidencia | Versión voluntaria en Dev | Condiciones definitivas de contratación, consentimientos diferenciados cuando proceda, confirmación y ejercicio de derechos |
+| Aceptación y evidencia | Versión voluntaria de cuenta y doble aceptación de prueba al contratar Trainer | Condiciones definitivas de contratación, consentimientos diferenciados cuando proceda, confirmación y ejercicio de derechos |
 
 [RGPD](https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX%3A32016R0679) ·
 [AEPD: información y privacidad en aplicaciones móviles](https://www.aepd.es/guias/nota-tecnica-apps-moviles.pdf).

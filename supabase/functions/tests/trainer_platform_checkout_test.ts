@@ -455,3 +455,24 @@ test("el aviso de fases usa la suscripción canónica, no identidades del webhoo
   assert.equal(response.status, 200);
   assert.deepEqual(actions, ["event", "lookup", "event_done"]);
 });
+
+test("HTTP exige los dos documentos antes de preparar un pago", async () => {
+  for (const documents of [{}, { terms_version: "v1" }, { processing_version: "d1" }]) {
+    const calls: string[] = [];
+    const handler = createCommerceHandler(httpConfig, async (input) => {
+      const url = String(input);
+      calls.push(url);
+      return Response.json(url.endsWith("/auth/v1/user")
+        ? { id: owner, email_confirmed_at: "2026-10-28T12:00:00Z", is_anonymous: false }
+        : true);
+    });
+    const response = await handler(new Request(httpConfig.url + "/functions/v1/trainer-commerce", {
+      method: "POST",
+      headers: { Authorization: "Bearer Fixture" },
+      body: JSON.stringify({ action: "checkout", offer_id: order, ...documents }),
+    }));
+    assert.equal(response.status, 403);
+    assert.equal((await response.json()).error, "contracts_required");
+    assert.equal(calls.length, 2);
+  }
+});

@@ -3,7 +3,58 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+class _Paid extends SubscriptionFixture {
+  int submissions = 0;
+  @override
+  Future<TrainerContracts> contracts({
+    String? withdrawOrder,
+    String? claimant,
+  }) async {
+    if (withdrawOrder != null) {
+      expect(withdrawOrder, 'order');
+      expect(claimant, 'Ana');
+      submissions++;
+    }
+    return TrainerContracts(
+      (terms: 'v1', processing: 'd1'),
+      'Texto',
+      'Encargo',
+      [
+        {
+          'id': 'order',
+          'title': 'Profesional',
+          'created_at': '2026-12-28',
+          'paid': true,
+          'acceptances': [],
+          if (submissions > 0)
+            'withdrawal': {
+              'reference': 'ref-01',
+              'claimant': 'Ana',
+              'submitted_at': '2026-12-28T15:00:00Z',
+            },
+        },
+      ],
+    );
+  }
+}
+
 class SubscriptionFixture implements TrainerSubscriptionRepository {
+  @override
+  Future<TrainerContracts> contracts({
+    String? withdrawOrder,
+    String? claimant,
+  }) async => const TrainerContracts(
+    (terms: 'v1', processing: 'd1'),
+    'Texto',
+    'Encargo',
+    [],
+  );
+  @override
+  Future<SubscriptionJson> checkout(String offerId, ContractVersions accepted) {
+    expect(accepted, (terms: 'v1', processing: 'd1'));
+    return act('checkout', offerId: offerId);
+  }
+
   bool suspended = false;
   final actions = <String>[];
   bool enabled = true;
@@ -255,6 +306,45 @@ class MixedPlanChangeFixture extends PlanChangeFixture {
 }
 
 void main() {
+  testWidgets(
+    'Desistir requiere confirmación, entrega copia y no abre Stripe',
+    (tester) async {
+      final repo = _Paid()..confirmed = true;
+      await tester.pumpWidget(
+        MaterialApp(home: TrainerSubscriptionPage(repository: repo)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Contratos y desistimiento'));
+      await tester.pumpAndSettle();
+      for (final button in ['Volver', 'Confirmar desistimiento']) {
+        final start = find.text('Desistir del contrato aquí');
+        await tester.ensureVisible(start);
+        await tester.pumpAndSettle();
+        await tester.tap(start);
+        await tester.pumpAndSettle();
+        expect(repo.submissions, 0);
+        expect(
+          tester
+              .widget<FilledButton>(
+                find.widgetWithText(FilledButton, 'Confirmar desistimiento'),
+              )
+              .onPressed,
+          isNull,
+        );
+        await tester.enterText(find.byType(TextField).last, 'Ana');
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(button).last);
+        await tester.pumpAndSettle();
+      }
+      expect(repo.submissions, 1);
+      expect(repo.actions, isEmpty);
+      expect(find.text('Copia para conservar'), findsOneWidget);
+      await tester.tap(find.text('Cerrar').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Guardar justificante'), findsOneWidget);
+      expect(find.text('Desistir del contrato aquí'), findsNothing);
+    },
+  );
   testWidgets('escritorio mantiene el cupo compacto y compara tres planes', (
     tester,
   ) async {
@@ -737,6 +827,7 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(pay);
       await t.pumpAndSettle();
+      await acceptContracts(t);
       expect(repo.selected, 'basic-directory-10');
       expect(repo.actions, ['checkout']);
     },
@@ -758,6 +849,7 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(find.byKey(const ValueKey('trainer-offer-basic-5')));
       await t.pumpAndSettle();
+      await acceptContracts(t);
       expect(find.byKey(const ValueKey('trainer-capacity')), findsNothing);
       expect(find.text('basic 5'), findsNothing);
       expect(find.text('professional 10'), findsWidgets);
@@ -786,6 +878,7 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(pay);
       await t.pumpAndSettle();
+      await acceptContracts(t);
       expect(repo.selected, 'professional-10');
       expect(repo.actions, ['checkout']);
       expect(find.byKey(const ValueKey('trainer-capacity')), findsNothing);
@@ -813,6 +906,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(button);
     await t.pumpAndSettle();
+    await acceptContracts(t);
     expect(repo.selected, 'professional-10');
   });
   testWidgets(
@@ -853,6 +947,7 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(button);
       await t.pumpAndSettle();
+      await acceptContracts(t);
       expect(repo.selected, 'basic-directory-10');
       expect(t.takeException(), isNull);
     },
@@ -911,6 +1006,7 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(buy);
       await t.pumpAndSettle();
+      await acceptContracts(t);
       expect(repo.selected, 'basic-7');
       expect(repo.actions, ['checkout']);
       expect(t.takeException(), isNull);
@@ -1013,6 +1109,8 @@ void main() {
     await tester.ensureVisible(find.text('Contratar en pruebas'));
     await tester.tap(find.text('Contratar en pruebas'));
     await tester.pumpAndSettle();
+    expect(repo.actions, isEmpty);
+    await acceptContracts(tester);
     expect(repo.actions, ['checkout']);
     expect(opened?.host, 'checkout.stripe.com');
     expect(find.text('Suscripción activa'), findsNothing);
@@ -1053,4 +1151,20 @@ void main() {
       expect(find.text('Suscripción activa'), findsNothing);
     },
   );
+}
+
+Future<void> acceptContracts(WidgetTester tester) async {
+  final next = find.widgetWithText(FilledButton, 'Continuar al pago de prueba');
+  for (final box in [
+    'Acepto las condiciones de contratación de prueba',
+    'Acepto el encargo de tratamiento de prueba',
+  ]) {
+    expect(tester.widget<FilledButton>(next).onPressed, isNull);
+    await tester.ensureVisible(find.text(box));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(box));
+    await tester.pumpAndSettle();
+  }
+  await tester.tap(next);
+  await tester.pumpAndSettle();
 }

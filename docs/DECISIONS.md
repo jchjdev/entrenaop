@@ -1,5 +1,12 @@
 # Registro de decisiones vigentes
 
+**Trainer · contratación de prueba y desistimiento.** Antes de abrir un
+pago de Trainer se aceptan por separado las condiciones comerciales y el
+encargo de tratamiento. La aceptación voluntaria de la cuenta compartida
+no cubre ninguna de las dos. Registrar la declaración de desistimiento y
+dar justificante sin decidir automáticamente su procedencia ni modificar
+el cobro. [Alcance del ensayo](TRAINER_COMMERCIAL_CONTRACT.md#contratación-de-prueba).
+
 **Condiciones de prueba · 28/12/2026.** La cuenta compartida dispone de
 lectura pública previa al registro y aceptación explícita opcional desde la
 cuenta autenticada. La versión y fecha de prueba nunca conceden compras,
