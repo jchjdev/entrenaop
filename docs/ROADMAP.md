@@ -1,5 +1,11 @@
 # Roadmap de EntrenaOP
 
+**Condiciones de prueba · 28/12/2026.** Lectura desde el registro y
+aceptación voluntaria para la misma cuenta en las interfaces de deportista
+y Trainer. Migración aplicada en Dev. Continúa
+pendiente el cierre de privacidad y contratación antes de las ventas.
+[Alcance y límites](COMMERCIAL_LAUNCH_READINESS.md#aceptación-en-desarrollo).
+
 **Cuenta · eliminación · 28/12/2026, en desarrollo:** repetición local desde
 cero con solicitudes simultáneas, reintentos y conservación del historial
 superada. Migración y función de bajas instaladas en Supabase Dev.

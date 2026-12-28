@@ -42,7 +42,7 @@ nombre o razón social, domicilio, NIF, vías de contacto e información de
 registro cuando corresponda. La web informativa incorpora los cuatro textos
 de preparación, con identidad y domicilio pendientes de completar localmente
 y revisión previa a la publicación. La app muestra información de privacidad
-y uso de la beta de noviembre. [Preparación de la web](WEBSITE.md#preparación-legal-e-informativa--23122026).
+y uso de la versión de pruebas. [Preparación de la web](WEBSITE.md#preparación-legal-e-informativa--23122026).
 
 ## 2. Cobro e impuestos según el producto
 
@@ -205,7 +205,7 @@ Fuentes de la revisión: [RDL 1/2007, texto consolidado](https://www.boe.es/busc
 | Privacidad web / app / Trainer | Borrador web | Contrastar responsables y encargados, bases jurídicas, consentimientos específicos, plazos, proveedores y transferencias. Revisar métricas que revelen salud, permisos Garmin/Apple Health, relación entrenador-alumno y acreditación especial |
 | Privacidad profesional | Pendiente de contraste | Responsabilidades de EntrenaOP y preparadores por tratamiento, acuerdo de encargo cuando proceda, accesos y terminación de relación |
 | Cookies y almacenamiento | Web estática revisada | Sin analítica, cookies ni almacenamiento persistente en los scripts de la web. Inventariar las tecnologías del destino de alojamiento y las aplicaciones, y solicitar consentimiento cuando proceda |
-| Aceptación y evidencia | Por completar | Versionado legal, presentación previa, aceptación de condiciones, consentimientos diferenciados cuando proceda, confirmación y ejercicio de derechos |
+| Aceptación y evidencia | Versión voluntaria en Dev | Condiciones definitivas de contratación, consentimientos diferenciados cuando proceda, confirmación y ejercicio de derechos |
 
 [RGPD](https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX%3A32016R0679) ·
 [AEPD: información y privacidad en aplicaciones móviles](https://www.aepd.es/guias/nota-tecnica-apps-moviles.pdf).
@@ -225,7 +225,24 @@ de EntrenaOP. Antes de publicar, comprobar el enlace sin la app instalada,
 concretar los plazos y revisar el tratamiento del historial de terceros.
 [Contrato y pruebas](ACCOUNT_DELETION.md).
 
-La app continúa mostrando información de pruebas de noviembre. Sustituirla
+### Aceptación en desarrollo
+
+La app y Trainer muestran los [textos comunes](../packages/trainer_access/lib/legal/documents.dart)
+desde el registro. En Ajustes → Condiciones de uso o Mi cuenta → Condiciones
+de uso se ofrece aceptar voluntariamente `pruebas-2026-12-28-v1`. No se
+registra la lectura de la política de privacidad. La aceptación se refiere
+exclusivamente al texto mostrado en las aplicaciones. No abarca los borradores
+web, la compra, el tratamiento de datos de salud ni el encargo profesional.
+
+La primera confirmación fija la fecha de servidor para la cuenta y versión.
+La operación comprueba sesión, identidad, segundo factor si existe y versión.
+Una petición repetida conserva la fecha original. La baja de Auth retira el
+registro de prueba. No se guardan IP, dispositivo ni correo en esta tabla.
+Si cambia el contenido contractual, conservar la revisión anterior en Git,
+actualizar la versión en Dart y SQL, mostrar los cambios y pedir una nueva
+aceptación. Una versión desconocida no genera una aceptación.
+
+La información actual se refiere a la fase de pruebas. Sustituirla
 por la versión definitiva al abrir el servicio, alinear los enlaces y
 declaraciones de privacidad en ambas tiendas y probar el flujo de aceptación
 y retirada de permisos. Mantener fuera de Git los datos del titular usados

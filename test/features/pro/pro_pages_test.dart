@@ -123,9 +123,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(router.state.uri.path, path);
       expect(
-        find.text(
-          'Información de la versión de pruebas · 2 de noviembre de 2026',
-        ),
+        find.text('Versión de pruebas · 28 de diciembre de 2026'),
         findsOneWidget,
       );
       await tester.tap(find.byType(BackButton));

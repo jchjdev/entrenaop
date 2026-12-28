@@ -1,3 +1,5 @@
+import 'package:trainer_access/legal/domain.dart';
+import 'package:trainer_access/legal/presentation.dart';
 import 'package:entrena_ui/entrena_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -212,6 +214,7 @@ class _TrainerAccountFormPageState extends State<TrainerAccountFormPage> {
                     ),
                   ],
                   const SizedBox(height: 20),
+                  if (register) const TrialLegalLinks(),
                   if (_error != null) Text(_error!),
                   FilledButton(
                     onPressed: _busy ? null : _submit,
@@ -359,11 +362,13 @@ class TrainerAccountPendingPage extends StatefulWidget {
     required this.accounts,
     required this.onSignOut,
     this.accountDeletion,
+    this.terms,
     this.accountDeletionSecurity,
   });
   final TrainerAccountAccess accounts;
   final Future<void> Function() onSignOut;
   final AccountDeletionRepository? accountDeletion;
+  final TermsRepository? terms;
   final TrainerSecurity? accountDeletionSecurity;
   @override
   State<TrainerAccountPendingPage> createState() =>
@@ -410,6 +415,7 @@ class _TrainerAccountPendingPageState extends State<TrainerAccountPendingPage> {
         subtitle: widget.accounts.email,
       ),
       const SizedBox(height: 24),
+      TrialLegalLinks(repository: widget.terms),
       if (widget.accountDeletion case final repository?)
         Align(
           alignment: Alignment.centerLeft,

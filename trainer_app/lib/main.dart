@@ -1,3 +1,5 @@
+import 'package:trainer_access/legal/data.dart';
+
 import 'data/supabase_trainer_agenda_repository.dart';
 import 'data/supabase_trainer_agenda_color_repository.dart';
 import 'data/supabase_trainer_subscription_repository.dart';
@@ -537,6 +539,9 @@ class _TrainerAppState extends State<TrainerApp> {
           builder: (_, _) => TrainerAccountPendingPage(
             key: ValueKey('account-pending-$identity'),
             accounts: _accounts,
+            terms: identity == null
+                ? null
+                : SupabaseTermsRepository(widget.client, identity),
             accountDeletion: identity == null
                 ? null
                 : SupabaseAccountDeletionRepository(widget.client, identity),
@@ -964,6 +969,7 @@ class _TrainerAppState extends State<TrainerApp> {
                 email: widget.client.auth.currentUser?.email ?? '',
                 access: access(),
                 security: SupabaseTrainerSecurity(widget.client, identity!),
+                terms: SupabaseTermsRepository(widget.client, identity),
                 accountDeletion: SupabaseAccountDeletionRepository(
                   widget.client,
                   identity,

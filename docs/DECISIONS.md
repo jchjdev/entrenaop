@@ -1,5 +1,12 @@
 # Registro de decisiones vigentes
 
+**Condiciones de prueba · 28/12/2026.** La cuenta compartida dispone de
+lectura pública previa al registro y aceptación explícita opcional desde la
+cuenta autenticada. La versión y fecha de prueba nunca conceden compras,
+permisos de salud o derechos profesionales. Mantener disponibles el historial
+y la baja aunque no se acepte. La contratación comercial necesita su propio
+recorrido. [Alcance](COMMERCIAL_LAUNCH_READINESS.md#aceptación-en-desarrollo).
+
 **Precios y web · 28/12/2026.** Básico, Profesional y Completo conservan
 los importes del catálogo v4 como precios finales con IVA incluido cuando
 corresponda. La tarifa especial se comunica de forma discreta, con detalles

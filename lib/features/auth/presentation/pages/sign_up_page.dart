@@ -1,3 +1,4 @@
+import 'package:trainer_access/legal/presentation.dart';
 import 'package:entrenaop/features/auth/presentation/bloc/auth_cubit.dart';
 import 'package:entrenaop/features/auth/presentation/bloc/auth_state.dart';
 import 'package:entrenaop/features/auth/presentation/widgets/auth_page_shell.dart';
@@ -161,7 +162,8 @@ class _SignUpPageState extends State<SignUpPage> {
                     Text(message, key: const ValueKey('sign-up-error')),
                     const SizedBox(height: 16),
                   ],
-                  const SizedBox(height: 26),
+                  const TrialLegalLinks(),
+                  const SizedBox(height: 12),
                   ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 52),
                     child: FilledButton.icon(

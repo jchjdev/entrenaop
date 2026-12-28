@@ -1,3 +1,6 @@
+import 'package:trainer_access/legal/domain.dart';
+import 'package:trainer_access/legal/presentation.dart';
+
 import 'trainer_guide_steps.dart';
 import 'trainer_catalog_page.dart';
 
@@ -17,12 +20,14 @@ class TrainerAccountPage extends StatefulWidget {
     required this.security,
     required this.onSignOut,
     this.accountDeletion,
+    this.terms,
   });
   final String email;
   final TrainerRepository access;
   final TrainerSecurity security;
   final Future<void> Function() onSignOut;
   final AccountDeletionRepository? accountDeletion;
+  final TermsRepository? terms;
   @override
   State<TrainerAccountPage> createState() => _TrainerAccountPageState();
 }
@@ -136,6 +141,7 @@ class _TrainerAccountPageState extends State<TrainerAccountPage> {
                 ),
               ]),
             ],
+            TrialLegalLinks(repository: widget.terms),
             if (widget.accountDeletion case final repository?)
               _section(context, 'Datos de mi cuenta', [
                 const Text(

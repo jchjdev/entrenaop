@@ -1,3 +1,4 @@
+import 'package:trainer_access/legal/data.dart';
 import 'package:entrenaop/features/workouts/domain/services/local_workout_session.dart';
 import 'package:entrenaop/features/physical_assessment/application/fas_history_references.dart';
 import 'package:entrenaop/features/physical_assessment/data/fas_periodic_reference_asset.dart';
@@ -273,9 +274,19 @@ class AppRouter {
         ),
         _workflowRoute(
           path: '/terms',
-          builder: (_, _) => ProfileLegalPage(
-            privacy: false,
-            contactEmail: PlatformAppSupport.resources.email,
+          builder: (_, _) => BlocBuilder<AuthCubit, AuthState>(
+            bloc: authCubit,
+            builder: (_, state) {
+              final id = state is AuthAuthenticated ? state.user.id : null;
+              return ProfileLegalPage(
+                key: ValueKey(id),
+                privacy: false,
+                contactEmail: PlatformAppSupport.resources.email,
+                repository: id != null && sl.isRegistered<SupabaseClient>()
+                    ? SupabaseTermsRepository(sl<SupabaseClient>(), id)
+                    : null,
+              );
+            },
           ),
         ),
         _workflowRoute(
