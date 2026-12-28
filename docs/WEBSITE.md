@@ -1,5 +1,18 @@
 # Web pública de EntrenaOP
 
+## Condiciones y privacidad profesional · 28/12/2026
+
+La revisión web `bee3590` amplía `terms/subscriptions.html` para Pro y
+Trainer. Desde las condiciones y la política general se accede a
+`privacy/trainer.html`, con información para alumnos, instrucciones para
+preparadores y un modelo de encargo con ficha individual. La aceptación
+de prueba de las apps no cambia. Sin datos identificativos del titular
+en las páginas ni publicación. Se comprobaron las ocho páginas, 176
+referencias locales, los 43 archivos del ZIP y el rellenado con datos
+ficticios en memoria. Para recuperar esta revisión basta la
+[base](audits/website-2026-12-23-privacidad-producto.bundle) y la nueva
+[copia incremental](audits/website-2026-12-28-trainer.bundle).
+
 ## Borrador de revisión · 28/12/2026
 
 Las siete páginas de la revisión `5fdb280d` usan el buzón de ayuda y omiten

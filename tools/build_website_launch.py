@@ -21,6 +21,7 @@ FIELDS = ("name", "nif", "address")
 LEGAL_PAGES = (
     "legal/index.html",
     "privacy/index.html",
+    "privacy/trainer.html",
     "terms/index.html",
     "terms/subscriptions.html",
 )

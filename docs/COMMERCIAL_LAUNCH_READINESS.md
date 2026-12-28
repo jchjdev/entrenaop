@@ -200,10 +200,10 @@ Fuentes de la revisión: [RDL 1/2007, texto consolidado](https://www.boe.es/busc
 | --- | --- | --- |
 | Aviso legal | Borrador web | Nombre legal completo, NIF, domicilio, revisión y publicación |
 | Condiciones generales de uso | Borrador web; app en beta | Revisión y versión definitiva para las aplicaciones |
-| Condiciones de Pro | Borrador web | Revisión de reglas de tienda, tarifa especial, renovación, campañas, desistimiento y devoluciones |
-| Condiciones de Trainer | Borrador web | Prestaciones y cupos, precios e impuestos, cambios, facturación, cancelación, reclamaciones y revisión final |
+| Condiciones de Pro | Borrador por canal con promociones y cancelación | Confirmar vendedor, renovación especial, reglas y ejercicio del desistimiento según tienda |
+| Condiciones de Trainer | Borrador contrastado con el catálogo Dev | Validar impuestos y facturación, confirmación duradera, archivo, cambios y reclamaciones en la contratación real |
 | Privacidad web / app / Trainer | Borrador web | Contrastar responsables y encargados, bases jurídicas, consentimientos específicos, plazos, proveedores y transferencias. Revisar métricas que revelen salud, permisos Garmin/Apple Health, relación entrenador-alumno y acreditación especial |
-| Privacidad profesional | Pendiente de contraste | Responsabilidades de EntrenaOP y preparadores por tratamiento, acuerdo de encargo cuando proceda, accesos y terminación de relación |
+| Privacidad profesional | Modelo de encargo y ficha individual en el [borrador web](WEBSITE.md) | Confirmar roles por operación, salvaguardas, subencargados, ubicaciones, transferencias, plazos y devolución. Formalizar el acuerdo cuando proceda |
 | Cookies y almacenamiento | Web estática revisada | Sin analítica, cookies ni almacenamiento persistente en los scripts de la web. Inventariar las tecnologías del destino de alojamiento y las aplicaciones, y solicitar consentimiento cuando proceda |
 | Aceptación y evidencia | Versión voluntaria en Dev | Condiciones definitivas de contratación, consentimientos diferenciados cuando proceda, confirmación y ejercicio de derechos |
 
