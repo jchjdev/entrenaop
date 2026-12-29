@@ -1,5 +1,13 @@
 # EntrenaOP · Prueba cerrada de Android
 
+## Estado en Play Console · 29/12/2026
+
+Esperar a que estén listos los vídeos antes de enviar a revisión o invitar.
+El panel inicial indicaba 1 de 12 tareas de configuración completadas,
+0 participantes y versión anterior 126 en la lista de últimas subidas.
+En Alpha había un borrador de la 57. España se ha guardado como único
+territorio. No se han importado listas ni activado la prueba.
+
 ## Antes de invitar
 
 1. Abrir [Play Console](https://play.google.com/console/) con la cuenta de desarrollador existente. Seleccionar EntrenaOP y revisar el panel, las verificaciones de cuenta y el código más alto de todos los canales, incluidos borradores. Identificador de la app `com.entrenaOp.entrenaop`. No crear otra cuenta de desarrollador.
@@ -16,8 +24,8 @@ Android 1.53.0 (130), revisión `22288595`, desarrollo. Paquete local
 `build/EntrenaOP-1.53.0-130-Dev-Cerrada.aab`. SHA-256
 `27E22A0D04CC2BEBA1375E2CCB3DE5DCD5F3A118BF9D8B01DFD18A001BC434C8`.
 Firma cotejada con la huella de beta, integridad del archivo y revisión y
-destino comprobados en las tres arquitecturas. Falta comparar con la clave
-de subida y los códigos usados en Play. No se ha distribuido esta candidata.
+destino comprobados en las tres arquitecturas. Google Play ha procesado
+el archivo como 130 (1.53.0). No se ha distribuido esta candidata.
 
 El manifiesto incluye dos [servicios de primer plano](https://support.google.com/googleplay/android-developer/answer/13392821?hl=es).
 Preparar demostraciones con una cuenta de prueba, sin rutas ni notificaciones

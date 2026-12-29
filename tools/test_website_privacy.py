@@ -5,6 +5,15 @@ from tools import build_website_launch as site
 
 
 class PrivacyTests(unittest.TestCase):
+    def test_deletion_is_reachable_from_each_public_entry(self):
+        files = site.public_files()
+        for page in ("index.html", "trainers.html", "tgcf.html"):
+            with self.subTest(page=page):
+                parser = site.References()
+                parser.feed(files[page].decode("utf-8"))
+                self.assertIn("privacy/index.html#eliminar-cuenta", parser.links)
+        site.verify_deletion_link(files)
+
     def test_preview(self):
         files = site.public_files()
         site.fill_legal_pages(files, None)

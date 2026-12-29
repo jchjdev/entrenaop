@@ -11,8 +11,8 @@ firmado, las opciones del servidor y los contratos vigentes en la entrega.
 |---|---|---|
 | [Privacidad](https://entrenaop.es/privacy/) | HTTP 200, sin el ancla de eliminación del borrador | Publicar la política correcta y probarla sin cuenta, también desde la app |
 | [Condiciones](https://entrenaop.es/terms/) | HTTP 404 | Publicar condiciones y suscripciones y probar enlaces en ficha y pantalla de compra |
-| [Baja](https://trainer.entrenaop.es/#/account-deletion) | Ruta existente en Trainer. Sus metadatos identifican desarrollo | Verificar el proyecto de producción y probar solicitud, referencia, consulta y baja sin reinstalar |
-| Borrador web | Revisión local d4cb39a. Ocho páginas, incluidos Trainer y suscripciones | Completar identificación y revisión jurídica. No distribuir el ZIP de pruebas |
+| [Baja](https://trainer.entrenaop.es/#/account-deletion) | Chrome muestra la solicitud y consulta por referencia. Los metadatos identifican desarrollo. No se solicitó una baja | Verificar el proyecto de producción y probar solicitud, referencia, consulta y baja sin reinstalar |
+| Borrador web | Revisión local 7eab3d8. Ocho páginas y 181 referencias. El pie de portada, Trainer y calculadora enlaza con la sección de baja | Completar identificación y revisión jurídica. No distribuir el ZIP de pruebas |
 
 Desde la raíz, ejecutar `python tools/build_website_launch.py --check-portal`.
 El resultado esperado hoy es un rechazo de Dev. La consulta solo contrasta
@@ -75,7 +75,8 @@ y [Firebase para Apple](https://firebase.google.com/docs/ios/app-store-data-coll
   aproximada y precisa, servicios de primer plano, bloqueo de suspensión,
   mensajería y facturación. No aparecen ACCESS_BACKGROUND_LOCATION, AD_ID,
   permisos de Health Connect ni lectura masiva de archivos multimedia.
-  Se comprobó el manifiesto, sin generar ni distribuir un AAB.
+  Después de revisar el manifiesto se generó y subió la
+  [candidata 130](GOOGLE_PLAY_CLOSED_TEST.md) sin distribuirla.
 - Completar Seguridad de los datos y la declaración de salud para actividad
   física. No declarar acceso a Health Connect solo por aparecer como futuro
   en la web. Revisar las integraciones activas de la entrega.
