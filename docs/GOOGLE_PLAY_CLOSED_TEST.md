@@ -46,17 +46,27 @@ Texto sugerido para las notas de la versión:
 
 ## Material para los formularios
 
-**Estado de preparación.** El panel de configuración general sigue en
-1 de 12. La categoría se llama «Salud y fitness» en esta consola. En
-la declaración de salud corresponde «Actividad y forma física», que
-incluye el pulso asociado al ejercicio. La pantalla siguiente no exigió
-requisitos regionales adicionales. Falta guardar la respuesta. Clasificación
-IARC ofrece «Todos los demás tipos de aplicaciones» para una herramienta
-de entrenamiento con mensajería secundaria. Comprobar la audiencia,
-el correo público, los términos IARC y la condición del titular antes
-de declarar. No deducir una edad mínima del tipo de entrenamiento.
+**Estado de preparación.** Panel general en 6 de 12. Guardadas la categoría
+«Salud y fitness», la declaración de salud «Actividad y forma física»,
+la ausencia de anuncios, funciones financieras y vinculación gubernamental
+y el cuestionario IARC (PEGI 3 preliminar). Revisar compras digitales en
+IARC si se habilitan en otra compilación. La clasificación no determina
+el público objetivo, aún pendiente.
 
-**Seguridad de los datos.** Exportación inicial sin respuestas. Se preparó
+La cuenta personal figura como comerciante. Falta confirmar la declaración
+de la app y revisar los [datos públicos del perfil](https://support.google.com/googleplay/android-developer/answer/17594752?hl=es).
+El contacto de asistencia de la ficha exige publicación inmediata y queda
+pendiente. Verificar también los avisos del directorio y del contacto con
+preparadores incluidos en la 130 antes de distribuirla.
+
+Pendientes el acceso de revisión y la política pública actualizada.
+La web pública aún carece de las instrucciones de baja previstas en la
+versión local. Comprobar el enlace, los pasos y los plazos de conservación
+antes de completar la declaración.
+
+**Seguridad de los datos.** Borrador guardado en Play con recogida de datos
+y registro mediante correo y contraseña. La exportación inicial era anterior
+a estas respuestas. Se preparó
 un CSV local parcial con 54 valores de 782 filas y 11 tipos propuestos,
 sin importar. Antes de usarlo, revisar cifrado, recogida opcional,
 transferencias, diagnósticos, compras y archivos con la
