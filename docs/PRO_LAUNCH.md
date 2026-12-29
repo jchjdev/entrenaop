@@ -205,7 +205,12 @@ que has_pro_access pasó de verdadero (16:11:32) a falso (16:11:38).
 Esto comprueba el corte del acceso, sin presuponer qué opciones mostrará
 la tienda después. No se modificaron productos ni recibos.
 
-### Seguimiento preparado para Apple · sin enviar
+### Seguimiento enviado a Apple · 29/12/2026
+
+Apple Developer confirmó la recepción en el caso **103052093545**.
+Se facilitaron la cuenta de prueba, los pasos para reproducir el cambio
+y la renovación observada. Sigue pendiente la respuesta técnica.
+Se conserva el texto de referencia sin datos de la cuenta.
 
 Hola, equipo de Apple:
 
