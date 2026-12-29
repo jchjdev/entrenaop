@@ -12,11 +12,13 @@ firmado, las opciones del servidor y los contratos vigentes en la entrega.
 | [Privacidad](https://entrenaop.es/privacy/) | HTTP 200, sin el ancla de eliminación del borrador | Publicar la política correcta y probarla sin cuenta, también desde la app |
 | [Condiciones](https://entrenaop.es/terms/) | HTTP 404, igual que /legal/, /terms/subscriptions.html y /privacy/trainer.html | Publicar las páginas y probar enlaces en ficha y pantalla de compra |
 | [Baja](https://trainer.entrenaop.es/#/account-deletion) | Chrome muestra la solicitud y consulta por referencia. Los metadatos identifican desarrollo. No se solicitó una baja | Verificar el proyecto de producción y probar solicitud, referencia, consulta y baja sin reinstalar |
-| Borrador web | Revisión local 99a4e70. Ocho páginas y 181 referencias. La sección de baja explica el historial compartido, los archivos, Garmin y los justificantes | Completar identificación, plazos y revisión jurídica. No distribuir el ZIP de pruebas |
+| Borrador web | Revisión local b1806b1. Ocho páginas y 181 referencias. La sección de baja explica el historial compartido, los archivos, Garmin y los 180 días del justificante | Contrastar identificación, conservación efectiva en producción y revisión jurídica. No distribuir el ZIP de pruebas |
 
-Desde la raíz, ejecutar `python tools/build_website_launch.py --check-portal`.
-El resultado esperado hoy es un rechazo de Dev. La consulta solo contrasta
-los metadatos del alojamiento. La verificación funcional exige una cuenta
+Desde la raíz, configurar `TRAINER_PRODUCTION_PROJECT` y ejecutar
+`python tools/build_website_launch.py --check-portal --portal-archive build/trainer-prod.zip`
+conforme al [procedimiento del portal](PORTAL_RELEASE.md).
+El resultado esperado hoy es un rechazo de Dev. La consulta contrasta
+el entorno y los archivos publicados. La verificación funcional exige una cuenta
 de prueba en el entorno de destino. Una respuesta 200 del servidor de la web
 no prueba el funcionamiento de una ruta con fragmento.
 

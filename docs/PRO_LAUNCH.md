@@ -179,6 +179,16 @@ Apple confirma la recepción y asigna el caso **103052093545**. Pendiente
 respuesta por correo electrónico. Se conserva el aislamiento actual hasta que
 se pueda explicar y verificar el comportamiento de StoreKit.
 
+Comprobación del 29/12/2026. El grupo 22728014 contiene mensual y anual.
+El 22737199 contiene únicamente `entrenaop_pro_military_annual_apple`,
+localizado como «EntrenaOP Pro especial anual». La opción «EntrenaOP Pro
+militar anual» de la captura corresponde al nombre anterior. Desde 7881c20a
+en iOS 17 o posterior se abre el grupo de las suscripciones vigentes verificadas
+si es inequívoco. Si faltan datos, hay dos grupos o falla la presentación,
+se mantiene la gestión general. Esto no controla la lista que Apple muestra
+desde Ajustes. Comparar ambos accesos con una cuenta de prueba de Apple sin
+historial anterior y una suscripción mensual ordinaria antes de cerrar el caso.
+
 ## Pro incluido en Trainer · 21/12/2026
 
 En Dev, la suscripción profesional pagada puede incluir Pro personal del

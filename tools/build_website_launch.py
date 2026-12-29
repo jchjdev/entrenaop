@@ -12,9 +12,12 @@ from pathlib import Path
 import posixpath
 import re
 from urllib.parse import unquote, urlsplit
-from urllib.request import urlopen
 from zipfile import ZIP_DEFLATED, ZipFile
 
+if __package__:
+    from .build_trainer_portal import PORTAL, check_public
+else:
+    from build_trainer_portal import PORTAL, check_public
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "website" / "next"
@@ -126,9 +129,6 @@ def verify_references(files):
     return len(pages), count
 
 
-PORTAL = "https://trainer.entrenaop.es/"
-
-
 def verify_deletion_link(files):
     policy = References()
     policy.feed(files["privacy/index.html"].decode("utf-8"))
@@ -137,31 +137,23 @@ def verify_deletion_link(files):
         raise ValueError("Falta la sección o el enlace de baja de EntrenaOP.")
 
 
-def verify_portal(metadata):
-    if (metadata.get("environment") != "production" or
-            metadata.get("host") != urlsplit(PORTAL).hostname or
-            not metadata.get("revision") or not metadata.get("supabaseProject") or
-            metadata.get("supabaseProject") == "sxbxfjqgoddzhtcyhalw"):
-        raise ValueError("El portal de baja no acredita producción. Revisa Trainer y su proyecto.")
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--details", type=Path, help="JSON local con name, nif y address")
     parser.add_argument("--output", type=Path, help="Ruta del ZIP de salida")
     parser.add_argument("--check-portal", action="store_true",
                         help="Contrasta el destino de baja con la revisión publicada de Trainer")
+    parser.add_argument("--portal-archive", type=Path,
+                        help="ZIP de producción generado con build_trainer_portal.py")
     args = parser.parse_args()
     details = legal_details(args.details)
     files = public_files()
     verify_deletion_link(files)
-    if args.check_portal:
+    if details is not None and not args.portal_archive:
+        raise ValueError("Para preparar la web final indica --portal-archive con el ZIP de Trainer.")
+    if args.check_portal or args.portal_archive:
         # Se consulta solo información pública, nunca los datos de identificación.
-        url = PORTAL + "build-info.json"
-        with urlopen(url, timeout=15) as response:
-            if response.geturl() != url:
-                raise ValueError("El portal ha redirigido la consulta a otro destino.")
-            verify_portal(json.load(response))
+        check_public(args.portal_archive)
         print("Destino de producción identificado. Comprueba el recorrido de baja en el navegador.")
         if args.output is None and details is None:
             return

@@ -1,7 +1,14 @@
 """Comprobaciones sin red ni datos del titular para el borrador web."""
+import json
+import os
+from pathlib import Path
+import tempfile
 import unittest
+from unittest.mock import patch
+from zipfile import ZipFile
 
 from tools import build_website_launch as site
+from tools import build_trainer_portal as portal
 
 
 class PrivacyTests(unittest.TestCase):
@@ -26,11 +33,67 @@ class PrivacyTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 site.verify_deletion_link({"privacy/index.html": changed})
 
-    def test_portal(self):
-        production = dict(host="trainer.entrenaop.es", environment="production",
-                          revision="example", supabaseProject="example")
-        site.verify_portal(production)
+    def test_final_package_requires_a_verified_portal(self):
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder) / "final.zip"
+            args = ["launch", "--details", "local.json", "--output", str(output)]
+            with patch.object(site, "legal_details", return_value={"name": "Ejemplo"}):
+                with patch("sys.argv", args), self.assertRaisesRegex(ValueError, "portal-archive"):
+                    site.main()
+                with patch("sys.argv", args + ["--portal-archive", "portal.zip"]), \
+                        patch.object(portal, "fetch", return_value=b'{"environment":"development"}'), \
+                        self.assertRaisesRegex(ValueError, "producción"):
+                    site.main()
+            self.assertFalse(output.exists())
+
+
+class PortalTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        root = Path(folder.name)
+        source = root / "web"
+        (source / "canvaskit").mkdir(parents=True)
+        (source / "canvaskit/canvaskit.wasm").write_bytes(b"wasm")
+        (source / "index.html").write_bytes(b'<script src="flutter_bootstrap.js"></script>')
+        (source / "flutter_bootstrap.js").write_bytes(b"_flutter.loader.load();")
+        self.project = "x" * 20
+        self.code = (f"https://{self.project}.supabase.co sb_publishable_fixture /account-deletion "
+                     "request_my_account_deletion get_account_deletion_receipt").encode()
+        (source / "main.dart.js").write_bytes(self.code)
+        self.archive = root / "trainer.zip"
+        portal.package(source, self.archive, "a" * 40, self.project, "sb_publishable_fixture")
+        with ZipFile(self.archive) as zipped:
+            self.files = {name: zipped.read(name) for name in zipped.namelist()}
+        self.files[""] = self.files["index.html"]
+
+    def check(self, files):
+        with patch.dict(os.environ, TRAINER_PRODUCTION_PROJECT=self.project), \
+                patch.object(portal, "fetch", side_effect=files.__getitem__):
+            portal.check_public(self.archive)
+
+    def test_local_and_public_match(self):
+        self.check(self.files)
+        self.assertIn(self.project.encode(), self.files[".htaccess"])
+        self.assertNotIn(portal.DEV.encode(), self.files[".htaccess"])
+
+    def test_metadata_cannot_mask_dev_or_different_build(self):
+        for path in ("", "main.dart.js", "flutter_bootstrap.js"):
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                self.check(self.files | {path: b"old"})
+        original = json.loads(self.files["build-info.json"])
         for changes in (dict(environment="development"), dict(host="other.invalid"),
-                        dict(supabaseProject="sxbxfjqgoddzhtcyhalw"), dict(revision="")):
-            with self.assertRaises(ValueError):
-                site.verify_portal(production | changes)
+                        dict(supabaseProject=portal.DEV), dict(supabaseProject="y" * 20),
+                        dict(sourceTreeDirty=True), dict(revision="")):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                self.check(self.files | {"build-info.json": json.dumps(original | changes)})
+
+    def test_missing_operations_and_mixed_endpoints_are_rejected(self):
+        for value in (b"/account-deletion", b"request_my_account_deletion",
+                      b"get_account_deletion_receipt", self.project.encode()):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                portal.validate_code(self.code.replace(value, b""), self.project)
+        with self.assertRaises(ValueError):
+            portal.validate_code(self.code + f" https://{portal.DEV}.supabase.co".encode(), self.project)
+        with self.assertRaises(ValueError):
+            portal.require_project(portal.DEV)

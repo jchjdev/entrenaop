@@ -1,5 +1,19 @@
 # Web pública de EntrenaOP
 
+## Conservación e identificación · 29/12/2026
+
+La [copia incremental b1806b1](audits/website-2026-12-29-retencion.bundle)
+requiere 99a4e70. El borrador explica el plazo de consulta del justificante
+y distingue la conservación mercantil cuando proceda.
+
+[Harbiz](https://www.harbiz.io/aviso-legal) y
+[Trainingym](https://trainingym.com/en/aviso-legal) identifican a sus sociedades
+en el aviso legal. [Calisteniapp](https://help.calisteniapp.com/es/docs/privacy)
+incluye la sociedad y su dirección al final de la política. Se mantiene el
+borrador sin datos personales del promotor. Revisar la identificación exigible
+según el [artículo 10 de la LSSI](https://www.boe.es/buscar/act.php?id=BOE-A-2002-13758#a10)
+antes de publicar.
+
 ## Baja e historial compartido · 29/12/2026
 
 La revisión local 99a4e70 explica el tratamiento de archivos privados,

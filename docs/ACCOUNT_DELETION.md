@@ -32,6 +32,46 @@ internas solamente se conceden al servicio. El justificante por referencia
 muestra estado, si la identidad local se ha retirado y fecha de finalización.
 No expone el correo, los datos de compra ni el identificador de Auth.
 
+## Plazo de consulta del justificante · 29/12/2026
+
+Activado en Dev, sin desplegar en producción. La referencia continúa
+operativa mientras la solicitud esté pendiente, incluso en revisión externa.
+Transcurridos 180 días exactos (4.320 horas) desde la finalización, la
+consulta pública devuelve el mismo resultado que una referencia inexistente.
+La caducidad se aplica desde la consulta aunque se retrase el mantenimiento.
+Es un plazo operativo para acreditar el resultado, no un plazo fiscal.
+
+La migración `20261229120010` incorpora la caducidad y una función privada de
+limpieza. Antes de aplicarla, revisar las bajas antiguas y marcar en la tabla
+privada de solicitudes las que precisen conservación interna mediante
+`retention_hold=true`. Mantener el motivo y la revisión del bloqueo bajo
+control del responsable fuera del justificante. Una vez resuelto el motivo,
+retirar el bloqueo. Este indicador no amplía la consulta pública.
+
+Tras revisar el entorno y los avisos, se activa por separado el programa
+`supabase/operations/account_deletion_retention_schedule.sql`. A las 03:17
+del reloj de cron se retiran hasta 500 solicitudes vencidas al día. Comprobar
+el estado del trabajo y la acumulación de bajas pendientes de limpieza.
+Las filas bloqueadas por otra transacción pasan al siguiente ciclo. Las
+solicitudes con archivos de compras, retención interna o referencias
+restrictivas permanecen protegidas. Si se introduce una FK con cascada o
+diferible, el mantenimiento se detiene hasta revisar sus consecuencias.
+
+La limpieza no toca las identidades retiradas, los perfiles históricos,
+sesiones, mensajes, medios, pruebas comerciales ni moderación. Los plazos
+aplicables a esas categorías requieren su propia decisión y comprobación.
+
+Verificación en una copia local aislada de PostgreSQL 17 con 362 migraciones.
+Pasaron `account_deletion_requests.sql`, `account_deletion_shared_history.sql`,
+`account_deletion_media_history.sql` y `account_deletion_receipt_retention.sql`.
+La nueva prueba termina con ROLLBACK y cubre el instante de vencimiento,
+estados abiertos, privilegios, compras, FK, liberación de bloqueo, repetición
+y dos lotes para 501 filas. Se comprobó el registro de la programación con
+el sustituto local de cron. Dev confirma la migración 20261229120010
+en ambos historiales y el trabajo diario activo. Al programarlo no había
+ningún justificante vencido. No se ha observado aún el primer ciclo real.
+Ver también el [control mensual de revisión](RETENTION_REVIEW.md).
+
 ### Identidad histórica y seguridad
 
 - Un perfil vivo tiene `auth_owner_id=id` con FK a Auth. Una referencia de

@@ -1,5 +1,13 @@
 # Registro de decisiones vigentes
 
+**Conservación y baja · 29/12/2026.** Javier delega la elección de plazos
+y su automatización. La referencia pública del [justificante](ACCOUNT_DELETION.md)
+caduca a los 180 días de completar la baja. Se programan [revisiones](RETENTION_REVIEW.md)
+mensuales de moderación a los doce meses y de archivos de compras de bajas
+a los seis años. La revisión respeta los bloqueos y no elimina los archivos.
+Para publicar el [portal](PORTAL_RELEASE.md) se comprobará que utiliza el
+mismo entorno que la aplicación.
+
 **Prueba cerrada de Android · 29/12/2026.** Preparar la versión 130 en
 Alpha para España. Javier coordina el grupo y calcula que faltan unas
 tres personas. No iniciar el reclutamiento desde el proyecto. Esperar a

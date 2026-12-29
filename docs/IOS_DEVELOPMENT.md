@@ -44,6 +44,14 @@ física queda pendiente de Javier. Android no se distribuyó en esta entrega.
 
 ## Pruebas nativas de compra en una beta interna
 
+El 29/12/2026 se instaló por cable en el iPhone de desarrollo la revisión
+`7881c20a` (1.53.0+130). Se cotejaron los archivos de la copia local con
+Git, la firma y la revisión incrustada en App.framework. Comparar por
+revisión, ya que el número coincide con TestFlight. Esta prueba local
+conserva la verificación de tienda de pruebas de Apple. Si la transacción
+de aplicación no lo acredita, la compra se bloquea. Queda por contrastar
+la selección de grupo con la hoja de Ajustes en el dispositivo.
+
 La entrega interna específica de iOS puede habilitar compras con
 `APP_ENV=development`, la clave pública nativa de Apple de Dev y
 `APPLE_SANDBOX_DISTRIBUTION=true`. En iOS 16 o posterior, el adaptador exige una
