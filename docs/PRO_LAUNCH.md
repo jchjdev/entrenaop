@@ -197,6 +197,34 @@ identificador terminado en _apple. Adjuntar el resultado al seguimiento del
 caso antes de habilitar la oferta. Para la misma ficha no se recrea el catálogo
 al pasar a producción. Las transacciones de prueba no son cobros reales.
 
+El 29/12 se comprobó el hilo de soporte y los mensajes posteriores de Apple.
+Solo se encontró el acuse del 23/12. App Store Connect mantiene dos productos
+en 22728014 y uno en 22737199. A las 16:09 UTC seguía vigente el acceso de
+prueba del identificador retirado. Al vencer a las 16:11:33 UTC se comprobó
+que has_pro_access pasó de verdadero (16:11:32) a falso (16:11:38).
+Esto comprueba el corte del acceso, sin presuponer qué opciones mostrará
+la tienda después. No se modificaron productos ni recibos.
+
+### Seguimiento preparado para Apple · sin enviar
+
+Hola, equipo de Apple:
+
+Tenemos un dato nuevo para el caso 103052093545 de EntrenaOp (Apple ID
+6846039583). El 29 de diciembre de 2026 comprobamos que, al cambiar de plan
+desde la gestión de suscripciones de Apple en Sandbox, se seguía ofreciendo
+«EntrenaOP Pro militar anual» por 34,95 €. Nuestro servidor recibió el
+producto retirado entrenaop_pro_military_annual. A las 15:10 UTC registramos
+una ampliación de su vigencia de las 15:11 a las 16:11 UTC.
+
+En App Store Connect el grupo 22728014 solo muestra entrenaop_pro_monthly
+y entrenaop_pro_annual. El producto vigente entrenaop_pro_military_annual_apple
+pertenece al grupo separado 22737199. La prueba se hizo con una cuenta sin
+acreditación para la tarifa especial.
+
+¿Podéis verificar por qué se sigue ofreciendo el identificador retirado,
+si está limitado a Sandbox y cómo evitar ese cambio de plan antes de publicar?
+Gracias.
+
 ## Pro incluido en Trainer · 21/12/2026
 
 En Dev, la suscripción profesional pagada puede incluir Pro personal del
