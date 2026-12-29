@@ -1,5 +1,13 @@
 # Web pública de EntrenaOP
 
+## Acceso privado y contacto · 29/12/2026
+
+La [revisión 8836e2f](audits/website-2026-12-29-portada.bundle) requiere
+2053ba6 y prescinde del enlace de Administración. El acceso directo
+y sus controles de permisos se mantienen. En la política de privacidad
+se mantienen el nombre y el correo corporativo existentes para Garmin.
+No trasladar el domicilio del perfil de las tiendas a la web.
+
 ## Edición informativa para la prueba cerrada · 29/12/2026
 
 Publicada en entrenaop.es con autorización de Javier. Se respaldó la portada

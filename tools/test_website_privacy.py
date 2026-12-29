@@ -12,6 +12,12 @@ from tools import build_trainer_portal as portal
 
 
 class PrivacyTests(unittest.TestCase):
+    def test_public_pages_do_not_link_to_administration(self):
+        for path, content in site.public_files().items():
+            if path.endswith(".html"):
+                with self.subTest(page=path):
+                    self.assertNotIn(b"admin.entrenaop.es", content.lower())
+
     def test_trial_policy_does_not_replace_hosted_policy(self):
         with tempfile.TemporaryDirectory() as folder:
             output = Path(folder) / "policy.zip"

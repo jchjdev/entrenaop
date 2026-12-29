@@ -1,5 +1,10 @@
 # Registro de decisiones vigentes
 
+**Web pública · 29/12/2026.** El acceso a Administración se realiza por
+separado. La [web informativa](WEBSITE.md) no debe enlazar el panel.
+En la política se conservan el nombre y el correo de EntrenaOP ya
+publicados para Garmin. No incorporar el domicilio particular.
+
 **Conservación y baja · 29/12/2026.** Javier delega la elección de plazos
 y su automatización. La referencia pública del [justificante](ACCOUNT_DELETION.md)
 caduca a los 180 días de completar la baja. Se programan [revisiones](RETENTION_REVIEW.md)
