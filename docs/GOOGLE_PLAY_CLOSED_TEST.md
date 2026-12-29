@@ -6,9 +6,9 @@ Esperar a que estén listos los vídeos antes de enviar a revisión o invitar.
 El panel inicial indicaba 1 de 12 tareas de configuración completadas,
 0 participantes y versión anterior 126 en la lista de últimas subidas.
 España se ha guardado como único territorio. En Alpha se ha sustituido
-la 57 por la 130 (1.53.0) como único paquete del borrador, con notas en
-español. La 57 permanece en la biblioteca de Play. Play Console confirmó
-el guardado y el panel marcó 2 de 5 tareas de la prueba cerrada.
+la 57 por la 130 y después por la 131. Tras recargar, el borrador
+1.53.0 (131) contiene únicamente la 131 con las notas en español.
+Las anteriores permanecen en la biblioteca.
 No se han importado listas, enviado la versión a revisión ni activado la prueba.
 
 ## Antes de invitar
@@ -21,7 +21,16 @@ No se han importado listas, enviado la versión a revisión ni activado la prueb
 6. Crear versión en ese canal con el paquete firmado y código libre superior al anterior. Revisar avisos, permisos, compatibilidad, informe previo al lanzamiento y resumen de publicación. Enviar los cambios de prueba a revisión cuando estén verificados. Comprobar si la publicación gestionada exige publicar los cambios aprobados. No promover a producción.
 7. Cuando esté disponible, copiar el enlace de participación de la pestaña Testers del canal cerrado. Validar primero con una cuenta elegible que pertenezca a la lista, instalar desde Play y contrastar la versión en el móvil. Compartir el enlace y [el texto breve](PRUEBA_ANDROID.txt) por privado. Si falla, revisar cuenta de Play, lista, país, disponibilidad, canal interno y dispositivo compatible antes de desinstalar o perder datos locales.
 
-## Candidata local · 29/12/2026
+## Candidata en Alpha · 29/12/2026
+
+Android 1.53.0 (131), revisión 65e19ca1, desarrollo.
+Paquete local build/EntrenaOP-1.53.0-131-Dev-Cerrada.aab. SHA-256
+f13a7aaf52c59cefd78ef58d5cc3df1f1f9ea57fe62452c71ae6c46456d07d1d.
+Verificadas firma, integridad, entorno, revisión y adult_confirmed en
+las tres arquitecturas. Cinco pruebas de registro y perfil superadas.
+Pendiente instalación limpia en Android.
+
+## Candidata sustituida · 29/12/2026
 
 Android 1.53.0 (130), revisión `22288595`, desarrollo. Paquete local
 `build/EntrenaOP-1.53.0-130-Dev-Cerrada.aab`. SHA-256
@@ -55,8 +64,7 @@ el público objetivo. Play confirmó solo «A partir de 18 años» con restricci
 de acceso a usuarios identificados como menores. Guardado sin enviar.
 Este filtro no detecta todas las edades incorrectamente declaradas.
 
-La 130 no incluye la nueva declaración. Antes de distribuir, reemplazar
-por una compilación verificada con la declaración en el alta, actualizar
+La 131 incluye la declaración de edad. Antes de distribuir, comprobar
 Trainer y validar las altas de prueba. Aplicar en Dev la migración
 20261229160000 y conectar before_user_created_adult en Before User Created
 solo cuando los clientes sean compatibles. Probar altas con y sin confirmación,
@@ -72,8 +80,11 @@ Añadir el enlace opcional de condiciones cuando funcione. Verificar los avisos 
 preparadores incluidos en la 130 antes de distribuirla.
 
 Play muestra Seguridad de los datos y la política de privacidad de
-https://entrenaop.es/privacidad-app/ en Completadas. Quedan declaraciones
-independientes de ID de publicidad, ubicación y servicios en primer plano.
+https://entrenaop.es/privacidad-app/ en Completadas. Se confirmó «No» al reabrir ID de publicidad.
+La 131 no declara AD_ID y no invoca collectDeviceIdentifiers desde Dart.
+Guardada la justificación de ubicación precisa para el seguimiento en
+tiempo real de carreras. Solo queda en Requiere atención la declaración
+de servicios en primer plano, pendiente de los vídeos de GPS y reloj.
 El Android no estaba conectado. Se comprobó de nuevo la huella SHA-256
 del paquete de la versión 130.
 Las instrucciones y los plazos de baja ya están publicados en
