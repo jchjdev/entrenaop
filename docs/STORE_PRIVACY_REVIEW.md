@@ -49,6 +49,12 @@ las importaciones de proveedores requieren verificaciones independientes.
 
 ## Apple
 
+Comprobación de App Store Connect del 29/12/2026. La 1.53.0 (130) figura
+en pruebas internas de TestFlight. La ficha iOS 1.0 sigue en preparación,
+sin compilación seleccionada. Revisar la versión comercial al preparar la
+compilación de distribución. El cuestionario de privacidad muestra «Comenzar».
+El texto de ficha se prepara en [el borrador de iOS](IOS_STORE_COPY.md).
+
 - Exportar el informe de privacidad del archivo de distribución con Xcode.
   Verificar que incluye el manifiesto de device_health para UserDefaults
   (CA92.1, preferencias exclusivas de la app y asociación local de sesiones).

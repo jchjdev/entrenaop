@@ -46,20 +46,21 @@ Texto sugerido para las notas de la versión:
 
 ## Material para los formularios
 
-**Estado de preparación.** Panel general en 6 de 12. Guardadas la categoría
+**Estado de preparación.** Panel general en 10 de 12. Guardadas la categoría
 «Salud y fitness», la declaración de salud «Actividad y forma física»,
 la ausencia de anuncios, funciones financieras y vinculación gubernamental
 y el cuestionario IARC (PEGI 3 preliminar). Revisar compras digitales en
 IARC si se habilitan en otra compilación. La clasificación no determina
-el público objetivo, aún pendiente.
+el público objetivo. Play confirmó los grupos 16–17 y 18 en adelante.
 
-La cuenta personal figura como comerciante. Falta confirmar la declaración
-de la app y revisar los [datos públicos del perfil](https://support.google.com/googleplay/android-developer/answer/17594752?hl=es).
-El contacto de asistencia de la ficha exige publicación inmediata y queda
-pendiente. Verificar también los avisos del directorio y del contacto con
+La declaración de comerciante de la app está guardada en el resumen sin
+enviar a revisión. Play confirmó la publicación de ayuda@entrenaop.es y
+https://entrenaop.es/ sin teléfono de soporte. No se modificaron los
+[datos públicos del perfil](https://support.google.com/googleplay/android-developer/answer/17594752?hl=es).
+Añadir el enlace opcional de condiciones cuando funcione. Verificar los avisos del directorio y del contacto con
 preparadores incluidos en la 130 antes de distribuirla.
 
-Pendientes el acceso de revisión y la política pública actualizada.
+Pendientes Seguridad de los datos y la política pública actualizada.
 La web pública aún carece de las instrucciones de baja previstas en la
 versión local. Comprobar el enlace, los pasos y los plazos de conservación
 antes de completar la declaración.
@@ -76,16 +77,17 @@ reciba información de suscripciones de otras plataformas. Contrastar el
 CSV con una exportación reciente antes de importar porque la
 [importación sustituye respuestas](https://support.google.com/googleplay/android-developer/answer/10787469?hl=es).
 
-**Datos de inicio de sesión.** Crear y comprobar una cuenta dedicada en
-Dev con un ejemplo de entrenamiento, acceso Pro y un preparador ficticio
-vinculado. Google exige confirmar que se puede consultar todo el contenido,
-incluido el de pago. Comprobar qué funciones siguen restringidas antes
-de marcar la casilla de acceso completo en «Añade detalles». No conceder
-privilegios de administración. Validar que se puede entrar desde una instalación limpia, sin
-código de un solo uso, sin compra y sin depender de un país. No usar la
-cuenta de un probador. Guardar el correo y la contraseña solo en los campos
-privados de Play. Usar estas [instrucciones para revisión](https://support.google.com/googleplay/android-developer/answer/15748846?hl=es)
-una vez verificada la cuenta:
+**Datos de inicio de sesión.** Cuenta exclusiva creada en Dev. Probados
+el inicio con contraseña, la consulta de Pro y el acceso a once sesiones
+públicas, incluida «Primera sesión · Fuerza base», y al vínculo con un
+preparador ficticio de una plaza, sin directorio. Se cerró la sesión
+de comprobación. Revisar la vigencia de ambos accesos antes del 27/06/2027.
+Play confirmó el guardado del acceso del deportista y las instrucciones en
+inglés. No se compartió la cuenta del preparador. Sin Android conectado,
+queda repetir la entrada desde una instalación limpia y recorrer las
+funciones restringidas antes de distribuir. No reutilizar esta cuenta de
+Dev en producción. [Guía para revisión](https://support.google.com/googleplay/android-developer/answer/15748846?hl=es).
+Recorrido de referencia:
 
 > Enter the email and password provided above and tap “Entrar en EntrenaOP”.
 > Open “Biblioteca” to browse exercises and “Entrena” to start a workout.

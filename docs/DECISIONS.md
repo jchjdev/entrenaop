@@ -5,6 +5,12 @@ Alpha para España. Javier coordina el grupo y calcula que faltan unas
 tres personas. No iniciar el reclutamiento desde el proyecto. Esperar a
 que estén listos los vídeos antes de enviar a revisión, distribuir la
 versión o invitar a participantes. [Seguimiento](GOOGLE_PLAY_CLOSED_TEST.md).
+Se mantiene la dirección del perfil sin cambios. Javier confirma la
+condición de comerciante para la app y autoriza publicar como contacto
+de soporte solo ayuda@entrenaop.es y https://entrenaop.es/. Esta decisión
+no autoriza trasladar los datos del perfil a la web.
+La audiencia de Play incluye 16–17 años y mayores de edad. Revisar la
+información para adolescentes y el contacto con preparadores antes de distribuir.
 
 **Pro individual · condiciones de prueba.** Antes de iniciar la compra
 desde la app, incluida una promoción, se solicita aceptación expresa de
