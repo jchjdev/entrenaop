@@ -1,5 +1,7 @@
 # Preparación del lanzamiento en tiendas
 
+[Prueba cerrada de Google Play · preparación, seguimiento y solicitud de acceso](GOOGLE_PLAY_CLOSED_TEST.md).
+
 ## Revisión de privacidad · 29/12/2026
 
 [Inventario de datos por tienda, evidencias y bloqueos](STORE_PRIVACY_REVIEW.md).
