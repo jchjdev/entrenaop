@@ -4,6 +4,9 @@
 separado. La [web informativa](WEBSITE.md) no debe enlazar el panel.
 En la política se conservan el nombre y el correo de EntrenaOP ya
 publicados para Garmin. No incorporar el domicilio particular.
+Hasta el lanzamiento, las páginas públicas de la prueba describen las
+prestaciones sin mostrar tarifas ni ofrecer contratación. Los importes
+se mantienen en la configuración comercial.
 
 **Conservación y baja · 29/12/2026.** Javier delega la elección de plazos
 y su automatización. La referencia pública del [justificante](ACCOUNT_DELETION.md)

@@ -10,9 +10,12 @@ remite al contacto ya publicado. El anexo de Trainer es un modelo que las
 partes deben concretar y formalizar. La edición comercial conserva sus
 controles de identificación y de verificación del portal.
 
-Validación local de diez páginas y 173 referencias, incluidas las secciones
-de desistimiento y baja. Se comprobaron las cuatro páginas a 320 píxeles
-de ancho. Cotejar cada respuesta pública con el archivo tras la subida.
+Publicadas las cuatro páginas informativas sin precios ni botones de compra.
+El 29/12 se cotejaron las respuestas HTTP 200 con los cuatro archivos y se
+comprobaron los destinos internos. La portada, la calculadora y la página
+de preparadores siguen sin tarifas ni enlaces de compra. Antes de abrir
+la contratación, revisar la identificación, las condiciones comerciales,
+el procedimiento de desistimiento y los enlaces de navegación de la portada.
 
 ## Soporte · 29/12/2026
 
@@ -31,7 +34,7 @@ requiere 8836e2f. Publicadas la portada sin enlace a Administración,
 la calculadora con mínimo de 18, la página de preparadores y la
 [política de la app](https://entrenaop.es/privacidad-app/). HTTP 200 y
 contenido cotejado con el paquete, incluida la ruta /index.html.
-Las condiciones y la privacidad profesional completas siguen en preparación.
+La edición comercial completa sigue en preparación.
 
 ## Acceso privado y contacto · 29/12/2026
 

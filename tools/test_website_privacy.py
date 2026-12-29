@@ -28,6 +28,11 @@ class PrivacyTests(unittest.TestCase):
         self.assertIn(b"https://entrenaop.es/privacy/", pages["legal/index.html"])
         self.assertIn("18 años cumplidos", pages["terms/index.html"].decode())
         self.assertIn(b"Las compras reales", pages["terms/subscriptions.html"])
+        plans = pages["terms/subscriptions.html"].decode()
+        for label in ("Básico", "Profesional", "Completo", "Pro personal"):
+            self.assertIn(label, plans)
+        self.assertNotRegex(plans, r"€|\d+,\d\d|<button|<form|Stripe")
+        self.assertIn("39,99 €", source["terms/subscriptions.html"].decode())
         self.assertIn(b"El anexo es un modelo", pages["privacy/trainer.html"])
         self.assertIn(b'data-legal-field="nif"', source["legal/index.html"])
 

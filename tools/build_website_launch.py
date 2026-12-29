@@ -170,6 +170,30 @@ def trial_policy(files):
     return page.encode("utf-8")
 
 
+def trial_plans(page):
+    """Conserva las prestaciones y los enlaces de ayuda sin ofrecer contratación."""
+    start = page.index("<p>En España, los precios previstos")
+    end = page.index("<p>Publicar la ficha", start)
+    page = page[:start] + '''<h2 id="trainer">2. Trainer para preparadores</h2>
+      <p>Trainer organiza el seguimiento de tus alumnos. Cada plan incluye un número de plazas para alumnos activos.</p>
+      <ul>
+        <li><strong>Básico.</strong> Gestión de alumnos, planificación y seguimiento. El directorio es opcional.</li>
+        <li><strong>Profesional.</strong> Añade Pro para el preparador y la posibilidad de publicar su ficha en el directorio.</li>
+        <li><strong>Completo.</strong> Añade a Profesional el acceso Pro para los alumnos con una relación aceptada y activa.</li>
+      </ul>
+      ''' + page[end:]
+    start = page.index("<h2>3. Contratación")
+    end = page.index("</main>", start)
+    return (page[:start] + '''<h2 id="cambios">3. Durante las pruebas</h2>
+      <p>Podrás consultar las tarifas, los cupos y las condiciones de renovación antes de que se abra la contratación.</p>
+      <h2 id="cancelar">4. Gestionar una prueba</h2>
+      <p>En la app, abre «Mi suscripción» y pulsa «Gestionar o cancelar suscripción». Utiliza la cuenta de la tienda con la que hiciste la prueba.</p>
+      <p>Para <a href="../baja/">eliminar tu cuenta</a>, sigue las instrucciones de baja.</p>
+      <h2 id="desistimiento">5. Consultas y desistimiento</h2>
+      <p>Las pruebas no generan cargos. Si ves un cobro inesperado o necesitas ayuda con una solicitud, <a href="../soporte/">contacta con soporte</a>.</p>
+    ''' + page[end:]).replace("Suscripciones y contratación", "Planes de EntrenaOP")
+
+
 def trial_terms(source):
     """Cuatro páginas de la prueba, sin sustituir la política web ni habilitar ventas."""
     pages = {}
@@ -196,6 +220,7 @@ def trial_terms(source):
             page = page.replace('href="index.html"', 'href="../privacidad-app/"')
         else:
             notice = ""  # La página ya distingue las compras de prueba de las reales.
+            page = trial_plans(page)
         page = re.sub(r'<aside class="legal-notice" data-legal-preview>.*?</aside>',
                       f'<aside class="legal-notice"><p>{notice}</p></aside>' if notice else "", page, flags=re.S)
         page = page.replace('href="../privacy/index.html#eliminar-cuenta"', 'href="../baja/"')
@@ -214,6 +239,8 @@ def trial_terms(source):
   </head>''')
         if any(token in page for token in ("data-legal-", "Pendiente de completar", "Vista previa", "Borrador de")):
             raise ValueError(f"Quedan campos de revisión en {path}")
+        if re.search(r"€|\bEUR\b|<form\b|<button\b|checkout\.stripe|buy\.stripe", page, re.I):
+            raise ValueError(f"Tarifa o control comercial en {path}")
         pages[path] = page.encode()
     return pages
 
