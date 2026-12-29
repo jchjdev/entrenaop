@@ -13,6 +13,9 @@ import '../../domain/services/phone_running.dart';
 import '../bloc/phone_run_cubit.dart';
 import 'workout_execution_labels.dart';
 
+const phoneRunPrivacy =
+    'Al grabar usamos tu ubicación precisa para medir distancia incluso con la pantalla bloqueada.';
+
 bool get phoneRunSupported =>
     !kIsWeb &&
     (defaultTargetPlatform == TargetPlatform.android ||

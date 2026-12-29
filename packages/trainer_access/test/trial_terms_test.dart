@@ -31,6 +31,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
+            key: ValueKey(privacy),
             body: TrialDocument(
               privacy: privacy,
               repository: privacy ? terms : null,
@@ -38,6 +39,14 @@ void main() {
           ),
         ),
       );
+      if (privacy) {
+        await tester.scrollUntilVisible(find.text('Carrera con el móvil'), 120);
+        expect(find.text('Carrera con el móvil'), findsOneWidget);
+        expect(
+          find.textContaining('sin enviar las coordenadas'),
+          findsOneWidget,
+        );
+      }
       await tester.fling(find.byType(ListView), const Offset(0, -4000), 5000);
       await tester.pumpAndSettle();
       expect(find.byType(TermsAcceptance), findsNothing);

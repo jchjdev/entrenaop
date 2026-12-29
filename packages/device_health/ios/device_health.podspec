@@ -8,6 +8,7 @@ Pod::Spec.new do |s|
   s.author = { 'EntrenaOP' => 'EntrenaOP' }
   s.source = { :path => '.' }
   s.source_files = 'device_health/Sources/device_health/**/*.swift'
+  s.resource_bundles = { 'device_health_privacy' => ['device_health/Sources/device_health/PrivacyInfo.xcprivacy'] }
   s.dependency 'Flutter'
   s.platform = :ios, '15.0'
   s.swift_version = '5.0'

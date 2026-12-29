@@ -6,6 +6,8 @@ import 'package:entrenaop/core/presentation/running_pace_label.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'phone_run_panel.dart';
+
 import '../../domain/entities/workout_execution.dart';
 import '../../domain/entities/workout_template.dart';
 import '../../domain/services/workout_timer_store.dart';
@@ -600,8 +602,8 @@ class _WorkoutSetEntryState extends State<WorkoutSetEntry> {
               const SizedBox(height: 4),
               Text(
                 widget.guidedPhoneRun
-                    ? 'Te avisa al cambiar de tramo y registra los parciales.'
-                    : 'Mide tiempo y distancia con GPS.',
+                    ? 'Te avisa al cambiar de tramo y registra los parciales. $phoneRunPrivacy'
+                    : phoneRunPrivacy,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,

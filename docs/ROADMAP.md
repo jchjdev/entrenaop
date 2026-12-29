@@ -1,5 +1,9 @@
 # Roadmap de EntrenaOP
 
+**29/12/2026 · Privacidad.** [Revisión por plataforma](STORE_PRIVACY_REVIEW.md).
+Siguiente comprobación de distribución pendiente de Xcode y del portal de
+baja de destino. La web informativa sigue en borrador.
+
 **Pro individual · 28/12/2026.** Aceptación previa en los flujos de
 compra de la app y ayuda para desistir por tienda. Registro verificado en
 Dev. Pendiente comprobar la nueva interfaz en dispositivos con cuentas

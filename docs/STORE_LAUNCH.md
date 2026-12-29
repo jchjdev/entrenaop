@@ -1,5 +1,12 @@
 # Preparación del lanzamiento en tiendas
 
+## Revisión de privacidad · 29/12/2026
+
+[Inventario de datos por tienda, evidencias y bloqueos](STORE_PRIVACY_REVIEW.md).
+La eliminación está implementada y probada en Dev. La política publicada,
+las condiciones y el portal definitivo aún requieren comprobación antes de la
+distribución comercial. Los estados de consola que siguen son históricos.
+
 ## Estado de las compras nativas · 21/12/2026
 
 En Dev, se reciben compras nativas de Apple y Google Play vía RevenueCat.
@@ -202,13 +209,10 @@ en lugar de condicionar la salida a todas las ampliaciones futuras.
 - `AppConfig` distingue desarrollo y producción y rechaza el proyecto Dev al
   declarar producción. Esto no acredita infraestructura productiva operativa;
   no se consulta ni modifica producción en esta preparación.
-- Pro tiene compras y restauración con RevenueCat Test Store; el cliente actual
-  las habilita exclusivamente en móvil debug de desarrollo con clave `test_`.
-  Las compras Apple/Google y su configuración release siguen pendientes.
-  [Estado comercial y trabajo real](PRO_LAUNCH.md).
-- Ajustes ofrece información de pruebas y soporte. El roadmap conserva como
-  pendiente el contrato y la implementación de eliminación de cuenta; no se
-  sustituye por cerrar sesión, borrar preferencias o enviar un correo.
+- Pro tiene compras nativas de prueba y restauración. Revisar la entrega
+  comercial por separado. [Estado comercial](PRO_LAUNCH.md).
+- Ajustes ofrece información de pruebas, privacidad, soporte y solicitud
+  de baja. [Recorrido y límites de la eliminación](ACCOUNT_DELETION.md).
 
 ## Secuencia recomendada
 
@@ -233,11 +237,8 @@ impedir publicar las capacidades ya verificadas.
 - Concretar titular/editor, cuenta personal u organización e identidad de app
   antes de registrar la ficha. Conservar y respaldar el material de firma;
   revisar la actualización de las APK existentes antes de elegir firma Play.
-- Definir y después implementar eliminación de cuenta con sus datos compartidos,
-  conexiones y conservación/anonimización justificada. Requiere propuesta propia
-  antes de cambiar modelo de datos o seguridad.
-- Inventariar datos, permisos y proveedores utilizados para completar privacidad,
-  condiciones, declaraciones de datos/salud y textos de permisos coherentes.
+- Verificar la eliminación y la conservación de historiales en el entorno de destino.
+- Contrastar el inventario de datos con los binarios y completar las declaraciones.
 - Completar las compras nativas, restauración, gestión de suscripción y
   recuperación de conciliación antes de vender Pro. No presentar Test Store
   como aceptación del sandbox de Apple o Google. Cualquier alternativa de salida

@@ -1,5 +1,15 @@
 # Web pública de EntrenaOP
 
+## Privacidad de la app y las compras · 29/12/2026
+
+Borrador web `d4cb39a`. Amplía ubicación, carrera sin cobertura, Salud,
+aceptaciones por tienda y procedimiento de desistimiento. Se conservan
+los marcadores de identificación. Ocho páginas, 178 referencias locales y 43
+archivos verificados. El dominio público sigue sin esta revisión. La
+[copia incremental](audits/website-2026-12-29-privacidad.bundle) requiere
+la revisión `bee3590` descrita debajo. Ver [comprobación de destino y tareas
+para las tiendas](STORE_PRIVACY_REVIEW.md).
+
 ## Condiciones y privacidad profesional · 28/12/2026
 
 La revisión web `bee3590` amplía `terms/subscriptions.html` para Pro y

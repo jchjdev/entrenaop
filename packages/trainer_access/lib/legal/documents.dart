@@ -34,16 +34,24 @@ const trialPrivacy = [
     'EntrenaOP utiliza tu correo, perfil, disponibilidad, marcas y resultados para prestar el servicio solicitado y adaptar tu preparación. Una sesión puede quedar guardada en el dispositivo hasta que se sincronice.',
   ),
   (
+    'Carrera con el móvil',
+    'Si eliges grabar, la ubicación precisa se usa en el móvil para medir distancia y ritmo incluso con la pantalla bloqueada. El registro deportivo sincroniza resultados y parciales sin enviar las coordenadas del recorrido. Puedes registrar el resultado manualmente o retirar el permiso en los ajustes del sistema.',
+  ),
+  (
     'Datos compartidos',
     'Tu preparador accede a los datos que permita la relación aceptada, como sesiones, resultados, formularios y vídeos de técnica. El perfil profesional puede aparecer en el directorio si el preparador elige publicarlo.',
   ),
   (
     'Dispositivos y conexiones',
-    'Salud de Apple y Garmin son opcionales. Puedes gestionar sus permisos desde Dispositivos y conexiones y desde el proveedor. Desconectar detiene el intercambio futuro. Los registros ya importados se gestionan por separado. Aceptar las condiciones no concede permisos de salud.',
+    'Puedes autorizar la lectura de carreras, pulso y esfuerzo en Salud de Apple. Si activas la recogida automática, se pueden vincular resultados en segundo plano a tus sesiones y compartirlos con tu preparador según los permisos concedidos. Con Garmin puedes enviar sesiones y recibir actividades. Ambas conexiones son opcionales. Puedes gestionar sus permisos desde Dispositivos y conexiones y desde el proveedor. Desconectar detiene el intercambio futuro. Los registros ya importados se gestionan por separado. Aceptar las condiciones no concede permisos de salud.',
   ),
   (
     'Proveedores y avisos',
     'Supabase gestiona cuentas y almacenamiento. Bunny interviene en los vídeos de técnica. Apple y Firebase gestionan avisos según tus permisos. Apple, Google Play, RevenueCat y Stripe intervienen en las compras según el canal. EntrenaOP recibe el estado necesario para verificar el acceso.',
+  ),
+  (
+    'Compras y aceptaciones',
+    'Verificamos la suscripción con identificadores de cuenta y compra, tienda, importe, periodo y estado. En pruebas, guardamos la primera aceptación de Pro por tienda y versión con su fecha. En Trainer se registran el pedido, la oferta, las versiones de condiciones y encargo y, si desistes, tu nombre, referencia, fechas y revisión. Estos registros de aceptación se eliminan con la cuenta de prueba. Aceptar no acredita un pago.',
   ),
   (
     'Ayuda y acreditación',
@@ -55,6 +63,6 @@ const trialPrivacy = [
   ),
   (
     'Tus derechos',
-    'Puedes solicitar acceso, rectificación, supresión, limitación, oposición o portabilidad cuando corresponda y retirar permisos opcionales. Escribe al equipo de ayuda. También puedes reclamar ante la Agencia Española de Protección de Datos.',
+    'Puedes solicitar acceso, rectificación, supresión, limitación, oposición o portabilidad cuando corresponda y retirar permisos opcionales. Escribe a ayuda@entrenaop.es. Para solicitar la baja sin instalar la app, abre Mi cuenta en Trainer. Puedes reclamar ante la Agencia Española de Protección de Datos.',
   ),
 ];

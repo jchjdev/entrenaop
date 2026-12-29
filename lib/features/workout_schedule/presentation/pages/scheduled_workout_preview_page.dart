@@ -342,9 +342,9 @@ class _PreviewAction extends StatelessWidget {
                     child: const Text('Actualizar acceso'),
                   ),
                 ] else if (preview.canStart) ...[
-                  if (canRecordWithPhone && state.message == null) ...[
+                  if (canRecordWithPhone) ...[
                     Text(
-                      'Si registras manualmente, anota el resultado al terminar.',
+                      phoneRunPrivacy,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,

@@ -57,7 +57,11 @@ class TrialDocument extends StatelessWidget {
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           const SizedBox(height: 8),
-          const Text('Versión de pruebas · 28 de diciembre de 2026'),
+          Text(
+            privacy
+                ? 'Versión de pruebas · 29 de diciembre de 2026'
+                : 'Versión de pruebas · 28 de diciembre de 2026',
+          ),
           for (final (title, body) in privacy ? trialPrivacy : trialTerms)
             Padding(
               padding: const EdgeInsets.only(top: 20),

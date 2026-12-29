@@ -105,9 +105,9 @@ void main() {
     await capturePerformanceWidget(tester, name);
   }
 
-  for (final (label, path) in [
-    ('Condiciones', '/terms'),
-    ('Privacidad', '/privacy'),
+  for (final (label, path, day) in [
+    ('Condiciones', '/terms', 28),
+    ('Privacidad', '/privacy', 29),
   ]) {
     testWidgets('Pro abre $label y vuelve a su oferta sin iniciar compras', (
       tester,
@@ -123,7 +123,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(router.state.uri.path, path);
       expect(
-        find.text('Versión de pruebas · 28 de diciembre de 2026'),
+        find.text('Versión de pruebas · $day de diciembre de 2026'),
         findsOneWidget,
       );
       await tester.tap(find.byType(BackButton));

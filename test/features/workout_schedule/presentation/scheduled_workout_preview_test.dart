@@ -113,9 +113,7 @@ void main() {
         await tester.pumpAndSettle();
 
         final body = find.byType(ListView);
-        final help = find.text(
-          'Si registras manualmente, anota el resultado al terminar.',
-        );
+        final help = find.textContaining('ubicación precisa');
         final manual = find.widgetWithText(
           FilledButton,
           'Registrar manualmente',

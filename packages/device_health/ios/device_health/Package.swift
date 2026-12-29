@@ -10,6 +10,7 @@ let package = Package(
         .target(
             name: "device_health",
             dependencies: [.product(name: "FlutterFramework", package: "FlutterFramework")],
+            resources: [.process("PrivacyInfo.xcprivacy")],
             linkerSettings: [.linkedFramework("HealthKit")]
         )
     ]

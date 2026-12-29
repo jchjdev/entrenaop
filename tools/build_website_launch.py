@@ -12,6 +12,7 @@ from pathlib import Path
 import posixpath
 import re
 from urllib.parse import unquote, urlsplit
+from urllib.request import urlopen
 from zipfile import ZIP_DEFLATED, ZipFile
 
 
@@ -125,13 +126,47 @@ def verify_references(files):
     return len(pages), count
 
 
+PORTAL = "https://trainer.entrenaop.es/"
+
+
+def verify_deletion_link(files):
+    policy = References()
+    policy.feed(files["privacy/index.html"].decode("utf-8"))
+    if ("eliminar-cuenta" not in policy.ids or
+            PORTAL + "#/account-deletion" not in policy.links):
+        raise ValueError("Falta la sección o el enlace de baja de EntrenaOP.")
+
+
+def verify_portal(metadata):
+    if (metadata.get("environment") != "production" or
+            metadata.get("host") != urlsplit(PORTAL).hostname or
+            not metadata.get("revision") or not metadata.get("supabaseProject") or
+            metadata.get("supabaseProject") == "sxbxfjqgoddzhtcyhalw"):
+        raise ValueError("El portal de baja no acredita producción. Revisa Trainer y su proyecto.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--details", type=Path, help="JSON local con name, nif y address")
     parser.add_argument("--output", type=Path, help="Ruta del ZIP de salida")
+    parser.add_argument("--check-portal", action="store_true",
+                        help="Contrasta el destino de baja con la revisión publicada de Trainer")
     args = parser.parse_args()
     details = legal_details(args.details)
     files = public_files()
+    verify_deletion_link(files)
+    if args.check_portal:
+        # Se consulta solo información pública, nunca los datos de identificación.
+        url = PORTAL + "build-info.json"
+        with urlopen(url, timeout=15) as response:
+            if response.geturl() != url:
+                raise ValueError("El portal ha redirigido la consulta a otro destino.")
+            verify_portal(json.load(response))
+        print("Destino de producción identificado. Comprueba el recorrido de baja en el navegador.")
+        if args.output is None and details is None:
+            return
+    else:
+        print("Destino de baja sin verificar. Ejecuta --check-portal antes de publicar.")
     fill_legal_pages(files, details)
     pages, references = verify_references(files)
     name = "entrenaop-web-lanzamiento.zip" if details else "entrenaop-web-borrador.zip"
