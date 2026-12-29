@@ -105,7 +105,9 @@ def information_files():
     for path in pages:
         page = source[path].decode("utf-8")
         page = re.sub(r'<a href="(?:legal/index|terms/index|terms/subscriptions)\.html">[^<]*</a>', "", page)
-        page = page.replace('href="privacy/index.html"', 'href="https://entrenaop.es/privacy/"')
+        page = re.sub(r'<a\s+href="privacy/index\.html">Privacidad</a>',
+                      '<a href="https://entrenaop.es/privacy/">Privacidad web</a>'
+                      '<a href="https://entrenaop.es/privacidad-app/">Privacidad app</a>', page)
         page = page.replace('href="privacy/index.html#eliminar-cuenta"', 'href="baja/index.html"')
         if 'href="baja/index.html"' not in page or "https://entrenaop.es/privacy/" not in page:
             raise ValueError(f"Faltan los enlaces de privacidad o baja en {path}")

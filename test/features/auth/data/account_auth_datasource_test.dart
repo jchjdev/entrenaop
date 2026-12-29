@@ -101,6 +101,7 @@ void main() {
           email: 'persona@example.com',
           password: 'una-clave',
           fullName: 'Persona',
+          adultConfirmed: true,
         ),
         throwsA(
           isA<ServerException>().having(
@@ -112,6 +113,34 @@ void main() {
       );
     });
   }
+  test('el alta envía la declaración de edad y traduce su rechazo', () async {
+    Object? data;
+    final fixture = await _fixture(
+      authFailure: (request) {
+        data = (jsonDecode(request.body) as Map)['data'];
+        return http.Response(
+          jsonEncode({'message': 'adult_confirmation_required'}),
+          403,
+        );
+      },
+    );
+    await expectLater(
+      fixture.source.signUp(
+        email: 'persona@example.com',
+        password: 'una-clave',
+        fullName: 'Persona',
+        adultConfirmed: true,
+      ),
+      throwsA(
+        isA<ServerException>().having(
+          (error) => error.message,
+          'mensaje',
+          contains('18 años'),
+        ),
+      ),
+    );
+    expect(data, {'full_name': 'Persona', 'adult_confirmed': true});
+  });
   test('un fallo de conexión no muestra su excepción en inglés', () async {
     final fixture = await _fixture(
       authFailure: (_) => throw StateError('Failed to fetch'),

@@ -9,6 +9,7 @@ abstract class AuthRepository {
     required String email,
     required String password,
     required String fullName,
+    required bool adultConfirmed,
   });
 
   Future<void> signOut();

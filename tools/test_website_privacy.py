@@ -27,7 +27,7 @@ class PrivacyTests(unittest.TestCase):
                 self.assertEqual(archive.namelist(), ["privacidad-app/index.html"])
                 page = archive.read("privacidad-app/index.html").decode()
         for text in ("https://entrenaop.es/privacy/", "ayuda@entrenaop.es",
-                     "16 o 17 años", "180 días", "ubicación precisa",
+                     "18 años cumplidos", "180 días", "ubicación precisa",
                      "conexiones cifradas", site.PORTAL + "#/account-deletion"):
             self.assertIn(text, page)
         self.assertNotIn("data-legal-", page)
@@ -41,6 +41,9 @@ class PrivacyTests(unittest.TestCase):
             parser.feed(files[path].decode())
             self.assertIn("baja/index.html", parser.links)
             self.assertIn("https://entrenaop.es/privacy/", parser.links)
+            self.assertIn("https://entrenaop.es/privacidad-app/", parser.links)
+            self.assertNotIn("16 o 17 años", files[path].decode())
+        self.assertIn(b'min="18"', files["tgcf.html"])
         page = files["baja/index.html"].decode()
         self.assertIn(site.PORTAL + "#/account-deletion", page)
         self.assertIn("180 días", page)

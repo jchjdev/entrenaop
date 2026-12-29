@@ -189,6 +189,14 @@ se mantiene la gestión general. Esto no controla la lista que Apple muestra
 desde Ajustes. Comparar ambos accesos con una cuenta de prueba de Apple sin
 historial anterior y una suscripción mensual ordinaria antes de cerrar el caso.
 
+En Dev el 29/12 a las 14:11 UTC se observó en Apple Sandbox el producto
+antiguo entrenaop_pro_military_annual con acceso Pro vigente a las 14:59 UTC
+para una cuenta sin solicitud de tarifa militar. A las 15:10 UTC el mismo
+producto extendió la vigencia de las 15:11 a las 16:11 UTC. No confundir con el nuevo
+identificador terminado en _apple. Adjuntar el resultado al seguimiento del
+caso antes de habilitar la oferta. Para la misma ficha no se recrea el catálogo
+al pasar a producción. Las transacciones de prueba no son cobros reales.
+
 ## Pro incluido en Trainer · 21/12/2026
 
 En Dev, la suscripción profesional pagada puede incluir Pro personal del

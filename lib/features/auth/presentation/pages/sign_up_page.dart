@@ -17,6 +17,7 @@ class SignUpPage extends StatefulWidget {
 
 class _SignUpPageState extends State<SignUpPage> {
   final _formKey = GlobalKey<FormState>();
+  final _adult = GlobalKey<FormFieldState<bool>>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -40,6 +41,7 @@ class _SignUpPageState extends State<SignUpPage> {
       email: _emailController.text.trim(),
       password: _passwordController.text,
       fullName: _nameController.text.trim(),
+      adultConfirmed: _adult.currentState?.value ?? false,
     );
   }
 
@@ -163,6 +165,7 @@ class _SignUpPageState extends State<SignUpPage> {
                     const SizedBox(height: 16),
                   ],
                   const TrialLegalLinks(),
+                  AdultConfirmationField(key: _adult, enabled: !isLoading),
                   const SizedBox(height: 12),
                   ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 52),

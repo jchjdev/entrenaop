@@ -50,6 +50,7 @@ void main() {
         email: 'persona@example.com',
         password: 'clave-ficticia',
         fullName: 'Persona de ejemplo',
+        adultConfirmed: true,
       );
       router.config.go('/confirm-email');
       await atlasSettle(tester);

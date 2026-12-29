@@ -600,6 +600,7 @@ class _AuthRepository implements AuthRepository {
     required String email,
     required String password,
     required String fullName,
+    required bool adultConfirmed,
   }) => throw UnimplementedError();
   @override
   Future<void> signOut() async {

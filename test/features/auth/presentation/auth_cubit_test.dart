@@ -80,6 +80,7 @@ void main() {
         email: user.email,
         password: 'una-clave-segura',
         fullName: 'Opositor',
+        adultConfirmed: true,
       );
       await statesExpectation;
 
@@ -103,6 +104,7 @@ void main() {
         email: user.email,
         password: 'una-clave-segura',
         fullName: 'Opositor',
+        adultConfirmed: true,
       );
       await statesExpectation;
 
@@ -160,6 +162,7 @@ class _FakeAuthRepository implements AuthRepository {
     required String email,
     required String password,
     required String fullName,
+    required bool adultConfirmed,
   }) async {
     return signUpOutcome ?? (throw UnimplementedError());
   }

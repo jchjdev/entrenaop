@@ -226,10 +226,21 @@ void main() {
       httpClient: network,
     );
     addTearDown(client.dispose);
+    await expectLater(
+      accounts.register(
+        ' Ana Soria ',
+        ' ana@example.invalid ',
+        'password-strong',
+        adultConfirmed: false,
+      ),
+      throwsFormatException,
+    );
+    expect(requests, isEmpty);
     await accounts.register(
       ' Ana Soria ',
       ' ana@example.invalid ',
       'password-strong',
+      adultConfirmed: true,
     );
     await accounts.recover(' ana@example.invalid ');
     await accounts.resend(' ana@example.invalid ');
@@ -239,7 +250,7 @@ void main() {
       'resend',
     ]);
     final signup = jsonDecode(requests.first.body) as Map;
-    expect(signup['data'], {'full_name': 'Ana Soria'});
+    expect(signup['data'], {'full_name': 'Ana Soria', 'adult_confirmed': true});
     expect(signup['email'], 'ana@example.invalid');
     for (final request in requests) {
       expect(

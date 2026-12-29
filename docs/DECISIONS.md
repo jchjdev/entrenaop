@@ -22,8 +22,12 @@ Se mantiene la dirección del perfil sin cambios. Javier confirma la
 condición de comerciante para la app y autoriza publicar como contacto
 de soporte solo ayuda@entrenaop.es y https://entrenaop.es/. Esta decisión
 no autoriza trasladar los datos del perfil a la web.
-La audiencia de Play incluye 16–17 años y mayores de edad. Revisar la
-información para adolescentes y el contacto con preparadores antes de distribuir.
+
+**Edad mínima · 29/12/2026.** Javier limita EntrenaOP y Trainer a personas
+de 18 años en adelante, incluidos los alumnos invitados. Se sustituye el
+criterio anterior de 16–17. Aplicar en [web](WEBSITE.md), tiendas, altas y
+fecha de nacimiento. La declaración no prueba identidad. Preservar historiales
+y acceso a la baja. [Activación por etapas](GOOGLE_PLAY_CLOSED_TEST.md).
 
 **Pro individual · condiciones de prueba.** Antes de iniciar la compra
 desde la app, incluida una promoción, se solicita aceptación expresa de

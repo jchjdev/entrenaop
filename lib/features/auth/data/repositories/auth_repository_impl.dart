@@ -27,11 +27,13 @@ class AuthRepositoryImpl implements AuthRepository {
     required String email,
     required String password,
     required String fullName,
+    required bool adultConfirmed,
   }) async {
     final user = await remoteDataSource.signUp(
       email: email,
       password: password,
       fullName: fullName,
+      adultConfirmed: adultConfirmed,
     );
 
     return user == null

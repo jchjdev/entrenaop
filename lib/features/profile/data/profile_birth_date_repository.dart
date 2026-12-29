@@ -29,8 +29,7 @@ class SupabaseProfileBirthDateRepository implements ProfileBirthDateRepository {
       throw StateError('Inicia sesión para editar tu perfil.');
     }
     final today = DateTime.now();
-    final age = ageOnDate(birthDate, today);
-    if (age < 17 || age > 120) {
+    if (!validProfileBirthDate(birthDate, today)) {
       throw ArgumentError.value(birthDate, 'birthDate', 'Edad no válida.');
     }
     await confirmBirthDateWrite(

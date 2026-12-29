@@ -16,7 +16,12 @@ class AccountFixture implements TrainerAccountAccess {
   @override
   bool get linkFailed => false;
   @override
-  Future<void> register(String name, String email, String password) async {
+  Future<void> register(
+    String name,
+    String email,
+    String password, {
+    required bool adultConfirmed,
+  }) async {
     registered.add((name, email, password));
   }
 
@@ -113,6 +118,14 @@ void main() {
       expect(fixture.registered, isEmpty);
       expect(find.text('Las contraseñas no coinciden.'), findsOneWidget);
       await t.enterText(fields.at(3), 'password-strong');
+      await t.ensureVisible(find.text('Crear cuenta'));
+      await t.tap(find.text('Crear cuenta'));
+      await t.pumpAndSettle();
+      expect(fixture.registered, isEmpty);
+      expect(find.textContaining('Confirma que tienes 18'), findsOneWidget);
+      await t.ensureVisible(find.text('Tengo 18 años o más'));
+      await t.tap(find.text('Tengo 18 años o más'));
+      await t.pumpAndSettle();
       await t.ensureVisible(find.text('Crear cuenta'));
       await t.tap(find.text('Crear cuenta'));
       await t.pumpAndSettle();

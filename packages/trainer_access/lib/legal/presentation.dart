@@ -1,7 +1,32 @@
 import 'package:flutter/material.dart';
 
+import 'adult_registration.dart';
 import 'domain.dart';
 import 'documents.dart';
+
+class AdultConfirmationField extends FormField<bool> {
+  AdultConfirmationField({required super.enabled, super.key})
+    : super(
+        initialValue: false,
+        validator: validateAdultConfirmation,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+        builder: (field) => CheckboxListTile(
+          contentPadding: EdgeInsets.zero,
+          controlAffinity: ListTileControlAffinity.leading,
+          value: field.value ?? false,
+          onChanged: field.widget.enabled ? field.didChange : null,
+          title: const Text('Tengo 18 años o más'),
+          subtitle: field.hasError
+              ? Text(
+                  field.errorText!,
+                  style: TextStyle(
+                    color: Theme.of(field.context).colorScheme.error,
+                  ),
+                )
+              : null,
+        ),
+      );
+}
 
 class TrialLegalLinks extends StatelessWidget {
   const TrialLegalLinks({this.repository, super.key});

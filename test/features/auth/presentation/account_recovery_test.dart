@@ -148,6 +148,7 @@ void main() {
         email: 'persona@example.com',
         password: 'clave-segura',
         fullName: 'Persona',
+        adultConfirmed: true,
       );
       await tester.pumpAndSettle();
       expect(_path(router), '/confirm-email');

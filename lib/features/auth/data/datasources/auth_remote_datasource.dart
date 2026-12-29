@@ -13,6 +13,7 @@ abstract class AuthRemoteDataSource {
     required String email,
     required String password,
     required String fullName,
+    required bool adultConfirmed,
   });
 
   /// Cierra la sesión del usuario actual.

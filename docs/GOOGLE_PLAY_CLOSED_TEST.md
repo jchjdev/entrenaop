@@ -51,7 +51,18 @@ Texto sugerido para las notas de la versión:
 la ausencia de anuncios, funciones financieras y vinculación gubernamental
 y el cuestionario IARC (PEGI 3 preliminar). Revisar compras digitales en
 IARC si se habilitan en otra compilación. La clasificación no determina
-el público objetivo. Play confirmó los grupos 16–17 y 18 en adelante.
+el público objetivo. Play confirmó solo «A partir de 18 años» con restricción
+de acceso a usuarios identificados como menores. Guardado sin enviar.
+Este filtro no detecta todas las edades incorrectamente declaradas.
+
+La 130 no incluye la nueva declaración. Antes de distribuir, reemplazar
+por una compilación verificada con la declaración en el alta, actualizar
+Trainer y validar las altas de prueba. Aplicar en Dev la migración
+20261229160000 y conectar before_user_created_adult en Before User Created
+solo cuando los clientes sean compatibles. Probar altas con y sin confirmación,
+límites de fecha de nacimiento, acceso de cuentas previas y baja. El ensayo
+SQL con reversión se ejecutó en PostgreSQL aislado. Revisar también la
+clasificación de Apple antes de distribuir iOS.
 
 La declaración de comerciante de la app está guardada en el resumen sin
 enviar a revisión. Play confirmó la publicación de ayuda@entrenaop.es y
@@ -60,8 +71,9 @@ https://entrenaop.es/ sin teléfono de soporte. No se modificaron los
 Añadir el enlace opcional de condiciones cuando funcione. Verificar los avisos del directorio y del contacto con
 preparadores incluidos en la 130 antes de distribuirla.
 
-Pendientes Seguridad de los datos y la política pública actualizada.
-El panel volvió a mostrar 10 de 12 tareas y 2 de 5 en la prueba cerrada.
+Play muestra Seguridad de los datos y la política de privacidad de
+https://entrenaop.es/privacidad-app/ en Completadas. Quedan declaraciones
+independientes de ID de publicidad, ubicación y servicios en primer plano.
 El Android no estaba conectado. Se comprobó de nuevo la huella SHA-256
 del paquete de la versión 130.
 Las instrucciones y los plazos de baja ya están publicados en
@@ -76,7 +88,8 @@ revisión 22288595, igual que la app. La propuesta local
 86 respuestas de 782 filas y 15 tipos propuestos. Incluye la búsqueda
 y los favoritos del directorio y los diagnósticos de soporte voluntarios.
 El recuento incluye opciones excluyentes, no mide el porcentaje completado.
-No se ha importado. Antes de enviarla, contrastar en Android recogida opcional,
+Importado, exportado y cotejado sin diferencias en las 86 respuestas.
+Guardado en la vista previa sin envío. Antes de enviarla, contrastar en Android recogida opcional,
 transferencias, diagnósticos, compras y archivos con la
 [matriz de privacidad](STORE_PRIVACY_REVIEW.md). La compra nativa está
 desactivada en Android release Dev, pero eso no descarta que la cuenta

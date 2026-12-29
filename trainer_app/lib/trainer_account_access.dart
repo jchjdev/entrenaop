@@ -1,3 +1,5 @@
+import 'package:trainer_access/legal/adult_registration.dart';
+
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -72,6 +74,10 @@ bool isTrainerAuthCallback(Uri uri) {
 }
 
 String trainerAccountError(Object error) {
+  if (error is AuthException &&
+      error.message == 'adult_confirmation_required') {
+    return adultConfirmationRequired;
+  }
   final code = error is AuthException ? error.code : null;
   return switch (code) {
     'email_not_confirmed' => 'Confirma tu correo antes de entrar. Puedes solicitar otro correo desde aquí.',
@@ -93,7 +99,12 @@ abstract class TrainerAccountAccess {
   String? get email;
   bool get recovering;
   bool get linkFailed;
-  Future<void> register(String name, String email, String password);
+  Future<void> register(
+    String name,
+    String email,
+    String password, {
+    required bool adultConfirmed,
+  });
   Future<void> resend(String email);
   Future<void> recover(String email);
   Future<TrainerAccountStatus> status();
@@ -172,15 +183,21 @@ class SupabaseTrainerAccountAccess implements TrainerAccountAccess {
   }
 
   @override
-  Future<void> register(String name, String email, String password) async {
+  Future<void> register(
+    String name,
+    String email,
+    String password, {
+    required bool adultConfirmed,
+  }) async {
     if (name.trim().isEmpty || password.length < 8) {
       throw const FormatException();
     }
-    // Solo el nombre es metadata editable; nunca derechos profesionales ni Pro.
+    requireAdultConfirmation(adultConfirmed);
+    // La declaración de edad no acredita identidad ni concede permisos o Pro.
     await client.auth.signUp(
       email: email.trim(),
       password: password,
-      data: {'full_name': name.trim()},
+      data: {'full_name': name.trim(), 'adult_confirmed': adultConfirmed},
       emailRedirectTo: returnUrl,
     );
   }

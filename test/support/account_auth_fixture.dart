@@ -52,6 +52,7 @@ class AccountAuthFixture implements AuthRepository {
     required String email,
     required String password,
     required String fullName,
+    required bool adultConfirmed,
   }) async => SignUpConfirmationRequired(email);
   @override
   Future<void> signOut() async => changes.add(const AuthSessionChange(null));

@@ -113,6 +113,7 @@ class AuthCubit extends Cubit<AuthState> {
     required String email,
     required String password,
     required String fullName,
+    required bool adultConfirmed,
   }) async {
     if (state is AuthLoading || state is AuthPasswordRecovery) return;
     emit(AuthLoading());
@@ -122,6 +123,7 @@ class AuthCubit extends Cubit<AuthState> {
         email: email,
         password: password,
         fullName: fullName,
+        adultConfirmed: adultConfirmed,
       );
       if (isClosed ||
           generation != _sessionGeneration ||

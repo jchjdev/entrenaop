@@ -1,3 +1,4 @@
+import 'package:trainer_access/legal/adult_registration.dart';
 // features/auth/data/datasources/auth_remote_datasource_impl.dart
 import 'package:entrenaop/core/errors/exceptions.dart';
 import 'package:entrenaop/features/auth/data/datasources/auth_remote_datasource.dart';
@@ -60,12 +61,13 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required String email,
     required String password,
     required String fullName,
+    required bool adultConfirmed,
   }) async {
     try {
       final response = await supabaseClient.auth.signUp(
         email: email,
         password: password,
-        data: {'full_name': fullName},
+        data: {'full_name': fullName, 'adult_confirmed': adultConfirmed},
         emailRedirectTo: redirectUrl,
       );
       final user = response.user;
@@ -258,6 +260,9 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   String _authMessage(AuthException error) {
+    if (error.message == 'adult_confirmation_required') {
+      return adultConfirmationRequired;
+    }
     // El código del servidor decide el mensaje. No mostramos textos técnicos
     // ni distinguimos si falló el correo o la contraseña al iniciar sesión.
     final code =

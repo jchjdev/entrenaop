@@ -70,6 +70,7 @@ class TrainerAccountFormPage extends StatefulWidget {
 
 class _TrainerAccountFormPageState extends State<TrainerAccountFormPage> {
   final _form = GlobalKey<FormState>();
+  final _adult = GlobalKey<FormFieldState<bool>>();
   final _name = TextEditingController(),
       _email = TextEditingController(),
       _password = TextEditingController(),
@@ -97,6 +98,7 @@ class _TrainerAccountFormPageState extends State<TrainerAccountFormPage> {
             _name.text,
             _email.text,
             _password.text,
+            adultConfirmed: _adult.currentState?.value ?? false,
           );
         case TrainerAccountForm.recover:
           await widget.accounts.recover(_email.text);
@@ -214,7 +216,10 @@ class _TrainerAccountFormPageState extends State<TrainerAccountFormPage> {
                     ),
                   ],
                   const SizedBox(height: 20),
-                  if (register) const TrialLegalLinks(),
+                  if (register) ...[
+                    const TrialLegalLinks(),
+                    AdultConfirmationField(key: _adult, enabled: !_busy),
+                  ],
                   if (_error != null) Text(_error!),
                   FilledButton(
                     onPressed: _busy ? null : _submit,

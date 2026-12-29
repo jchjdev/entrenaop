@@ -69,6 +69,23 @@ void main() {
     expect(find.text('Tu preparación, más clara.'), findsOneWidget);
     expect(find.text('Crea tu cuenta'), findsOneWidget);
     expect(find.text('Continuar'), findsOneWidget);
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'Ana Soria');
+    await tester.enterText(fields.at(1), 'ana@example.invalid');
+    await tester.enterText(fields.at(2), 'password-strong');
+    await tester.enterText(fields.at(3), 'password-strong');
+    await tester.ensureVisible(find.text('Continuar'));
+    await tester.tap(find.text('Continuar'));
+    await tester.pumpAndSettle();
+    expect(repository.registeredAdult, isNull);
+    expect(find.textContaining('Confirma que tienes 18'), findsOneWidget);
+    await tester.ensureVisible(find.text('Tengo 18 años o más'));
+    await tester.tap(find.text('Tengo 18 años o más'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Continuar'));
+    await tester.tap(find.text('Continuar'));
+    await tester.pumpAndSettle();
+    expect(repository.registeredAdult, isTrue);
     expect(tester.takeException(), isNull);
   });
 }
@@ -101,6 +118,7 @@ AuthCubit _createCubit(AuthRepository repository) {
 }
 
 class _FakeAuthRepository implements AuthRepository {
+  bool? registeredAdult;
   String? lastSignInEmail;
   String? lastSignInPassword;
 
@@ -129,7 +147,11 @@ class _FakeAuthRepository implements AuthRepository {
     required String email,
     required String password,
     required String fullName,
-  }) async => SignUpConfirmationRequired(email);
+    required bool adultConfirmed,
+  }) async {
+    registeredAdult = adultConfirmed;
+    return SignUpConfirmationRequired(email);
+  }
 
   @override
   Future<void> signOut() async {}

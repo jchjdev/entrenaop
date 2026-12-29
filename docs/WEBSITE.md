@@ -1,5 +1,14 @@
 # Web pública de EntrenaOP
 
+## Acceso a partir de los 18 años · 29/12/2026
+
+La [copia incremental bb52f56](audits/website-2026-12-29-adultos.bundle)
+requiere 8836e2f. Publicadas la portada sin enlace a Administración,
+la calculadora con mínimo de 18, la página de preparadores y la
+[política de la app](https://entrenaop.es/privacidad-app/). HTTP 200 y
+contenido cotejado con el paquete, incluida la ruta /index.html.
+Las condiciones y la privacidad profesional completas siguen en preparación.
+
 ## Acceso privado y contacto · 29/12/2026
 
 La [revisión 8836e2f](audits/website-2026-12-29-portada.bundle) requiere
