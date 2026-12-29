@@ -170,6 +170,54 @@ def trial_policy(files):
     return page.encode("utf-8")
 
 
+def trial_terms(source):
+    """Cuatro páginas de la prueba, sin sustituir la política web ni habilitar ventas."""
+    pages = {}
+    contact = '<a href="https://entrenaop.es/privacy/">Responsable y contacto</a>'
+    for path in ("legal/index.html", "terms/index.html", "terms/subscriptions.html", "privacy/trainer.html"):
+        page = source[path].decode()
+        notice = "EntrenaOP está en pruebas para mayores de 18 años. Las compras de prueba no generan cargos."
+        if path == "legal/index.html":
+            start = page.index("<h2>Titular del sitio</h2>")
+            end = page.index("<h2>Información y servicios del sitio</h2>", start)
+            page = (page[:start] + '<h2>Responsable y contacto</h2>\n'
+                    f'      <p>Consulta la identificación del responsable de entrenaop.es en {contact}. '
+                    'Para consultas sobre la web o la aplicación, escribe a '
+                    '<a href="mailto:ayuda@entrenaop.es">ayuda@entrenaop.es</a>.</p>\n      ' + page[end:])
+        elif path == "terms/index.html":
+            page = re.sub(r'El titular de EntrenaOP es <span data-legal-field="name">[^<]*</span>, identificado en el ',
+                          'Consulta los datos de contacto en el ', page)
+        elif path == "privacy/trainer.html":
+            notice = ("El anexo es un modelo. Antes de tratar datos por cuenta del preparador, "
+                      "ambas partes deben identificar a los firmantes, concretar proveedores y plazos "
+                      "y formalizar el acuerdo. Consultar esta página no equivale a firmarlo.")
+            page = page.replace("Borrador de 28 de diciembre de 2026", "Información para la fase de pruebas")
+            page = page.replace('href="index.html#eliminar-cuenta"', 'href="../baja/"')
+            page = page.replace('href="index.html"', 'href="../privacidad-app/"')
+        else:
+            notice = ""  # La página ya distingue las compras de prueba de las reales.
+        page = re.sub(r'<aside class="legal-notice" data-legal-preview>.*?</aside>',
+                      f'<aside class="legal-notice"><p>{notice}</p></aside>' if notice else "", page, flags=re.S)
+        page = page.replace('href="../privacy/index.html#eliminar-cuenta"', 'href="../baja/"')
+        page = page.replace('href="../privacy/index.html"', 'href="../privacidad-app/"')
+        current = ' aria-current="page"' if path == "privacy/trainer.html" else ""
+        page = page.replace('</nav>', f'<a href="../privacy/trainer.html"{current}>Privacidad Trainer</a>'
+                                      '<a href="../soporte/">Ayuda</a></nav>')
+        # La edición parcial comparte la hoja ya publicada, sin sustituirla.
+        page = page.replace('</head>', '''<style>
+      .legal { overflow-wrap: anywhere; }
+      @media (max-width: 600px) {
+        .legal h1 { font-size: clamp(30px, 8.5vw, 44px); }
+        .legal-nav a { padding-block: 6px; }
+      }
+    </style>
+  </head>''')
+        if any(token in page for token in ("data-legal-", "Pendiente de completar", "Vista previa", "Borrador de")):
+            raise ValueError(f"Quedan campos de revisión en {path}")
+        pages[path] = page.encode()
+    return pages
+
+
 def verify_references(files):
     pages = {}
     for relative, content in files.items():
@@ -214,6 +262,8 @@ def verify_deletion_link(files):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--condiciones-prueba", action="store_true",
+                        help="Solo aviso, condiciones, suscripciones y privacidad profesional de la prueba.")
     parser.add_argument("--politica-prueba", action="store_true",
                         help="Prepara solo la política de la app para acompañar a la web informativa.")
     parser.add_argument("--informativa", action="store_true",
@@ -225,6 +275,19 @@ def main():
     parser.add_argument("--portal-archive", type=Path,
                         help="ZIP de producción generado con build_trainer_portal.py")
     args = parser.parse_args()
+    if args.condiciones_prueba:
+        if args.details or args.check_portal or args.portal_archive or args.informativa or args.politica_prueba:
+            parser.error("Prepara las condiciones de la prueba por separado.")
+        source = public_files()
+        pages = trial_terms(source)
+        verify_references({**information_files(), "privacidad-app/index.html": trial_policy(source), **pages})
+        output = args.output or ROOT / "build" / "EntrenaOP-condiciones-prueba.zip"
+        output.parent.mkdir(parents=True, exist_ok=True)
+        with ZipFile(output, "x", compression=ZIP_DEFLATED) as archive:
+            for path, content in pages.items():
+                archive.writestr(path, content)
+        print(output.resolve())
+        return
     if args.politica_prueba:
         if args.details or args.check_portal or args.portal_archive or args.informativa:
             parser.error("Prepara la política de prueba por separado.")

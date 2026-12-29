@@ -1,5 +1,19 @@
 # Web pública de EntrenaOP
 
+## Condiciones para la prueba · 29/12/2026
+
+Con la copia web c2d7af1, `python tools/build_website_launch.py --condiciones-prueba`
+genera cuatro archivos para la fase informativa. Subir solo `legal/index.html`,
+`terms/index.html`, `terms/subscriptions.html` y `privacy/trainer.html`.
+Conservar `privacy/index.html` y la política de la aplicación. La identificación
+remite al contacto ya publicado. El anexo de Trainer es un modelo que las
+partes deben concretar y formalizar. La edición comercial conserva sus
+controles de identificación y de verificación del portal.
+
+Validación local de diez páginas y 173 referencias, incluidas las secciones
+de desistimiento y baja. Se comprobaron las cuatro páginas a 320 píxeles
+de ancho. Cotejar cada respuesta pública con el archivo tras la subida.
+
 ## Soporte · 29/12/2026
 
 La [copia incremental c2d7af1](audits/website-2026-12-29-soporte.bundle)

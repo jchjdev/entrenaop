@@ -12,6 +12,31 @@ from tools import build_trainer_portal as portal
 
 
 class PrivacyTests(unittest.TestCase):
+    def test_trial_terms_are_isolated_from_commercial_and_existing_privacy_pages(self):
+        source = site.public_files()
+        pages = site.trial_terms(source)
+        self.assertEqual(set(pages), {"legal/index.html", "terms/index.html",
+                                      "terms/subscriptions.html", "privacy/trainer.html"})
+        site.verify_references({**site.information_files(),
+                                "privacidad-app/index.html": site.trial_policy(source), **pages})
+        for path, content in pages.items():
+            with self.subTest(path=path):
+                self.assertNotRegex(content.decode(), r"data-legal-|Pendiente de completar|Borrador|NIF:|Domicilio:")
+                self.assertIn(b"../soporte/", content)
+                self.assertIn(b"../privacy/trainer.html", content)
+                self.assertEqual(content.count(b'aria-current="page"'), 1)
+        self.assertIn(b"https://entrenaop.es/privacy/", pages["legal/index.html"])
+        self.assertIn("18 años cumplidos", pages["terms/index.html"].decode())
+        self.assertIn(b"Las compras reales", pages["terms/subscriptions.html"])
+        self.assertIn(b"El anexo es un modelo", pages["privacy/trainer.html"])
+        self.assertIn(b'data-legal-field="nif"', source["legal/index.html"])
+
+    def test_trial_terms_reject_unexpected_identity_placeholders(self):
+        source = site.public_files()
+        source["terms/index.html"] += b'<span data-legal-field="address"></span>'
+        with self.assertRaises(ValueError):
+            site.trial_terms(source)
+
     def test_support_works_without_the_commercial_site(self):
         files = site.information_files()
         site.verify_references(files)
