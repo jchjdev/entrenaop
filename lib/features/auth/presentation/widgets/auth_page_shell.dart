@@ -15,6 +15,7 @@ class AuthPageShell extends StatelessWidget {
     super.key,
     this.footer,
     this.onBack,
+    this.showTagline = false,
   });
 
   final String title;
@@ -22,6 +23,19 @@ class AuthPageShell extends StatelessWidget {
   final Widget child;
   final Widget? footer;
   final VoidCallback? onBack;
+  final bool showTagline;
+
+  Widget _logo({required bool wide}) {
+    if (!showTagline) return EntrenaWordmark(width: wide ? 320 : 224);
+    final width = wide ? 320.0 : 242.0;
+    return Image.asset(
+      'assets/branding/entrenaop_oposiciones.png',
+      width: width,
+      height: width * 188 / 968,
+      filterQuality: FilterQuality.high,
+      semanticLabel: 'EntrenaOP · Preparación física para oposiciones',
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +53,7 @@ class AuthPageShell extends StatelessWidget {
                 if (isWide) {
                   return Row(
                     children: [
-                      const Expanded(child: _BrandPanel()),
+                      Expanded(child: _BrandPanel(logo: _logo(wide: true))),
                       Expanded(
                         child: _ScrollableForm(
                           title: title,
@@ -60,7 +74,7 @@ class AuthPageShell extends StatelessWidget {
                       constraints: const BoxConstraints(maxWidth: 460),
                       child: Column(
                         children: [
-                          const EntrenaWordmark(width: 224),
+                          _logo(wide: false),
                           const SizedBox(height: 30),
                           _AuthFormPanel(
                             title: title,
@@ -183,7 +197,9 @@ class _AuthFormPanel extends StatelessWidget {
 }
 
 class _BrandPanel extends StatelessWidget {
-  const _BrandPanel();
+  const _BrandPanel({required this.logo});
+
+  final Widget logo;
 
   @override
   Widget build(BuildContext context) {
@@ -198,7 +214,7 @@ class _BrandPanel extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const EntrenaWordmark(width: 320),
+              logo,
               const SizedBox(height: 46),
               Text(
                 'Tu preparación, más clara.',

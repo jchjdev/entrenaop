@@ -59,6 +59,7 @@ class _SignUpPageState extends State<SignUpPage> {
       builder: (context, state) {
         final isLoading = state is AuthLoading || state is AuthInitial;
         return AuthPageShell(
+          showTagline: true,
           title: 'Crea tu cuenta',
           subtitle: 'Empieza con tus datos básicos. Tu objetivo se configura después.',
           onBack: isLoading ? null : _goBack,

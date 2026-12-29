@@ -78,6 +78,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/branding/entrenaop_op_mark.png
+    - assets/branding/entrenaop_oposiciones.png
     - assets/audio/workout/
     - assets/programs/tropa/initial_week_draft_v1.json
     - assets/programs/fas_periodic_2027/assessment_reference_v1.json

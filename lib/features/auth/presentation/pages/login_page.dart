@@ -44,6 +44,7 @@ class _LoginPageState extends State<LoginPage> {
       builder: (context, state) {
         final isLoading = state is AuthLoading || state is AuthInitial;
         return AuthPageShell(
+          showTagline: true,
           title: 'Te damos la bienvenida',
           subtitle: 'Accede para continuar con tu preparación.',
           footer: Wrap(

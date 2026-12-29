@@ -28,6 +28,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(Image), findsOneWidget);
+    expect(tester.getSize(find.byType(Image)).width, 242);
+    expect(
+      tester.widget<Image>(find.byType(Image)).semanticLabel,
+      'EntrenaOP · Preparación física para oposiciones',
+    );
     expect(find.text('Te damos la bienvenida'), findsOneWidget);
     expect(find.text('¿Olvidaste tu contraseña?'), findsOneWidget);
     await tester.tap(find.text('Entrar en EntrenaOP'));
@@ -66,6 +71,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(Image), findsOneWidget);
+    expect(
+      tester.widget<Image>(find.byType(Image)).semanticLabel,
+      'EntrenaOP · Preparación física para oposiciones',
+    );
     expect(find.text('Tu preparación, más clara.'), findsOneWidget);
     expect(find.text('Crea tu cuenta'), findsOneWidget);
     expect(find.text('Continuar'), findsOneWidget);

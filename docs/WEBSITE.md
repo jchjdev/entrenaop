@@ -10,6 +10,11 @@ requiere subir primero `assets/entrenaop-oposiciones.png` y luego el
 `index.html` de la edición informativa. Conservar la imagen anterior para
 el pie y las otras páginas.
 
+Publicada el 29/12. Se cotejaron la raíz y `/index.html` con la edición
+informativa. El alojamiento recomprimió el PNG sin diferencias de color
+ni transparencia en los 968 × 188 píxeles. La copia de la app del deportista
+está en `assets/branding/entrenaop_oposiciones.png`.
+
 ## Condiciones para la prueba · 29/12/2026
 
 Con la copia web c2d7af1, `python tools/build_website_launch.py --condiciones-prueba`
