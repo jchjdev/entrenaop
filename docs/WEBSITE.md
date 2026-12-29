@@ -1,5 +1,14 @@
 # Web pública de EntrenaOP
 
+## Contacto público · 29/12/2026
+
+Usar ayuda@entrenaop.es y excluir domicilios particulares y datos personales
+del borrador. La revisión local 97e7bab retira el contacto nominativo de
+la copia anterior en dist. No modifica la web alojada. Antes de publicar
+resolver la identificación legal y verificar una dirección profesional
+válida para cada destino. No copiar datos del perfil de pagos a la web.
+La [copia incremental](audits/website-2026-12-29-contacto.bundle) requiere 7eab3d8.
+
 ## Privacidad de la app y las compras · 29/12/2026
 
 Borrador web `d4cb39a`. Amplía ubicación, carrera sin cobertura, Salud,
