@@ -5,6 +5,40 @@ import StoreKit
 import firebase_messaging
 import device_health
 
+// La hoja general permite gestionar ambas renovaciones si hay dos grupos.
+enum SubscriptionManagement {
+  static func singleGroup(_ groups: [String?]) -> String? {
+    guard let first = groups.first ?? nil, !first.isEmpty,
+          groups.allSatisfy({ $0 == first }) else { return nil }
+    return first
+  }
+
+  @available(iOS 15.0, *)
+  @MainActor static func present(in scene: UIWindowScene) async throws {
+    if #available(iOS 17.0, *) {
+      var groups: [String?] = []
+      for await item in StoreKit.Transaction.currentEntitlements {
+        guard case .verified(let transaction) = item else {
+          groups.append(nil)
+          break
+        }
+        if transaction.productType == .autoRenewable {
+          groups.append(transaction.subscriptionGroupID)
+        }
+      }
+      if let group = singleGroup(groups) {
+        do {
+          try await AppStore.showManageSubscriptions(in: scene, subscriptionGroupID: group)
+          return
+        } catch {
+          // Si StoreKit no puede abrir ese grupo, conservar la vía general.
+        }
+      }
+    }
+    try await AppStore.showManageSubscriptions(in: scene)
+  }
+}
+
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var workoutVibration: WorkoutVibration?
@@ -77,7 +111,7 @@ import device_health
             return
           }
           do {
-            try await AppStore.showManageSubscriptions(in: scene)
+            try await SubscriptionManagement.present(in: scene)
             result(nil)
           } catch {
             result(FlutterError(code: "subscription_management_failed", message: error.localizedDescription, details: nil))

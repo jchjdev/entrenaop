@@ -4,6 +4,16 @@ import XCTest
 
 class RunnerTests: XCTestCase {
 
+  func testSubscriptionManagementOnlyNarrowsAnUnambiguousGroup() {
+    XCTAssertEqual(SubscriptionManagement.singleGroup(["general"]), "general")
+    XCTAssertEqual(SubscriptionManagement.singleGroup(["special", "special"]), "special")
+    XCTAssertNil(SubscriptionManagement.singleGroup([]))
+    XCTAssertNil(SubscriptionManagement.singleGroup([""]))
+    XCTAssertNil(SubscriptionManagement.singleGroup(["general", "special"]))
+    XCTAssertNil(SubscriptionManagement.singleGroup(["general", nil]))
+    XCTAssertNil(SubscriptionManagement.singleGroup([nil, "special"]))
+  }
+
   func testEveryCueIsFiniteAndShort() throws {
     for cue in ["preparationTick", "workEndingTick", "halfway", "tenSecondsRemaining",
                 "workStarted", "workFinished", "restFinished"] {
