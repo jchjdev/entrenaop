@@ -12,6 +12,20 @@ from tools import build_trainer_portal as portal
 
 
 class PrivacyTests(unittest.TestCase):
+    def test_information_keeps_existing_policy_and_reaches_deletion(self):
+        files = site.information_files()
+        self.assertEqual(site.verify_references(files)[0], 4)
+        self.assertFalse(any(path.startswith(("privacy/", "terms/", "legal/")) for path in files))
+        for path in ("index.html", "tgcf.html", "trainers.html"):
+            parser = site.References()
+            parser.feed(files[path].decode())
+            self.assertIn("baja/index.html", parser.links)
+            self.assertIn("https://entrenaop.es/privacy/", parser.links)
+        page = files["baja/index.html"].decode()
+        self.assertIn(site.PORTAL + "#/account-deletion", page)
+        self.assertIn("180 días", page)
+        self.assertIn("ELIMINAR", page)
+
     def test_deletion_is_reachable_from_each_public_entry(self):
         files = site.public_files()
         for page in ("index.html", "trainers.html", "tgcf.html"):

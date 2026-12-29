@@ -95,6 +95,45 @@ def public_files():
     return files
 
 
+def information_files():
+    """Publicación parcial. Mantiene /privacy/ y el alojamiento de Trainer intactos."""
+    source = public_files()
+    verify_deletion_link(source)
+    pages = ("index.html", "tgcf.html", "trainers.html")
+    files = {path: data for path, data in source.items()
+             if path.startswith("assets/") or ("/" not in path and path.endswith((".css", ".js")))}
+    for path in pages:
+        page = source[path].decode("utf-8")
+        page = re.sub(r'<a href="(?:legal/index|terms/index|terms/subscriptions)\.html">[^<]*</a>', "", page)
+        page = page.replace('href="privacy/index.html"', 'href="https://entrenaop.es/privacy/"')
+        page = page.replace('href="privacy/index.html#eliminar-cuenta"', 'href="baja/index.html"')
+        if 'href="baja/index.html"' not in page or "https://entrenaop.es/privacy/" not in page:
+            raise ValueError(f"Faltan los enlaces de privacidad o baja en {path}")
+        files[path] = page.encode()
+
+    # Una sola fuente para las instrucciones y los plazos del justificante.
+    policy = source["privacy/index.html"].decode("utf-8")
+    section = re.search(r'<section id="eliminar-cuenta".*?</section>', policy, re.S)
+    if not section:
+        raise ValueError("No se encuentra el contenido de baja.")
+    body = section.group().replace('<h2 id="titulo-baja">', '<h1 id="titulo-baja">').replace("</h2>", "</h1>", 1)
+    body = body.replace(' Consulta las <a href="../terms/subscriptions.html">condiciones de suscripción</a>.', "")
+    files["baja/index.html"] = f"""<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eliminar mi cuenta y mis datos · EntrenaOP</title>
+<link rel="icon" href="../assets/favicon.png"><link rel="stylesheet" href="../styles.css"></head>
+<body><header class="site-header"><div class="shell legal-header">
+<a class="legal-back" href="../index.html">← Volver a EntrenaOP</a>
+<a href="https://entrenaop.es/privacy/">Privacidad</a></div></header>
+<main class="shell legal">{body}</main></body></html>""".encode()
+    for path, data in files.items():
+        if path.endswith(".html") and any(token in data for token in
+                (b"data-legal-", b"Pendiente de completar", b"Vista previa de preparaci")):
+            raise ValueError(f"Contenido provisional en {path}")
+    return files
+
+
 def verify_references(files):
     pages = {}
     for relative, content in files.items():
@@ -139,6 +178,8 @@ def verify_deletion_link(files):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--informativa", action="store_true",
+                        help="Solo presentación, calculadora, entrenadores y baja. Conserva /privacy/.")
     parser.add_argument("--details", type=Path, help="JSON local con name, nif y address")
     parser.add_argument("--output", type=Path, help="Ruta del ZIP de salida")
     parser.add_argument("--check-portal", action="store_true",
@@ -146,6 +187,19 @@ def main():
     parser.add_argument("--portal-archive", type=Path,
                         help="ZIP de producción generado con build_trainer_portal.py")
     args = parser.parse_args()
+    if args.informativa:
+        if args.details or args.check_portal or args.portal_archive:
+            parser.error("La edición informativa es independiente de la entrega comercial.")
+        files = information_files()
+        pages, references = verify_references(files)
+        output = args.output or ROOT / "build" / "entrenaop-informativa.zip"
+        output.parent.mkdir(parents=True, exist_ok=True)
+        with ZipFile(output, "x", compression=ZIP_DEFLATED) as archive:
+            for relative, content in files.items():
+                archive.writestr(relative, content)
+        print(f"{pages} páginas, {references} referencias locales. Mantener /privacy/ en el servidor.")
+        print(output.resolve())
+        return
     details = legal_details(args.details)
     files = public_files()
     verify_deletion_link(files)

@@ -1,5 +1,23 @@
 # Web pública de EntrenaOP
 
+## Edición informativa para la prueba cerrada · 29/12/2026
+
+La [copia incremental 2053ba6](audits/website-2026-12-29-adolescentes.bundle)
+requiere b1806b1. Incluye las instrucciones de bloqueo y denuncia para
+adolescentes. Se contrastaron los textos con los controles de la aplicación.
+
+`python tools/build_website_launch.py --informativa` prepara portada, TGCF,
+entrenadores y baja, con 87 referencias locales. La baja reutiliza los
+pasos y plazos de la política en preparación y abre el portal de Trainer.
+Esta edición no sustituye la política alojada ni incluye el aviso legal o
+los textos de contratación provisionales. No acredita el cumplimiento legal.
+Antes de subir, revisar la identificación visible en la política actual y en
+los avisos del directorio y contacto. Respaldar la raíz de entrenaop.es.
+Conservar /privacy/, las verificaciones y los subdominios. Probar sin sesión
+las cuatro páginas, la política existente y el acceso al portal. Cuando se
+publique la versión completa, conservar /baja/ o redirigirla a la sección
+de eliminación de la nueva política.
+
 ## Conservación e identificación · 29/12/2026
 
 La [copia incremental b1806b1](audits/website-2026-12-29-retencion.bundle)
