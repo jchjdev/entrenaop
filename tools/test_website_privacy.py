@@ -12,6 +12,20 @@ from tools import build_trainer_portal as portal
 
 
 class PrivacyTests(unittest.TestCase):
+    def test_trial_policy_does_not_replace_hosted_policy(self):
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder) / "policy.zip"
+            with patch("sys.argv", ["launch", "--politica-prueba", "--output", str(output)]):
+                site.main()
+            with ZipFile(output) as archive:
+                self.assertEqual(archive.namelist(), ["privacidad-app/index.html"])
+                page = archive.read("privacidad-app/index.html").decode()
+        for text in ("https://entrenaop.es/privacy/", "ayuda@entrenaop.es",
+                     "16 o 17 años", "180 días", "ubicación precisa",
+                     "conexiones cifradas", site.PORTAL + "#/account-deletion"):
+            self.assertIn(text, page)
+        self.assertNotIn("data-legal-", page)
+
     def test_information_keeps_existing_policy_and_reaches_deletion(self):
         files = site.information_files()
         self.assertEqual(site.verify_references(files)[0], 4)

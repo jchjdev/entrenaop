@@ -134,6 +134,39 @@ def information_files():
     return files
 
 
+def trial_policy(files):
+    """Reutiliza la política de la app sin sustituir el aviso del sitio alojado."""
+    page = files["privacy/index.html"].decode("utf-8")
+    start = page.index('<main class="shell legal">')
+    end = page.index("</main>", start)
+    body = page[start:end]
+    body = re.sub(r'<aside class="legal-notice" data-legal-preview>.*?</aside>', "", body, flags=re.S)
+    body = re.sub(r'<p>El responsable de EntrenaOP es .*?</p>',
+                  '<p>La información del responsable de EntrenaOP se encuentra en '
+                  '<a href="https://entrenaop.es/privacy/">Responsable y contacto</a>. '
+                  'Para consultar tus datos, ejercer tus derechos o retirar un consentimiento, '
+                  'escribe a <a href="mailto:ayuda@entrenaop.es">ayuda@entrenaop.es</a>.</p>', body)
+    body = re.sub(r'<p>Consulta <a href="trainer.html">.*?</p>',
+                  '<p>Al buscar un preparador, enviamos al servidor el texto y los filtros que '
+                  'elijas, como ciudad o especialidad, para mostrarte los resultados. Si marcas '
+                  'una ficha como favorita, guardamos esa elección en tu cuenta hasta que '
+                  'la retires o se elimine la relación correspondiente.</p>', body)
+    body = body.replace(' Consulta las <a href="../terms/subscriptions.html">condiciones de suscripción</a>.', "")
+    body = body.replace('<h2>Conservación</h2>', '''<h2>Seguridad y conservación</h2>
+      <p>La aplicación utiliza conexiones cifradas para enviar datos a los servicios de EntrenaOP.
+      El acceso al historial está limitado a tu cuenta y a las personas autorizadas según las
+      funciones que utilices. Para revisar qué datos compartes, comprueba los permisos de
+      seguimiento de tu preparador y las conexiones de tus dispositivos.</p>''')
+    page = (page[:page.index('<header')] +
+            '<header class="site-header"><div class="shell legal-header">'
+            '<a class="legal-back" href="../index.html">← EntrenaOP</a>'
+            '<a href="../baja/">Eliminar mi cuenta</a></div></header>\n' +
+            body + '</main></body></html>')
+    if any(token in page for token in ("data-legal-", "Pendiente de completar", "Vista previa de preparación")):
+        raise ValueError("Hay campos de revisión en la política de la prueba.")
+    return page.encode("utf-8")
+
+
 def verify_references(files):
     pages = {}
     for relative, content in files.items():
@@ -178,6 +211,8 @@ def verify_deletion_link(files):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--politica-prueba", action="store_true",
+                        help="Prepara solo la política de la app para acompañar a la web informativa.")
     parser.add_argument("--informativa", action="store_true",
                         help="Solo presentación, calculadora, entrenadores y baja. Conserva /privacy/.")
     parser.add_argument("--details", type=Path, help="JSON local con name, nif y address")
@@ -187,6 +222,18 @@ def main():
     parser.add_argument("--portal-archive", type=Path,
                         help="ZIP de producción generado con build_trainer_portal.py")
     args = parser.parse_args()
+    if args.politica_prueba:
+        if args.details or args.check_portal or args.portal_archive or args.informativa:
+            parser.error("Prepara la política de prueba por separado.")
+        files = information_files()
+        page = trial_policy(public_files())
+        verify_references({**files, "privacidad-app/index.html": page})
+        output = args.output or ROOT / "build" / "EntrenaOP-privacidad-app.zip"
+        output.parent.mkdir(parents=True, exist_ok=True)
+        with ZipFile(output, "x", compression=ZIP_DEFLATED) as archive:
+            archive.writestr("privacidad-app/index.html", page)
+        print(output.resolve())
+        return
     if args.informativa:
         if args.details or args.check_portal or args.portal_archive:
             parser.error("La edición informativa es independiente de la entrega comercial.")

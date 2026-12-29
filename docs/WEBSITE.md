@@ -2,6 +2,19 @@
 
 ## Edición informativa para la prueba cerrada · 29/12/2026
 
+Publicada en entrenaop.es con autorización de Javier. Se respaldó la portada
+de 2602 bytes y se comprobó que la única coincidencia de rutas era index.html.
+Los 39 archivos servidos respondieron correctamente. Las cuatro páginas
+coinciden con el paquete. Tres PNG se recomprimieron sin diferencia de píxeles
+y las dos variantes del logotipo pasaron de 2051 × 279 a 1600 × 218.
+Portada, vídeo y enlaces de pie comprobados en Chrome. Sin cambios en
+Admin, Trainer ni la política anterior de /privacy/.
+
+`python tools/build_website_launch.py --politica-prueba` genera solo
+`privacidad-app/index.html`. Comparte estilos y recursos con la edición
+informativa. Enlaza la identificación ya publicada sin copiar los datos
+del promotor. Comprobar la página pública antes de guardarla en Play.
+
 La [copia incremental 2053ba6](audits/website-2026-12-29-adolescentes.bundle)
 requiere b1806b1. Incluye las instrucciones de bloqueo y denuncia para
 adolescentes. Se contrastaron los textos con los controles de la aplicación.
@@ -28,9 +41,9 @@ y distingue la conservación mercantil cuando proceda.
 [Trainingym](https://trainingym.com/en/aviso-legal) identifican a sus sociedades
 en el aviso legal. [Calisteniapp](https://help.calisteniapp.com/es/docs/privacy)
 incluye la sociedad y su dirección al final de la política. Se mantiene el
-borrador sin datos personales del promotor. Revisar la identificación exigible
-según el [artículo 10 de la LSSI](https://www.boe.es/buscar/act.php?id=BOE-A-2002-13758#a10)
-antes de publicar.
+borrador sin datos personales del promotor. Sigue pendiente revisar la
+identificación exigible para el sitio según el
+[artículo 10 de la LSSI](https://www.boe.es/buscar/act.php?id=BOE-A-2002-13758#a10).
 
 ## Baja e historial compartido · 29/12/2026
 

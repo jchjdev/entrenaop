@@ -11,7 +11,7 @@ firmado, las opciones del servidor y los contratos vigentes en la entrega.
 |---|---|---|
 | [Privacidad](https://entrenaop.es/privacy/) | HTTP 200, sin el ancla de eliminación del borrador | Publicar la política correcta y probarla sin cuenta, también desde la app |
 | [Condiciones](https://entrenaop.es/terms/) | HTTP 404, igual que /legal/, /terms/subscriptions.html y /privacy/trainer.html | Publicar las páginas y probar enlaces en ficha y pantalla de compra |
-| [Baja](https://trainer.entrenaop.es/#/account-deletion) | Chrome muestra la solicitud y consulta por referencia. Los metadatos identifican desarrollo. No se solicitó una baja | Verificar el proyecto de producción y probar solicitud, referencia, consulta y baja sin reinstalar |
+| [Baja](https://entrenaop.es/baja/) | Instrucciones públicas y acceso a solicitud y consulta por referencia en Trainer. La versión 130 y el portal usan desarrollo. No se solicitó una baja en esta comprobación | Antes de producción verificar el proyecto y probar solicitud, referencia, consulta y baja sin reinstalar |
 | Borrador web | Revisión local b1806b1. Ocho páginas y 181 referencias. La sección de baja explica el historial compartido, los archivos, Garmin y los 180 días del justificante | Contrastar identificación, conservación efectiva en producción y revisión jurídica. No distribuir el ZIP de pruebas |
 
 Desde la raíz, configurar `TRAINER_PRODUCTION_PROJECT` y ejecutar

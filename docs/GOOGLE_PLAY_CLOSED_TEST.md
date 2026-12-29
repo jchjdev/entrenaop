@@ -64,20 +64,19 @@ Pendientes Seguridad de los datos y la política pública actualizada.
 El panel volvió a mostrar 10 de 12 tareas y 2 de 5 en la prueba cerrada.
 El Android no estaba conectado. Se comprobó de nuevo la huella SHA-256
 del paquete de la versión 130.
-La web pública aún carece de las instrucciones de baja previstas en la
-versión local. Comprobar el enlace, los pasos y los plazos de conservación
-antes de completar la declaración.
+Las instrucciones y los plazos de baja ya están publicados en
+[la página de baja](https://entrenaop.es/baja/).
 
 **Seguridad de los datos.** Borrador guardado en Play con recogida de datos,
-registro mediante correo y contraseña y enlace a
-`https://trainer.entrenaop.es/#/account-deletion`. Una exportación posterior
-confirmó las tres respuestas. El portal sigue en Dev, revisión 22288595,
-igual que la app. Tras publicar la página con instrucciones y verificarla
-sin sesión, usar `https://entrenaop.es/baja/` para mostrar también los plazos.
-La propuesta local `build/Play-130-seguridad-29-PARCIAL.csv` conserva las
-tres respuestas y tiene 64 valores de 782 filas y 12 tipos propuestos.
+registro mediante correo y contraseña, cifrado en tránsito, nombre,
+correo, ID de usuario y enlace a `https://entrenaop.es/baja/`. Se
+comprobaron los siete valores por exportación. El portal sigue en Dev,
+revisión 22288595, igual que la app. La propuesta local
+`build/Play-130-seguridad-29-revisado.csv` conserva esos valores y tiene
+86 respuestas de 782 filas y 15 tipos propuestos. Incluye la búsqueda
+y los favoritos del directorio y los diagnósticos de soporte voluntarios.
 El recuento incluye opciones excluyentes, no mide el porcentaje completado.
-No se ha importado. Antes de usarla, revisar cifrado, recogida opcional,
+No se ha importado. Antes de enviarla, contrastar en Android recogida opcional,
 transferencias, diagnósticos, compras y archivos con la
 [matriz de privacidad](STORE_PRIVACY_REVIEW.md). La compra nativa está
 desactivada en Android release Dev, pero eso no descarta que la cuenta
