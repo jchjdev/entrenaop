@@ -5,8 +5,11 @@
 Esperar a que estén listos los vídeos antes de enviar a revisión o invitar.
 El panel inicial indicaba 1 de 12 tareas de configuración completadas,
 0 participantes y versión anterior 126 en la lista de últimas subidas.
-En Alpha había un borrador de la 57. España se ha guardado como único
-territorio. No se han importado listas ni activado la prueba.
+España se ha guardado como único territorio. En Alpha se ha sustituido
+la 57 por la 130 (1.53.0) como único paquete del borrador, con notas en
+español. La 57 permanece en la biblioteca de Play. Play Console confirmó
+el guardado y el panel marcó 2 de 5 tareas de la prueba cerrada.
+No se han importado listas, enviado la versión a revisión ni activado la prueba.
 
 ## Antes de invitar
 
@@ -40,6 +43,54 @@ facilitar el enlace a Google.
 Texto sugerido para las notas de la versión:
 
 > Prueba la preparación de sesiones, ajusta los descansos y utiliza el temporizador por intervalos. Puedes continuar un entrenamiento empezado si pierdes la conexión. Cuéntanos si al recuperar la cobertura ves algún resultado incompleto o repetido.
+
+## Material para los formularios
+
+**Estado de preparación.** El panel de configuración general sigue en
+1 de 12. La categoría se llama «Salud y fitness» en esta consola. En
+la declaración de salud corresponde «Actividad y forma física», que
+incluye el pulso asociado al ejercicio. La pantalla siguiente no exigió
+requisitos regionales adicionales. Falta guardar la respuesta. Clasificación
+IARC ofrece «Todos los demás tipos de aplicaciones» para una herramienta
+de entrenamiento con mensajería secundaria. Comprobar la audiencia,
+el correo público, los términos IARC y la condición del titular antes
+de declarar. No deducir una edad mínima del tipo de entrenamiento.
+
+**Seguridad de los datos.** Exportación inicial sin respuestas. Se preparó
+un CSV local parcial con 54 valores de 782 filas y 11 tipos propuestos,
+sin importar. Antes de usarlo, revisar cifrado, recogida opcional,
+transferencias, diagnósticos, compras y archivos con la
+[matriz de privacidad](STORE_PRIVACY_REVIEW.md). La compra nativa está
+desactivada en Android release Dev, pero eso no descarta que la cuenta
+reciba información de suscripciones de otras plataformas. Contrastar el
+CSV con una exportación reciente antes de importar porque la
+[importación sustituye respuestas](https://support.google.com/googleplay/android-developer/answer/10787469?hl=es).
+
+**Datos de inicio de sesión.** Crear y comprobar una cuenta dedicada en
+Dev con un ejemplo de entrenamiento, acceso Pro y un preparador ficticio
+vinculado. Validar que se puede entrar desde una instalación limpia, sin
+código de un solo uso, sin compra y sin depender de un país. No usar la
+cuenta de un probador. Guardar el correo y la contraseña solo en los campos
+privados de Play. Usar estas [instrucciones para revisión](https://support.google.com/googleplay/android-developer/answer/15748846?hl=es)
+una vez verificada la cuenta:
+
+> Enter the email and password provided above and tap “Entrar en EntrenaOP”.
+> Open “Biblioteca” to browse exercises and “Entrena” to start a workout.
+> Open “Preparador” to check the example coaching relationship. To see the
+> subscription status, open “Perfil”, then “Ajustes” and “Mi suscripción”.
+> Pro access is already enabled. No purchase is required.
+
+**Descripción de la ficha.** Verificar si se indican la independencia
+y las fuentes de los baremos. Para los dos catálogos de Defensa presentes
+en la 130, texto propuesto conforme a la [guía de Google](https://support.google.com/googleplay/android-developer/answer/9514050?hl=es):
+
+> EntrenaOP es una aplicación independiente de preparación física. No
+> representa a las Fuerzas Armadas ni a ningún organismo público. Los
+> resultados son orientativos. Puedes consultar los baremos de referencia
+> de la Orden DEF/15/2026 en https://www.boe.es/eli/es/o/2026/01/13/def15.
+
+Revisar por separado las fuentes de otras convocatorias visibles. No
+atribuir a Defensa los baremos de otras instituciones.
 
 ## Seguimiento
 

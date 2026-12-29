@@ -1,7 +1,8 @@
 # Registro de decisiones vigentes
 
 **Prueba cerrada de Android · 29/12/2026.** Preparar la versión 130 en
-Alpha para España. Javier ya dispone del grupo de probadores. Esperar a
+Alpha para España. Javier coordina el grupo y calcula que faltan unas
+tres personas. No iniciar el reclutamiento desde el proyecto. Esperar a
 que estén listos los vídeos antes de enviar a revisión, distribuir la
 versión o invitar a participantes. [Seguimiento](GOOGLE_PLAY_CLOSED_TEST.md).
 
