@@ -12,6 +12,15 @@ from tools import build_trainer_portal as portal
 
 
 class PrivacyTests(unittest.TestCase):
+    def test_support_works_without_the_commercial_site(self):
+        files = site.information_files()
+        site.verify_references(files)
+        parser = site.References()
+        parser.feed(files["soporte/index.html"].decode())
+        self.assertIn("mailto:ayuda@entrenaop.es", parser.links)
+        self.assertIn("https://entrenaop.es/baja/", parser.links)
+        self.assertIn("https://entrenaop.es/privacidad-app/", parser.links)
+
     def test_public_pages_do_not_link_to_administration(self):
         for path, content in site.public_files().items():
             if path.endswith(".html"):
@@ -34,7 +43,7 @@ class PrivacyTests(unittest.TestCase):
 
     def test_information_keeps_existing_policy_and_reaches_deletion(self):
         files = site.information_files()
-        self.assertEqual(site.verify_references(files)[0], 4)
+        self.assertEqual(site.verify_references(files)[0], 5)
         self.assertFalse(any(path.startswith(("privacy/", "terms/", "legal/")) for path in files))
         for path in ("index.html", "tgcf.html", "trainers.html"):
             parser = site.References()

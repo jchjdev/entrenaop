@@ -57,6 +57,16 @@ sin compilación seleccionada. Revisar la versión comercial al preparar la
 compilación de distribución. El cuestionario de privacidad muestra «Comenzar».
 El texto de ficha se prepara en [el borrador de iOS](IOS_STORE_COPY.md).
 
+La URL de privacidad sigue vacía en Apple. Usar la política pública de la
+app y comprobar la página de ayuda antes de guardar el enlace de soporte.
+La categoría principal y la clasificación aún están pendientes. Declarar
+las funciones reales de mensajería, contenido de usuarios, controles de
+bloqueo y denuncia, actividad física y salud. Si el resultado queda por
+debajo del mínimo de uso, aplicar la opción de [elevar la clasificación
+de Apple](https://developer.apple.com/help/app-store-connect/manage-app-information/set-an-app-age-rating)
+a 18 años. Comprobar la ficha por territorio y mantener la declaración
+en el alta. No adjuntar la 130 para revisión porque carece de ese cambio.
+
 - Exportar el informe de privacidad del archivo de distribución con Xcode.
   Verificar que incluye el manifiesto de device_health para UserDefaults
   (CA92.1, preferencias exclusivas de la app y asociación local de sesiones).

@@ -1,7 +1,17 @@
 # EntrenaOP en el App Store · borrador en español
 
-Texto sin enviar. Confirmar las funciones de la compilación de distribución,
-las fuentes de los baremos disponibles y el destino del soporte antes de usarlo.
+Texto sin enviar. Confirmar las funciones de la compilación de distribución
+y las fuentes de los baremos disponibles antes de usarlo.
+
+## Información de la app
+
+- Subtítulo propuesto «Prepara tus pruebas físicas».
+- Categoría principal propuesta «Salud y forma física».
+- Web de marketing https://entrenaop.es/
+- Política de la app https://entrenaop.es/privacidad-app/
+- Soporte https://entrenaop.es/soporte/ pendiente de publicación y prueba HTTP.
+- Edad mínima de uso de 18 años. Completar el cuestionario con las prestaciones
+  de la app y revisar la clasificación resultante antes de distribuir.
 
 ## Texto promocional
 
@@ -17,7 +27,7 @@ Durante la sesión verás el objetivo actual y qué ejercicio viene después. Si
 
 Al terminar, revisa tus repeticiones, cargas y tiempos. Si entrenas con un preparador en EntrenaOP, consulta sus indicaciones y los entrenamientos que te asigna.
 
-EntrenaOP es una aplicación independiente. Los resultados son orientativos. Consulta siempre las bases oficiales de tu convocatoria.
+EntrenaOP está dirigida a personas de 18 años en adelante. Es una aplicación independiente y no representa a ningún organismo público. Los resultados son orientativos. Consulta siempre las bases oficiales de tu convocatoria.
 
 ## Palabras clave
 

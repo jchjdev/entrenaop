@@ -113,6 +113,7 @@ def information_files():
             raise ValueError(f"Faltan los enlaces de privacidad o baja en {path}")
         files[path] = page.encode()
 
+    files["soporte/index.html"] = source["soporte/index.html"]
     # Una sola fuente para las instrucciones y los plazos del justificante.
     policy = source["privacy/index.html"].decode("utf-8")
     section = re.search(r'<section id="eliminar-cuenta".*?</section>', policy, re.S)

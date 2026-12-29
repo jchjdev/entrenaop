@@ -1,5 +1,13 @@
 # Web pública de EntrenaOP
 
+## Soporte · 29/12/2026
+
+La [copia incremental c2d7af1](audits/website-2026-12-29-soporte.bundle)
+requiere bb52f56. La página de soporte se incluye en el paquete informativo.
+La edición parcial permite publicar solo soporte/index.html. El icono,
+la portada y los estilos ya alojados coinciden con la edición local.
+Comprobar /soporte/ públicamente antes de enlazarla en la ficha de Apple.
+
 ## Acceso a partir de los 18 años · 29/12/2026
 
 La [copia incremental bb52f56](audits/website-2026-12-29-adultos.bundle)
