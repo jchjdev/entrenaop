@@ -2,6 +2,9 @@
 
 **Web pública · 29/12/2026.** El acceso a Administración se realiza por
 separado. La [web informativa](WEBSITE.md) no debe enlazar el panel.
+La cabecera de la portada usa el logotipo ampliado sin corredor con el
+lema «Preparación física para oposiciones». En la app se evalúa una vista
+previa del acceso antes de decidir si se incorpora.
 En la política se conservan el nombre y el correo de EntrenaOP ya
 publicados para Garmin. No incorporar el domicilio particular.
 Hasta el lanzamiento, las páginas públicas de la prueba describen las

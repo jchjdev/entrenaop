@@ -1,5 +1,15 @@
 # Web pública de EntrenaOP
 
+## Logotipo de la portada · 29/12/2026
+
+La [copia incremental 39acc00](audits/website-2026-12-29-logo.bundle)
+requiere c2d7af1. La portada informativa usa el nombre con el lema original
+sin corredor, a 242 píxeles en móvil y con el ancho habitual en escritorio.
+Se comprobó la cabecera en un marco de 390 píxeles. La actualización parcial
+requiere subir primero `assets/entrenaop-oposiciones.png` y luego el
+`index.html` de la edición informativa. Conservar la imagen anterior para
+el pie y las otras páginas.
+
 ## Condiciones para la prueba · 29/12/2026
 
 Con la copia web c2d7af1, `python tools/build_website_launch.py --condiciones-prueba`
