@@ -10,9 +10,9 @@ firmado, las opciones del servidor y los contratos vigentes en la entrega.
 | Recurso | Comprobación | Antes de enviar |
 |---|---|---|
 | [Privacidad](https://entrenaop.es/privacy/) | HTTP 200, sin el ancla de eliminación del borrador | Publicar la política correcta y probarla sin cuenta, también desde la app |
-| [Condiciones](https://entrenaop.es/terms/) | HTTP 404 | Publicar condiciones y suscripciones y probar enlaces en ficha y pantalla de compra |
+| [Condiciones](https://entrenaop.es/terms/) | HTTP 404, igual que /legal/, /terms/subscriptions.html y /privacy/trainer.html | Publicar las páginas y probar enlaces en ficha y pantalla de compra |
 | [Baja](https://trainer.entrenaop.es/#/account-deletion) | Chrome muestra la solicitud y consulta por referencia. Los metadatos identifican desarrollo. No se solicitó una baja | Verificar el proyecto de producción y probar solicitud, referencia, consulta y baja sin reinstalar |
-| Borrador web | Revisión local 7eab3d8. Ocho páginas y 181 referencias. El pie de portada, Trainer y calculadora enlaza con la sección de baja | Completar identificación y revisión jurídica. No distribuir el ZIP de pruebas |
+| Borrador web | Revisión local 99a4e70. Ocho páginas y 181 referencias. La sección de baja explica el historial compartido, los archivos, Garmin y los justificantes | Completar identificación, plazos y revisión jurídica. No distribuir el ZIP de pruebas |
 
 Desde la raíz, ejecutar `python tools/build_website_launch.py --check-portal`.
 El resultado esperado hoy es un rechazo de Dev. La consulta solo contrasta
@@ -77,7 +77,7 @@ y [Firebase para Apple](https://firebase.google.com/docs/ios/app-store-data-coll
   permisos de Health Connect ni lectura masiva de archivos multimedia.
   Después de revisar el manifiesto se generó y subió la
   [candidata 130](GOOGLE_PLAY_CLOSED_TEST.md) sin distribuirla.
-- Completar Seguridad de los datos y la declaración de salud para actividad
+- Completar Seguridad de los datos. Salud se guardó como actividad
   física. No declarar acceso a Health Connect solo por aparecer como futuro
   en la web. Revisar las integraciones activas de la entrega.
 - Justificar los servicios de primer plano de ubicación (carrera) y uso

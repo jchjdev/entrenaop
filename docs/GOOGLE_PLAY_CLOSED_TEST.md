@@ -78,7 +78,10 @@ CSV con una exportación reciente antes de importar porque la
 
 **Datos de inicio de sesión.** Crear y comprobar una cuenta dedicada en
 Dev con un ejemplo de entrenamiento, acceso Pro y un preparador ficticio
-vinculado. Validar que se puede entrar desde una instalación limpia, sin
+vinculado. Google exige confirmar que se puede consultar todo el contenido,
+incluido el de pago. Comprobar qué funciones siguen restringidas antes
+de marcar la casilla de acceso completo en «Añade detalles». No conceder
+privilegios de administración. Validar que se puede entrar desde una instalación limpia, sin
 código de un solo uso, sin compra y sin depender de un país. No usar la
 cuenta de un probador. Guardar el correo y la contraseña solo en los campos
 privados de Play. Usar estas [instrucciones para revisión](https://support.google.com/googleplay/android-developer/answer/15748846?hl=es)

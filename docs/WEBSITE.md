@@ -1,5 +1,15 @@
 # Web pública de EntrenaOP
 
+## Baja e historial compartido · 29/12/2026
+
+La revisión local 99a4e70 explica el tratamiento de archivos privados,
+historial de alumnos, justificantes y desconexión de Garmin en la sección
+de baja. La [copia incremental](audits/website-2026-12-29-historial.bundle)
+requiere 97e7bab. Se verificaron las ocho páginas, 181 referencias locales
+y la integridad del ZIP de prueba. Sigue pendiente concretar los plazos
+aplicables a los justificantes y la moderación antes de cerrar la declaración.
+Ver [estado público y portal](STORE_PRIVACY_REVIEW.md). Sin despliegue.
+
 ## Contacto público · 29/12/2026
 
 Usar ayuda@entrenaop.es y excluir domicilios particulares y datos personales
