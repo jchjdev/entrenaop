@@ -1,17 +1,18 @@
 # EntrenaOP en el App Store · borrador en español
 
-Texto sin enviar. Confirmar las funciones de la compilación de distribución
-y las fuentes de los baremos disponibles antes de usarlo.
+Guardado en App Store Connect para iOS 1.0, sin enviar a revisión.
+Confirmar las funciones de la compilación de distribución y las fuentes
+de los baremos disponibles antes del envío.
 
 ## Información de la app
 
-- Subtítulo propuesto «Prepara tus pruebas físicas».
-- Categoría principal propuesta «Salud y forma física».
+- Subtítulo «Prepara tus pruebas físicas».
+- Categoría principal «Salud y forma física».
 - Web de marketing https://entrenaop.es/
 - Política de la app https://entrenaop.es/privacidad-app/
-- Soporte https://entrenaop.es/soporte/ pendiente de publicación y prueba HTTP.
-- Edad mínima de uso de 18 años. Completar el cuestionario con las prestaciones
-  de la app y revisar la clasificación resultante antes de distribuir.
+- Soporte https://entrenaop.es/soporte/ publicado y comprobado.
+- Edad mínima de uso de 18 años. Cuestionario guardado con clasificación
+  elevada a 18+. Apple la muestra en 173 países o regiones.
 
 ## Texto promocional
 

@@ -6,7 +6,9 @@ La [copia incremental c2d7af1](audits/website-2026-12-29-soporte.bundle)
 requiere bb52f56. La página de soporte se incluye en el paquete informativo.
 La edición parcial permite publicar solo soporte/index.html. El icono,
 la portada y los estilos ya alojados coinciden con la edición local.
-Comprobar /soporte/ públicamente antes de enlazarla en la ficha de Apple.
+Se publicó únicamente [soporte](https://entrenaop.es/soporte/). La respuesta
+HTTP 200 coincide con la copia local. Portada, privacidad de la app, baja,
+estilos e icono respondieron correctamente. La ficha de Apple ya enlaza la página.
 
 ## Acceso a partir de los 18 años · 29/12/2026
 

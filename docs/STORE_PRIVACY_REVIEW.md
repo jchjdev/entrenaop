@@ -54,18 +54,19 @@ las importaciones de proveedores requieren verificaciones independientes.
 Comprobación de App Store Connect del 29/12/2026. La 1.53.0 (130) figura
 en pruebas internas de TestFlight. La ficha iOS 1.0 sigue en preparación,
 sin compilación seleccionada. Revisar la versión comercial al preparar la
-compilación de distribución. El cuestionario de privacidad muestra «Comenzar».
-El texto de ficha se prepara en [el borrador de iOS](IOS_STORE_COPY.md).
+compilación de distribución. Se guardó la [ficha española](IOS_STORE_COPY.md)
+con soporte, web y política de la app. Se completó la clasificación por edad
+con contenido de usuarios, mensajería y salud y bienestar. Se aplicó la
+[clasificación superior de Apple](https://developer.apple.com/help/app-store-connect/manage-app-information/set-an-app-age-rating)
+de 18 años. Mantener la declaración en el alta. No adjuntar la 130 para
+revisión porque carece de ese cambio.
 
-La URL de privacidad sigue vacía en Apple. Usar la política pública de la
-app y comprobar la página de ayuda antes de guardar el enlace de soporte.
-La categoría principal y la clasificación aún están pendientes. Declarar
-las funciones reales de mensajería, contenido de usuarios, controles de
-bloqueo y denuncia, actividad física y salud. Si el resultado queda por
-debajo del mínimo de uso, aplicar la opción de [elevar la clasificación
-de Apple](https://developer.apple.com/help/app-store-connect/manage-app-information/set-an-app-age-rating)
-a 18 años. Comprobar la ficha por territorio y mantener la declaración
-en el alta. No adjuntar la 130 para revisión porque carece de ese cambio.
+Privacidad sin publicar. Tras recargar, los 15 tipos de datos del borrador
+quedaron configurados como vinculados al usuario para funciones de la app,
+sin seguimiento publicitario. Forma física y otros tipos de datos incluyen
+también la finalidad de personalización del producto.
+Antes de publicar, contrastar las finalidades, la vinculación a la cuenta
+y el seguimiento con el tráfico de la compilación firmada y sus SDK.
 
 - Exportar el informe de privacidad del archivo de distribución con Xcode.
   Verificar que incluye el manifiesto de device_health para UserDefaults
