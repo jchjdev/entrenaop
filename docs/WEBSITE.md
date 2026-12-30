@@ -16,8 +16,13 @@ Admin y Trainer sirven sus políticas propias, contrastadas con las plantillas
 de ambos portales. La política pasó en Chrome local en once páginas, incluida
 la privacidad antigua. La [primera fase propuesta](audits/security-2026-12-30.md#primera-fase-propuesta-para-la-web)
 limita cinco cabeceras al dominio raíz y www. Se reserva HSTS para una
-segunda decisión. Falta validar la configuración en el alojamiento y autorizar
-la publicación. También quedan pendientes la retención y DMARC.
+segunda decisión. La [comprobación en hPanel y el CDN](audits/security-2026-12-30.md#sexta-etapa)
+confirma que el CDN está activo en los tres sitios. La portada referencia
+cuatro CSS y tres JS con nombres estables. El CSS y el JS muestreados
+permiten siete días de caché. Al cambiar su contenido conviene versionar
+las URL y conservar la versión anterior para las páginas ya abiertas.
+Queda por autorizar y verificar el cambio de cabeceras en el alojamiento.
+También quedan pendientes la retención y DMARC.
 
 ## Logotipo de la portada · 29/12/2026
 

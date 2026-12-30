@@ -64,5 +64,6 @@ indicadas. Desde la raíz se ejecutó `node --test supabase/functions/tests/*.ts
 
 Las 611 pruebas acreditan el comportamiento local cubierto. Quedan pendientes
 las pruebas SQL contra Dev y la aceptación en los proveedores. La fase de
-Hostinger sigue abierta. Queda pendiente revisar la configuración de origen
-y del CDN con acceso al panel. Cualquier cambio requiere autorización previa.
+Hostinger sigue abierta. Se revisó hPanel y se contrastó la entrega a través
+del CDN en la [sexta etapa](security-2026-12-30.md#sexta-etapa). La aplicación
+del borrador y cualquier cambio en producción requieren autorización previa.

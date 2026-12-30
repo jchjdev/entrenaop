@@ -8,6 +8,11 @@ documentar evidencias y preservar Clean Architecture. No contratar
 servicios adicionales ni modificar producción sin autorización expresa.
 Una comprobación local o de Dev no acredita producción.
 
+**CDN y cabeceras — 30/12/2026.** Javier autoriza revisar en modo lectura
+la sesión de Hostinger, la entrega de contenido y las respuestas públicas.
+Consultar antes de cualquier intervención en producción, incluida una
+purga. [Estado de las tres webs y límites](audits/security-2026-12-30.md#sexta-etapa).
+
 **Acceso al alojamiento — 30/12/2026.** Javier confirma que tiene activada
 la verificación en dos pasos de Google y reconoce las sesiones. Solicita
 continuar la revisión de Hostinger y las cabeceras y consultarle antes de
