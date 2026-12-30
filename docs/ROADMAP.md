@@ -1,8 +1,26 @@
 # Roadmap de EntrenaOP
 
+**30/12/2026 · Estabilización.** Siguiente bloque recomendado
+[preparar y validar las entregas](STORE_LAUNCH.md#preparación-local-del-lanzamiento).
+La [web informativa](WEBSITE.md) ya está publicada sin contratación.
+
+## Después del lanzamiento
+
+Javier aplaza estas seis ampliaciones. El orden se decidirá con los primeros
+resultados de uso. Siguen teniendo prioridad las correcciones de errores.
+
+- Personalizar el espacio del entrenador con su marca.
+- Incorporar asistencia mediante inteligencia artificial.
+- Ofrecer cobros opcionales de alumnos a entrenadores con Stripe Connect.
+- Ampliar el algoritmo adaptativo.
+- Incorporar funcionalidades secundarias.
+- Ampliar el catálogo de oposiciones.
+
+## Seguimiento de las entregas
+
 **29/12/2026 · Privacidad.** [Revisión por plataforma](STORE_PRIVACY_REVIEW.md).
 Siguiente comprobación de distribución pendiente de Xcode y del portal de
-baja de destino. La web informativa sigue en borrador.
+baja de destino.
 
 **Pro individual · 28/12/2026.** Aceptación previa en los flujos de
 compra de la app y ayuda para desistir por tienda. Registro verificado en

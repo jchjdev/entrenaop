@@ -1,5 +1,48 @@
 # Preparación del lanzamiento en tiendas
 
+## Preparación local del lanzamiento
+
+Revisión del 30/12/2026. Mantener separadas la prueba cerrada y la salida
+comercial. Sin envíos ni cambios de servidor.
+
+1. **Prueba cerrada.** La 131 de Alpha (65e19ca1) es Dev. El acceso y
+   registro recibieron el lema después (d2218f73). Antes de compilar,
+   cotejar los números de ambas tiendas y elegir el siguiente libre (132
+   si sigue disponible). Verificar revisión, firma, edad, cuenta de revisión
+   y baja desde una instalación limpia. Grabar GPS y reloj en Android.
+2. **Datos.** Preparar una restauración de ensayo con datos ficticios.
+   Comprobar migraciones, permisos, almacenamiento, tareas y recuperación.
+   Separar catálogo y baremos de cuentas, recibos y entrenamientos de prueba.
+   Conservar un punto de recuperación antes de la puesta en servicio.
+3. **Aplicaciones.** APP_ENV usa development por defecto. El script
+   tools/build_android_beta.ps1 carga Firebase Dev. Generar artefactos de
+   distribución independientes con configuración explícita. Cotejar proyecto
+   Supabase, clave pública, enlaces de autenticación, correo y notificaciones.
+   Comprobar [baja y justificante](PORTAL_RELEASE.md) en el entorno de cada
+   cuenta antes de cambiar destinos mientras siga habiendo probadores.
+4. **Servicios.** Comprobar por separado Garmin, Bunny, RevenueCat y Stripe,
+   destinos de eventos y permisos. Mantener desactivados los cobros reales.
+   Repetir [el caso Apple](PRO_LAUNCH.md) con una cuenta sin tarifa especial
+   y otra acreditada antes de ofrecerla. Revisar privacidad de los paquetes
+   firmados, documentación comercial y recuperación antes de abrir ventas.
+
+### Material para las tiendas
+
+Usar la [ficha iOS](IOS_STORE_COPY.md) y el [borrador Android](GOOGLE_PLAY_CLOSED_TEST.md#ficha-de-google-play).
+Capturar las pantallas reales de cada plataforma con datos ficticios y sin
+avisos personales. Secuencia propuesta para ambas fichas:
+
+| Pantalla | Texto de apoyo | Comprobación |
+|---|---|---|
+| Semana | Organiza tu semana | Fuerza y carrera en días distintos |
+| Preparación | Revisa la sesión antes de empezar | Series y descansos de fuerza |
+| EMOM | Sigue el ritmo sin tocar el móvil | Reloj, pausa y ejercicio siguiente |
+| Resumen | Revisa tus resultados | Series y marcas de la sesión anterior |
+| Preparador | Entrena con tu preparador | Sesión asignada por la cuenta ficticia |
+
+Pendientes las capturas definitivas de dispositivo. Los vídeos de servicios
+en primer plano se presentan por separado en Play.
+
 [Prueba cerrada de Google Play · preparación, seguimiento y solicitud de acceso](GOOGLE_PLAY_CLOSED_TEST.md).
 
 ## Revisión de privacidad · 29/12/2026

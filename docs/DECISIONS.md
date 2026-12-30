@@ -1,5 +1,11 @@
 # Registro de decisiones vigentes
 
+**Alcance del primer lanzamiento · 30/12/2026.** Javier confirma que las
+seis ampliaciones del [plan posterior al lanzamiento](ROADMAP.md#después-del-lanzamiento)
+pueden esperar. Se priorizan estabilización, preparación local de producción
+y fichas de las tiendas. Sin activar cobros, desplegar producción ni enviar
+a revisión en esta fase.
+
 **Seguridad antes del lanzamiento — 30/12/2026.** Javier solicita una
 [revisión defensiva integral](audits/security-2026-12-30.md), comenzando
 por la web pública y Hostinger, seguida por las aplicaciones, Supabase,

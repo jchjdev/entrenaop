@@ -1,5 +1,38 @@
 # EntrenaOP · Prueba cerrada de Android
 
+## Ficha de Google Play
+
+Borrador local para contrastar con la entrega firmada. Revisar las fuentes
+de los baremos activos antes de guardar en la consola.
+
+**Nombre** · EntrenaOP
+
+**Descripción breve**
+
+Prepara tus pruebas físicas con sesiones de fuerza y carrera para oposiciones.
+
+**Descripción completa**
+
+Organiza tu semana, consulta tus marcas y prepara tus pruebas físicas por
+tu cuenta o con tu preparador.
+
+Antes de entrenar, revisa los ejercicios, las series y los descansos.
+Durante la sesión verás el objetivo actual y el siguiente ejercicio.
+En un EMOM puedes dejar que el reloj marque los cambios y revisar las
+repeticiones al terminar.
+
+Si pierdes la cobertura una vez iniciado el entrenamiento, puedes continuar
+y sincronizar tus resultados al recuperar la conexión.
+
+Si entrenas con un preparador en EntrenaOP, consulta sus indicaciones y
+las sesiones que te asigna.
+
+Para mayores de 18 años. EntrenaOP es una aplicación independiente.
+No representa a las Fuerzas Armadas ni a ningún organismo público.
+Los resultados son orientativos. Consulta las bases de tu convocatoria.
+Referencia para los baremos de la Orden DEF/15/2026 en
+https://www.boe.es/eli/es/o/2026/01/13/def15
+
 ## Estado en Play Console · 29/12/2026
 
 Esperar a que estén listos los vídeos antes de enviar a revisión o invitar.
