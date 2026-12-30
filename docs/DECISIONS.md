@@ -8,6 +8,11 @@ documentar evidencias y preservar Clean Architecture. No contratar
 servicios adicionales ni modificar producción sin autorización expresa.
 Una comprobación local o de Dev no acredita producción.
 
+**Acceso al alojamiento — 30/12/2026.** Javier confirma que tiene activada
+la verificación en dos pasos de Google y reconoce las sesiones. Solicita
+continuar la revisión de Hostinger y las cabeceras y consultarle antes de
+tocar producción. [Revisión por dominio](audits/security-2026-12-30.md#quinta-etapa--acceso-y-aislamiento-por-dominio).
+
 **Protección del alojamiento — 30/12/2026.** Javier activa el MFA de
 Hostinger y autoriza conservar fuera de `public_html` los tres ZIP de
 publicación históricos y la antigua portada, en la carpeta privada

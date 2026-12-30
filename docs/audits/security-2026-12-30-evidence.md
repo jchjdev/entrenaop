@@ -18,8 +18,8 @@ la respuesta observada desde esta red y a estas rutas concretas.
 | Portadas de Admin y Trainer | 200 | HSTS de un año, nosniff, DENY, CSP con frame-ancestors none, no-referrer, restricciones de permisos, noindex y no-store. La CSP admite HTTPS en general para conexiones y medios. |
 
 **Cuenta.** La tercera etapa del registro de hPanel acredita que Javier
-activó el MFA de Hostinger. Quedan por contrastar la protección del acceso
-mediante Google, la recuperación y el reconocimiento de sesiones.
+activó el MFA de Hostinger. Javier confirma la verificación en dos pasos de
+Google y reconoce las sesiones. Queda por contrastar la recuperación.
 
 **Publicación.** Tras el traslado y la purga registrados en hPanel,
 se comprobaron las cuatro rutas exactas con HEAD y GET desde curl sin
@@ -28,10 +28,10 @@ fueron 404. La comprobación cubre el punto de acceso observado. Queda
 pendiente revisar en privado el contenido de los paquetes y el historial de
 accesos disponible para estimar la exposición anterior.
 
-**P1 · Cabeceras.** Preparar la política del sitio estático en local,
-probar privacidad antigua, calculadora, vídeo y enlaces, y comprobar en
-ambos portales que las reglas heredadas respetan sus propias políticas.
-Repetir GET en las mismas rutas tras cualquier publicación autorizada.
+**P1 · Cabeceras.** Se probó la política local y se cotejaron las CSP de los
+dos portales con sus plantillas. La [quinta etapa](security-2026-12-30.md#quinta-etapa--acceso-y-aislamiento-por-dominio)
+recoge los límites de la simulación y el plan de reversión. Repetir GET en
+las mismas rutas tras cualquier publicación autorizada.
 La [guía CSP de MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP)
 describe la restricción de orígenes y la evaluación previa por informes.
 
@@ -64,6 +64,5 @@ indicadas. Desde la raíz se ejecutó `node --test supabase/functions/tests/*.ts
 
 Las 611 pruebas acreditan el comportamiento local cubierto. Quedan pendientes
 las pruebas SQL contra Dev y la aceptación en los proveedores. La fase de
-Hostinger sigue abierta. El primer paso operativo es verificar el MFA del
-titular en su proveedor de acceso Google. Cualquier cambio de alojamiento
-requiere autorización previa.
+Hostinger sigue abierta. Queda pendiente revisar la configuración de origen
+y del CDN con acceso al panel. Cualquier cambio requiere autorización previa.
