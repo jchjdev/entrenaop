@@ -1,5 +1,22 @@
 # Registro de decisiones vigentes
 
+**Seguridad antes del lanzamiento — 30/12/2026.** Javier solicita una
+[revisión defensiva integral](audits/security-2026-12-30.md), comenzando
+por la web pública y Hostinger, seguida por las aplicaciones, Supabase,
+autenticación, permisos, pagos, Garmin y Bunny. Priorizar por riesgo,
+documentar evidencias y preservar Clean Architecture. No contratar
+servicios adicionales ni modificar producción sin autorización expresa.
+Una comprobación local o de Dev no acredita producción.
+
+**Protección del alojamiento — 30/12/2026.** Javier activa el MFA de
+Hostinger y autoriza conservar fuera de `public_html` los tres ZIP de
+publicación históricos y la antigua portada, en la carpeta privada
+`web-releases/`, sin borrarlos. Autoriza también invalidar la caché del
+dominio público para retirar las copias antiguas. Los futuros archivos de
+publicación se conservan fuera de la raíz servida. Esta autorización no
+abarca la eliminación de revisiones de los portales, otros cambios en
+producción ni DNS. [Evidencias y límites](audits/security-2026-12-30.md#tercera-etapa--mfa-y-retirada-autorizada-30122026).
+
 **Web pública · 29/12/2026.** El acceso a Administración se realiza por
 separado. La [web informativa](WEBSITE.md) no debe enlazar el panel.
 La cabecera de la portada usa el logotipo ampliado sin corredor con el

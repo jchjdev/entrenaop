@@ -17,15 +17,16 @@ la respuesta observada desde esta red y a estas rutas concretas.
 | Dominio raíz, `/privacy/`, `/privacidad-app/`, `/soporte/` y portada de www | 200 | CSP limitada a `upgrade-insecure-requests`. Faltaban HSTS, nosniff, protección de marcos, Referrer-Policy y Permissions-Policy en estas respuestas. |
 | Portadas de Admin y Trainer | 200 | HSTS de un año, nosniff, DENY, CSP con frame-ancestors none, no-referrer, restricciones de permisos, noindex y no-store. La CSP admite HTTPS en general para conexiones y medios. |
 
-**P0 · Cuenta.** El registro de hPanel documenta MFA desactivado. Javier
-debe completar el alta con su autenticador, custodiar la recuperación y
-verificar un segundo acceso antes de cerrar la sesión inicial.
+**Cuenta.** La tercera etapa del registro de hPanel acredita que Javier
+activó el MFA de Hostinger. Quedan por contrastar la protección del acceso
+mediante Google, la recuperación y el reconocimiento de sesiones.
 
-**P1 · Publicación.** El registro del panel documenta paquetes antiguos
-en la raíz y una descarga confirmada. Revisar su contenido en privado,
-comprobar referencias y preparar traslado reversible fuera de la raíz
-servida. Tras autorización, verificar la retirada también en caché.
-Si se confirma una credencial activa expuesta, tratarla como P0.
+**Publicación.** Tras el traslado y la purga registrados en hPanel,
+se comprobaron las cuatro rutas exactas con HEAD y GET desde curl sin
+cookies, parámetros ni redirecciones automáticas. Las ocho respuestas
+fueron 404. La comprobación cubre el punto de acceso observado. Queda
+pendiente revisar en privado el contenido de los paquetes y el historial de
+accesos disponible para estimar la exposición anterior.
 
 **P1 · Cabeceras.** Preparar la política del sitio estático en local,
 probar privacidad antigua, calculadora, vídeo y enlaces, y comprobar en
@@ -64,4 +65,5 @@ indicadas. Desde la raíz se ejecutó `node --test supabase/functions/tests/*.ts
 Las 611 pruebas acreditan el comportamiento local cubierto. Quedan pendientes
 las pruebas SQL contra Dev y la aceptación en los proveedores. La fase de
 Hostinger sigue abierta. El primer paso operativo es verificar el MFA del
-titular. Cualquier cambio de alojamiento requiere autorización previa.
+titular en su proveedor de acceso Google. Cualquier cambio de alojamiento
+requiere autorización previa.

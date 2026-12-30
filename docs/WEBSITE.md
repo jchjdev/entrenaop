@@ -1,5 +1,22 @@
 # Web pública de EntrenaOP
 
+## Revisión defensiva — 30/12/2026
+
+La inspección de la web informativa, su empaquetado y los controles actuales
+de Hostinger está registrada en la
+[auditoría de seguridad](audits/security-2026-12-30.md). Javier ha activado
+el MFA de Hostinger y se ha verificado su estado. Con su autorización se
+han movido tres ZIP históricos y la carpeta de la antigua portada a
+`/domains/entrenaop.es/web-releases/`, fuera de `public_html`, sin borrarlos.
+Se han purgado la caché del alojamiento y el CDN del dominio público; las
+cuatro URL exactas responden 404 con HEAD y GET desde un cliente sin caché.
+Los archivos de publicación deben conservarse fuera de la raíz pública.
+La portada y www sirven una CSP limitada a actualizar solicitudes inseguras.
+Admin y Trainer sirven sus políticas propias. El [candidato de cabeceras](audits/security-2026-12-30.md#propuesta-local-de-cabeceras)
+pasó en Chrome local en once páginas, incluida la privacidad antigua. Falta
+validar la configuración por host y autorizar la publicación. También quedan
+pendientes la retención y DMARC.
+
 ## Logotipo de la portada · 29/12/2026
 
 La [copia incremental 39acc00](audits/website-2026-12-29-logo.bundle)
